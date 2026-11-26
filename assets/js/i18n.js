@@ -104,6 +104,13 @@ const AR = {
   'st.perf': 'الأداء', 'st.gclass': 'فئة الرسوميات', 'st.max': 'إعدادات قصوى', 'st.high': 'إعدادات عالية', 'st.smooth': 'سلس', 'st.below': 'أقل من الموصى به',
   'st.note': 'فئة الأداء مبنية على فئة كرت الشاشة، وليست قياساً فعلياً لعدد الإطارات.', 'st.cur': 'التجميعة الحالية', 'st.power': 'الطاقة',
   'st.lighting': 'الإضاءة', 'st.all': 'كل الخيارات ({n}) ←', 'st.rec': 'موصى به', 'st.sel': 'محدد', 'st.more': 'خيارات أخرى',
+  // component pages: spec option groups
+  'opt.select': 'اختر {what}', 'opt.series': 'السلسلة', 'opt.model': 'الجيل', 'opt.suffix': 'اللاحقة', 'opt.pack': 'النوع', 'opt.chipset': 'الشرائح',
+  'opt.form': 'الحجم', 'opt.mem': 'الذاكرة', 'opt.wifi': 'Wi-Fi', 'opt.colour': 'اللون', 'opt.chip': 'المعالج الرسومي', 'opt.vram': 'الذاكرة', 'opt.oc': 'الإصدار',
+  'opt.type': 'النوع', 'opt.cap': 'السعة', 'opt.speed': 'السرعة', 'opt.cl': 'زمن الاستجابة', 'opt.profile': 'ملف التشغيل', 'opt.rgb': 'الإضاءة', 'opt.hs': 'المبدد الحراري',
+  'opt.iface': 'الواجهة', 'opt.watt': 'القدرة', 'opt.eff': 'الكفاءة', 'opt.size': 'المقاس', 'opt.lcd': 'الشاشة', 'opt.light': 'الإضاءة', 'opt.qty': 'العبوة',
+  'opt.res': 'الدقة', 'opt.hz': 'معدل التحديث', 'opt.panel': 'اللوحة', 'opt.gpu': 'الرسوميات', 'opt.cpu': 'المعالج', 'opt.ram': 'الذاكرة', 'opt.ssd': 'التخزين',
+  'opt.screen': 'الشاشة', 'opt.ver': 'الإصدار', 'opt.socket': 'المنصة',
   // product page v4: add-on rails + tech specs
   'pdp.addMon': 'الشاشات', 'pdp.addPer': 'لوحات المفاتيح والفأرات والصوت', 'pdp.addAcc': 'المكتب والإكسسوارات', 'pdp.addHint': 'اختر للإضافة · جهازك يبقى كما هو',
   'pdp.addSum': 'الجهاز {pc} + {n} إضافة {a}', 'toast.addedSet': 'أُضيف إلى السلة: {name} + {n} إضافة',

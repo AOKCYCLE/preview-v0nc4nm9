@@ -266,6 +266,120 @@ const importedProducts = (() => {
   });
 })();
 
+// ── Model families with spec options ────────────────────────────────────────────────────────────────────
+// One model line (e.g. "ASUS TUF Gaming" graphics cards, "Kingston FURY Beast" memory, "Samsung 990 PRO") often
+// comes in many specs. The product page shows them as option groups — "Select chipset / capacity / wattage…" — each
+// option with its price; combinations that don't exist are greyed and jump to the nearest real product.
+// The line is the product name minus every spec word (chip, chipset, capacity, wattage, size, colour, part codes);
+// option values come from the structured attributes the importer stores.
+const naturalCmp = (a, b) => String(a).localeCompare(String(b), 'en', { numeric: true });
+const COLOUR_WORD = /^(black|white|ice|snow|wht|blk|grey|gray|silver|pink|jade|charcoal|matte|chalk|edition)$/i;
+const DIGIT = /\d/;
+const GENERIC_WORD = /^(of|the|for|and|with|to|in|by|new|series|kit)$/i;
+const VERSION_WORD = /^(V\d+|EVO|BTF|SFF|LP|MKII|X3D|AI|TOP|MAX|SLIM|DUO|II|III|IV|PLUS|PRO|ELITE|HERO|EXTREME|APEX)$/i;
+// Kingston FURY codes: KF560C36BBEAK2-32 → after line+colour letters, "E" = AMD EXPO profile, none = Intel XMP
+const ramProfile = p => { if (/EXPO/i.test(p.name)) return 'AMD EXPO'; if (/XMP/i.test(p.name)) return 'Intel XMP';
+  const m = String(p.mpn || '').match(/^KF\d{3}C\d{2}([A-Z]+?)(?:K\d)?-/i); return m ? (m[1].slice(2).toUpperCase().includes('E') ? 'AMD EXPO' : 'Intel XMP') : null; };
+const LINE = {
+  gpu: { stop: /^(geforce|radeon|nvidia|amd|rtx|gtx|rx|arc|ti|super|xt|xtx|gre|oc|graphics|card|gddr\w*|gb|g|pci|express|gen|lhr|with|and|v\d)$/i, num: () => false },
+  mobo: { stop: /^(amd|intel|socket|lga|atx|micro|matx|mini|itx|e|eatx|extended|motherboard|wifi\w*|wi|fi|ax|bt|bluetooth|ddr\w*|d4|d5|csm|a|i|m|p)$/i, num: () => false },
+  ram: { stop: /^(memory|module|modules|kit|ddr\w*|gb|x|mt|s|mhz|rgb|argb|expo|xmp|cl\w*|desktop|dimm|udimm|so|technology|intel|amd|cas|latency|black|white)$/i, num: () => false },
+  storage: { pre: [/\b\d+(\.\d+)?\s?(TB|GB)\b/gi, /\bPCI\s?Express\s?\d\.\d\b/gi, /\bPCIe\s?\d(\.\d)?\b/gi, /\bM\.2\b/gi, /\b2\.5"?/g, /\b\d\.\d\b/g],
+    stop: /^(ssd|internal|nvme|pci|pcie|express|v|nand|mlc|tlc|qlc|3d|sata|iii|serial|ata|solid|state|drive|heatsink|with|2280|m)$/i, num: () => true },
+  psu: { pre: [/\b\d{3,4}\s?W\b/gi, /\b20\+4\s?pin\b/gi, /\b80\s?PLUS\b/gi, /\bATX\s?3\.\d\b/gi],
+    stop: /^(power|supply|unit|pin|atx|modular|fully|semi|gold|platinum|bronze|titanium|silver|psu|pcie\d?|gaming|w)$/i, num: t => /^\d{1,2}$/.test(t) },
+  case: { stop: /^(midi|mid|full|mini|tower|pc|case|computer|chassis|tempered|glass|atx|micro|matx|itx|e)$/i, num: () => true },
+  cooler: { pre: [/\b\d{3}\s?mm\b/gi], stop: /^(all|in|one|liquid|cooler|cooling|processor|cpu|aio|air|argb|rgb|lcd|mm|radiator|kit|fan|for)$/i, num: t => !/^\d{3}$/.test(t) && !/mm$/i.test(t) },
+  fan: { pre: [/\b\d\s?-?\s?pack\b/gi, /\b\d{2,3}\s?mm\b/gi], stop: /^(fan|fans|pwm|case|argb|rgb|pack|single|triple|mm|computer)$/i, num: t => /^\d$/.test(t) },
+  monitor: { stop: /^(gaming|monitor|display|inch|hz|oled|qd|ips|va|uhd|qhd|fhd|4k|curved|flat|led)$/i, num: () => false },
+  laptop: { stop: /^(gaming|laptop|notebook|rtx|geforce|intel|amd|core|ultra|ryzen|ai|gb|tb|ssd|oled|hz|with|and|edition)$/i, num: () => false },
+};
+function lineOf(p) {
+  const a = p.attrs || {};
+  if (p.kind === 'cpu') return a.socket || null;                          // Intel LGA1700 · Intel LGA1851 · AMD AM5 …
+  const rule = LINE[p.kind]; if (!rule) return null;
+  let s = String(p.name || '').replace(new RegExp(`^${p.brand.replace(/[.*+?^${}()|[\]\\!]/g, '\\$&')}\\s+(technology\\s+)?`, 'i'), '');
+  for (const rx of rule.pre || []) s = s.replace(rx, ' ');
+  const words = s.split(',')[0].replace(/[()/+|"]/g, ' ').replace(/-/g, ' ').split(/\s+/).filter(Boolean)
+    .filter(w => !rule.stop.test(w) && !COLOUR_WORD.test(w) && !GENERIC_WORD.test(w) && (!DIGIT.test(w) || rule.num(w)) && !/^[^\w]+$/.test(w));
+  // word order varies between sources ("FURY Beast 32GB…" vs "FURY 32GB … Beast"), so the key is the sorted word set
+  const line = [...new Set(words.map(w => w.toUpperCase()))].sort().join(' ');
+  return line.length >= 2 ? line : null;
+}
+const capLabel = n => (n == null ? null : n >= 1 ? `${+n.toFixed(2)} TB` : `${Math.round(n * 1000)} GB`);
+const CPU_SERIES = /Core Ultra [3579]|Core i[3579]|Ryzen Threadripper(?: PRO)?|Threadripper(?: PRO)?|Ryzen [3579]/i;
+const cpuParts = p => { const m = String(p.name).match(/(Core Ultra [3579]|Core i[3579]|Ryzen Threadripper(?: PRO)?|Threadripper(?: PRO)?|Ryzen [3579])[\s-]+(\d{3,5})([A-Z0-9]*)/i);
+  return m ? { series: m[1].replace(/^Ryzen Threadripper/i, 'Threadripper'), model: m[2], suffix: m[3] || 'Standard' } : {}; };
+// a product with no recorded colour is named for it when it isn't black ("… White", "ICE")
+const colourOf = p => (p.color && !/^multi/i.test(p.color) ? p.color : /white|ice|wht/i.test(p.name) ? 'White' : p.color ? 'Multi-colour' : 'Black');
+const OPT_DIMS = {
+  cpu: [['series', 'Series', p => cpuParts(p).series], ['model', 'Generation', p => cpuParts(p).model], ['suffix', 'Suffix', p => cpuParts(p).suffix],
+    ['pack', 'Variant', p => (/^BX|WOF$|BOX$/i.test(p.mpn || '') ? 'Box' : /^CM|MPK$|TRAY/i.test(p.mpn || '') ? 'Tray' : null)]],
+  mobo: [['socket', 'Platform', p => (p.attrs.socket ? `${/^AM|sTR/i.test(p.attrs.socket) ? 'AMD' : 'Intel'} ${p.attrs.socket}` : null)], ['chipset', 'Chipset', p => p.attrs.chipset], ['form', 'Form factor', p => p.attrs.form], ['mem', 'Memory', p => p.attrs.mem],
+    ['wifi', 'Wi-Fi', p => (p.attrs.wifi == null ? null : p.attrs.wifi ? 'Wi-Fi' : 'No Wi-Fi')], ['colour', 'Colour', colourOf]],
+  gpu: [['chip', 'GPU', p => p.attrs.chip], ['vram', 'Memory', p => (p.attrs.vram ? `${p.attrs.vram} GB` : null)],
+    ['oc', 'Edition', p => (/\bOC\b|-O\d+G/i.test(p.name) ? 'OC' : 'Standard')], ['colour', 'Colour', colourOf]],
+  ram: [['type', 'Type', p => p.attrs.type], ['cap', 'Capacity', p => (p.attrs.capacity ? `${p.attrs.capacity} GB${p.attrs.sticks > 1 ? ` (${p.attrs.sticks} × ${p.attrs.capacity / p.attrs.sticks})` : ''}` : null)],
+    ['speed', 'Speed', p => (p.attrs.speed ? `${p.attrs.speed} MT/s` : null)], ['cl', 'Latency', p => (p.attrs.cl ? `CL${p.attrs.cl}` : null)],
+    ['profile', 'Profile', ramProfile], ['rgb', 'Lighting', p => (p.attrs.rgb ? 'RGB' : 'No RGB')], ['colour', 'Colour', colourOf]],
+  storage: [['cap', 'Capacity', p => capLabel(p.attrs.capacity)], ['hs', 'Heatsink', p => (/heatsink/i.test(p.name) ? 'With heatsink' : 'Standard')],
+    ['iface', 'Interface', p => p.attrs.interface]],
+  psu: [['watt', 'Wattage', p => (p.attrs.watt ? `${p.attrs.watt} W` : null)], ['eff', 'Efficiency', p => p.attrs.efficiency], ['colour', 'Colour', colourOf]],
+  case: [['colour', 'Colour', colourOf]],
+  cooler: [['size', 'Size', p => (p.attrs.rad ? `${p.attrs.rad} mm` : p.attrs.type === 'air' ? 'Air' : null)], ['lcd', 'Display', p => (/\bLCD\b|EXTREME/i.test(p.name) ? 'LCD' : 'Standard')],
+    ['light', 'Lighting', p => (/\bA?RGB\b/i.test(p.name) ? 'ARGB' : 'None')], ['colour', 'Colour', colourOf]],
+  fan: [['size', 'Size', p => (p.attrs.size ? `${p.attrs.size} mm` : null)], ['qty', 'Pack', p => (p.attrs.qty ? `${p.attrs.qty}-pack` : null)],
+    ['light', 'Lighting', p => (p.attrs.rgb ? 'ARGB' : 'None')], ['colour', 'Colour', colourOf]],
+  monitor: [['size', 'Size', p => (p.attrs.size ? `${p.attrs.size}"` : null)], ['res', 'Resolution', p => p.attrs.resolution], ['hz', 'Refresh', p => (p.attrs.refresh ? `${p.attrs.refresh} Hz` : null)], ['panel', 'Panel', p => p.attrs.panel]],
+  laptop: [['gpu', 'Graphics', p => p.attrs.gpu], ['cpu', 'Processor', p => p.attrs.cpu], ['ram', 'Memory', p => (p.attrs.ram ? `${p.attrs.ram} GB` : null)],
+    ['ssd', 'Storage', p => capLabel(p.attrs.ssd)], ['screen', 'Screen', p => (p.attrs.screen ? `${p.attrs.screen}"` : null)]],
+};
+const OPT_FAMILY = new Map();   // edition id → { dims: [{ key, label, values }], members: [{ id, vals, price, media, color }] }
+(() => {
+  const groups = new Map();
+  for (const p of importedAll) {
+    const line = OPT_DIMS[p.kind] && lineOf(p); if (!line) continue;
+    const k = `${p.kind}|${p.brand}|${line}`; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(p);
+  }
+  for (const list of groups.values()) {
+    if (list.length < 2) continue;
+    const kind = list[0].kind;
+    let members = list.map(p => ({ id: p.id, price: p.price, media: p.media, color: p.color, name: p.name, mpn: p.mpn,
+      vals: Object.fromEntries(OPT_DIMS[kind].map(([key, , fn]) => [key, fn(p) ?? null])) }));
+    let dims = OPT_DIMS[kind].map(([key, label]) => ({ key, label })).filter(d => new Set(members.map(m => m.vals[d.key])).size > 1);
+    if (!dims.length) continue;
+    // products the options can't tell apart (a V2, EVO or BTF revision…) get a short "Version" option; only products
+    // that are identical even then show their model number, so a family never turns into a wall of part codes
+    const sig = m => dims.map(d => m.vals[d.key]).join('|');
+    const clashes = () => { const c = new Map(); members.forEach(m => c.set(sig(m), (c.get(sig(m)) || 0) + 1)); return c; };
+    if ([...clashes().values()].some(n => n > 1)) {
+      const sets = members.map(m => new Set(String(m.name).toUpperCase().replace(/[(),/+|"-]/g, ' ').split(/\s+/).filter(w => VERSION_WORD.test(w))));
+      const common = [...sets[0]].filter(w => sets.every(s => s.has(w)));
+      members.forEach((m, i) => (m.vals.ver = [...sets[i]].filter(w => !common.includes(w)).sort().join(' ') || 'Standard'));
+      dims.push({ key: 'ver', label: 'Version' });
+      const c = clashes();
+      members.forEach(m => { if (c.get(sig(m)) > 1) m.vals.ver = `${m.vals.ver === 'Standard' ? '' : `${m.vals.ver} · `}${m.mpn || m.id}`; });
+    }
+    dims = dims.map(d => ({ ...d, values: [...new Set(members.map(m => m.vals[d.key] ?? 'N/A'))].sort(naturalCmp) }));
+    members.forEach(m => dims.forEach(d => { m.vals[d.key] ??= 'N/A'; }));
+    const fam = { kind, dims, members };
+    members.forEach(m => OPT_FAMILY.set(m.id, fam));
+  }
+})();
+export const optionsFor = id => OPT_FAMILY.get(id) || null;
+// best product for "dimension = value", keeping as many of the current choices as possible (exact when it exists)
+export function optionPick(fam, currentId, key, value) {
+  const cur = fam.members.find(m => m.id === currentId); if (!cur) return null;
+  const others = fam.dims.filter(d => d.key !== key);
+  let best = null, bestScore = -1;
+  for (const m of fam.members) {
+    if (m.vals[key] !== value) continue;
+    const score = others.reduce((n, d) => n + (m.vals[d.key] === cur.vals[d.key] ? 1 : 0), 0);
+    if (score > bestScore || (score === bestScore && (m.price ?? Infinity) < (best.price ?? Infinity))) { best = m; bestScore = score; }
+  }
+  return best && { member: best, exact: bestScore === others.length };
+}
+
 const svg = (art, accent = 'gold') => ({ kind: 'svg', art, accent });
 const simple = (id, c, brand, name, price, specs, media, extra = {}) => ({
   id, sku: `${brand.slice(0, 3).toUpperCase()}-${id.toUpperCase()}`, cat: c, brand, name, price, stock: 'in', tags: [], specs: { Brand: brand, Model: name, ...specs },

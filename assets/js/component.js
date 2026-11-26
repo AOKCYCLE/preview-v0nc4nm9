@@ -8,12 +8,12 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { buildObject } from './pc3d.js';
 import { initPage, $, $$, t, esc, money, taxNote, mediaHTML, hydrateMedia, productCard, refreshPrices, cart, flyToCart, toast, ICON, stockLabel, reduceMotion } from './ui.js';
-import { PRODUCTS, byId, cat, GROUPS } from './catalog.js';
+import { PRODUCTS, byId, cat, GROUPS, optionsFor, optionPick, COLOUR_HEX } from './catalog.js';
 import { BRAND } from './config.js';
 
 initPage();
 const q = new URLSearchParams(location.search);
-const P = byId(q.get('id'));
+let P = byId(q.get('id'));   // switches in place when a spec option is picked (same model family, same category)
 const C = cat(P.cat);
 // Official brand videos (data/catalog/videos.json — uploader verified as the brand's own channel).
 const VIDEOS = await fetch(new URL('../../data/catalog/videos.json', import.meta.url)).then(r => (r.ok ? r.json() : { videos: [] })).catch(() => ({ videos: [] }));
@@ -180,6 +180,23 @@ const MEDIA_3D = { cpu: () => ({ kind: 'cpu' }), mobo: () => ({ kind: 'mobo' }),
   cooler: p => (p.attrs?.type === 'aio' ? { kind: 'aio', rad: p.attrs.rad || 360 } : { kind: 'air', height: (p.attrs?.height || 160) / 100 }), psu: () => ({ kind: 'psu' }),
   case: () => ({ kind: 'case' }), fan: () => ({ kind: 'fan' }) };
 const specOf = () => { const p = cur(); const m = p.media?.kind && p.media.kind !== 'img' ? p.media : MEDIA_3D[p.kind]?.(p); return m ? { ...m, unbranded: true, finish: /white/i.test(p.color || '') ? 'alabaster' : 'obsidian' } : null; };
+// "Select generation / chipset / capacity / wattage…": every spec this model comes in, each with its price.
+// A combination that doesn't exist is greyed and jumps to the nearest real product; the page switches in place.
+const OPT_PICTURE = new Set(['pack', 'ver']);   // Box/Tray or a revision: show the product photo on the option
+function optionsHTML(p) {
+  const fam = optionsFor(p.id); if (!fam) return '';
+  const me = fam.members.find(m => m.id === p.id); if (!me) return '';
+  return `<div class="cp-opts">${fam.dims.map(d => { const label = t(`opt.${d.key}`, d.label);
+    return `<div class="cp-opt-g"><p class="cp-opt-h">${t('opt.select', 'Select {what}', { what: esc(label) })}: <b>${esc(me.vals[d.key])}</b></p>
+    <div class="cp-opt-row" role="radiogroup" aria-label="${esc(label)}">${d.values.map(v => {
+      const pick = me.vals[d.key] === v ? { member: me, exact: true } : optionPick(fam, me.id, d.key, v); if (!pick) return '';
+      const m = pick.member, on = m.id === me.id;
+      const pic = d.key === 'colour' && COLOUR_HEX[v] ? `<i class="cp-opt-sw" style="--c1:${COLOUR_HEX[v][0]};--c2:${COLOUR_HEX[v][1]}"></i>`
+        : OPT_PICTURE.has(d.key) && m.media?.kind === 'img' ? `<span class="cp-opt-img">${mediaHTML(m.media, { size: 120, alt: '' })}</span>` : '';
+      return `<button class="cp-opt${pick.exact ? '' : ' na'}" role="radio" aria-checked="${on}" data-pick="${esc(m.id)}" title="${esc(m.name)}">${pic}<b>${esc(v)}</b><small>${m.price != null ? money(m.price) : t('price.quote', 'Price on request')}</small></button>`;
+    }).join('')}</div></div>`; }).join('')}</div>`;
+}
+
 function render() {
   const p = cur(), { model, sub } = splitName(p.name);
   document.title = `${model} — ${BRAND.name}`;
@@ -209,7 +226,8 @@ function render() {
         <h1 class="cp-model">${esc(model)}</h1>
         <p class="cp-sub">${esc(sub)}</p>
         <div class="cp-rule"></div>
-        ${P.cv ? `<div class="cp-row"><span>${t('pdp.color', 'Colour')}</span><div class="cp-pills" role="radiogroup">${P.cv.map(v => `<button class="cp-pill" role="radio" aria-checked="${v.id === p.id}" data-cv="${esc(v.id)}"><i style="--c1:${v.hex[0]};--c2:${v.hex[1]}"></i>${esc(v.color)}</button>`).join('')}</div></div>` : ''}
+        ${optionsHTML(p)}
+        ${P.cv && !optionsFor(p.id)?.dims.some(dm => dm.key === 'colour') ? `<div class="cp-row"><span>${t('pdp.color', 'Colour')}</span><div class="cp-pills" role="radiogroup">${P.cv.map(v => `<button class="cp-pill" role="radio" aria-checked="${v.id === p.id}" data-cv="${esc(v.id)}"><i style="--c1:${v.hex[0]};--c2:${v.hex[1]}"></i>${esc(v.color)}</button>`).join('')}</div></div>` : ''}
         <div class="cp-row"><span>SKU</span><b class="cp-sku">${esc(p.sku)}${p.mpn ? ` · ${esc(p.mpn)}` : ''}</b></div>
         <div class="cp-price">${p.price != null ? `<strong data-price="${p.price}">${money(p.price)}</strong>` : `<strong>${t('price.quote', 'Price on request')}</strong>`}<small>${taxNote()}</small></div>
         <button class="cp-cta" data-cp-add ${p.price == null ? 'disabled' : ''}>${t('a11y.add', 'Add to cart')} ${ICON.arrow}</button>
@@ -322,7 +340,13 @@ document.addEventListener('click', e => {
     yt.outerHTML = `<iframe class="cp-yt-frame" src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(yt.dataset.yt)}?autoplay=1&rel=0&modestbranding=1" title="${esc(yt.getAttribute('aria-label') || 'Video')}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
     return;
   }
-  const el = e.target.closest('[data-photo],[data-angle],[data-split],[data-cv],[data-cp-add]'); if (!el) return;
+  const el = e.target.closest('[data-photo],[data-angle],[data-split],[data-cv],[data-cp-add],[data-pick]'); if (!el) return;
+  if (el.matches('[data-pick]')) {   // another spec of the same model: switch in place, keep the scroll position
+    const id = el.dataset.pick; if (id === cur().id) return;
+    P = byId(id); V = P.cv ? P.cv.find(v => v.id === id) || P.cv[0] : null;
+    history.replaceState(null, '', `?id=${encodeURIComponent(id)}`);
+    const y = scrollY; render(); scrollTo(0, y); return;
+  }
   if (el.matches('[data-photo]')) {
     $$('.cp-thumbs [role=tab]').forEach(b => b.setAttribute('aria-selected', b === el));
     const img = $('[data-cp-photo]'); img.classList.remove('swap'); void img.offsetWidth; img.src = el.dataset.photo; img.classList.add('swap');

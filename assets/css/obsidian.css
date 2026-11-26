@@ -132,6 +132,24 @@ body[data-cat="luxury-phones"] .card:hover, .lux-card:hover { border-color: rgba
 html[lang="ar"] :is(.lux, .phones, body[data-cat="luxury-phones"] main) :is(.h-1, .h-2, h1, h2, .card-title, .lux-card h3) { font-family: var(--font-display); }
 html[lang="ar"] :is(.lux, .phones, body[data-cat="luxury-phones"] main) :is(.h-1, .h-2, h1, h2) em { font-style: normal; }
 
+/* ═══ Component pages: "Select generation / chipset / capacity…" option groups ══════════════════════════════════ */
+.cp-opts { display: grid; gap: 16px; margin: 4px 0 6px; }
+.cp-opt-h { font: 600 12.5px var(--font-ui); color: var(--muted); margin-bottom: 8px; }
+.cp-opt-h b { color: var(--text); font-weight: 600; }
+.cp-opt-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.cp-opt { min-width: 92px; display: grid; justify-items: center; align-content: center; gap: 3px; padding: 9px 12px; border-radius: 10px; text-align: center;
+  border: 1px solid var(--line-2); background: var(--surface); color: var(--text); transition: border-color .3s var(--ease), background .3s var(--ease), opacity .3s; }
+.cp-opt:hover { border-color: rgba(242, 240, 234, .35); }
+.cp-opt b { font: 600 13px/1.2 var(--font-ui); }
+.cp-opt small { font: 500 11.5px var(--font-ui); color: var(--muted); font-variant-numeric: tabular-nums; }
+.cp-opt[aria-checked='true'] { border-color: var(--lime); box-shadow: 0 0 0 1px var(--lime) inset; background: rgba(var(--lime-rgb), .05); }
+.cp-opt[aria-checked='true'] small { color: var(--text); }
+.cp-opt.na { opacity: .42; }                       /* this combination doesn't exist: picking it jumps to the nearest product */
+.cp-opt.na:hover { opacity: .8; }
+.cp-opt-sw { width: 18px; height: 18px; border-radius: 50%; background: linear-gradient(135deg, var(--c1), var(--c2)); box-shadow: 0 0 0 1px rgba(255, 255, 255, .18); }
+.cp-opt-img { position: relative; width: 56px; height: 56px; border-radius: 8px; overflow: hidden; background: #0D1013; }
+.cp-opt-img .media { position: absolute; inset: 0; }
+
 /* ═══ Product page (v4): big fixed machine on the left, configuration column on the right ════════════════════════ */
 @media (min-width: 1100px) { .pdp { grid-template-columns: minmax(0, 1.45fr) minmax(380px, 1fr); gap: clamp(28px, 3.5vw, 56px); } }
 .pdp > *, .buy > *, .gallery > * { min-width: 0; }   /* horizontal rails (add-ons, thumbnails) scroll instead of widening the page */
