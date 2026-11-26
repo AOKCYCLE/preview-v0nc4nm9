@@ -277,9 +277,9 @@ const COLOUR_WORD = /^(black|white|ice|snow|wht|blk|grey|gray|silver|pink|jade|c
 const DIGIT = /\d/;
 const GENERIC_WORD = /^(of|the|for|and|with|to|in|by|new|series|kit)$/i;
 const VERSION_WORD = /^(V\d+|EVO|BTF|SFF|LP|MKII|X3D|AI|TOP|MAX|SLIM|DUO|II|III|IV|PLUS|PRO|ELITE|HERO|EXTREME|APEX)$/i;
-// Kingston FURY codes: KF560C36BBEAK2-32 → after line+colour letters, "E" = AMD EXPO profile, none = Intel XMP
+// Kingston FURY codes: KF560C36BBEAK2-32 (Icecat writes …K2/32) → after line+colour letters, "E" = AMD EXPO, none = Intel XMP
 const ramProfile = p => { if (/EXPO/i.test(p.name)) return 'AMD EXPO'; if (/XMP/i.test(p.name)) return 'Intel XMP';
-  const m = String(p.mpn || '').match(/^KF\d{3}C\d{2}([A-Z]+?)(?:K\d)?-/i); return m ? (m[1].slice(2).toUpperCase().includes('E') ? 'AMD EXPO' : 'Intel XMP') : null; };
+  const m = String(p.mpn || '').match(/^KF\d{3}C\d{2}([A-Z]+?)(?:K\d)?(?:[-/]|$)/i); return m ? (m[1].slice(2).toUpperCase().includes('E') ? 'AMD EXPO' : 'Intel XMP') : null; };
 const LINE = {
   gpu: { stop: /^(geforce|radeon|nvidia|amd|rtx|gtx|rx|arc|ti|super|xt|xtx|gre|oc|graphics|card|gddr\w*|gb|g|pci|express|gen|lhr|with|and|v\d)$/i, num: () => false },
   mobo: { stop: /^(amd|intel|socket|lga|atx|micro|matx|mini|itx|e|eatx|extended|motherboard|wifi\w*|wi|fi|ax|bt|bluetooth|ddr\w*|d4|d5|csm|a|i|m|p)$/i, num: () => false },
