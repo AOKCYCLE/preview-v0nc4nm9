@@ -1,0 +1,467 @@
+// PC builder — three columns: section menu (left), part sections (centre), live summary with 3D (right).
+// Same engine as before: presets/tiers, compatibility with one-click fixes, extras, share links, saved builds.
+import { initPage, $, $$, t, isAr, L, esc, money, taxNote, market, totals, cart, toast, flyToCart, animateNumber, ICON, glyph, refreshPrices, stockLabel, mediaHTML, hydrateMedia, reduceMotion } from './ui.js';
+import { STEPS, PARTS, part, partSpec, checkBuild, optionIssue, buildPrice, buildTo3D, canonical, canonicalBuild, fullName, needsVerify, EXTRA_KINDS } from './parts.js';
+import { PRODUCTS, byId, SERIES, TIERS, variantOf, PC_FINDER } from './catalog.js';
+import { BRAND } from './config.js';
+import { ACCENT_HEX, GLYPHS } from './art.js';
+import { sfx, equip, tick, power } from './sfx.js';
+
+initPage();
+const q = new URLSearchParams(location.search);
+const PRESETS = PRODUCTS.filter(p => p.build);
+let presetId = byId(q.get('preset'))?.build ? q.get('preset') : 'anubis-2';
+let build = {}, presetVar = null, extras = {};
+const presetBuild = () => canonicalBuild(presetVar ? presetVar.build : byId(presetId).build);
+const presetPrice = () => (presetVar ? presetVar.price : byId(presetId).price);
+function loadPreset(id, tier, color) {
+  presetId = id; const p = byId(id);
+  presetVar = p.family ? variantOf(p.family, tier || p.tier, color || p.color) || variantOf(p.family, p.tier, p.color) : null;
+  build = { ...presetBuild() };
+}
+loadPreset(presetId, q.get('tier'), q.get('color'));
+const seriesOf = id => SERIES[byId(id)?.series] || SERIES.anubis;
+let look = { accent: seriesOf(presetId).accent, glyph: seriesOf(presetId).glyph };
+if (q.get('b')) q.get('b').split(',').forEach(kv => { const [k, id] = kv.split(':'); if (part(k, id)) build[k] = canonical(k, id); });
+if (q.get('x')) q.get('x').split(',').forEach(kv => { const [id, n] = kv.split('*'); if (part('extras', id)) extras[id] = Math.max(1, Math.min(20, +n || 1)); });
+if (ACCENT_HEX[q.get('accent')]) look.accent = q.get('accent');
+if (GLYPHS[q.get('glyph')]) look.glyph = q.get('glyph');
+
+// ── Names / helpers ─────────────────────────────────────────────────────────
+const brandName = p => (p.brand === 'house' ? BRAND.name : p.brand === '—' ? '' : p.brand);
+const nameOf = p => (!p ? '' : p.brand === 'house' ? `${BRAND.name} ${p.name}` : fullName(p));
+const stepName = id => { const s = STEPS.find(x => x.id === id); return s ? (isAr() ? s.ar : s.en) : id; };
+const modified = () => JSON.stringify(build) !== JSON.stringify(presetBuild());
+const presetName = () => `${byId(presetId).name}${presetVar && presetVar.tier !== 'std' ? ' ' + TIERS[presetVar.tier] : ''}${presetVar?.color === 'white' ? ' · ' + t('pdp.white', 'White') : ''}`;
+const buildName = () => `${presetName()}${modified() ? ' · ' + t('cfg.custom', 'custom') : ''}`;
+const extrasTotal = () => buildPrice({}, extras);
+const total = () => presetPrice() + buildPrice(build) - buildPrice(presetBuild()) + extrasTotal();
+const extrasQuery = () => (Object.keys(extras).length ? `&x=${Object.entries(extras).map(([id, n]) => `${id}*${n}`).join(',')}` : '');
+const shareQuery = () => `b=${STEPS.map(s => `${s.id}:${build[s.id]}`).join(',')}${extrasQuery()}&accent=${look.accent}&glyph=${look.glyph}&preset=${presetId}${presetVar ? `&tier=${presetVar.tier}&color=${presetVar.color}` : ''}`;
+// The real product (3D render, page link) behind a part: imported parts share their id, others are "<step>-<id>".
+const productOf = (k, p) => byId(p.id) || byId(`${k}-${p.id}`);
+const mediaOf = (k, p) => productOf(k, p)?.media || null;
+
+// ── Sections, icons, filter tabs ────────────────────────────────────────────
+const ICONS = {
+  gpu: '<rect x="3" y="7" width="18" height="10" rx="1.5"/><circle cx="9" cy="12" r="2.5"/><circle cx="15.5" cy="12" r="2.5"/><path d="M5 17v2"/>',
+  cpu: '<rect x="6" y="6" width="12" height="12" rx="1.5"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/>',
+  mobo: '<rect x="4" y="3" width="16" height="18" rx="1.5"/><rect x="7" y="6" width="5" height="5"/><path d="M14 6h3M14 9h3M7 14h10M7 17h7"/>',
+  ram: '<rect x="3" y="8" width="18" height="7" rx="1"/><path d="M6 15v2M10 15v2M14 15v2M18 15v2M6 10.5h2M10 10.5h2M14 10.5h2"/>',
+  storage: '<rect x="3" y="9" width="18" height="6" rx="1"/><path d="M6 12h4M18 9v6"/>',
+  cooling: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 10c-1-3 1-5 3-4.5M14 12c3-1 5 1 4.5 3M12 14c1 3-1 5-3 4.5M10 12c-3 1-5-1-4.5-3"/>',
+  psu: '<rect x="3" y="6" width="18" height="12" rx="1.5"/><circle cx="12" cy="12" r="3.5"/><path d="M12 9.5v5M9.5 12h5"/>',
+  case: '<rect x="6" y="3" width="12" height="18" rx="1.5"/><rect x="8.5" y="6" width="7" height="9" rx=".5"/><circle cx="12" cy="18" r=".8"/>',
+  os: '<rect x="3" y="4" width="18" height="13" rx="1.5"/><path d="M8 21h8M12 17v4"/>',
+  look: '<path d="M12 3l2.6 5.6L20 9.4l-4 4.1.9 5.8L12 16.6 7.1 19.3l.9-5.8-4-4.1 5.4-.8z"/>',
+  extras: '<circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/>',
+};
+const svg = (d, s = 22) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const HARDWARE = ['gpu', 'cpu', 'mobo', 'ram', 'cooling', 'storage', 'psu', 'case'];
+const GROUPS = [['hardware', t('cx.hardware', 'Hardware'), HARDWARE], ['personal', t('cx.personal', 'Personalization'), ['look']], ['software', t('cx.software', 'Software'), ['os']], ['accessories', t('cx.accessories', 'Accessories'), ['extras']]];
+const TITLE = { look: () => t('cx.look', 'Lighting & glyph'), extras: () => t('cfg.extrasStep', 'Fans & accessories') };
+const titleOf = k => (TITLE[k] ? TITLE[k]() : stepName(k));
+const HELP = { gpu: ['Which graphics card is right for you?', 'shop.html?cat=gaming-pcs&help=1'], cpu: ['Which processor is right for you?', 'shop.html?cat=processors'],
+  mobo: ['Which motherboard fits?', 'shop.html?cat=motherboards'], ram: ['How much memory do you need?', 'shop.html?cat=memory'], storage: ['Which SSD should you choose?', 'shop.html?cat=storage'],
+  cooling: ['Air or liquid cooling?', 'shop.html?cat=cooling'], psu: ['How many watts do you need?', 'shop.html?cat=power-supplies'], case: ['Which case fits your parts?', 'shop.html?cat=cases'] };
+// Filter tabs per section: [label, predicate]
+const gpuFam = p => { const c = p.chip || p.name; return /PRO|Ada/.test(c) ? 'RTX PRO' : /RX\s?9/.test(c) ? 'Radeon' : (c.match(/RTX\s?[45]0[6-9]0/) || [''])[0].replace(/RTX\s?/, 'RTX ') || 'Other'; };
+const TABS = {
+  gpu: () => [...new Set(PARTS.gpu.map(gpuFam))].sort().map(f => [f.replace(/^RTX (50[67]0)$/, 'RTX $1 / Ti'), p => gpuFam(p) === f]),
+  cpu: () => [['AMD', p => p.brand === 'AMD'], ['Intel', p => p.brand === 'Intel'], ['X3D', p => /X3D/.test(p.name)], ['Core Ultra', p => /Ultra/.test(p.name)]],
+  mobo: () => [...new Set(PARTS.mobo.map(p => p.socket))].map(s => [s, p => p.socket === s]),
+  ram: () => [...new Set(PARTS.ram.map(p => p.type))].map(s => [s, p => p.type === s]),
+  storage: () => [['PCIe 5.0', p => p.gen === 5], ['PCIe 4.0', p => p.gen === 4 && p.iface !== 'SATA'], ['SATA', p => p.iface === 'SATA'], ['4 TB +', p => p.capacity >= 4]],
+  cooling: () => [['Air', p => p.type === 'air'], ['Liquid', p => p.type === 'aio'], ['360 mm +', p => (p.rad || 0) >= 360]],
+  psu: () => [['< 850 W', p => p.watt < 850], ['850–1000 W', p => p.watt >= 850 && p.watt <= 1000], ['1200 W +', p => p.watt >= 1200], ['SFX', p => /SFX/.test(p.form)]],
+  case: () => [['E-ATX', p => p.forms.includes('E-ATX')], ['ATX', p => p.forms.includes('ATX')], ['Micro-ATX', p => p.forms.includes('mATX') && !p.forms.includes('ATX')], ['Mini-ITX', p => p.forms.length === 1 && p.forms[0] === 'ITX']],
+};
+const PAGE = 8;
+const UI = {};
+const ui = k => (UI[k] ||= { tab: 'all', q: '', compat: false, view: 'list', shown: PAGE });
+const xui = { group: '', q: '', shown: PAGE };
+
+// ── 3D preview in the summary ───────────────────────────────────────────────
+let stage = null, current = q.get('step') || 'gpu';
+import('./pc3d.js')
+  .then(m => m.createStage($('#cfg-canvas'), { mode: 'config', accent: look.accent, glyph: look.glyph, config: buildTo3D(build), yaw: -.55 }))
+  .then(s => { stage = s; stage.focus(HARDWARE.includes(current) ? current : null); })
+  .catch(err => console.warn('3D preview unavailable', err));
+document.addEventListener('visibilitychange', () => stage && (document.hidden ? stage.pause() : stage.resume()));
+const apply3D = () => stage?.setConfig({ ...buildTo3D(build), accent: look.accent, glyph: look.glyph });
+
+// ── Messages ────────────────────────────────────────────────────────────────
+const MSG = {
+  socket: ['cfg.e.socket', '{cpu} needs an {a} motherboard — this board is {b}.'], memtype: ['cfg.e.memtype', 'This board takes {b} memory, not {a}.'],
+  memslots: ['cfg.e.memslots', 'This kit has {a} sticks but the board has {b} slots.'], memmax: ['cfg.e.memmax', '{a} GB is more than this board supports ({b} GB).'],
+  form: ['cfg.e.form', 'A {a} motherboard does not fit the {b}.'], gpulen: ['cfg.e.gpulen', 'This card is {a} mm long; the chassis fits up to {b} mm.'],
+  coolsock: ['cfg.e.coolsock', 'This cooler has no mounting kit for {a}.'], radfit: ['cfg.e.radfit', 'A {a} mm radiator does not fit — this chassis takes up to {b} mm.'],
+  coolheight: ['cfg.e.coolheight', 'This cooler is {a} mm tall; chassis clearance is {b} mm.'], coolweak: ['cfg.e.coolweak', 'Rated for about {a} W, but the CPU can draw {b} W — expect throttling.'],
+  psuform: ['cfg.e.psuform', 'An {a} power supply does not fit; this chassis takes {b}.'], psulow: ['cfg.e.psulow', '{a} W is below the estimated load of {b} W.'],
+  psurec: ['cfg.e.psurec', '{a} W works, but we recommend {b} W for headroom.'], gen5: ['cfg.e.gen5', 'This PCIe 5.0 drive will run at PCIe 4.0 speed on the {b}.'],
+  norad: ['cfg.e.norad', 'This chassis has no radiator mounts — choose an air cooler or another case.'],
+  psuadapter: ['cfg.e.psuadapter', 'An {a} power supply needs an SFX-to-ATX bracket in this {b} case — please verify.'],
+  verify: ['cfg.e.verify', 'Requires verification: we could not confirm the {what}. Check the manufacturer spec sheet before ordering.'],
+};
+const issueText = e => t(MSG[e.code][0], MSG[e.code][1], e.params);
+const shortName = (k, id) => nameOf(part(k, id));
+const words = s => String(s || '').toLowerCase().split(/\s+/).filter(Boolean);
+const matches = (qq, p, k) => { const hay = `${p.brand} ${p.name} ${partSpec(k, p)}`.toLowerCase(); return words(qq).every(w => hay.includes(w)); };
+
+// ── Left menu ───────────────────────────────────────────────────────────────
+function renderNav(res) {
+  const bad = new Set(res.errors.map(e => e.step)), warn = new Set(res.warnings.map(w => w.step));
+  const done = HARDWARE.filter(k => build[k] && !bad.has(k)).length;
+  $('[data-cx-nav]').innerHTML = `<div class="cx-progress"><span class="cx-ring" style="--p:${done / HARDWARE.length}"><b>${done}</b><small>/${HARDWARE.length}</small></span>
+      <span><b>${res.errors.length ? t('cx.fix', 'Needs attention') : t('cx.ready', 'Ready to build')}</b><small>${t('cx.parts', '{a} of {b} parts compatible', { a: done, b: HARDWARE.length })}</small></span></div>
+    ${GROUPS.map(([g, label, keys]) => `<div class="cx-group"><span class="cx-group-h">${svg('<path d="M6 4l12 8-12 8z"/>', 14)}${label}</span><ul>${keys.map(k =>
+      `<li><a href="#cx-${k}" data-nav="${k}" class="${k === current ? 'on' : ''} ${bad.has(k) ? 'bad' : warn.has(k) ? 'warn' : ''}">${svg(ICONS[k], 18)}<span>${titleOf(k)}</span><i></i></a></li>`).join('')}</ul></div>`).join('')}`;
+}
+
+// ── Centre sections ─────────────────────────────────────────────────────────
+function sectionShell(k, inner, extra = '') {
+  const help = HELP[k];
+  return `<section class="cx-sec" id="cx-${k}" data-sec="${k}"><header class="cx-sec-h"><span class="cx-sec-ic">${svg(ICONS[k], 30)}</span><h2>${titleOf(k)}</h2>
+    ${help ? `<a class="cx-help" href="${help[1]}">${t('cx.help.' + k, help[0])}</a>` : ''}${extra}</header><div class="cx-panel">${inner}</div></section>`;
+}
+function partSection(k, res) {
+  const u = ui(k), sel = part(k, build[k]), tabs = TABS[k]?.() || [];
+  const tabRow = `<div class="cx-tabs" role="tablist"><button role="tab" aria-selected="${u.tab === 'all'}" data-tab="${k}:all">${t('cx.all', 'All')}</button>${tabs.map(([l]) => `<button role="tab" aria-selected="${u.tab === l}" data-tab="${k}:${esc(l)}">${esc(l)}</button>`).join('')}
+    <span class="cx-tabs-tools"><input type="search" data-opt-q="${k}" value="${esc(u.q)}" placeholder="${t('cx.search', 'Search')}" aria-label="${t('cx.search', 'Search')} ${titleOf(k)}">
+    <label class="cx-compat"><input type="checkbox" data-opt-compat="${k}" ${u.compat ? 'checked' : ''}><span>${t('cx.compat', 'Compatible')}</span></label>
+    <button class="cx-view${u.view === 'list' ? ' on' : ''}" data-view="${k}:list" aria-label="${t('cx.list', 'List view')}">${svg('<path d="M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1"/>', 18)}</button>
+    <button class="cx-view${u.view === 'grid' ? ' on' : ''}" data-view="${k}:grid" aria-label="${t('cx.grid', 'Grid view')}">${svg('<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>', 18)}</button></span></div>`;
+  return sectionShell(k, `${tabRow}<div class="cx-body"><div class="cx-hero" data-hero="${k}">${heroHTML(k, sel)}</div><div class="cx-opts ${u.view}" data-opts="${k}" role="radiogroup" aria-label="${titleOf(k)}"></div></div><div data-opts-more="${k}"></div>`);
+}
+function heroHTML(k, p) {
+  if (!p) return '';
+  const m = mediaOf(k, p), prod = productOf(k, p);
+  return `<div class="cx-hero-media">${m ? mediaHTML(m, { size: 420, alt: nameOf(p) }) : ''}</div><p class="cx-hero-name">${esc(nameOf(p))}</p><p class="cx-hero-spec">${esc(partSpec(k, p))}</p>
+    ${prod ? `<a class="cx-hero-link" href="product.html?id=${encodeURIComponent(prod.id)}" target="_blank" rel="noopener">${t('cx.details', 'Full details')} ↗</a>` : ''}`;
+}
+function rowHTML(k, p, res, sel) {
+  const on = p.id === build[k], issue = on ? res.errors.find(e => e.step === k) : optionIssue(build, k, p.id);
+  const d = p.price - (sel?.price || 0), prod = productOf(k, p);
+  return `<div class="cx-opt${on ? ' on' : ''}${issue ? ' dim' : ''}" role="radio" aria-checked="${on}" tabindex="0" data-step="${k}" data-id="${esc(p.id)}">
+    <span class="cx-radio" aria-hidden="true"></span>
+    <span class="cx-thumb">${ui(k).view === 'grid' && mediaOf(k, p) ? mediaHTML(mediaOf(k, p), { size: 260, alt: '' }) : ''}</span>
+    <span class="cx-opt-main"><b>${esc(nameOf(p))}</b><small>${esc(partSpec(k, p))}${needsVerify(p) ? ` · <em class="cx-verify">${t('cfg.verifyBadge', 'Specs to verify')}</em>` : ''}${p.src === 'catalog' ? ` · ${stockLabel(p.stock || 'ask')}` : ''}</small>
+      ${issue ? `<small class="cx-warn">⚠ ${esc(issueText(issue))}</small>` : ''}</span>
+    ${prod ? `<a class="cx-info" href="product.html?id=${encodeURIComponent(prod.id)}" target="_blank" rel="noopener" aria-label="${t('cx.info', 'Product details')}" data-stop>i</a>` : '<span></span>'}
+    <span class="cx-delta">${on ? `<span class="cx-sel">${t('cfg.selected', 'Selected')}</span>` : `${d >= 0 ? '+' : '−'} <span data-price="${Math.abs(d)}">${money(Math.abs(d))}</span>`}</span></div>`;
+}
+function renderOpts(k, res = checkBuild(build)) {
+  const box = $(`[data-opts="${k}"]`); if (!box) return;
+  const u = ui(k), sel = part(k, build[k]), tab = (TABS[k]?.() || []).find(([l]) => l === u.tab);
+  let list = PARTS[k].filter(p => (!tab || tab[1](p)) && (!u.q || matches(u.q, p, k)));
+  if (u.compat) list = list.filter(p => p.id === build[k] || !optionIssue(build, k, p.id));
+  list.sort((a, b) => (b.id === build[k]) - (a.id === build[k]) || a.price - b.price);
+  box.className = `cx-opts ${u.view}`;
+  box.innerHTML = list.slice(0, u.shown).map(p => rowHTML(k, p, res, sel)).join('') || `<p class="muted small cx-empty">${t('cfg.noMatch', 'No options match. Clear the search or filters.')}</p>`;
+  $(`[data-opts-more="${k}"]`).innerHTML = list.length > u.shown ? `<button class="cx-showmore" data-more-opts="${k}">${t('cx.showMore', 'Show {n} more', { n: Math.min(PAGE * 2, list.length - u.shown) })} <small>(${list.length - u.shown})</small></button>` : '';
+  hydrateMedia(box); refreshPrices(box);
+}
+function lookSection() {
+  const presetOpts = Object.entries(SERIES).filter(([k]) => k !== 'ptah').map(([k, s]) => `<optgroup label="${esc(L(s, 'name'))}">${PRESETS.filter(p => p.series === k).map(p => `<option value="${p.id}" ${p.id === presetId ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</optgroup>`).join('');
+  $('[data-preset]').innerHTML = presetOpts;
+  return sectionShell('look', `<div class="cx-look"><div><span class="cx-label">${t('cfg.light', 'Lighting')}</span><div class="dots">${Object.entries(ACCENT_HEX).map(([k, c]) => `<button class="dot" style="--c:${c}" data-accent="${k}" aria-pressed="${k === look.accent}" aria-label="${k}"></button>`).join('')}</div></div>
+    <div><span class="cx-label">${t('cfg.glyph', 'Pump glyph')}</span><div class="dots">${Object.keys(GLYPHS).map(g => `<button class="dot glyph-dot" style="--c:#16161c;display:grid;place-items:center;color:var(--gold)" data-glyph="${g}" aria-pressed="${g === look.glyph}" aria-label="${g}">${glyph(g, { size: 16, stroke: 1.4 })}</button>`).join('')}</div></div></div>`);
+}
+function osSection(res) {
+  const sel = part('os', build.os);
+  return sectionShell('os', `<div class="cx-opts list" role="radiogroup">${PARTS.os.map(p => rowHTML('os', p, res, sel)).join('')}</div>`);
+}
+function extrasSection() {
+  return sectionShell('extras', `<div class="cx-tabs"><button aria-selected="${!xui.group}" data-xgroup="">${t('cx.all', 'All')}</button>${Object.entries(EXTRA_KINDS).map(([k, v]) => `<button aria-selected="${xui.group === k}" data-xgroup="${k}">${esc(v)}</button>`).join('')}
+    <span class="cx-tabs-tools"><input type="search" data-x-q value="${esc(xui.q)}" placeholder="${t('cx.search', 'Search')}" aria-label="${t('cx.search', 'Search')}"></span></div>
+    <div class="cx-xsel" data-extras-selected></div><div class="cx-opts grid" data-extras-browse></div><div data-extras-more></div>`);
+}
+function renderExtras() {
+  const sel = $('[data-extras-selected]'), box = $('[data-extras-browse]'); if (!sel || !box) return;
+  sel.innerHTML = Object.entries(extras).map(([id, n]) => { const p = part('extras', id); return p ? `<div class="cx-xrow"><span>${esc(nameOf(p))}</span><span class="qty"><button data-x-dec="${esc(id)}" aria-label="−">−</button><b>${n}</b><button data-x-inc="${esc(id)}" aria-label="+">+</button><button data-x-rm="${esc(id)}" aria-label="${t('cfg.remove', 'Remove')}">${ICON.trash}</button></span><span data-price="${p.price * n}">${money(p.price * n)}</span></div>` : ''; }).join('');
+  const list = PARTS.extras.filter(p => !extras[p.id] && (!xui.group || p.kind === xui.group) && (!xui.q || matches(xui.q, p, 'extras'))).sort((a, b) => a.price - b.price);
+  box.innerHTML = list.slice(0, xui.shown).map(p => { const prod = byId(p.id); return `<div class="cx-opt" role="button" tabindex="0" data-x-add="${esc(p.id)}"><span class="cx-radio plus" aria-hidden="true">+</span>
+    <span class="cx-thumb">${prod?.media ? mediaHTML(prod.media, { size: 260, alt: '' }) : ''}</span><span class="cx-opt-main"><b>${esc(nameOf(p))}</b><small>${esc(partSpec('extras', p))}</small></span><span></span>
+    <span class="cx-delta">+ <span data-price="${p.price}">${money(p.price)}</span></span></div>`; }).join('');
+  $('[data-extras-more]').innerHTML = list.length > xui.shown ? `<button class="cx-showmore" data-more-x>${t('cx.showMore', 'Show {n} more', { n: Math.min(PAGE * 2, list.length - xui.shown) })}</button>` : '';
+  hydrateMedia(box); refreshPrices(sel); refreshPrices(box);
+}
+
+// ── Summary ─────────────────────────────────────────────────────────────────
+let lastTotal = null, fullSpec = false;
+function renderSummary(res) {
+  const all = [...res.errors.map(e => [e, 'err']), ...res.warnings.map(w => [w, w.code === 'verify' ? 'verify' : 'warn'])], blocked = res.errors.length > 0;
+  const bi = $('[data-burnin]'); if (bi) bi.innerHTML = BURNIN();
+  $('[data-issues]').innerHTML = !all.length ? `<div class="compat-ok">${ICON.check}<span>${t('cfg.ok', 'Every part is compatible. Ready to build.')}</span></div>`
+    : `<div class="issues">${all.map(([e, k]) => `<div class="issue ${k === 'err' ? '' : 'warn'} ${k === 'verify' ? 'verify' : ''}"><strong>${k === 'err' ? '✕' : k === 'verify' ? '?' : '◆'} ${titleOf(e.step)}</strong><span>${esc(issueText(e))}</span>
+      ${e.fix?.length ? `<div class="fixes"><span class="muted small">${t('cfg.try', 'One-click fix')}:</span>${e.fix.map(f => `<button data-fix="${f.cat}:${f.id}">${esc(shortName(f.cat, f.id))} · ${money(part(f.cat, f.id).price)}</button>`).join('')}</div>` : ''}</div>`).join('')}</div>`;
+  const psu = part('psu', build.psu);
+  $('[data-power]').innerHTML = `<div class="power"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px"><span>${t('cfg.load', 'Estimated load')}: <b>${res.power.est} W</b></span><span>${t('cfg.rec', 'Recommended')}: <b>${res.power.rec} W</b> · PSU ${psu.watt} W</span></div>
+    <div class="power-bar" style="--p:${Math.min(1, res.power.est / psu.watt)};--r:${Math.min(1, res.power.rec / psu.watt)}"><i></i><b></b></div></div>`;
+  const keys = fullSpec ? [...HARDWARE, 'os'] : HARDWARE.slice(0, 3);
+  $('[data-conf]').innerHTML = keys.map(k => `<dt>${titleOf(k)}</dt><dd>${esc(shortName(k, build[k]))}</dd>`).join('') + (fullSpec && Object.keys(extras).length ? `<dt>${titleOf('extras')}</dt><dd>${Object.entries(extras).map(([id, n]) => `${n}× ${esc(nameOf(part('extras', id)))}`).join('<br>')}</dd>` : '');
+  $('[data-full-spec]').setAttribute('aria-expanded', fullSpec); $('[data-full-spec]').textContent = fullSpec ? t('cfg.lessSpec', 'Show less') : t('cfg.fullSpec', 'Full specification');
+  const delta = buildPrice(build) - buildPrice(presetBuild()), xt = extrasTotal(), m = market(), tt = totals(total());
+  $('[data-summary]').innerHTML = `<dl class="totals"><dt>${t('cfg.base', 'Base build')} · ${esc(presetName())}</dt><dd>${money(presetPrice())}</dd>
+    <dt>${t('cfg.changes', 'Your changes')}</dt><dd>${delta ? `${delta > 0 ? '+' : '−'}${money(Math.abs(delta))}` : '—'}</dd>
+    <dt>${t('cfg.extras', 'Fans & accessories')}</dt><dd data-extras-total>${xt ? `+${money(xt)}` : '—'}</dd>
+    <dt>${t('cart.ship', 'Delivery')}</dt><dd>${tt.ship ? money(tt.ship) : t('cart.freeShort', 'Free')}</dd>${m.incl ? '' : `<dt>${esc(m.tax)}</dt><dd>${t('cart.atCheckout', 'At checkout')}</dd>`}</dl><p class="muted small">${taxNote()}</p>`;
+  $('[data-tabby]').textContent = m.tabby ? t('cart.tabby', 'or 4 interest-free payments of {x} with Tabby', { x: money(tt.total / 4, { tax: false }) }) : '';
+  for (const el of [$('[data-total]'), $('[data-bar-total]'), $('[data-st-total]')].filter(Boolean)) { if (lastTotal != null) el.dataset.val = lastTotal; animateNumber(el, tt.total, v => money(v, { tax: false })); }
+  if (lastTotal != null && lastTotal !== tt.total && !reduceMotion) { const pr = $('.cx-price'); pr.classList.remove('pulse'); void pr.offsetWidth; pr.classList.add('pulse'); }
+  lastTotal = tt.total;
+  $$('[data-add-build]').forEach(b => { b.disabled = blocked; });
+  $('.cx-buy').innerHTML = blocked ? t('cfg.fix', 'Resolve compatibility to continue') : `${ICON.bag || ''}<span>${t('cx.buy', 'Buy')}</span>`;
+  $$('[data-cfg-name]').forEach(el => (el.textContent = buildName()));
+  document.title = `${buildName()} — ${t('cfg.eyebrow', 'PC builder')} — ${BRAND.name}`;
+}
+
+// ── Render all ──────────────────────────────────────────────────────────────
+function render() {
+  const res = checkBuild(build);
+  $('[data-cx-main]').innerHTML = [...HARDWARE.map(k => partSection(k, res)), lookSection(), osSection(res), extrasSection()].join('');
+  HARDWARE.forEach(k => renderOpts(k, res)); renderExtras();
+  renderNav(res); renderSummary(res); renderSaved(); renderStudio(res);
+  hydrateMedia($('[data-cx-main]')); refreshPrices();
+  history.replaceState(null, '', `?${shareQuery()}`);
+  observeSections();
+}
+// Partial update after a choice: keeps scroll position and animations smooth.
+function refresh(changed) {
+  const res = checkBuild(build);
+  HARDWARE.forEach(k => renderOpts(k, res));
+  if (changed && $(`[data-hero="${changed}"]`)) { const h = $(`[data-hero="${changed}"]`); h.innerHTML = heroHTML(changed, part(changed, build[changed])); h.classList.remove('swap'); void h.offsetWidth; h.classList.add('swap'); hydrateMedia(h); }
+  if (changed === 'os') { const box = $('#cx-os .cx-opts'); box.innerHTML = PARTS.os.map(p => rowHTML('os', p, res, part('os', build.os))).join(''); refreshPrices(box); }
+  renderExtras(); renderNav(res); renderSummary(res); renderSaved(); renderStudio(res);
+  history.replaceState(null, '', `?${shareQuery()}`);
+}
+
+// Scroll spy: highlight the section in view, move the 3D focus to it, reveal sections as they arrive.
+let spy;
+function observeSections() {
+  spy?.disconnect();
+  spy = new IntersectionObserver(entries => entries.forEach(e => {
+    if (e.isIntersecting) e.target.classList.add('in');
+    if (e.isIntersecting && e.intersectionRatio > .35) {
+      current = e.target.dataset.sec;
+      $$('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === current));
+      if (HARDWARE.includes(current)) stage?.focus(current);
+    }
+  }), { threshold: [0, .35, .6], rootMargin: '-20% 0px -35% 0px' });
+  $$('.cx-sec').forEach(s => spy.observe(s));
+}
+
+// ── Saved builds (this device) ──────────────────────────────────────────────
+const SKEY = 'builds.v1';
+const saved = () => { try { return JSON.parse(localStorage.getItem(SKEY) || '[]'); } catch { return []; } };
+const store = list => { try { localStorage.setItem(SKEY, JSON.stringify(list.slice(0, 12))); } catch {} };
+function renderSaved() {
+  const list = saved();
+  $('[data-saved]').innerHTML = list.length ? `<p class="cx-label" style="margin-top:14px">${t('cfg.saved', 'Saved builds')}</p>` + list.map((s, i) => `<div class="saved-item"><span>${esc(s.name)}</span><div>
+    <button data-load="${i}">${t('cfg.load2', 'Load')}</button><button data-dup="${i}">${t('cfg.dup', 'Duplicate')}</button><button data-del="${i}" aria-label="Delete">${ICON.trash}</button></div></div>`).join('') : '';
+}
+function loadSaved(s) { loadPreset(s.preset, s.tier, s.color); build = canonicalBuild(s.build); extras = { ...(s.extras || {}) }; look = { ...s.look }; render(); apply3D(); }
+
+// ── Events ──────────────────────────────────────────────────────────────────
+const PITCH = { gpu: .1, case: 0, psu: .15, mobo: .3, cooling: .4, cpu: .55, storage: .7, ram: .85 };
+function choose(k, id) {
+  const changed = build[k] !== id;
+  build[k] = id; refresh(k); apply3D(); if (HARDWARE.includes(k)) stage?.focus(k);
+  if (changed && HARDWARE.includes(k)) { stage?.install(k); equip(PITCH[k] ?? .5); }
+  const row = $(`.cx-opt[data-step="${k}"][data-id="${CSS.escape(id)}"]`); row?.classList.add('just'); row?.focus({ preventScroll: true });
+}
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-stop]')) return;
+  if (studioClick(e)) return;
+  const el = e.target.closest('.cx-opt[data-step],[data-tab],[data-view],[data-more-opts],[data-xgroup],[data-more-x],[data-x-add],[data-x-inc],[data-x-dec],[data-x-rm],[data-fix],[data-add-build],[data-save],[data-share],[data-reset],[data-load-last],[data-load],[data-dup],[data-del],[data-accent],[data-glyph],[data-full-spec],[data-nav]');
+  if (!el) return;
+  if (el.matches('[data-nav]')) { e.preventDefault(); $(`#cx-${el.dataset.nav}`)?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' }); return; }
+  if (el.matches('.cx-opt[data-step]')) return choose(el.dataset.step, el.dataset.id);
+  if (el.matches('[data-tab]')) { const [k, tab] = el.dataset.tab.split(/:(.+)/); Object.assign(ui(k), { tab, shown: PAGE }); $$(`[data-tab^="${k}:"]`).forEach(b => b.setAttribute('aria-selected', b === el)); return renderOpts(k); }
+  if (el.matches('[data-view]')) { const [k, v] = el.dataset.view.split(':'); ui(k).view = v; $$(`[data-view^="${k}:"]`).forEach(b => b.classList.toggle('on', b === el)); return renderOpts(k); }
+  if (el.matches('[data-more-opts]')) { ui(el.dataset.moreOpts).shown += PAGE * 2; return renderOpts(el.dataset.moreOpts); }
+  if (el.matches('[data-xgroup]')) { xui.group = el.dataset.xgroup; xui.shown = PAGE; $$('[data-xgroup]').forEach(b => b.setAttribute('aria-selected', b === el)); return renderExtras(); }
+  if (el.matches('[data-more-x]')) { xui.shown += PAGE * 2; return renderExtras(); }
+  if (el.matches('[data-x-add],[data-x-inc]')) { const id = el.dataset.xAdd || el.dataset.xInc; extras[id] = Math.min(20, (extras[id] || 0) + 1); if (el.matches('[data-x-add]')) toast(t('cfg.extraAdded', 'Added: {name}', { name: nameOf(part('extras', id)) })); return refresh(); }
+  if (el.matches('[data-x-dec]')) { const id = el.dataset.xDec; extras[id] = (extras[id] || 1) - 1; if (extras[id] <= 0) delete extras[id]; return refresh(); }
+  if (el.matches('[data-x-rm]')) { delete extras[el.dataset.xRm]; return refresh(); }
+  if (el.matches('[data-fix]')) { const [k, id] = el.dataset.fix.split(':'); choose(k, id); $(`#cx-${k}`)?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' }); return toast(t('cfg.fixed', 'Swapped in {name}', { name: shortName(k, id) })); }
+  if (el.matches('[data-add-build]')) {
+    if (checkBuild(build).errors.length) return;
+    cart.add({ key: 'build|' + shareQuery(), id: 'custom', name: buildName(), href: `configure.html?${shareQuery()}`,
+      sub: `${shortName('cpu', build.cpu).replace(/ Desktop Processor.*| Processor.*/, '')} · ${part('gpu', build.gpu).chip} · ${part('ram', build.ram).capacity} GB${Object.keys(extras).length ? ` · +${Object.values(extras).reduce((a, b) => a + b, 0)} extras` : ''}`,
+      price: total(), media: { kind: 'pc', ...buildTo3D(build), accent: look.accent, glyph: look.glyph },
+      parts: [...STEPS.map(s => shortName(s.id, build[s.id])), ...Object.entries(extras).map(([id, n]) => `${n}× ${nameOf(part('extras', id))}`)] });
+    flyToCart(el); return toast(t('toast.added', 'Added to cart: {name}', { name: buildName() }));
+  }
+  if (el.matches('[data-save]')) { const list = saved(); list.unshift({ name: `${buildName()} · ${new Date().toLocaleDateString(isAr() ? 'ar-AE' : 'en-GB')}`, build: { ...build }, extras: { ...extras }, look: { ...look }, preset: presetId, tier: presetVar?.tier, color: presetVar?.color }); store(list); renderSaved(); return toast(t('cfg.savedToast', 'Build saved on this device.')); }
+  if (el.matches('[data-load-last]')) { const s = saved()[0]; if (!s) return toast(t('cx.noSaved', 'No saved build yet — press Save first.')); loadSaved(s); return toast(t('cx.loaded', 'Loaded: {name}', { name: s.name })); }
+  if (el.matches('[data-share]')) { const url = `${location.origin}${location.pathname}?${shareQuery()}`; (navigator.clipboard?.writeText(url) || Promise.reject()).then(() => toast(t('cfg.copied', 'Share link copied.')), () => toast(url)); return; }
+  if (el.matches('[data-reset]')) { build = { ...presetBuild() }; extras = {}; render(); apply3D(); return toast(t('cx.reset', 'Back to {name}', { name: presetName() })); }
+  if (el.matches('[data-load],[data-dup]')) {
+    const s = saved()[+(el.dataset.load ?? el.dataset.dup)]; if (!s) return;
+    if (el.matches('[data-dup]')) { const list = saved(); list.unshift({ ...s, name: s.name + ' (2)' }); store(list); return renderSaved(); }
+    return loadSaved(s);
+  }
+  if (el.matches('[data-del]')) { const list = saved(); list.splice(+el.dataset.del, 1); store(list); return renderSaved(); }
+  if (el.matches('[data-accent]')) { look.accent = el.dataset.accent; $$('[data-accent]').forEach(b => b.setAttribute('aria-pressed', b === el)); apply3D(); return history.replaceState(null, '', `?${shareQuery()}`); }
+  if (el.matches('[data-glyph]')) { look.glyph = el.dataset.glyph; $$('[data-glyph]').forEach(b => b.setAttribute('aria-pressed', b === el)); apply3D(); return history.replaceState(null, '', `?${shareQuery()}`); }
+  if (el.matches('[data-full-spec]')) { fullSpec = !fullSpec; return renderSummary(checkBuild(build)); }
+});
+document.addEventListener('keydown', e => {
+  const el = e.target.closest?.('.cx-opt'); if (!el || (e.key !== 'Enter' && e.key !== ' ')) return;
+  e.preventDefault(); el.click();
+});
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (el.matches('[data-opt-q]')) { Object.assign(ui(el.dataset.optQ), { q: el.value, shown: PAGE }); renderOpts(el.dataset.optQ); }
+  else if (el.matches('[data-x-q]')) { xui.q = el.value; xui.shown = PAGE; renderExtras(); }
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.matches('[data-opt-compat]')) { Object.assign(ui(el.dataset.optCompat), { compat: el.checked, shown: PAGE }); renderOpts(el.dataset.optCompat); }
+  else if (el.matches('[data-preset]')) { loadPreset(el.value); look = { accent: seriesOf(presetId).accent, glyph: seriesOf(presetId).glyph }; extras = {}; render(); apply3D(); }
+});
+
+// ══ Studio (Alienware-style stage): rail · live 3D · performance · part cards, or the guided build assistant ══
+const RAIL = [...HARDWARE, 'os', 'look'];
+const INFO = {
+  gpu: t('st.i.gpu', 'The graphics card draws every frame. It decides resolution, detail and how smooth your games feel.'),
+  cpu: t('st.i.cpu', 'The processor runs game logic, physics and everything in the background — it keeps frame times steady.'),
+  mobo: t('st.i.mobo', 'The motherboard connects every part and decides the processor socket, memory type and expansion.'),
+  ram: t('st.i.ram', 'Memory holds what your games and apps are working on. 32 GB is the sweet spot for gaming today.'),
+  cooling: t('st.i.cooling', 'Cooling keeps the processor at full boost, quietly. Liquid coolers add a 240–420 mm radiator.'),
+  storage: t('st.i.storage', 'Your SSD loads games and Windows. PCIe 4.0 / 5.0 NVMe drives cut loading screens to seconds.'),
+  psu: t('st.i.psu', 'The power supply feeds every part. We size it with headroom so the system stays quiet and stable.'),
+  case: t('st.i.case', 'The chassis sets the size, airflow and look — and which parts physically fit.'),
+  os: t('st.i.os', 'Installed, activated and updated before your PC ships.'),
+  look: t('st.i.look', 'Choose the lighting colour and the glyph on the pump.'),
+};
+
+// "Hand assembly & burn-in" — the final, meaningful step of every build (shown in the studio and the summary)
+const BURNIN = () => `<div class="burnin"><span class="burnin-ic">${svg('<path d="M12 3c2 3 5 5 5 9a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-8z"/>', 20)}</span>
+  <div><b>${t('bi.title', 'Hand assembly & burn-in')}</b><p>${t('bi.text', 'One technician builds your machine from start to finish in our Dubai atelier, then proves it before it ships.')}</p>
+  <ol><li>${t('bi.1', 'Hand assembly & cable routing')}</li><li>${t('bi.2', 'BIOS, drivers & firmware tuned')}</li><li>${t('bi.3', '24-hour stress & thermal burn-in')}</li><li>${t('bi.4', 'Final inspection, signed & sealed')}</li></ol></div></div>`;
+let studioStep = HARDWARE.includes(q.get('step')) ? q.get('step') : 'gpu', mode = 'custom';
+const RANK = chip => { const c = String(chip || ''); return /PRO|Ada/.test(c) ? [7, t('st.r7', 'Pro visualisation')] : /5090/.test(c) ? [6, t('st.r6', '4K ultra')] : /5080/.test(c) ? [5, t('st.r5', '4K high')]
+  : /5070 Ti|9070 XT/.test(c) ? [4, t('st.r4', '1440p ultra')] : /5070|9070/.test(c) ? [3, t('st.r3', '1440p high')] : /5060 Ti|9060/.test(c) ? [2, t('st.r2', '1080p ultra')] : [1, t('st.r1', '1080p high')]; };
+const GAMES = Object.entries(PC_FINDER.game).map(([id, [name, test]]) => ({ id, name, min: [1, 2, 3, 4, 5, 6].find(r => test({ rank: r })) || 1 }));
+
+function renderStudio(res) {
+  const rail = $('[data-st-rail]'); if (!rail) return;
+  const bad = new Set(res.errors.map(e => e.step));
+  rail.innerHTML = RAIL.map(k => `<button class="st-r${k === studioStep && mode === 'custom' ? ' on' : ''}${bad.has(k) ? ' bad' : ''}" data-rail="${k}"><span class="st-r-ic">${svg(ICONS[k], 20)}</span><span>${titleOf(k)}</span></button>`).join('');
+  $('[data-sound]').innerHTML = sfx.muted ? svg('<path d="M4 9v6h4l5 4V5L8 9zM17 9l4 6M21 9l-4 6"/>', 20) : svg('<path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>', 20);
+  $('[data-sound]').setAttribute('aria-pressed', !sfx.muted);
+  if (mode === 'guided') return;
+  renderPerf();
+  renderPick(res);
+}
+function renderPerf() {
+  const g = part('gpu', build.gpu), [rank, cls] = RANK(g?.chip || g?.name);
+  const row = (k, label) => `<dt>${label}</dt><dd>${esc(shortName(k, build[k]))}</dd>`;
+  $('[data-st-side]').innerHTML = `<p class="st-side-h">${t('st.perf', 'Performance')}</p>
+    <div class="st-class"><small>${t('st.gclass', 'Graphics class')}</small><b>${esc(cls)}</b><i style="--p:${Math.min(1, rank / 6)}"></i></div>
+    <ul class="st-games">${GAMES.map(x => { const ok = rank >= x.min; return `<li class="${ok ? 'ok' : ''}"><span>${esc(x.name)}</span><em>${ok ? (rank >= x.min + 2 ? t('st.max', 'Max settings') : rank > x.min ? t('st.high', 'High settings') : t('st.smooth', 'Smooth')) : t('st.below', 'Below recommended')}</em></li>`; }).join('')}</ul>
+    <p class="st-note">${t('st.note', 'Performance class from the graphics card tier — not a measured FPS figure.')}</p>
+    <p class="st-side-h">${t('st.cur', 'Current build')}</p><dl class="st-cur">${row('cpu', t('spec.Processor', 'Processor'))}${row('gpu', t('spec.Graphics', 'Graphics'))}${row('ram', t('spec.Memory', 'Memory'))}${row('storage', t('spec.Storage', 'Storage'))}${row('cooling', t('spec.Cooling', 'Cooling'))}${row('psu', t('st.power', 'Power'))}</dl>${BURNIN()}`;
+}
+function renderPick(res) {
+  const k = studioStep, box = $('[data-st-pick]');
+  if (k === 'look') {
+    box.innerHTML = `<div class="st-pick-h"><h2>${titleOf(k)}</h2><p>${INFO[k]}</p></div><div class="st-cards st-look">${Object.entries(ACCENT_HEX).map(([a, c]) =>
+      `<button class="st-card${a === look.accent ? ' on' : ''}" data-accent="${a}" aria-pressed="${a === look.accent}"><span class="st-swatch" style="--c:${c}"></span><b>${t(`st.acc.${a}`, a[0].toUpperCase() + a.slice(1))}</b><small>${t('st.lighting', 'Lighting')}</small></button>`).join('')}</div>`;
+    return;
+  }
+  const rec = presetBuild()[k], sel = part(k, build[k]);
+  let list = PARTS[k].filter(p => p.id === build[k] || p.id === rec || !optionIssue(build, k, p.id));
+  list.sort((a, b) => (b.id === build[k]) - (a.id === build[k]) || (b.id === rec) - (a.id === rec) || a.price - b.price);
+  const more = list.length - 14; list = list.slice(0, 14);
+  box.innerHTML = `<div class="st-pick-h"><h2>${titleOf(k)}</h2><p>${INFO[k] || ''}</p><a class="st-all" href="#cx-${k}" data-st-all="${k}">${t('st.all', 'All {n} options →', { n: PARTS[k].length })}</a></div>
+    <div class="st-cards">${list.map(p => {
+      const on = p.id === build[k], d = p.price - (sel?.price || 0), m = mediaOf(k, p);
+      return `<button class="st-card${on ? ' on' : ''}" data-pick="${k}:${esc(p.id)}" aria-pressed="${on}">${p.id === rec ? `<span class="st-rec">${t('st.rec', 'Recommended')}</span>` : ''}
+        <span class="st-card-m">${m ? mediaHTML(m, { size: 260, alt: '' }) : svg(ICONS[k], 34)}</span>
+        <b>${esc(nameOf(p))}</b><small>${esc(partSpec(k, p))}</small>
+        <em>${on ? t('st.sel', 'Selected') : `${d >= 0 ? '+' : '−'}<span data-price="${Math.abs(d)}">${money(Math.abs(d))}</span>`}</em></button>`; }).join('')}
+      ${more > 0 ? `<a class="st-card st-card-more" href="#cx-${k}" data-st-all="${k}"><b>+${more}</b><small>${t('st.more', 'more options')}</small></a>` : ''}</div>`;
+  hydrateMedia(box); refreshPrices(box);
+}
+
+// ── Guided: the build assistant asks four questions, then assembles the final build on stage ──
+const GQ = [
+  ['budget', t('ga.q1', 'What is your budget?'), [...['8,000', '12,000', '18,000', '25,000'].map(n => [n.replace(',', ''), t('ga.upto', 'Up to AED {n}', { n })]), ['99999', t('ga.nolimit', 'No limit')]]],
+  ['games', t('ga.q2', 'Which games do you play most?'), [...GAMES.map(x => [x.id, x.name]), ['create', t('ga.create', 'Video, 3D & AI work')]], true],
+  ['screen', t('ga.q3', 'What screen do you play on?'), [['1', t('ga.1080', '1080p · high refresh')], ['3', '1440p'], ['5', '4K']]],
+  ['gpu', t('ga.q4', 'Graphics card preference?'), [['nvidia', 'NVIDIA GeForce'], ['amd', 'AMD Radeon'], ['any', t('ga.nopref', 'No preference')]]],
+];
+let ga = {}, gi = 0;
+function renderGuide() {
+  const side = $('[data-st-side]'), box = $('[data-st-pick]');
+  const asked = GQ.slice(0, gi).map(([k, qq, opts]) => `<div class="ga-q">${esc(qq)}</div><div class="ga-a">${esc([].concat(ga[k]).map(v => opts.find(o => o[0] === v)?.[1] || v).join(', '))}</div>`).join('');
+  const cur = GQ[gi];
+  side.innerHTML = `<p class="st-side-h">${t('ga.title', 'Build assistant')}</p><div class="ga-log"><div class="ga-q">${t('ga.hi', 'Hi! Answer four quick questions and I will build the right PC for you.')}</div>${asked}${cur ? `<div class="ga-q now">${esc(cur[1])}</div>` : ''}</div>
+    ${gi ? `<button class="ga-restart" data-ga-restart>${t('ga.over', 'Start over')}</button>` : ''}`;
+  if (!cur) return;
+  const multi = cur[3], chosen = [].concat(ga[cur[0]] || []);
+  box.innerHTML = `<div class="st-pick-h"><h2>${esc(cur[1])}</h2><p>${t('ga.qn', 'Question {i} of {n}', { i: gi + 1, n: GQ.length })}${multi ? ` · ${t('ga.multi', 'choose one or more')}` : ''}</p></div>
+    <div class="st-cards ga-chips">${cur[2].map(([v, l]) => `<button class="st-card ga-chip${chosen.includes(v) ? ' on' : ''}" data-ga="${cur[0]}:${v}"><b>${esc(l)}</b></button>`).join('')}
+    ${multi ? `<button class="st-card ga-next" data-ga-next ${chosen.length ? '' : 'disabled'}><b>${t('ga.next', 'Next →')}</b></button>` : ''}</div>`;
+}
+function guideAnswer(k, v) {
+  const q0 = GQ[gi]; tick();
+  if (q0[3]) { const a = new Set([].concat(ga[k] || [])); a.has(v) ? a.delete(v) : a.add(v); ga[k] = [...a]; return renderGuide(); }
+  ga[k] = v; gi++; gi < GQ.length ? renderGuide() : finishGuide();
+}
+function finishGuide() {
+  const budget = +ga.budget || 99999, games = [].concat(ga.games || []), screen = +ga.screen || 1;
+  const need = Math.max(screen, ...games.map(id => GAMES.find(x => x.id === id)?.min || 1), games.includes('create') ? 4 : 1);
+  const all = PRODUCTS.filter(p => p.build && ['gaming-pcs', 'workstations'].includes(p.cat)).flatMap(p => (p.family ? p.family.variants.map(v => ({ p, v, build: v.build, price: v.price })) : [{ p, v: null, build: p.build, price: p.price }]))
+    .map(c => ({ ...c, gpu: part('gpu', c.build.gpu) })).filter(c => c.gpu && !checkBuild(canonicalBuild(c.build)).errors.length)
+    .map(c => ({ ...c, rank: RANK(c.gpu.chip || c.gpu.name)[0], brand: /RX|Radeon/i.test(c.gpu.chip || c.gpu.name) ? 'amd' : 'nvidia' }))
+    .filter(c => c.rank < 7 || games.includes('create'))
+    .filter(c => ga.gpu === 'any' || !ga.gpu || c.brand === ga.gpu);
+  const fits = all.filter(c => c.rank >= need && c.price <= budget);
+  // best fit: meets the need within budget → the most capable, then the best value; otherwise the closest we can do
+  const wantCat = games.includes('create') ? 'workstations' : 'gaming-pcs', catFirst = (a, b) => (b.p.cat === wantCat) - (a.p.cat === wantCat);
+  const pick = fits.sort((a, b) => catFirst(a, b) || b.rank - a.rank || a.price - b.price)[0]
+    || all.filter(c => c.price <= budget).sort((a, b) => catFirst(a, b) || b.rank - a.rank || b.price - a.price)[0]
+    || all.filter(c => c.rank >= need).sort((a, b) => catFirst(a, b) || a.price - b.price)[0];
+  if (!pick) { $('[data-st-pick]').innerHTML = `<div class="st-pick-h"><h2>${t('ga.nomatch', 'No exact match')}</h2><p>${t('ga.engineer', 'Talk to an engineer and we will build it for you.')}</p></div>`; return; }
+  loadPreset(pick.p.id, pick.v?.tier, pick.v?.color);
+  look = { accent: seriesOf(presetId).accent, glyph: seriesOf(presetId).glyph }; extras = {};
+  render(); apply3D();
+  const why = [t('ga.why1', '{gpu} — {cls} class', { gpu: part('gpu', build.gpu).chip || shortName('gpu', build.gpu), cls: RANK(part('gpu', build.gpu).chip)[1] }),
+    games.length ? t('ga.why2', 'ready for {games}', { games: games.filter(g => g !== 'create').map(g => GAMES.find(x => x.id === g)?.name).filter(Boolean).join(', ') || t('ga.creative', 'creative work') }) : '',
+    pick.price > budget ? t('ga.above', 'slightly above your budget — the closest build that meets your games') : t('ga.within', 'within your budget')].filter(Boolean);
+  $('[data-st-side]').innerHTML = `<p class="st-side-h">${t('ga.yours', 'Your build')}</p><div class="ga-log"><div class="ga-q">${t('ga.recommend', 'Here is the PC I recommend:')}</div><div class="ga-final"><b>${esc(buildName())}</b><span data-price="${total()}">${money(total())}</span></div>
+    <ul class="ga-why">${why.map(w => `<li>${esc(w)}</li>`).join('')}</ul></div>${BURNIN()}<button class="btn btn-gold" data-add-build>${t('ga.add', 'Add to cart')}</button><button class="ga-restart" data-mode="custom">${t('ga.custom', 'Customise every part →')}</button><button class="ga-restart" data-ga-restart>${t('ga.again', 'Ask again')}</button>`;
+  $('[data-st-pick]').innerHTML = `<div class="st-pick-h"><h2>${t('ga.building', 'Building it now…')}</h2><p>${t('ga.buildingText', 'Motherboard, cooler, memory, graphics card, radiator and fans go in — then it powers on.')}</p></div>`;
+  const order = ['mobo', 'cpu', 'ram', 'gpu', 'cooling', 'psu', 'case'];
+  stage?.install(order, { gap: .42 }); order.forEach((k, i) => equip(PITCH[k] ?? .5, i * .42));
+  setTimeout(() => { stage?.install([], {}); power(); $('[data-st-pick]').innerHTML = `<div class="st-pick-h"><h2>${esc(buildName())}</h2><p>Every part checked for compatibility. Add it to your cart, or switch to Custom to change any part.</p></div>`; }, order.length * 420 + 700);
+  refreshPrices($('[data-st-side]'));
+}
+function setMode(m) {
+  mode = m; $$('[data-mode]').forEach(b => b.setAttribute('aria-selected', b.dataset.mode === m && b.closest('.st-mode') ? 'true' : 'false'));
+  $('[data-studio]').classList.toggle('guided', m === 'guided');
+  if (m === 'guided') { ga = {}; gi = 0; renderStudio(checkBuild(build)); renderGuide(); } else renderStudio(checkBuild(build));
+}
+function studioClick(e) {
+  const el = e.target.closest('[data-rail],[data-pick],[data-mode],[data-sound],[data-ga],[data-ga-next],[data-ga-restart],[data-st-all]');
+  if (!el) return false;
+  if (el.matches('[data-rail]')) { studioStep = el.dataset.rail; tick(); if (mode !== 'custom') setMode('custom'); if (HARDWARE.includes(studioStep)) stage?.focus(studioStep); renderStudio(checkBuild(build)); return true; }
+  if (el.matches('[data-pick]')) { const [k, id] = el.dataset.pick.split(/:(.+)/); choose(k, id); return true; }
+  if (el.matches('[data-mode]')) { tick(); setMode(el.dataset.mode); return true; }
+  if (el.matches('[data-sound]')) { sfx.muted = !sfx.muted; if (!sfx.muted) tick(); renderStudio(checkBuild(build)); return true; }
+  if (el.matches('[data-ga]')) { const [k, v] = el.dataset.ga.split(':'); guideAnswer(k, v); return true; }
+  if (el.matches('[data-ga-next]')) { tick(); gi++; gi < GQ.length ? renderGuide() : finishGuide(); return true; }
+  if (el.matches('[data-ga-restart]')) { tick(); setMode('guided'); return true; }
+  if (el.matches('[data-st-all]')) { e.preventDefault(); $(`#cx-${el.dataset.stAll}`)?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' }); return true; }
+  return false;
+}
+
+document.addEventListener('market:change', () => render());
+render();
+if (q.get('mode') === 'guided') setMode('guided');
+if (q.get('step')) requestAnimationFrame(() => $(`#cx-${q.get('step')}`)?.scrollIntoView({ block: 'start' }));

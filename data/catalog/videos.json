@@ -1,0 +1,255 @@
+{
+ "note": "Official brand videos, embedded with YouTube's player (embedding is allowed by YouTube's terms). Every entry was checked on 2026-11-25 with YouTube's oEmbed service: the uploader is the brand's own channel. 'match' is text that appears in the product title; the first matching entry wins. 'pattern' (optional) is a case-insensitive regular expression used instead of 'match'.",
+ "videos": [
+  {
+   "match": "NVIDIA GeForce RTX 5090 Founders Edition",
+   "items": [
+    {
+     "id": "EZ5UBhEDm-I",
+     "title": "GeForce RTX 5090 Founders Edition Overview",
+     "channel": "NVIDIA GeForce",
+     "channelUrl": "https://www.youtube.com/@NVIDIAGeForce"
+    },
+    {
+     "id": "x6A7bPV-FhE",
+     "title": "Official Unboxing | NVIDIA GeForce RTX 5090 Founders Edition",
+     "channel": "NVIDIA GeForce",
+     "channelUrl": "https://www.youtube.com/@NVIDIAGeForce"
+    }
+   ]
+  },
+  {
+   "pattern": "MSI GeForce RTX 50\\d0.*GAMING TRIO",
+   "items": [
+    {
+     "id": "2xL0Wr0JrTk",
+     "title": "GeForce RTX 50 GAMING TRIO Series - Play Hard, Stay Silent",
+     "channel": "MSI Gaming",
+     "channelUrl": "https://www.youtube.com/@MSIGamingOfficial"
+    }
+   ]
+  },
+  {
+   "pattern": "Radeon RX 90[67]0",
+   "items": [
+    {
+     "id": "kBg0OUJLRp8",
+     "title": "AMD Radeon RX 9000 Series Graphics Cards - The AMD Gaming Experience",
+     "channel": "AMD",
+     "channelUrl": "https://www.youtube.com/@AMD"
+    }
+   ]
+  },
+  {
+   "match": "Samsung 990 PRO",
+   "items": [
+    {
+     "id": "o-5DrAg7JVY",
+     "title": "SSD 990 PRO: Winner takes all",
+     "channel": "Samsung (Singapore)",
+     "channelUrl": "https://www.youtube.com/@samsungsingapore"
+    },
+    {
+     "id": "oqXTWeROMx4",
+     "title": "SSD Upgrade with 990 PRO",
+     "channel": "Samsung",
+     "channelUrl": "https://www.youtube.com/@Samsung"
+    }
+   ]
+  },
+  {
+   "match": "Lian Li O11 Vision",
+   "items": [
+    {
+     "id": "sYBH2_qJji4",
+     "title": "LIAN LI - O11 Vision Product Video",
+     "channel": "LIAN LI",
+     "channelUrl": "https://www.youtube.com/@LIANLIHQ"
+    }
+   ]
+  },
+  {
+   "match": "LANCOOL 216",
+   "items": [
+    {
+     "id": "9TfR60pM5oU",
+     "title": "LIAN LI - LANCOOL 216 Official Product Video",
+     "channel": "LIAN LI",
+     "channelUrl": "https://www.youtube.com/@LIANLIHQ"
+    }
+   ]
+  },
+  {
+   "match": "Dark Rock Pro 5",
+   "items": [
+    {
+     "id": "i0FsnFyQL2A",
+     "title": "Dark Rock Elite & Dark Rock Pro 5 | Product Presentation",
+     "channel": "be quiet!",
+     "channelUrl": "https://www.youtube.com/@bequietofficial"
+    }
+   ]
+  },
+  {
+   "match": "Dark Rock Elite",
+   "items": [
+    {
+     "id": "i0FsnFyQL2A",
+     "title": "Dark Rock Elite & Dark Rock Pro 5 | Product Presentation",
+     "channel": "be quiet!",
+     "channelUrl": "https://www.youtube.com/@bequietofficial"
+    }
+   ]
+  },
+  {
+   "match": "TITAN 360 RX",
+   "items": [
+    {
+     "id": "zE0x1vfXrX0",
+     "title": "Meet the iCUE LINK TITAN RX AIO",
+     "channel": "CORSAIR",
+     "channelUrl": "https://www.youtube.com/@corsair"
+    }
+   ]
+  },
+  {
+   "match": "NZXT H5 Flow (2024)",
+   "items": [
+    {
+     "id": "41QpbxTotS4",
+     "title": "Introducing the All-New NZXT H5 Flow (2024) Case!",
+     "channel": "NZXT",
+     "channelUrl": "https://www.youtube.com/@NZXTglobal"
+    }
+   ]
+  },
+  {
+   "match": "Lian Li O11 Dynamic EVO",
+   "items": [
+    {
+     "id": "lzD3F1nQsuQ",
+     "title": "LIAN LI - O11 Dynamic EVO Official Video",
+     "channel": "LIAN LI",
+     "channelUrl": "https://www.youtube.com/@LIANLIHQ"
+    }
+   ]
+  },
+  {
+   "match": "HYTE Y70",
+   "items": [
+    {
+     "id": "HCvQTsO9Sss",
+     "title": "Meet Y70",
+     "channel": "HYTE",
+     "channelUrl": "https://www.youtube.com/@hytebrand"
+    }
+   ]
+  },
+  {
+   "match": "HYTE Y60",
+   "items": [
+    {
+     "id": "GkOCGGJ8K2o",
+     "title": "HYTE Y60 - Experience Creation",
+     "channel": "HYTE",
+     "channelUrl": "https://www.youtube.com/@hytebrand"
+    }
+   ]
+  },
+  {
+   "match": "Noctua NH-D15 G2",
+   "items": [
+    {
+     "id": "6lu-77_0DJc",
+     "title": "Introducing the Noctua NH-D15 G2",
+     "channel": "Noctua",
+     "channelUrl": "https://www.youtube.com/@NoctuaVideos"
+    }
+   ]
+  },
+  {
+   "match": "ROG Astral GeForce RTX 5090",
+   "items": [
+    {
+     "id": "37yHH3YR7jM",
+     "title": "ROG Astral GeForce RTX 5090 / 5080 Graphics Card - The Final Frontier",
+     "channel": "ROG Global",
+     "channelUrl": "https://www.youtube.com/@asusrog"
+    }
+   ]
+  },
+  {
+   "match": "Ryzen 7 9800X3D",
+   "items": [
+    {
+     "id": "ZTMBqNbHUrs",
+     "title": "Meet the AMD Ryzen 7 9800X3D Processor",
+     "channel": "AMD Gaming",
+     "channelUrl": "https://www.youtube.com/@Gaming-AMD"
+    },
+    {
+     "id": "q1CPU085uys",
+     "title": "AMD Ryzen 7 9800X3D Processor - The AMD Gaming Experience",
+     "channel": "AMD Gaming",
+     "channelUrl": "https://www.youtube.com/@Gaming-AMD"
+    }
+   ]
+  },
+  {
+   "match": "Intel Core Ultra",
+   "items": [
+    {
+     "id": "W3evkF909lc",
+     "title": "Intel Core Ultra 200S Series Processors Performance and Platform Deep Dive",
+     "channel": "Intel Technology",
+     "channelUrl": "https://www.youtube.com/@IntelTechnology"
+    },
+    {
+     "id": "jL2dnjS00ss",
+     "title": "Intel Core Ultra 200S series processors are here",
+     "channel": "Intel Newsroom",
+     "channelUrl": "https://www.youtube.com/@IntelNewsroom"
+    }
+   ]
+  },
+  {
+   "match": "GALAHAD II Trinity",
+   "items": [
+    {
+     "id": "OyZEZv3F8K0",
+     "title": "LIAN LI - Galahad II Trinity AIO Product Video",
+     "channel": "LIAN LI",
+     "channelUrl": "https://www.youtube.com/@LIANLIHQ"
+    }
+   ]
+  },
+  {
+   "match": "Samsung 9100 PRO",
+   "items": [
+    {
+     "id": "j25xCFV21lY",
+     "title": "SSD 9100 PRO: Performance ready for a new era",
+     "channel": "Samsung",
+     "channelUrl": "https://www.youtube.com/@Samsung"
+    },
+    {
+     "id": "tL5BlYzCet0",
+     "title": "SSD 9100 PRO Series: Performance ready for a new era",
+     "channel": "Samsung",
+     "channelUrl": "https://www.youtube.com/@Samsung"
+    }
+   ]
+  },
+  {
+   "match": "UNI FAN TL LCD",
+   "items": [
+    {
+     "id": "SvCrPiLggtk",
+     "title": "LIAN LI - UNI FAN TL LCD Official Product Video",
+     "channel": "LIAN LI",
+     "channelUrl": "https://www.youtube.com/@LIANLIHQ"
+    }
+   ]
+  }
+ ]
+}

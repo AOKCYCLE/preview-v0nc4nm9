@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Product illustration placeholder">
+<defs><radialGradient id="g" cx=".5" cy=".42" r=".6"><stop offset="0" stop-color="#e3b65a" stop-opacity=".16"/><stop offset="1" stop-color="#e3b65a" stop-opacity="0"/></radialGradient></defs>
+<rect width="400" height="300" fill="#0d0d11"/><rect width="400" height="300" fill="url(#g)"/>
+<g fill="none" stroke="#e3b65a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity=".9"><path d="M120 200l140-140 30 30-140 140z"/><path d="M260 60l14-14 30 30-14 14"/><path d="M120 200l-20 50 50-20"/><circle cx="110" cy="250" r="6"/></g>
+<text x="200" y="288" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="12" letter-spacing="2" fill="#8d8995">PHOTO COMING SOON</text>
+<!-- placeholder:thermal-paste — replace this file, or add media/products/SKU.webp for one product -->
+</svg>

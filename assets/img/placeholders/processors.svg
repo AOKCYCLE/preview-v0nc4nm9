@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Product illustration placeholder">
+<defs><radialGradient id="g" cx=".5" cy=".42" r=".6"><stop offset="0" stop-color="#e3b65a" stop-opacity=".16"/><stop offset="1" stop-color="#e3b65a" stop-opacity="0"/></radialGradient></defs>
+<rect width="400" height="300" fill="#0d0d11"/><rect width="400" height="300" fill="url(#g)"/>
+<g fill="none" stroke="#e3b65a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity=".9"><rect x="140" y="80" width="120" height="120" rx="10"/><rect x="170" y="110" width="60" height="60" rx="4"/><path d="M150 80v-18M150 200v18M140 90h-18M260 90h18"/><path d="M170 80v-18M170 200v18M140 110h-18M260 110h18"/><path d="M190 80v-18M190 200v18M140 130h-18M260 130h18"/><path d="M210 80v-18M210 200v18M140 150h-18M260 150h18"/><path d="M230 80v-18M230 200v18M140 170h-18M260 170h18"/><path d="M250 80v-18M250 200v18M140 190h-18M260 190h18"/></g>
+<text x="200" y="288" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="12" letter-spacing="2" fill="#8d8995">PHOTO COMING SOON</text>
+<!-- placeholder:processors — replace this file, or add media/products/SKU.webp for one product -->
+</svg>

@@ -1,0 +1,9 @@
+/* Hover motion on component cards (assets/js/assembly.js): lift and turn to the second real angle */
+.card-media .media-img { position: relative; perspective: 1100px; }
+.card-media .turn-alt { position: absolute; inset: 0; width: 100%; height: 100%; box-sizing: border-box; object-fit: contain; padding: 8%; opacity: 0;
+  transform: rotateY(40deg) scale(.94); filter: drop-shadow(0 34px 30px rgba(0, 0, 0, .8));
+  transition: opacity .6s ease, transform 1.1s cubic-bezier(.16, 1, .3, 1); }
+.card-media.turned .media-img > img:first-child { opacity: 0 !important; transform: rotateY(-40deg) scale(.94) !important;
+  transition: opacity .5s ease, transform 1.1s cubic-bezier(.16, 1, .3, 1); }
+.card-media.turned .turn-alt { opacity: 1; transform: translateY(-2.5%) scale(1.035); transition-delay: .06s; }
+@media (prefers-reduced-motion: reduce) { .turn-alt { display: none; } }

@@ -1,0 +1,348 @@
+// Component product page (imported catalogue): layout after the reference brand pages —
+// gallery left (live 3D + angle thumbnails), buy panel right (model, subtitle, colour pills, price, CTA,
+// Key Specs / Dimensions / Inside the Box / Warranty / Resources), then scroll sections: exploded view where
+// every part separates as you scroll, a measured drawing, key numbers, the maker's resources and related items.
+// Images are ORIGINAL 3D renders (no brand photos are copied); every product keeps a replaceable image field.
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { buildObject } from './pc3d.js';
+import { initPage, $, $$, t, esc, money, taxNote, mediaHTML, hydrateMedia, productCard, refreshPrices, cart, flyToCart, toast, ICON, stockLabel, reduceMotion } from './ui.js';
+import { PRODUCTS, byId, cat, GROUPS } from './catalog.js';
+import { BRAND } from './config.js';
+
+initPage();
+const q = new URLSearchParams(location.search);
+const P = byId(q.get('id'));
+const C = cat(P.cat);
+// Official brand videos (data/catalog/videos.json — uploader verified as the brand's own channel).
+const VIDEOS = await fetch(new URL('../../data/catalog/videos.json', import.meta.url)).then(r => (r.ok ? r.json() : { videos: [] })).catch(() => ({ videos: [] }));
+const videoHit = (v, name) => (v.pattern ? new RegExp(v.pattern, 'i').test(name) : name.toUpperCase().includes(v.match.toUpperCase()));
+const videosFor = p => VIDEOS.videos.find(v => videoHit(v, p.name))?.items || [];
+const canEmbed = window.top === window;   // embedded players are blocked inside sandboxed previews; link out there
+let V = P.cv ? P.cv.find(v => v.id === q.get('id')) || P.cv[0] : null;   // selected colour edition
+const cur = () => ({ ...P, ...(V || {}) });
+
+// ── Naming: "NZXT H5 Flow (2024)" + "Compact Mid-Tower Airflow Case" ─────────────────────────────────────
+const DESCRIPTOR = /\b(\d+(\.\d+)?"|Gaming Laptop|Gaming Monitor|eSports Monitor|Mobile Workstation|AMD AM[45]|AMD sTR5|Intel LGA\d+|High-Performance|Pro-Grade|Extreme Performance|Desktop|Compact|Mid-Tower|Full-Tower|Dual-Chamber|Panoramic|Mini-ITX|Micro-ATX|MicroATX|E-ATX|ATX|CEB|Graphics Card|All-in-One|CPU Cooler|CPU Water|Single-Tower|Dual-Tower|Low-Profile|Low-Height|Premium|Internal|Portable|PCIe|Case Fans?|Power Supply|Thermal|Motherboard|Memory|DDR[45]|\d+(\.\d+)?\s?(GB|TB|W|mm)\b|80 PLUS|Processor|Workstation|Professional|Tempered|Mesh|Airflow|Vertical|Pump|Radiator|Fitting|Hard Tube|Wi-Fi|Encrypted|Starter Kit|Twin Pack|Triple Pack)/i;
+function splitName(name) {
+  const head = name.replace(/,\s*(Snow |Chalk |Matte |Charcoal )?(White|Black)\s*$/i, '');
+  const first = head.split(',')[0];
+  const m = first.match(DESCRIPTOR);
+  const cut = m && m.index > 6 ? m.index : first.length;
+  const model = first.slice(0, cut).trim().replace(/[,|-]\s*$/, '');
+  const sub = (first.slice(cut) + head.slice(first.length)).replace(/^[\s,]+/, '').trim();
+  return { model, sub: sub || C?.en || '' };
+}
+
+// ── Brand resources (official sites; links open the maker's own pages) ─────────────────────────────────────
+const DOMAIN = { AMD: 'amd.com', Intel: 'intel.com', NVIDIA: 'nvidia.com', ASUS: 'asus.com', MSI: 'msi.com', GIGABYTE: 'gigabyte.com', CORSAIR: 'corsair.com',
+  'G.SKILL': 'gskill.com', Kingston: 'kingston.com', Samsung: 'samsung.com', Noctua: 'noctua.at', 'be quiet!': 'bequiet.com', 'Cooler Master': 'coolermaster.com',
+  DeepCool: 'deepcool.com', EK: 'ekwb.com', 'Fractal Design': 'fractal-design.com', HYTE: 'hyte.com', 'Lian Li': 'lian-li.com', NZXT: 'nzxt.com', PNY: 'pny.com', Thermaltake: 'thermaltake.com' };
+const enc = s => encodeURIComponent(s);
+const resources = (p, model) => {
+  const d = DOMAIN[p.brand], key = `${model}${p.mpn ? ' ' + p.mpn : ''}`;
+  return [
+    [t('cp.resOfficial', 'Official product page'), `https://www.google.com/search?q=${enc(`site:${d || ''} ${key}`)}`, d || p.brand],
+    [t('cp.resManual', 'Manuals, drivers & downloads'), `https://www.google.com/search?q=${enc(`site:${d || ''} ${model} manual support`)}`, t('cp.resSupport', 'Support')],
+    [t('cp.resVideos', 'Official videos'), `https://www.youtube.com/results?search_query=${enc(`${model} official ${p.brand}`)}`, 'YouTube'],
+    [t('cp.resCompare', 'Compare in our PC builder'), builderHref(p), BRAND.name],
+  ];
+};
+const builderHref = p => p.part ? (p.part.cat === 'extras' ? `configure.html?x=${enc(p.part.id)}*1&step=extras` : `configure.html?b=${p.part.cat}:${enc(p.part.id)}&step=${p.part.cat}`) : 'configure.html';
+
+// ── Dimensions: manufacturer specs where known, otherwise the form-factor standard (labelled) ─────────────
+function dims(p) {
+  const a = p.attrs || {}, out = [], std = t('cp.std', 'form-factor standard');
+  const add = (label, value, note) => value && out.push({ label, value, note });
+  switch (p.kind) {
+    case 'gpu':
+      add(t('cp.len', 'Length'), a.length ? `${a.length} mm` : null, t('cp.mfr', 'manufacturer spec'));
+      add(t('cp.thick', 'Thickness'), a.slots ? `≈ ${Math.round(a.slots * 20.32)} mm (${a.slots}-slot)` : null, t('cp.slotCalc', 'from slot width × 20.32 mm'));
+      if (!a.length) add(t('cp.len', 'Length'), t('cp.tbc', 'To be confirmed'), t('cp.verify', 'check the spec sheet')); break;
+    case 'mobo': add(t('cp.board', 'Board size'), { ATX: '305 × 244 mm', mATX: '244 × 244 mm', ITX: '170 × 170 mm', 'E-ATX': '305 × 330 mm' }[a.form], `${a.form} ${std}`); break;
+    case 'ram': add(t('cp.module', 'Module length'), /SO-DIMM/.test(a.type) ? '69.6 mm' : '133.35 mm', `${/SO-DIMM/.test(a.type) ? 'SO-DIMM' : 'DIMM'} ${std}`); add(t('cp.height', 'Height'), t('cp.tbc', 'To be confirmed'), t('cp.verify', 'check the spec sheet')); break;
+    case 'storage': add(t('cp.size', 'Size'), { 'M.2 2280': '22 × 80 mm', '2.5"': '100 × 69.85 × 7 mm' }[a.form] || null, `${a.form} ${std}`); break;
+    case 'cpu': add(t('cp.pkg', 'Package'), { AM4: '40 × 40 mm', AM5: '40 × 40 mm', LGA1700: '45 × 37.5 mm', LGA1851: '45 × 37.5 mm' }[a.socket] || null, `${a.socket} ${std}`); break;
+    case 'psu': add(t('cp.size', 'Size'), { ATX: '150 × 86 mm (W × H), length varies', SFX: '125 × 63.5 × 100 mm', 'SFX-L': '125 × 63.5 × 130 mm' }[a.form], `${a.form} ${std}`); break;
+    case 'cooler':
+      if (a.type === 'aio') add(t('cp.rad', 'Radiator'), `${a.rad} mm class (${a.rad / 120 === Math.round(a.rad / 120) ? `${a.rad / 120} × 120 mm` : `${a.rad / 140} × 140 mm`} fans)`, t('cp.mfr', 'manufacturer spec'));
+      else add(t('cp.height', 'Height'), a.height ? `${a.height} mm` : null, t('cp.mfr', 'manufacturer spec')); break;
+    case 'case':
+      add(t('cp.maxGpu', 'Max GPU length'), a.maxGpu ? `${a.maxGpu} mm` : null, t('cp.mfr', 'manufacturer spec'));
+      add(t('cp.maxCooler', 'Max CPU cooler height'), a.maxCooler ? `${a.maxCooler} mm` : null, t('cp.mfr', 'manufacturer spec'));
+      add(t('cp.maxRad', 'Largest radiator'), a.rads?.length ? `${Math.max(...a.rads)} mm` : t('cp.none', 'None'), t('cp.mfr', 'manufacturer spec'));
+      add(t('cp.ext', 'External dimensions'), t('cp.tbc', 'To be confirmed'), t('cp.verify', 'check the spec sheet')); break;
+    case 'fan': add(t('cp.frame', 'Frame'), `${a.size} × ${a.size} mm`, t('cp.fanStd', 'fan size standard')); break;
+  }
+  return out;
+}
+
+// ── Typical box contents (labelled as typical — confirm with the maker) ───────────────────────────────────
+function box(p) {
+  const a = p.attrs || {}, n = p.name;
+  switch (p.kind) {
+    case 'cpu': return ['Processor', ...(/with .*Cooler/i.test(n) ? [n.match(/with (.*Cooler)/i)[1]] : [])];
+    case 'gpu': return ['Graphics card', 'Quick start guide', ...(a.length > 300 ? ['Support bracket (on most large cards)'] : [])];
+    case 'mobo': return ['Motherboard', 'SATA cables', 'M.2 screws / clips', ...(a.wifi ? ['Wi-Fi antenna'] : []), 'User guide'];
+    case 'ram': return [`${a.sticks} × ${a.capacity / a.sticks} GB memory module${a.sticks > 1 ? 's' : ''}`];
+    case 'storage': return [a.interface === 'USB' ? 'Portable SSD + USB cable' : 'SSD', ...(/heatsink/i.test(n) ? ['Heatsink (fitted)'] : [])];
+    case 'cooler': return [a.type === 'aio' ? `Pump + ${a.rad} mm radiator` : 'Heatsink', 'Fans', `Mounting kits (${(a.sockets || []).join(', ')})`, 'Thermal paste (pre-applied or tube)'];
+    case 'psu': return ['Power supply', ...(a.modular && a.modular !== 'No' ? ['Modular cable set'] : []), 'AC power cord', 'Mounting screws'];
+    case 'case': return ['Case', 'Accessory box (screws, cable ties)', 'Pre-installed fans (model dependent)'];
+    case 'fan': return [`${a.qty} × ${a.size} mm fan${a.qty > 1 ? 's' : ''}`, ...(/controller|hub|starter/i.test(n) ? ['Controller / hub'] : []), 'Screws'];
+    case 'paste': return [`${a.grams} g thermal compound`, ...(/wipes/i.test(n) ? ['Cleaning wipes'] : []), ...(/tools/i.test(n) ? ['Application tools'] : [])];
+    default: return [a.part || 'Product'];
+  }
+}
+
+// ── Key numbers strip ─────────────────────────────────────────────────────────────────────────────────────
+function keyNumbers(p) {
+  const a = p.attrs || {};
+  const map = {
+    cpu: [[a.cores, 'cores'], [a.threads, 'threads'], [a.boost, 'GHz boost'], [a.power, 'W max']],
+    gpu: [[a.vram, 'GB VRAM'], [a.length, 'mm long'], [a.slots, 'slots'], [a.power, 'W board power']],
+    mobo: [[a.slots, 'memory slots'], [a.maxMem, 'GB max memory'], [a.m2, 'M.2 slots'], [a.chipset, 'chipset']],
+    ram: [[a.capacity, 'GB'], [a.speed, 'MT/s'], [a.cl, 'CAS latency'], [a.sticks, 'modules']],
+    storage: [[a.capacity, 'TB'], [a.gen ? `PCIe ${a.gen}` : a.interface, 'interface']],
+    cooler: a.type === 'aio' ? [[a.rad, 'mm radiator'], [a.rating, 'W class (est.)'], [(a.sockets || []).length, 'socket kits']] : [[a.height, 'mm tall'], [a.rating, 'W class (est.)'], [(a.sockets || []).length, 'socket kits']],
+    psu: [[a.watt, 'watts'], [a.efficiency, '80 PLUS'], [a.atx3 ? `ATX ${a.atx3}` : null, 'standard']],
+    case: [[a.maxGpu, 'mm GPU clearance'], [a.maxCooler, 'mm cooler clearance'], [a.rads?.length ? Math.max(...a.rads) : null, 'mm radiator']],
+    fan: [[a.qty, 'fans'], [a.size, 'mm'], [a.rgb ? 'RGB' : 'Silent', 'lighting']],
+  }[p.kind] || [];
+  return map.filter(([v]) => v != null && v !== '');
+}
+
+// ── 3D viewer (drag to rotate, angle presets, exploded parts) ─────────────────────────────────────────────
+function createViewer(canvas, spec, { auto = false, fit = 1.05 } = {}) {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+  const scene = new THREE.Scene();
+  const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .55; pm.dispose();
+  const cam = new THREE.PerspectiveCamera(28, 1, .1, 400);
+  const key = new THREE.DirectionalLight(0xfff0dc, 2.6), rim = new THREE.DirectionalLight(0x9fb8ff, 1.4); scene.add(key, rim);
+  const controls = new OrbitControls(cam, canvas); controls.enablePan = false; controls.enableZoom = false; controls.enableDamping = true; controls.autoRotate = auto; controls.autoRotateSpeed = .8;
+  let built, parts = [], radius = 1, explodeT = 0, explodeTo = 0, alive = true, visible = true;
+
+  function load(s) {
+    if (built) { scene.remove(built.holder); built.dispose(); }
+    const { object, pose, dispose } = buildObject(s);
+    const holder = new THREE.Group(); holder.add(object); scene.add(holder); holder.updateMatrixWorld(true);
+    const bb = new THREE.Box3().setFromObject(holder); holder.position.sub(bb.getCenter(new THREE.Vector3())); holder.updateMatrixWorld(true);
+    radius = bb.getBoundingSphere(new THREE.Sphere()).radius;
+    // Parts = the model's top-level pieces (descend through single-child wrappers; split groups with few children).
+    let root = object; while (root.children.length === 1 && root.children[0].children.length) root = root.children[0];
+    let pieces = root.children.length >= 3 ? root.children : root.children.flatMap(c => (c.children.length ? c.children : [c]));
+    if (pieces.length < 2) pieces = []; object.traverse(o => { if (pieces.length < 2 && o.isMesh) pieces.push(o); });
+    parts = pieces.map((o, i) => {
+      const c = new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3());
+      let dir = c.lengthSq() > 1e-6 ? c.clone().normalize() : new THREE.Vector3(0, 1, 0);
+      if (Math.abs(dir.y) > .9 && pieces.length > 2) dir = new THREE.Vector3(Math.cos(i), .6, Math.sin(i)).normalize();
+      const inv = new THREE.Matrix4().copy(o.parent.matrixWorld).invert();
+      const local = dir.clone().transformDirection(inv);
+      const scale = new THREE.Vector3().setFromMatrixScale(o.parent.matrixWorld).x || 1;
+      return { o, base: o.position.clone(), local, k: (radius * .38) / scale * (.8 + (i % 3) * .15) };
+    });
+    built = { holder, dispose };
+    const dist = radius / Math.sin(THREE.MathUtils.degToRad(cam.fov / 2)) * (fit || 1.05);
+    setAngle(pose.yaw, pose.pitch, dist, true);
+    return parts.length;
+  }
+  let tween = null;
+  function setAngle(yaw, pitch, dist = cam.position.length(), now = false) {
+    const to = new THREE.Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).multiplyScalar(dist);
+    if (now || reduceMotion) { cam.position.copy(to); cam.lookAt(0, 0, 0); controls.update(); return; }
+    tween = { from: cam.position.clone(), to, t: 0 };
+  }
+  function resize() {
+    const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return;
+    renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
+  }
+  const ro = new ResizeObserver(resize); ro.observe(canvas);
+  const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting)); io.observe(canvas);
+  (function loop() {
+    if (!alive) return; requestAnimationFrame(loop); if (!visible) return;
+    if (tween) { tween.t = Math.min(1, tween.t + .06); const e = 1 - (1 - tween.t) ** 3; cam.position.lerpVectors(tween.from, tween.to, e); cam.lookAt(0, 0, 0); if (tween.t >= 1) tween = null; }
+    explodeT += (explodeTo - explodeT) * (reduceMotion ? 1 : .12);
+    for (const p of parts) p.o.position.copy(p.base).addScaledVector(p.local, p.k * explodeT);
+    key.position.copy(cam.position).add(new THREE.Vector3(-radius * 2, radius * 3, 0)); rim.position.set(radius * 3, radius, -radius * 3);
+    controls.update(); renderer.render(scene, cam);
+  })();
+  const n = load(spec); resize();
+  return { load, setAngle, explode: v => (explodeTo = v), parts: () => n, auto: v => (controls.autoRotate = v), dispose() { alive = false; ro.disconnect(); io.disconnect(); built?.dispose(); renderer.dispose(); } };
+}
+
+// ── Render ────────────────────────────────────────────────────────────────────────────────────────────────
+const ANGLES = [['34', t('cp.a34', 'Three-quarter'), -.6, .28], ['front', t('pdp.front', 'Front'), 0, .08], ['side', t('pdp.side', 'Side'), -1.57, .1], ['top', t('cp.top', 'Top'), -.3, 1.15], ['back', t('cp.back', 'Back'), 2.5, .25]];
+// 3D model per kind (used when the main image is a real photo)
+const MEDIA_3D = { cpu: () => ({ kind: 'cpu' }), mobo: () => ({ kind: 'mobo' }), ram: p => ({ kind: 'ram', sticks: Math.min(p.attrs?.sticks || 2, 4) }),
+  gpu: p => ({ kind: 'gpu', length: (p.attrs?.length || 300) / 100, slots: p.attrs?.slots || 2.5 }), storage: p => (p.attrs?.interface === 'NVMe' ? { kind: 'ssd' } : null),
+  cooler: p => (p.attrs?.type === 'aio' ? { kind: 'aio', rad: p.attrs.rad || 360 } : { kind: 'air', height: (p.attrs?.height || 160) / 100 }), psu: () => ({ kind: 'psu' }),
+  case: () => ({ kind: 'case' }), fan: () => ({ kind: 'fan' }) };
+const specOf = () => { const p = cur(); const m = p.media?.kind && p.media.kind !== 'img' ? p.media : MEDIA_3D[p.kind]?.(p); return m ? { ...m, unbranded: true, finish: /white/i.test(p.color || '') ? 'alabaster' : 'obsidian' } : null; };
+function render() {
+  const p = cur(), { model, sub } = splitName(p.name);
+  document.title = `${model} — ${BRAND.name}`;
+  const d = dims(p), kn = keyNumbers(p), contents = box(p), res = resources(p, model);
+  const ic = p.icecat?.status === 'ok' ? p.icecat : null, photos = p.gallery || [];
+  // 3D stays available next to real photos: real photos switch the card image to 'img', so rebuild the 3D spec from the kind.
+  const spec3D = p.media?.kind && p.media.kind !== 'img' ? p.media : MEDIA_3D[p.kind]?.(p);
+  const is3D = !!spec3D;
+  $('#main').innerHTML = `
+  <div class="container cp">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">${t('crumb.home', 'Home')}</a><span aria-hidden="true">/</span><a href="shop.html?cat=${C.group}">${esc(GROUPS[C.group].en)}</a><span aria-hidden="true">/</span><a href="shop.html?cat=${C.id}">${esc(C.en)}</a><span aria-hidden="true">/</span><span>${esc(model)}</span></nav>
+    <section class="cp-top">
+      <div class="cp-gallery">
+        <div class="cp-stage" data-mode="${photos.length ? 'photo' : '3d'}">${is3D ? `<canvas data-cp-canvas aria-label="${esc(p.name)} — 3D, drag to rotate"></canvas>
+          <span class="cp-hint">${t('cfg.drag', 'Drag to rotate')}</span>
+          <button class="cp-split" data-split aria-pressed="false">${t('cp.split', 'Split into parts')}</button>` : photos.length ? '' : mediaHTML(p.media, { size: 900, alt: p.name })}
+          ${photos.length ? `<img class="cp-photo" data-cp-photo src="${esc(photos[0])}" alt="${esc(p.name)}">` : ''}
+          ${p.illustration ? `<span class="illus-tag cp-illus">${t('cp.render', '3D render · photo coming soon')}</span>` : ''}</div>
+        ${photos.length || is3D ? `<div class="cp-thumbs" role="tablist">${photos.map((src, i) => `<button role="tab" aria-selected="${i === 0}" data-photo="${esc(src)}" title="${t('cp.photo', 'Photo')} ${i + 1}"><img src="${esc(src)}" alt="" loading="lazy"></button>`).join('')}
+          ${is3D ? (photos.length ? `<button role="tab" aria-selected="false" data-angle="34" title="3D" class="cp-thumb-parts"><span>3D</span><small>${t('cp.rotate', 'Rotate')}</small></button>`
+            : ANGLES.map(([k, l, y, pi], i) => `<button role="tab" aria-selected="${i === 0}" data-angle="${k}" title="${esc(l)}">${mediaHTML({ ...specOf(), yaw: y, pitch: pi }, { size: 200, alt: l })}</button>`).join(''))
+          + `<button role="tab" aria-selected="false" data-angle="parts" title="${t('cp.parts', 'Parts')}" class="cp-thumb-parts"><span>${ICON.plus}</span><small>${t('cp.parts', 'Parts')}</small></button>` : ''}</div>` : ''}
+        ${ic ? `<p class="cp-credit">${t('cp.icecat', 'Official photos, specifications and description:')} <a href="${esc(ic.url || 'https://icecat.biz')}" target="_blank" rel="noopener">Icecat</a> · ${esc(p.brand)}</p>` : ''}
+      </div>
+      <div class="cp-buy">
+        <p class="cp-brand">${esc(p.brand)}</p>
+        <h1 class="cp-model">${esc(model)}</h1>
+        <p class="cp-sub">${esc(sub)}</p>
+        <div class="cp-rule"></div>
+        ${P.cv ? `<div class="cp-row"><span>${t('pdp.color', 'Colour')}</span><div class="cp-pills" role="radiogroup">${P.cv.map(v => `<button class="cp-pill" role="radio" aria-checked="${v.id === p.id}" data-cv="${esc(v.id)}"><i style="--c1:${v.hex[0]};--c2:${v.hex[1]}"></i>${esc(v.color)}</button>`).join('')}</div></div>` : ''}
+        <div class="cp-row"><span>SKU</span><b class="cp-sku">${esc(p.sku)}${p.mpn ? ` · ${esc(p.mpn)}` : ''}</b></div>
+        <div class="cp-price">${p.price != null ? `<strong data-price="${p.price}">${money(p.price)}</strong>` : `<strong>${t('price.quote', 'Price on request')}</strong>`}<small>${taxNote()}</small></div>
+        <button class="cp-cta" data-cp-add ${p.price == null ? 'disabled' : ''}>${t('a11y.add', 'Add to cart')} ${ICON.arrow}</button>
+        ${p.part ? `<a class="cp-cta ghost" href="${builderHref(p)}">${t('pdp.useBuilder', 'Use in PC builder')}</a>` : ''}
+        <p class="cp-note">${stockLabel(p.stock)}${p.priceStatus === 'estimate' ? ` · ${t('pdp.notePrice', 'Price is an estimate and will be confirmed at order.')}` : ''}</p>
+        <div class="cp-acc">
+          ${acc('specs', t('cp.keySpecs', 'Key Specs'), `<dl class="cp-dl">${Object.entries(p.specs).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`, true)}
+          ${ic?.specs?.length ? acc('full', t('cp.fullSpecs', 'Full manufacturer specifications'), ic.specs.map(g => `<h4 class="cp-spec-h">${esc(g.group)}</h4><dl class="cp-dl">${g.rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`).join('') + `<p class="cp-small">${t('cp.viaIcecat', 'Source: Icecat (manufacturer data).')}</p>`) : ''}
+          ${acc('dims', t('cp.dims', 'Dimensions'), d.length ? `<dl class="cp-dl">${d.map(x => `<dt>${esc(x.label)}</dt><dd>${esc(x.value)}<small>${esc(x.note)}</small></dd>`).join('')}</dl>` : `<p>${t('cp.dimsNone', 'See the manufacturer spec sheet.')}</p>`)}
+          ${acc('box', t('cp.box', 'Inside the Box'), `<ul class="cp-list">${contents.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="cp-small">${t('cp.boxNote', 'Typical contents — confirm on the manufacturer’s page.')}</p>`)}
+          ${acc('warranty', t('cp.warranty', 'Warranty & Return Policy'), `<p>${t('pdp.warrantyMfr', 'Manufacturer warranty, serviced in Dubai')}. ${t('cp.returns', 'Unopened items can be returned within 14 days; we handle warranty claims with the maker for you.')}</p>`)}
+          ${acc('resources', t('cp.resources', 'Resources'), `<ul class="cp-res">${res.map(([l, h, s]) => `<li><a href="${esc(h)}" ${h.startsWith('http') ? 'target="_blank" rel="noopener"' : ''}><span>${esc(l)}</span><small>${esc(s)}</small>${ICON.arrow}</a></li>`).join('')}</ul>`)}
+        </div>
+      </div>
+    </section>
+
+    ${ic?.videos?.some(v => v.url) && !videosFor(p).length ? `<section class="cp-video">
+      <header class="cp-video-head"><p class="eyebrow">${t('cp.officialVideo', 'Official video')}</p><h2 class="h-2 ink">${esc(model)}, ${t('cp.byMaker', 'from {brand}', { brand: esc(p.brand) })}</h2></header>
+      <div class="cp-video-grid${ic.videos.filter(v => v.url).length > 1 ? ' two' : ''}">${ic.videos.filter(v => v.url).slice(0, 2).map(v => `<figure class="cp-yt"><video class="cp-yt-frame" src="${esc(v.url)}" controls preload="metadata" playsinline></video>
+        <figcaption><b>${esc(v.title || model)}</b><span class="muted small">${esc(p.brand)} · ${t('cp.viaIcecatShort', 'via Icecat')}</span></figcaption></figure>`).join('')}</div>
+    </section>` : ''}
+    ${videosFor(p).length ? `<section class="cp-video">
+      <header class="cp-video-head"><p class="eyebrow">${t('cp.officialVideo', 'Official video')}</p><h2 class="h-2 ink">${esc(model)}, ${t('cp.byMaker', 'from {brand}', { brand: esc(p.brand) })}</h2></header>
+      <div class="cp-video-grid${videosFor(p).length > 1 ? ' two' : ''}">${videosFor(p).map(v => `<figure class="cp-yt">
+        <a class="cp-yt-frame" href="https://www.youtube.com/watch?v=${esc(v.id)}" target="_blank" rel="noopener" data-yt="${esc(v.id)}" aria-label="${t('cp.play', 'Play')}: ${esc(v.title)}">
+          <img src="https://i.ytimg.com/vi/${esc(v.id)}/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><span class="cp-yt-play" aria-hidden="true">▶</span></a>
+        <figcaption><b>${esc(v.title)}</b><a href="${esc(v.channelUrl)}" target="_blank" rel="noopener">${esc(v.channel)} · ${t('cp.officialChannel', 'official channel')}</a></figcaption></figure>`).join('')}</div>
+    </section>` : ''}
+
+    ${is3D ? `<section class="cp-explode" data-explode-sec>
+      <div class="cp-explode-sticky">
+        <div class="cp-explode-copy"><p class="eyebrow">${t('cp.exEyebrow', 'Every part, on its own')}</p>
+          <h2 class="h-2 ink">${esc(model)}, ${t('cp.exTitle', 'taken apart.')}</h2>
+          <p class="muted">${t('cp.exText', 'Scroll to separate the parts. Drag to turn it.')}</p>
+          <div class="cp-meter"><i data-ex-bar></i></div><p class="cp-small" data-ex-count></p></div>
+        <canvas data-ex-canvas aria-label="${esc(model)} — exploded view"></canvas>
+      </div></section>` : ''}
+
+    <section class="cp-overview">
+      <p class="eyebrow">${t('cp.overview', 'Overview')}</p>
+      <h2 class="h-2 ink">${esc(p.description?.split('. ')[0] || model)}.</h2>
+      ${kn.length ? `<div class="cp-numbers">${kn.map(([v, l]) => `<div><b data-count="${esc(v)}">${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}</div>` : ''}
+      <p class="pdp-desc">${esc(p.description || '')}</p>
+      ${ic?.description ? `<div class="cp-official"><p class="eyebrow">${t('cp.fromMaker', 'From {brand}', { brand: esc(p.brand) })}</p>${ic.description.split('\n').map(l => l.startsWith('• ') ? `<p class="cp-bullet">${esc(l.slice(2))}</p>` : `<p>${esc(l)}</p>`).join('')}<p class="cp-small">${t('cp.viaIcecat', 'Source: Icecat (manufacturer data).')}</p></div>` : ''}
+      ${d.length ? `<div class="cp-drawing">${drawing(p, d)}</div>` : ''}
+    </section>
+
+    <section class="cp-maker">
+      <p class="eyebrow">${t('cp.maker', 'From the maker')}</p>
+      <div class="cp-maker-grid">${res.slice(0, 3).map(([l, h, s], i) => `<a class="cp-maker-card" href="${esc(h)}" target="_blank" rel="noopener"><span class="cp-maker-ic">${i === 2 ? '▶' : i === 1 ? '↓' : '↗'}</span><b>${esc(l)}</b><small>${esc(s)} · ${esc(model)}</small></a>`).join('')}</div>
+    </section>
+
+    <section class="cp-related"><header class="sec-head split"><div><p class="eyebrow">${t('pdp.more', 'More in {cat}', { cat: esc(C.en) })}</p></div><a class="link-arrow" href="shop.html?cat=${C.id}">${t('cta.view', 'View')} ${ICON.arrow}</a></header>
+      <div class="grid grid-4">${PRODUCTS.filter(x => x.cat === p.cat && x.id !== P.id && x.imported).sort((a, b) => Math.abs((a.price || 0) - (p.price || 0)) - Math.abs((b.price || 0) - (p.price || 0))).slice(0, 4).map(x => productCard(x)).join('')}</div></section>
+  </div>`;
+  hydrateMedia($('#main')); refreshPrices($('#main'));
+  mount3D();
+}
+const acc = (k, title, body, open = false) => `<details class="cp-item" data-acc="${k}" ${open ? 'open' : ''}><summary><span>${title}</span><i aria-hidden="true">+</i></summary><div class="cp-body">${body}</div></details>`;
+
+// Technical drawing: a to-scale outline for the main measured face (or a labelled block when only one size is known).
+function drawing(p, d) {
+  const a = p.attrs || {};
+  let w = 300, h = 120, wl = d[0]?.value || '', hl = '';
+  if (p.kind === 'gpu' && a.length) { w = a.length; h = Math.round(a.slots * 20.32); wl = `${a.length} mm long`; hl = `≈ ${h} mm thick`; }  // top view: length × thickness
+  else if (p.kind === 'mobo') { const [x, y] = ({ ATX: [305, 244], mATX: [244, 244], ITX: [170, 170], 'E-ATX': [305, 330] }[a.form] || [305, 244]); w = x; h = y; wl = `${x} mm`; hl = `${y} mm`; }
+  else if (p.kind === 'storage' && a.form === 'M.2 2280') { w = 80; h = 22; wl = '80 mm'; hl = '22 mm'; }
+  else if (p.kind === 'ram') { w = 133.35; h = 32; wl = '133.35 mm'; hl = 'height TBC'; }
+  else if (p.kind === 'fan') { w = a.size; h = a.size; wl = `${a.size} mm`; hl = `${a.size} mm`; }
+  else if (p.kind === 'cooler' && a.type === 'air' && a.height) { w = 125; h = a.height; wl = 'width TBC'; hl = `${a.height} mm`; }
+  else if (p.kind === 'cooler' && a.type === 'aio') { w = a.rad + 37; h = 120; wl = `${a.rad} mm class`; hl = '120 mm fans'; }
+  else if (p.kind === 'psu') { const [x, y] = ({ ATX: [150, 86], SFX: [125, 63.5], 'SFX-L': [125, 63.5] }[a.form] || [150, 86]); w = x; h = y; wl = `${x} mm`; hl = `${y} mm`; }
+  else if (p.kind === 'cpu') { const [x, y] = /LGA/.test(a.socket) ? [45, 37.5] : [40, 40]; w = x; h = y; wl = `${x} mm`; hl = `${y} mm`; }
+  else return `<dl class="cp-dl">${d.map(x => `<dt>${esc(x.label)}</dt><dd>${esc(x.value)}</dd>`).join('')}</dl>`;
+  const s = Math.min(560 / w, 260 / h), W = w * s, H = h * s, X = 70, Y = 40;
+  return `<svg viewBox="0 0 ${W + 150} ${H + 110}" role="img" aria-label="${esc(wl)} × ${esc(hl)}">
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+    <rect x="${X}" y="${Y}" width="${W}" height="${H}" rx="${Math.min(10, H / 6)}" class="cp-d-body"/>
+    <path d="M${X} ${Y + H + 28}H${X + W}" class="cp-d-line" marker-start="url(#ar)" marker-end="url(#ar)"/><text x="${X + W / 2}" y="${Y + H + 52}" text-anchor="middle">${esc(wl)}</text>
+    <path d="M${X - 28} ${Y}V${Y + H}" class="cp-d-line" marker-start="url(#ar)" marker-end="url(#ar)"/><text x="${X - 36}" y="${Y + H / 2}" text-anchor="middle" transform="rotate(-90 ${X - 36} ${Y + H / 2})">${esc(hl)}</text>
+  </svg><p class="cp-small">${t('cp.drawNote', 'Outline to scale from the listed measurements. Unconfirmed sizes are marked TBC.')}</p>`;
+}
+
+// ── 3D wiring ────────────────────────────────────────────────────────────────────────────────────────────
+let top = null, ex = null;
+function mount3D() {
+  top?.dispose(); ex?.dispose(); top = ex = null;
+  const c1 = $('[data-cp-canvas]'); if (!c1) return;
+  try { top = createViewer(c1, specOf(), { fit: 1.3 }); } catch (e) { console.warn('3D viewer unavailable', e); return; }
+  const c2 = $('[data-ex-canvas]');
+  if (c2) {
+    ex = createViewer(c2, specOf(), { auto: !reduceMotion, fit: 1.45 });
+    const n = ex.parts(); $('[data-ex-count]').textContent = n > 1 ? t('cp.exCount', '{n} parts', { n }) : '';
+    onScroll();
+  }
+}
+function onScroll() {
+  const sec = $('[data-explode-sec]'); if (!sec || !ex) return;
+  const r = sec.getBoundingClientRect(), span = r.height - innerHeight;
+  const prog = Math.min(1, Math.max(0, -r.top / Math.max(1, span)));
+  const e = prog < .15 ? 0 : prog > .85 ? 1 : (prog - .15) / .7;
+  ex.explode(e); const bar = $('[data-ex-bar]'); if (bar) bar.style.transform = `scaleX(${e})`;
+}
+addEventListener('scroll', onScroll, { passive: true });
+
+document.addEventListener('click', e => {
+  const yt = e.target.closest('[data-yt]');
+  if (yt && canEmbed) {
+    e.preventDefault();
+    yt.outerHTML = `<iframe class="cp-yt-frame" src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(yt.dataset.yt)}?autoplay=1&rel=0&modestbranding=1" title="${esc(yt.getAttribute('aria-label') || 'Video')}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+    return;
+  }
+  const el = e.target.closest('[data-photo],[data-angle],[data-split],[data-cv],[data-cp-add]'); if (!el) return;
+  if (el.matches('[data-photo]')) {
+    $$('.cp-thumbs [role=tab]').forEach(b => b.setAttribute('aria-selected', b === el));
+    const img = $('[data-cp-photo]'); img.classList.remove('swap'); void img.offsetWidth; img.src = el.dataset.photo; img.classList.add('swap');
+    $('.cp-stage').dataset.mode = 'photo'; return;
+  }
+  if (el.matches('[data-angle]')) {
+    $('.cp-stage').dataset.mode = '3d';
+    $$('.cp-thumbs [role=tab]').forEach(b => b.setAttribute('aria-selected', b === el));
+    if (el.dataset.angle === 'parts') { top?.explode(1); $('[data-split]')?.setAttribute('aria-pressed', 'true'); top?.setAngle(-.7, .35); return; }
+    const a = ANGLES.find(x => x[0] === el.dataset.angle); top?.explode(0); $('[data-split]')?.setAttribute('aria-pressed', 'false'); top?.setAngle(a[2], a[3]);
+  } else if (el.matches('[data-split]')) {
+    const on = el.getAttribute('aria-pressed') !== 'true'; el.setAttribute('aria-pressed', on); el.textContent = on ? t('cp.join', 'Put back together') : t('cp.split', 'Split into parts'); top?.explode(on ? 1 : 0);
+  } else if (el.matches('[data-cv]')) {
+    V = P.cv.find(v => v.id === el.dataset.cv); history.replaceState(null, '', `?id=${encodeURIComponent(V.id)}`);
+    const y = scrollY; render(); scrollTo(0, y);
+  } else if (el.matches('[data-cp-add]')) {
+    const p = cur();
+    cart.add({ key: p.id, id: p.id, name: p.name, sub: p.color ? `${p.color} · ${p.sku}` : p.sku, price: p.price, href: `product.html?id=${encodeURIComponent(p.id)}`, media: p.media });
+    flyToCart(el); toast(t('toast.added', 'Added to cart: {name}', { name: splitName(p.name).model }));
+  }
+});
+document.addEventListener('market:change', () => { const y = scrollY; render(); scrollTo(0, y); });
+render();

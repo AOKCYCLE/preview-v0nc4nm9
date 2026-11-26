@@ -1,0 +1,8 @@
+/*
+  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet
+  Referrer-Policy: same-origin
+  X-Content-Type-Options: nosniff
+/media/*
+  Cache-Control: public, max-age=604800
+/assets/*
+  Cache-Control: public, max-age=3600
