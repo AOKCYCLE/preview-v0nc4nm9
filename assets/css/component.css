@@ -3,7 +3,7 @@
 .cp-top { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: clamp(24px, 4vw, 64px); align-items: start; }
 .cp-gallery { position: sticky; top: 90px; display: grid; gap: 12px; min-width: 0; }
 .cp-stage { position: relative; aspect-ratio: 1 / 1; border-radius: 22px; overflow: hidden;
-  background: radial-gradient(120% 90% at 50% 35%, rgba(200, 169, 110,.10), transparent 60%), linear-gradient(180deg, #121218, #09090c); border: 1px solid var(--line); }
+  background: radial-gradient(120% 90% at 50% 35%, rgba(var(--acc-rgb), .10), transparent 60%), linear-gradient(180deg, #121218, #09090c); border: 1px solid var(--line); }
 .cp-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
 .cp-stage canvas:active { cursor: grabbing; }
 .cp-stage > .media { position: absolute; inset: 8%; }
@@ -67,10 +67,10 @@
   background: repeating-linear-gradient(0deg, transparent 0 23px, rgba(255,255,255,.03) 23px 24px), repeating-linear-gradient(90deg, transparent 0 23px, rgba(255,255,255,.03) 23px 24px); }
 .cp-drawing svg { width: 100%; max-width: 760px; height: auto; color: var(--gold); font: 500 14px var(--font-body); }
 .cp-drawing text { fill: var(--text); }
-.cp-d-body { fill: rgba(200, 169, 110,.06); stroke: var(--gold); stroke-width: 1.5; }
+.cp-d-body { fill: rgba(var(--acc-rgb), .06); stroke: var(--gold); stroke-width: 1.5; }
 .cp-d-line { stroke: currentColor; stroke-width: 1.2; fill: none; }
 .cp-maker-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
-.cp-maker-card { display: grid; gap: 8px; padding: 24px; border: 1px solid var(--line); border-radius: 18px; color: var(--text); text-decoration: none; background: linear-gradient(160deg, rgba(200, 169, 110,.07), transparent 55%); transition: border-color .3s, transform .4s var(--ease); }
+.cp-maker-card { display: grid; gap: 8px; padding: 24px; border: 1px solid var(--line); border-radius: 18px; color: var(--text); text-decoration: none; background: linear-gradient(160deg, rgba(var(--acc-rgb), .07), transparent 55%); transition: border-color .3s, transform .4s var(--ease); }
 .cp-maker-card:hover { border-color: var(--gold); transform: translateY(-3px); }
 .cp-maker-ic { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--gold); color: var(--gold); }
 .cp-maker-card small { color: var(--muted); }
@@ -104,8 +104,8 @@
 .tier-card { scroll-snap-align: start; display: grid; gap: 10px; align-content: start; padding: 18px 16px 16px; border-radius: 22px; border: 1px solid var(--line);
   background: linear-gradient(180deg, #151517, #0E0E10 60%); text-align: center; position: relative; overflow: hidden;
   animation: tcIn .7s var(--ease, cubic-bezier(.2,.7,.2,1)) both; animation-delay: calc(var(--i) * 90ms); transition: transform .4s var(--ease), border-color .3s, box-shadow .4s; }
-.tier-card::before { content: ""; position: absolute; inset: -40% -20% auto; height: 60%; background: radial-gradient(closest-side, rgba(200, 169, 110,.16), transparent); opacity: 0; transition: opacity .5s; pointer-events: none; }
-.tier-card:hover { transform: translateY(-6px); border-color: rgba(200, 169, 110,.5); box-shadow: 0 24px 60px -30px rgba(200, 169, 110,.45); }
+.tier-card::before { content: ""; position: absolute; inset: -40% -20% auto; height: 60%; background: radial-gradient(closest-side, rgba(var(--acc-rgb), .16), transparent); opacity: 0; transition: opacity .5s; pointer-events: none; }
+.tier-card:hover { transform: translateY(-6px); border-color: rgba(var(--acc-rgb), .5); box-shadow: 0 24px 60px -30px rgba(var(--acc-rgb), .45); }
 .tier-card:hover::before, .tier-card.on::before { opacity: 1; }
 .tier-card.on { border-color: var(--gold); }
 @keyframes tcIn { from { opacity: 0; transform: translateY(24px) scale(.98); } to { opacity: 1; transform: none; } }
@@ -135,7 +135,7 @@
 @media (prefers-reduced-motion: reduce) { .tier-card { animation: none; } }
 /* Real photos (Icecat) + 3D modes */
 .cp-photo { position: absolute; inset: 6%; width: 88%; height: 88%; object-fit: contain; border-radius: 12px; background: #fff; padding: 4%; box-sizing: border-box;
-  box-shadow: 0 30px 80px -40px rgba(200, 169, 110,.45); }
+  box-shadow: 0 30px 80px -40px rgba(var(--acc-rgb), .45); }
 .cp-photo.swap { animation: photoIn .45s var(--ease, ease); }
 @keyframes photoIn { from { opacity: 0; transform: scale(.97); } to { opacity: 1; transform: none; } }
 .cp-stage[data-mode="photo"] canvas, .cp-stage[data-mode="photo"] .cp-hint, .cp-stage[data-mode="photo"] .cp-split { visibility: hidden; }

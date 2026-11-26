@@ -1,9 +1,9 @@
 /* ═══ Studio (configure.html) — Alienware-style stage: rail · live 3D on a light grid · performance · part cards ═══ */
 .studio { position: relative; isolation: isolate; margin: 0 0 40px; padding: 18px clamp(12px, 2.4vw, 32px) 26px; overflow: hidden;
-  background: radial-gradient(60% 50% at 50% 42%, rgba(200, 169, 110, .10), transparent 70%), radial-gradient(40% 40% at 15% 20%, rgba(217, 219, 224, .10), transparent 70%),
-    radial-gradient(45% 35% at 88% 18%, rgba(200, 169, 110, .10), transparent 70%), linear-gradient(180deg, #07070a 0%, #000 100%); border-bottom: 1px solid var(--line); }
+  background: radial-gradient(60% 50% at 50% 42%, rgba(var(--acc-rgb),  .10), transparent 70%), radial-gradient(40% 40% at 15% 20%, rgba(217, 219, 224, .10), transparent 70%),
+    radial-gradient(45% 35% at 88% 18%, rgba(var(--acc-rgb),  .10), transparent 70%), linear-gradient(180deg, #07070a 0%, #000 100%); border-bottom: 1px solid var(--line); }
 .studio::before { content: ""; position: absolute; inset: 52% -30% -10%; z-index: -1; pointer-events: none; transform: perspective(520px) rotateX(62deg); transform-origin: 50% 0;
-  background-image: linear-gradient(rgba(200, 169, 110, .22) 1px, transparent 1px), linear-gradient(90deg, rgba(200, 169, 110, .22) 1px, transparent 1px); background-size: 64px 64px;
+  background-image: linear-gradient(rgba(var(--acc-rgb),  .22) 1px, transparent 1px), linear-gradient(90deg, rgba(var(--acc-rgb),  .22) 1px, transparent 1px); background-size: 64px 64px;
   -webkit-mask-image: radial-gradient(55% 70% at 50% 0%, #000 20%, transparent 75%); mask-image: radial-gradient(55% 70% at 50% 0%, #000 20%, transparent 75%); animation: stGrid 14s linear infinite; }
 @keyframes stGrid { to { background-position: 0 64px, 0 0; } }
 .st-top { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; margin-bottom: 14px; }
@@ -32,7 +32,7 @@
 .st-sound[aria-pressed="false"] { color: var(--muted); }
 .st-side { min-width: 0; display: grid; align-content: start; gap: 10px; padding: 18px; border-radius: 20px; border: 1px solid var(--line); background: rgba(10, 10, 12, .62); backdrop-filter: blur(16px); max-height: min(62vh, 640px); overflow: auto; }
 .st-side-h { margin: 4px 0 0; font: 700 13px var(--font-body); letter-spacing: .14em; text-transform: uppercase; }
-.st-class { display: grid; gap: 4px; padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(217, 219, 224, .55); background: linear-gradient(120deg, rgba(217, 219, 224, .16), rgba(200, 169, 110, .06)); }
+.st-class { display: grid; gap: 4px; padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(217, 219, 224, .55); background: linear-gradient(120deg, rgba(217, 219, 224, .16), rgba(var(--acc-rgb),  .06)); }
 .st-class small { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .12em; }
 .st-class b { font: 700 22px var(--font-display); }
 .st-class i { height: 4px; border-radius: 4px; background: linear-gradient(90deg, var(--green) calc(var(--p) * 100%), rgba(255, 255, 255, .1) 0); }
@@ -77,7 +77,7 @@
 .ga-chip b, .ga-next b { font-size: 14px; -webkit-line-clamp: 3; }
 .ga-next { border-color: var(--green); }
 .ga-next[disabled] { opacity: .4; cursor: default; }
-.ga-final { display: grid; gap: 2px; padding: 12px; border-radius: 14px; border: 1px solid var(--green); background: rgba(200, 169, 110, .08); }
+.ga-final { display: grid; gap: 2px; padding: 12px; border-radius: 14px; border: 1px solid var(--green); background: rgba(var(--acc-rgb),  .08); }
 .ga-final b { font: 700 18px var(--font-display); }
 .ga-final span { color: var(--green); font-weight: 700; }
 .ga-why { margin: 0; padding-inline-start: 18px; color: var(--text-2); font-size: 13px; display: grid; gap: 4px; }

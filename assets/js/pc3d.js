@@ -471,7 +471,7 @@ export async function createStage(canvas, o = {}) {
   shadow.rotation.x = -Math.PI / 2; shadow.position.y = -2.705; ground.add(shadow);
 
   // Sun-disk halo of glyphs behind the PC + drifting gold dust.
-  const halo = new THREE.Mesh(PLANE(15, 15), new THREE.MeshBasicMaterial({ map: haloTex(), color: 0xc8a96e, transparent: true, opacity: mode === 'config' ? .08 : .2, blending: THREE.AdditiveBlending, depthWrite: false }));
+  const halo = new THREE.Mesh(PLANE(15, 15), new THREE.MeshBasicMaterial({ map: haloTex(), color: o.halo ?? 0xc8a96e, transparent: true, opacity: mode === 'config' ? .08 : .2, blending: THREE.AdditiveBlending, depthWrite: false }));
   halo.position.set(0, .9, -7.5); ground.add(halo);
   const N = coarse ? 120 : 280, dpos = new Float32Array(N * 3), r = rng(3);
   for (let i = 0; i < N; i++) dpos.set([(r() - .5) * 22, -3 + r() * 11, -8 + r() * 13], i * 3);

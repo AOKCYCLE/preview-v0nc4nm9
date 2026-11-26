@@ -1,0 +1,215 @@
+/* ═══════════════════════════════════════════════════════════════════════════════════════════════════════════
+   Brand v4 — "Obsidian"  (2026-11-26)
+   Luxury automotive × elite hardware × AI infrastructure. Loaded after temple.css on every page; presentation only.
+   Obsidian #090B0D · graphite #171B20 · warm white #F2F0EA text · electric lime #B7F34A, rare: interaction and
+   performance only · champagne gold #C5A46D exclusively for luxury editions (scoped at the bottom).
+   Type: Archivo (expanded) for headlines · Manrope for body, UI and prices · IBM Plex Mono for technical data.
+   Remove this one <link> and the "Temple of Precision" look returns.
+   ═══════════════════════════════════════════════════════════════════════════════════════════════════════════ */
+:root {
+  --bg: #090B0D; --bg-2: #0D1013; --surface: #111418; --surface-2: #171B20; --surface-3: #1E232A;
+  --line: rgba(242, 240, 234, .075); --line-2: rgba(242, 240, 234, .14);
+  --text: #F2F0EA; --text-2: #CFCDC7; --muted: #979BA1; --dim: #62676E; --ivory: #F2F0EA; --platinum: #D9DADC;
+  --lime: #B7F34A; --lime-2: #D3F98F; --lime-rgb: 183, 243, 74;
+  --lux: #C5A46D; --lux-2: #E2CDA0; --lux-3: #93774A;
+  /* the old accent names now mean "quiet warm white"; gold returns only inside luxury scopes */
+  --acc-rgb: 242, 240, 234;
+  --champagne: #D8D6D0; --champagne-2: #F2F0EA; --champagne-3: #8E939A;
+  --gold: var(--champagne); --gold-2: var(--champagne-2); --gold-3: var(--champagne-3);
+  --gold-grad: linear-gradient(#8E949B, #8E949B);
+  --font-display: 'Archivo', 'Manrope', system-ui, -apple-system, sans-serif;
+  --font-mark: 'Archivo', 'Manrope', system-ui, sans-serif;
+  --radius: 18px; --radius-sm: 12px;
+  --ease: cubic-bezier(.2, .7, .1, 1);
+}
+html[lang="ar"] { --font-display: 'IBM Plex Sans Arabic', 'Manrope', sans-serif; --font-mark: 'IBM Plex Sans Arabic', sans-serif; }
+body { background: var(--bg); color: var(--text); }
+::selection { background: var(--lime); color: #090B0D; }
+* { scrollbar-color: rgba(242, 240, 234, .2) transparent; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible { outline: 1px solid var(--lime); outline-offset: 3px; }
+
+/* ── Type: architectural headlines, two-tone instead of italic gold ─────────────────────────────────────────── */
+.h-display, .h-1, .h-2, .h-3, .srv-title, .st-title h1, .st-pick-h h2, .cp-model, .pdp-title, .sec-head h2, .nw-head h2, .tc-name, .look h3,
+.series-banner h2, .buy h1, .label b, .burnin b, .card-title, .lux-card h3 {
+  font-family: var(--font-display); font-stretch: 112%; font-weight: 600; letter-spacing: -.028em; }
+.h-display { line-height: .98; font-weight: 650; } .h-1, .h-2 { line-height: 1.02; }
+.h-display em, .h-1 em, .h-2 em, .h-3 em, .gold-ink { font-style: normal; font-weight: inherit; background: none; -webkit-text-fill-color: currentColor; color: #8E949B; }
+.ink { color: var(--text); }
+.card-title { font-stretch: 100%; letter-spacing: -.01em; font-weight: 600; }
+.tc-name { font-size: 15px; letter-spacing: .06em; font-stretch: 118%; }
+.eyebrow, .st-title small, .cx-sum-eyebrow, .st-side-h, .cx-label, .st-list-h { color: var(--muted); letter-spacing: .26em; }
+.eyebrow::before { content: ''; display: inline-block; width: 16px; height: 2px; margin-inline-end: 10px; vertical-align: middle; background: var(--lime); border-radius: 2px; }
+.brand { font: 600 18px/1 var(--font-mark); font-stretch: 125%; letter-spacing: .34em; color: var(--text); }
+.brand svg, .logo-mark { color: var(--text); }
+.pl-word { font-family: var(--font-mark); font-stretch: 125%; color: var(--text); }
+.pl-ring .pl-arc { stroke: var(--lime); filter: none; }
+.pl-mark { color: var(--text); }
+.link-arrow, .st-all, .nw-more, .cx-hero-link { color: var(--text); }
+.link-arrow .arr, .st-all .arr { color: var(--lime); }
+
+/* ── Buttons: warm-white primary (automotive), quiet ghost, lime only on intent ────────────────────────────── */
+.btn { border-radius: 999px; letter-spacing: .1em; }
+.btn-gold, .cp-cta, .cx-buy, .tc-btn, .cmp-btn, a.cx-buy { background: var(--text); color: #090B0D; border: 1px solid var(--text); box-shadow: none; }
+.btn-gold::after { display: none; }
+.btn-gold:hover, .cp-cta:hover, .tc-btn:hover, .cx-buy:hover { background: #fff; border-color: #fff; box-shadow: 0 0 0 4px rgba(var(--lime-rgb), .12); transform: translateY(-1px); }
+.btn-gold .arr, .tc-btn .arr { color: #090B0D; }
+.btn-ghost, .tc-btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--line-2); }
+.btn-ghost:hover, .tc-btn.ghost:hover { border-color: rgba(var(--lime-rgb), .6); color: #fff; background: rgba(var(--lime-rgb), .04); }
+
+/* ── Interactive "selected" states: one lime language everywhere ───────────────────────────────────────────── */
+.tier[aria-checked='true'], .st-card.on, .chip.on, .mk.on, .g-thumbs button[aria-pressed='true'], .swatch[aria-pressed='true'],
+.cx-opt.on, .addon[aria-pressed='true'], .ptab[aria-selected='true'], .ga-chip.on, .tc-dot.on i, .tier-card.on {
+  border-color: var(--lime) !important; box-shadow: 0 0 0 1px var(--lime) inset; background-color: rgba(var(--lime-rgb), .045); }
+.tier-card.on { box-shadow: 0 0 0 1px var(--lime) inset, 0 40px 80px -60px rgba(var(--lime-rgb), .5); }
+.chip.on, .st-mode button[aria-selected='true'] { color: var(--text); }
+.st-mode button[aria-selected='true'] { background: var(--text); color: #090B0D; }
+.st-r.on .st-r-ic { border-color: var(--lime); color: var(--lime); box-shadow: 0 0 0 4px rgba(var(--lime-rgb), .08); }
+.st-r.on { color: var(--text); }
+.st-rec, .tag-new { color: var(--lime); border-color: rgba(var(--lime-rgb), .55); background: rgba(9, 11, 13, .7); }
+.st-card em, .st-card.on em { color: var(--text-2); }
+.stock::before { background: var(--lime) !important; box-shadow: 0 0 0 3px rgba(var(--lime-rgb), .12) !important; }
+.stock-made::before, .stock-quote::before { background: var(--muted) !important; box-shadow: none !important; }
+
+/* performance = lime */
+.cx-ring, .tc-ring, .cp-ring { background: conic-gradient(var(--lime) calc(var(--p) * 1turn), rgba(255, 255, 255, .07) 0); }
+.st-class { border-color: rgba(var(--lime-rgb), .3); background: linear-gradient(120deg, rgba(var(--lime-rgb), .06), transparent); }
+.st-class b { color: var(--lime); }
+.st-class i { background: linear-gradient(90deg, var(--lime) calc(var(--p) * 100%), rgba(255, 255, 255, .08) 0); }
+.st-games li.ok em { color: var(--lime-2); }
+.perf-row em { background: var(--lime) !important; }
+.tc-res span.on { border-color: rgba(var(--lime-rgb), .55); color: var(--lime); }
+.power-bar i, .rc-power em { background: linear-gradient(90deg, #5d6168, var(--lime)); }
+.compat-ok { border-color: rgba(var(--lime-rgb), .3); background: rgba(var(--lime-rgb), .05); }
+.compat-ok svg { color: var(--lime); }
+.step.ok .step-n { background: rgba(var(--lime-rgb), .08); border-color: rgba(var(--lime-rgb), .45); color: var(--lime); }
+.issue.warn { border-color: rgba(242, 240, 234, .2); background: rgba(242, 240, 234, .03); }
+.issue.warn strong { color: var(--text); }
+
+/* ── Cards: objects on a lit plinth — clean border, one soft key light, a restrained lift on hover ──────────── */
+.card { border-radius: var(--radius); background: linear-gradient(180deg, #13171C 0%, #0D1013 100%); border: 1px solid var(--line);
+  transition: transform .8s var(--ease), border-color .5s var(--ease), box-shadow .8s var(--ease); }
+.card-media { background: radial-gradient(58% 48% at 50% 38%, rgba(242, 240, 234, .085), transparent 72%), radial-gradient(120% 90% at 50% 110%, #050607 0%, transparent 60%), linear-gradient(180deg, #1A1E24 0%, #0E1115 100%); }
+.card-media::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(40% 30% at 50% 18%, rgba(242, 240, 234, .12), transparent 70%); opacity: 0; transition: opacity .8s var(--ease); }
+.card:hover { transform: translateY(-3px); border-color: rgba(var(--lime-rgb), .32); box-shadow: 0 30px 70px -45px rgba(0, 0, 0, .95); }
+.card:hover .card-media::after { opacity: 1; }
+.card-sheen { opacity: .18; }
+.card-meta span:first-child { color: var(--dim); }
+.price { color: var(--text); }
+.tag { background: rgba(9, 11, 13, .72); }
+.tag-best { color: var(--text); border-color: var(--line-2); }
+.tag-offer { background: var(--text); color: #090B0D; }
+
+/* ── Surfaces that used to glow gold → lit graphite ─────────────────────────────────────────────────────────── */
+.studio { background: radial-gradient(55% 45% at 50% 46%, rgba(242, 240, 234, .06), transparent 70%), linear-gradient(180deg, #0C0F12 0%, #07090A 100%); }
+.studio::before { opacity: .22; background-image: linear-gradient(rgba(242, 240, 234, .07) 1px, transparent 1px), linear-gradient(90deg, rgba(242, 240, 234, .07) 1px, transparent 1px); }
+.burnin { border-color: var(--line-2); background: linear-gradient(135deg, rgba(242, 240, 234, .04), transparent 60%); }
+.burnin-ic { border-color: rgba(var(--lime-rgb), .5); color: var(--lime); }
+.burnin li::before { color: var(--lime); }
+.ga-final { border-color: rgba(var(--lime-rgb), .4); background: rgba(var(--lime-rgb), .04); }
+.ga-final span { color: var(--text); }
+.ga-a { background: var(--text); }
+.perks svg { color: var(--lime); }
+.fbt { border-color: var(--line-2); }
+
+/* ═══ Luxury editions: the only place champagne gold (and the editorial serif) lives ═══════════════════════════ */
+.lux, .phones, body[data-cat="luxury-phones"] main, .lux-card, [data-luxury] {
+  --acc-rgb: 197, 164, 109;
+  --champagne: #C5A46D; --champagne-2: #E2CDA0; --champagne-3: #93774A;
+  --gold: var(--champagne); --gold-2: var(--champagne-2); --gold-3: var(--champagne-3);
+  --gold-grad: linear-gradient(100deg, #93774A 0%, #E2CDA0 45%, #C5A46D 70%, #93774A 100%);
+}
+:is(.lux, .phones, body[data-cat="luxury-phones"] main) :is(.h-display, .h-1, .h-2, h1, h2, .card-title, .lux-card h3) {
+  font-family: 'Cormorant Garamond', Georgia, serif; font-stretch: 100%; font-weight: 500; letter-spacing: -.012em; }
+:is(.lux, .phones, body[data-cat="luxury-phones"] main) :is(.h-1, .h-2, h1, h2) em, :is(.lux, .phones, body[data-cat="luxury-phones"] main) .gold-ink {
+  font-style: italic; background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+:is(.lux, .phones, body[data-cat="luxury-phones"] main) .eyebrow { color: var(--lux); }
+:is(.lux, .phones, body[data-cat="luxury-phones"] main) .eyebrow::before { background: var(--lux); }
+:is(.lux, .phones, body[data-cat="luxury-phones"] main) .btn-gold { background: linear-gradient(180deg, #D6BB86, #B8975A); border-color: rgba(255, 240, 210, .35); color: #0c0b09; }
+:is(.lux, .phones, body[data-cat="luxury-phones"] main) .btn-gold:hover { background: linear-gradient(180deg, #E3CB96, #C6A465); box-shadow: 0 14px 40px -24px rgba(197, 164, 109, .55); }
+:is(.lux, .phones, body[data-cat="luxury-phones"] main) :is(.tier[aria-checked='true'], .swatch[aria-pressed='true'], .g-thumbs button[aria-pressed='true'], .chip.on) {
+  border-color: var(--lux) !important; box-shadow: 0 0 0 1px var(--lux) inset; background-color: rgba(197, 164, 109, .06); }
+body[data-cat="luxury-phones"] .card:hover, .lux-card:hover { border-color: rgba(197, 164, 109, .35); }
+html[lang="ar"] :is(.lux, .phones, body[data-cat="luxury-phones"] main) :is(.h-1, .h-2, h1, h2, .card-title, .lux-card h3) { font-family: var(--font-display); }
+html[lang="ar"] :is(.lux, .phones, body[data-cat="luxury-phones"] main) :is(.h-1, .h-2, h1, h2) em { font-style: normal; }
+
+/* ═══ Product page (v4): big fixed machine on the left, configuration column on the right ════════════════════════ */
+@media (min-width: 1100px) { .pdp { grid-template-columns: minmax(0, 1.45fr) minmax(380px, 1fr); gap: clamp(28px, 3.5vw, 56px); } }
+.pdp > *, .buy > *, .gallery > * { min-width: 0; }   /* horizontal rails (add-ons, thumbnails) scroll instead of widening the page */
+.g-thumbs { overflow-x: auto; scrollbar-width: none; }
+.g-thumbs button { flex: none; }
+@media (max-width: 640px) {
+  .buy-sticky { display: grid; grid-template-columns: 1.35fr 1fr; gap: 8px; }
+  .buy-sticky .btn { height: 50px; padding: 0 12px; font-size: 12px; letter-spacing: .08em; }
+}
+.g-main { border-radius: var(--radius); background: radial-gradient(55% 45% at 50% 52%, rgba(242, 240, 234, .07), transparent 72%), radial-gradient(90% 60% at 50% 110%, #040506, transparent 60%), linear-gradient(180deg, #14181D, #0A0C0E); }
+.g-thumbs button { border-radius: 10px; }
+.buy { gap: 16px; }
+.buy h1 { font: 650 clamp(28px, 3vw, 44px)/1.02 var(--font-display); font-stretch: 112%; letter-spacing: -.03em; }
+.buy-price { padding: 12px 0 14px; border-block: 1px solid var(--line); }
+.buy-price strong { font: 650 clamp(28px, 2.6vw, 36px)/1 var(--font-ui); letter-spacing: -.02em; font-variant-numeric: tabular-nums lining-nums; }
+.addon-sum { font: 500 12.5px var(--font-mono); color: var(--lime); margin: 0; }
+
+/* tiers: a 2 × 2 grid, each tier shows GPU · CPU · RAM · SSD */
+.tiers { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.tier { gap: 4px; padding: 12px 14px; border-radius: 12px; background: var(--surface); border-color: var(--line-2); }
+.tier:hover { border-color: rgba(242, 240, 234, .3); }
+.tier > span { font: 600 13px var(--font-display); font-stretch: 112%; letter-spacing: .02em; text-transform: none; color: var(--text); }
+.tier[aria-checked='true'] > span { color: var(--lime); }
+.tier > b { font: 600 15px var(--font-ui); color: var(--text); }
+.tier-mini { display: flex; flex-wrap: wrap; gap: 2px 10px; margin-top: 4px; }
+.tier-mini i { font: 500 10.5px/1.4 var(--font-mono); font-style: normal; color: var(--muted); white-space: nowrap; }
+.tier-mini i:first-child { color: var(--text-2); }
+
+/* add-on rails: small object cards that tick into the total; nothing navigates, the PC stays on screen */
+.addons { display: grid; gap: 10px; padding-top: 14px; border-top: 1px solid var(--line); }
+.addons-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.addons-h span { font: 600 14px var(--font-display); font-stretch: 112%; letter-spacing: -.01em; }
+.addons-h small { font: 500 11px var(--font-ui); color: var(--muted); }
+.addon-rail { display: grid; grid-auto-flow: column; grid-auto-columns: 128px; gap: 8px; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x proximity; scrollbar-width: thin; }
+.addon { position: relative; display: grid; align-content: start; gap: 4px; padding: 8px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface);
+  text-align: start; scroll-snap-align: start; cursor: pointer; transition: border-color .35s var(--ease), background .35s var(--ease), transform .5s var(--ease); }
+.addon:hover { border-color: rgba(242, 240, 234, .28); transform: translateY(-1px); }
+.addon-m { position: relative; aspect-ratio: 4 / 3; border-radius: 8px; overflow: hidden; background: radial-gradient(60% 50% at 50% 45%, rgba(242, 240, 234, .08), transparent 70%), #0D1013; }
+.addon-m .media { position: absolute; inset: 0; }
+.addon b { font: 500 11.5px/1.3 var(--font-ui); color: var(--text-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.6em; }
+.addon small { font: 600 12px var(--font-ui); color: var(--text); font-variant-numeric: tabular-nums; }
+.addon-tick { position: absolute; inset-inline-end: 10px; bottom: 10px; width: 16px; height: 16px; border-radius: 4px; border: 1px solid var(--line-2); background: #0B0D10; }
+.addon[aria-pressed='true'] .addon-tick { background: var(--lime); border-color: var(--lime); }
+.addon[aria-pressed='true'] .addon-tick::after { content: ''; position: absolute; left: 5px; top: 1.5px; width: 4px; height: 8px; border: solid #090B0D; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+
+/* the buy bar stays reachable while the add-on rails scroll */
+.buy-sticky { position: sticky; bottom: 0; z-index: 3; padding: 12px 0; margin-block: -4px; background: linear-gradient(180deg, rgba(9, 11, 13, 0), #090B0D 30%); }
+
+/* performance: resolution tabs + per-game verdicts */
+.ptabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 5px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); margin-bottom: 14px; }
+.ptab { height: 40px; border-radius: 10px; border: 1px solid transparent; font: 600 12px var(--font-mono); letter-spacing: .1em; color: var(--muted); }
+.ptab[aria-selected='true'] { color: var(--text); }
+.pgames { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 10px; margin-bottom: 26px; }
+.pg { display: grid; gap: 8px; padding: 18px; border-radius: 16px; border: 1px solid var(--line); background: linear-gradient(180deg, #14181D, #0E1114); }
+.pg span { font: 500 12px var(--font-ui); color: var(--muted); }
+.pg b { font: 650 22px/1.05 var(--font-display); font-stretch: 112%; letter-spacing: -.02em; color: var(--text); }
+.pg-low b { color: var(--dim); }   /* verdicts stay warm white; lime lives only in the meter */
+.pg i { height: 3px; border-radius: 3px; background: rgba(255, 255, 255, .07); overflow: hidden; }
+.pg i em { display: block; height: 100%; width: calc(var(--p) * 100%); background: var(--lime); }
+.pg-low i em { background: var(--dim); }
+
+/* tech specs: numbered groups + markers on the build */
+.ts-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(24px, 4vw, 60px); align-items: start; }
+.ts-group + .ts-group { margin-top: 22px; }
+.ts-h { font: 600 10.5px var(--font-mono); letter-spacing: .22em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+.ts-group ol { display: grid; gap: 6px; }
+.ts-group li { display: grid; grid-template-columns: 30px minmax(90px, 160px) minmax(0, 1fr); align-items: center; gap: 12px; padding: 10px 14px; border-radius: 12px;
+  background: var(--surface); border: 1px solid transparent; transition: border-color .3s var(--ease), background .3s var(--ease); }
+.ts-group li i { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line-2); font: 600 11px var(--font-mono); font-style: normal; color: var(--text-2); }
+.ts-group li span { font: 600 10.5px var(--font-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.ts-group li b { font: 600 13.5px/1.35 var(--font-ui); color: var(--text); }
+.ts-group li.on { border-color: rgba(var(--lime-rgb), .45); background: rgba(var(--lime-rgb), .04); }
+.ts-group li.on i, .ts-spot.on { border-color: var(--lime); color: #090B0D; background: var(--lime); }
+.ts-fig { position: sticky; top: calc(var(--nav-h) + var(--top-h) + 20px); margin: 0; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); background: #050607; }
+.ts-fig img { display: block; width: 100%; height: auto; }
+.ts-spot { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; display: grid; place-items: center; border-radius: 50%;
+  border: 1px solid rgba(242, 240, 234, .75); background: rgba(9, 11, 13, .72); backdrop-filter: blur(4px); color: var(--text); font: 600 11px var(--font-mono);
+  transition: background .3s var(--ease), color .3s var(--ease), transform .3s var(--ease); }
+.ts-spot:hover, .ts-spot.on { transform: scale(1.12); }
+@media (max-width: 900px) { .ts-in { grid-template-columns: 1fr; } .ts-fig { position: relative; top: 0; order: -1; } .ts-group li { grid-template-columns: 30px 1fr; } .ts-group li b { grid-column: 2; } }
+html[lang="ar"] .ts-group li span, html[lang="ar"] .ts-h { letter-spacing: 0; font-family: var(--font-body); }

@@ -18,7 +18,7 @@ const tick = () => { shown += (target - shown) * .07; count.textContent = Math.r
 requestAnimationFrame(tick); setTimeout(() => (target = Math.max(target, 68)), 500);
 
 const stageReady = import('./pc3d.js')
-  .then(m => { target = 86; return m.createStage(canvas, { mode: 'hero', rtl: isAr(), accent: 'gold', glyph: 'ankh', wake: reduceMotion ? 1 : 0 }); })
+  .then(m => { target = 86; return m.createStage(canvas, { mode: 'hero', rtl: isAr(), accent: 'ivory', halo: 0xd6d8db, glyph: 'ankh', wake: reduceMotion ? 1 : 0 }); })   // v4: warm-white light; gold is for luxury editions only
   .then(s => { stage = s; stage.setProgress(progress); window.__stage = s; if (html.classList.contains('loaded')) s.wake(); return s; })
   .catch(err => { console.error(err); html.classList.add('no-webgl'); });
 Promise.race([stageReady, new Promise(r => setTimeout(r, 8000))]).then(() => {

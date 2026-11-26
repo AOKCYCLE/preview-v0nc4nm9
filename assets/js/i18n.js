@@ -104,6 +104,10 @@ const AR = {
   'st.perf': 'الأداء', 'st.gclass': 'فئة الرسوميات', 'st.max': 'إعدادات قصوى', 'st.high': 'إعدادات عالية', 'st.smooth': 'سلس', 'st.below': 'أقل من الموصى به',
   'st.note': 'فئة الأداء مبنية على فئة كرت الشاشة، وليست قياساً فعلياً لعدد الإطارات.', 'st.cur': 'التجميعة الحالية', 'st.power': 'الطاقة',
   'st.lighting': 'الإضاءة', 'st.all': 'كل الخيارات ({n}) ←', 'st.rec': 'موصى به', 'st.sel': 'محدد', 'st.more': 'خيارات أخرى',
+  // product page v4: add-on rails + tech specs
+  'pdp.addMon': 'الشاشات', 'pdp.addPer': 'لوحات المفاتيح والفأرات والصوت', 'pdp.addAcc': 'المكتب والإكسسوارات', 'pdp.addHint': 'اختر للإضافة · جهازك يبقى كما هو',
+  'pdp.addSum': 'الجهاز {pc} + {n} إضافة {a}', 'toast.addedSet': 'أُضيف إلى السلة: {name} + {n} إضافة',
+  'ts.eyebrow': 'داخل الجهاز', 'ts.title': 'المواصفات التقنية', 'ts.perf': 'الأداء', 'ts.plat': 'المنصة والتبريد', 'ts.case': 'الهيكل والإضافات', 'spec.Power': 'الطاقة',
   'st.list': 'كل الخيارات والمواصفات الكاملة', 'cx.look': 'الإضاءة والرمز', 'cfg.extrasStep': 'المراوح والإكسسوارات', 'st.acc.gold': 'ذهبي', 'st.acc.lapis': 'لازوردي', 'st.acc.emerald': 'زمردي', 'st.acc.teal': 'فيروزي', 'st.acc.crimson': 'قرمزي', 'st.acc.ivory': 'عاجي',
   // guided build assistant
   'ga.title': 'مساعد التجميع', 'ga.hi': 'مرحباً! أجب عن أربعة أسئلة سريعة وسأجمّع لك الجهاز المناسب.', 'ga.over': 'ابدأ من جديد',

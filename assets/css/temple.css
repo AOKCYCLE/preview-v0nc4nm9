@@ -11,6 +11,7 @@
   --champagne: #C8A96E; --champagne-2: #E4D3A8; --champagne-3: #9A7B45; --platinum: #D9DBE0; --ivory: #F3EEE4;
   --gold: var(--champagne); --gold-2: var(--champagne-2); --gold-3: var(--champagne-3);
   --green: var(--champagne); --pink: var(--platinum); --pink-2: var(--ivory);
+  --acc-rgb: 200, 169, 110;   /* accent as r,g,b — every accent tint reads it, so one layer can re-tint the site */
   --danger: #B5505A; --ok: #8FB79A; --emerald: #2F8A63; --lapis: #5F7FC2; --maroon: #7A2A33;
   --gold-grad: linear-gradient(100deg, #9A7B45 0%, #E4D3A8 45%, #C8A96E 70%, #9A7B45 100%);
   --ink-grad: linear-gradient(180deg, #FFFFFF 0%, #EDE9E1 60%, #A8A39A 100%);
@@ -26,7 +27,7 @@ html[lang="ar"] { --font-display: 'IBM Plex Sans Arabic', var(--font-body); --fo
 body { background: var(--bg); color: var(--text); font-family: var(--font-body); letter-spacing: 0; -webkit-font-smoothing: antialiased; }
 ::selection { background: var(--champagne); color: #0b0b0c; }
 /* quiet scrollbars: a thin champagne line instead of the grey system bar */
-* { scrollbar-color: rgba(200, 169, 110, .3) transparent; }
+* { scrollbar-color: rgba(var(--acc-rgb),  .3) transparent; }
 .st-rail, .tier-grid, .lux-rail, .cx-tabs, .mega-scroll { scrollbar-width: thin; }
 a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible { outline: 1px solid var(--champagne); outline-offset: 3px; }
 
@@ -58,20 +59,20 @@ p { line-height: 1.65; }
 
 /* ── Buttons, tags, links ───────────────────────────────────────────────────────────────────────────────── */
 .btn { border-radius: 999px; font: 600 13px/1 var(--font-ui); letter-spacing: .08em; text-transform: uppercase; transition: background .5s var(--ease), color .5s var(--ease), border-color .5s var(--ease), transform .5s var(--ease); }
-.btn-gold, .cp-cta, .cx-buy, .tc-btn, .cmp-btn, a.cx-buy { background: linear-gradient(180deg, #D7BC86, #B8975A); color: #0c0b09; border: 1px solid rgba(255, 240, 210, .35); box-shadow: 0 14px 40px -24px rgba(200, 169, 110, .55); }
+.btn-gold, .cp-cta, .cx-buy, .tc-btn, .cmp-btn, a.cx-buy { background: linear-gradient(180deg, #D7BC86, #B8975A); color: #0c0b09; border: 1px solid rgba(255, 240, 210, .35); box-shadow: 0 14px 40px -24px rgba(var(--acc-rgb),  .55); }
 .btn-gold:hover, .cp-cta:hover, .tc-btn:hover, .cx-buy:hover { background: linear-gradient(180deg, #E4CC97, #C6A465); transform: translateY(-1px); }
 .btn-ghost { border: 1px solid var(--line-2); color: var(--text); background: transparent; }
 .btn-ghost:hover { border-color: var(--champagne); color: var(--ivory); }
 .link-arrow, .st-all, .nw-more, .cx-hero-link { color: var(--champagne); }
 .tag { font: 600 10px/1 var(--font-ui); letter-spacing: .16em; text-transform: uppercase; border-radius: 999px; padding: 6px 10px; backdrop-filter: blur(6px); }
-.tag-new { background: rgba(11, 11, 12, .55); color: var(--champagne-2); border: 1px solid rgba(200, 169, 110, .55); }
+.tag-new { background: rgba(11, 11, 12, .55); color: var(--champagne-2); border: 1px solid rgba(var(--acc-rgb),  .55); }
 .tag-best { background: rgba(11, 11, 12, .55); color: var(--ivory); border: 1px solid var(--line-2); }
 .tag-offer { background: var(--champagne); color: #0c0b09; }
-.st-rec { background: #0d0c0a; color: var(--champagne-2); border-color: rgba(200, 169, 110, .6); }
+.st-rec { background: #0d0c0a; color: var(--champagne-2); border-color: rgba(var(--acc-rgb),  .6); }
 
 /* ── Product cards: objects on a quiet stage ────────────────────────────────────────────────────────────── */
 .card { background: linear-gradient(180deg, #131316, #0c0c0e); border: 1px solid var(--line); transition: transform .9s var(--ease), border-color .6s var(--ease), box-shadow .9s var(--ease); }
-.card:hover { border-color: rgba(200, 169, 110, .28); box-shadow: 0 40px 90px -50px rgba(0, 0, 0, .9), 0 0 0 1px rgba(200, 169, 110, .06); }
+.card:hover { border-color: rgba(var(--acc-rgb),  .28); box-shadow: 0 40px 90px -50px rgba(0, 0, 0, .9), 0 0 0 1px rgba(var(--acc-rgb),  .06); }
 .card-media { background: radial-gradient(70% 55% at 50% 58%, color-mix(in srgb, var(--ca, #C8A96E) 9%, transparent), transparent 70%), radial-gradient(120% 80% at 50% -10%, #1b1a1d 0%, #0b0b0d 55%, #050506 100%); }
 .card-body { padding: 18px 20px 20px; gap: 6px; }
 .card-title { font-size: 15.5px; line-height: 1.35; }
@@ -95,7 +96,7 @@ p { line-height: 1.65; }
 .compat-ok svg { color: var(--ok); }
 .issue { border-color: rgba(181, 80, 90, .45); background: rgba(181, 80, 90, .07); }
 .issue strong { color: #D98A92; }
-.issue.warn { border-color: rgba(200, 169, 110, .35); background: rgba(200, 169, 110, .05); }
+.issue.warn { border-color: rgba(var(--acc-rgb),  .35); background: rgba(var(--acc-rgb),  .05); }
 .issue.warn strong { color: var(--champagne-2); }
 .cx-sec.bad .cx-panel, .srv-cx .cx-sec.bad .cx-panel { border-color: rgba(181, 80, 90, .5); }
 .st-r.bad .st-r-ic { border-color: var(--danger); color: #D98A92; }
@@ -103,31 +104,31 @@ p { line-height: 1.65; }
 .step.ok .step-n { background: rgba(143, 183, 154, .08); border-color: rgba(143, 183, 154, .45); color: var(--ok); }
 
 /* ── Studio (PC + server configurators): from neon stage to a lit atelier ───────────────────────────────── */
-.studio { background: radial-gradient(55% 45% at 50% 46%, rgba(200, 169, 110, .07), transparent 70%), radial-gradient(80% 60% at 50% 120%, rgba(200, 169, 110, .05), transparent 70%), linear-gradient(180deg, #0a0a0b 0%, #050506 100%); }
-.studio::before { animation: none; opacity: .35; background-image: linear-gradient(rgba(200, 169, 110, .10) 1px, transparent 1px), linear-gradient(90deg, rgba(200, 169, 110, .10) 1px, transparent 1px); background-size: 96px 96px; }
+.studio { background: radial-gradient(55% 45% at 50% 46%, rgba(var(--acc-rgb),  .07), transparent 70%), radial-gradient(80% 60% at 50% 120%, rgba(var(--acc-rgb),  .05), transparent 70%), linear-gradient(180deg, #0a0a0b 0%, #050506 100%); }
+.studio::before { animation: none; opacity: .35; background-image: linear-gradient(rgba(var(--acc-rgb),  .10) 1px, transparent 1px), linear-gradient(90deg, rgba(var(--acc-rgb),  .10) 1px, transparent 1px); background-size: 96px 96px; }
 .st-mode { background: rgba(255, 255, 255, .03); }
 .st-mode button { font: 600 11px var(--font-ui); letter-spacing: .22em; }
 .st-mode button[aria-selected="true"] { background: var(--ivory); color: #0b0b0c; }
 .st-r { font: 600 11px var(--font-ui); letter-spacing: .18em; }
-.st-r.on .st-r-ic { border-color: var(--champagne); color: var(--champagne); box-shadow: 0 0 0 4px rgba(200, 169, 110, .06); }
+.st-r.on .st-r-ic { border-color: var(--champagne); color: var(--champagne); box-shadow: 0 0 0 4px rgba(var(--acc-rgb),  .06); }
 .st-card { background: rgba(17, 17, 20, .8); }
-.st-card.on { border-color: var(--champagne); box-shadow: 0 0 0 1px rgba(200, 169, 110, .5), 0 24px 50px -30px rgba(0, 0, 0, .9); }
+.st-card.on { border-color: var(--champagne); box-shadow: 0 0 0 1px rgba(var(--acc-rgb),  .5), 0 24px 50px -30px rgba(0, 0, 0, .9); }
 .st-card em, .st-card.on em { color: var(--champagne-2); }
-.st-class { border-color: rgba(200, 169, 110, .35); background: linear-gradient(120deg, rgba(200, 169, 110, .08), transparent); }
+.st-class { border-color: rgba(var(--acc-rgb),  .35); background: linear-gradient(120deg, rgba(var(--acc-rgb),  .08), transparent); }
 .st-class i { background: linear-gradient(90deg, var(--champagne) calc(var(--p) * 100%), rgba(255, 255, 255, .08) 0); }
 .st-games li.ok em { color: var(--champagne-2); }
-.ga-q.now { border-color: rgba(200, 169, 110, .45); }
+.ga-q.now { border-color: rgba(var(--acc-rgb),  .45); }
 .ga-a { background: var(--ivory); color: #0b0b0c; }
-.ga-final { border-color: rgba(200, 169, 110, .5); background: rgba(200, 169, 110, .06); }
+.ga-final { border-color: rgba(var(--acc-rgb),  .5); background: rgba(var(--acc-rgb),  .06); }
 .ga-final span { color: var(--champagne-2); }
 .st-pick-h h2 { text-transform: none; letter-spacing: -.01em; font-size: clamp(28px, 3vw, 40px); }
 .st-title h1 { font-size: clamp(30px, 3.4vw, 48px); }
 .st-sound { border-color: var(--line-2); }
 
 /* "Hand assembly & burn-in" — the final, meaningful step of every build */
-.burnin { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: start; padding: 16px 18px; border-radius: 16px; border: 1px solid rgba(200, 169, 110, .28);
-  background: linear-gradient(135deg, rgba(200, 169, 110, .07), rgba(200, 169, 110, 0) 60%); }
-.burnin-ic { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgba(200, 169, 110, .45); color: var(--champagne); }
+.burnin { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: start; padding: 16px 18px; border-radius: 16px; border: 1px solid rgba(var(--acc-rgb),  .28);
+  background: linear-gradient(135deg, rgba(var(--acc-rgb),  .07), rgba(var(--acc-rgb),  0) 60%); }
+.burnin-ic { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgba(var(--acc-rgb),  .45); color: var(--champagne); }
 .burnin b { display: block; font: 500 20px/1.15 var(--font-display); color: var(--ivory); }
 .burnin p { margin: 4px 0 8px; font-size: 13px; color: var(--muted); line-height: 1.55; }
 .burnin ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; counter-reset: b; }
@@ -148,15 +149,15 @@ body[data-cat="luxury-phones"] .page-hero h1, .lux .sec-head h2, .phones h2 { fo
 body[data-cat="luxury-phones"] .page-hero h1 { font-size: clamp(44px, 6.4vw, 92px); line-height: .95; }
 body[data-cat="luxury-phones"] [data-grid] { grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: clamp(18px, 2.4vw, 34px); }
 body[data-cat="luxury-phones"] .card { background: transparent; border-color: transparent; }
-body[data-cat="luxury-phones"] .card:hover { border-color: rgba(200, 169, 110, .22); }
+body[data-cat="luxury-phones"] .card:hover { border-color: rgba(var(--acc-rgb),  .22); }
 body[data-cat="luxury-phones"] .card-media { aspect-ratio: 4 / 5; background: radial-gradient(60% 45% at 50% 55%, rgba(228, 211, 168, .10), transparent 70%), linear-gradient(180deg, #16140f, #070706); }
 body[data-cat="luxury-phones"] .card-title { font: 500 24px/1.15 var(--font-display); letter-spacing: -.01em; }
 body[data-cat="luxury-phones"] .card-meta span:first-child { color: var(--champagne); }
 body[data-cat="luxury-phones"] .card, body[data-cat="luxury-phones"] .card-media img { transition-duration: 1.6s; }
-.lux-card { background: linear-gradient(180deg, #14120e, #080807); border-color: rgba(200, 169, 110, .14); transition: transform 1.4s var(--ease), border-color 1s var(--ease); }
+.lux-card { background: linear-gradient(180deg, #14120e, #080807); border-color: rgba(var(--acc-rgb),  .14); transition: transform 1.4s var(--ease), border-color 1s var(--ease); }
 .lux-card h3 { font: 500 26px/1.1 var(--font-display); color: var(--ivory); }
 .lux-col { font: 600 10.5px var(--font-ui); letter-spacing: .3em; text-transform: uppercase; color: var(--champagne); }
 .lux-card small { font-family: var(--font-mono); color: var(--muted); }
 .lux-foot em { font: italic 500 16px var(--font-display); color: var(--champagne-2); }
-.brand-row span { font: 500 italic 18px var(--font-display); color: var(--champagne-2); border-color: rgba(200, 169, 110, .25); }
-.phones-glow { background: radial-gradient(closest-side, rgba(200, 169, 110, .16), transparent) !important; }
+.brand-row span { font: 500 italic 18px var(--font-display); color: var(--champagne-2); border-color: rgba(var(--acc-rgb),  .25); }
+.phones-glow { background: radial-gradient(closest-side, rgba(var(--acc-rgb),  .16), transparent) !important; }

@@ -1,5 +1,5 @@
 import { initPage, initReveals, filmHTML, $, $$, t, L, esc, money, taxNote, market, mediaHTML, hydrateMedia, productCard, refreshPrices, addProduct, cart, flyToCart, toast, ICON, glyph, stockLabel, animateNumber, isAr } from './ui.js';
-import { PRODUCTS, byId, cat, GROUPS, SERIES, TIERS, variantOf } from './catalog.js';
+import { PRODUCTS, byId, cat, GROUPS, SERIES, TIERS, variantOf, PC_FINDER } from './catalog.js';
 import { part } from './parts.js';
 import { WARRANTY_YEARS, BRAND } from './config.js';
 import { ACCENT_HEX } from './art.js';
@@ -19,7 +19,16 @@ const curFilm = () => (fam ? p.video?.colors?.[fcolor] : p.video);
 const accent = ACCENT_HEX[p.media?.accent] || p.media?.c1 || ACCENT_HEX.gold;
 const COLOR = { black: [t('pdp.black', 'Black'), '#2b2b30', '#0b0b0d'], white: [t('pdp.white', 'White'), '#f4f2ee', '#c9c6bf'] };
 const tierName = tk => (tk === 'std' ? '' : TIERS[tk]);
+const isBuild = !!(fam || p.build);
+const GPU_CLASS = chip => { const c = String(chip || ''); return /PRO|Ada/.test(c) ? [7, 'Pro visualisation'] : /5090/.test(c) ? [6, '4K ultra'] : /5080/.test(c) ? [5, '4K high']
+  : /5070 Ti|9070 XT/.test(c) ? [4, '1440p ultra'] : /5070|9070/.test(c) ? [3, '1440p high'] : /5060 Ti|9060/.test(c) ? [2, '1080p ultra'] : [1, '1080p high']; };
+// tier cards show the four parts people compare: GPU · CPU · RAM · SSD
+const cpuShort = c => String(c?.name || '').split(',')[0].replace(/ Desktop Processor| Processor/, '').replace(/^(AMD|Intel) /, '').replace('Core Ultra', 'Ultra');
+const capLabel = (n, unit) => (n == null ? '' : unit === 'TB' && n < 1 ? `${Math.round(n * 1000)} GB` : `${n} ${unit}`);
+const mini = b => { const g = part('gpu', b.gpu), cp = part('cpu', b.cpu), r = part('ram', b.ram), sd = part('storage', b.storage);
+  return [g?.chip?.replace(/^(GeForce|Radeon) /, ''), cpuShort(cp), capLabel(r?.capacity, 'GB'), capLabel(sd?.capacity, 'TB')].filter(Boolean); };
 document.title = `${p.name} — ${BRAND.name}`;
+document.body.dataset.cat = p.cat;   // lets luxury editions carry gold (obsidian.css scopes gold to them)
 
 $('[data-crumbs]').innerHTML = [`<a href="index.html">${t('crumb.home', 'Home')}</a>`, `<a href="shop.html?cat=${c.group}">${esc(L(GROUPS[c.group]))}</a>`,
   `<a href="shop.html?cat=${c.id}">${esc(L(c))}</a>`, `<span>${esc(p.name)}</span>`].join('<span aria-hidden="true">/</span>');
@@ -57,6 +66,32 @@ const famBlock = () => !fam ? '' : `
   ${fam.tiers.length > 1 ? `<div class="opt-group"><span>${t('pdp.tier', 'Tier')}</span><div class="tiers" role="radiogroup" data-tiers></div></div>` : ''}
   ${fam.colors.length > 1 ? `<div class="opt-group"><span>${t('pdp.color', 'Colour')}: <b data-color-name></b></span><div class="swatches">${fam.colors.map(k => `<button class="swatch" style="--c1:${COLOR[k][1]};--c2:${COLOR[k][2]}" data-fcolor="${k}" aria-label="${COLOR[k][0]}"></button>`).join('')}</div></div>` : ''}
   <dl class="keyspecs" data-keyspecs></dl>`;
+// ── Add-ons (PC pages): small cards that only tick into the total. The page never leaves the PC and the PC
+//    picture never changes, so the customer always sees what they are building. Added to the cart with the PC.
+const resOf = x => { const s2 = `${x.name} ${Object.values(x.specs || {}).join(' ')}`; return /3840|\b4K\b|UHD/i.test(s2) ? 3 : /2560|1440|QHD/i.test(s2) ? 2 : 1; };
+const gpuRankNow = () => GPU_CLASS(part('gpu', (variant?.build || p.build)?.gpu)?.chip)[0];
+const ADDON_SETS = isBuild ? [
+  ['mon', t('pdp.addMon', 'Monitors'), () => { const want = gpuRankNow() >= 5 ? 3 : gpuRankNow() >= 3 ? 2 : 1;
+    return PRODUCTS.filter(x => x.cat === 'monitors' && x.price).sort((a, b) => (resOf(b) === want) - (resOf(a) === want) || a.price - b.price).slice(0, 8); }],
+  ['per', t('pdp.addPer', 'Keyboards, mice & audio'), () => PRODUCTS.filter(x => x.cat === 'input-audio' && x.price).slice(0, 8)],
+  ['acc', t('pdp.addAcc', 'Desk & accessories'), () => PRODUCTS.filter(x => x.cat === 'accessories' && x.price).slice(0, 8)],
+] : [];
+const addons = new Set();
+const addonTotal = () => [...addons].reduce((n, id) => n + (byId(id)?.price || 0), 0);
+const total = () => price() + addonTotal();
+const addonsBlock = () => ADDON_SETS.map(([k, label, list], i) => { const xs = list(); if (!xs.length) return '';
+  return `<div class="addons" data-addons="${k}"><div class="addons-h"><span>${label}</span>${i === 0 ? `<small>${t('pdp.addHint', 'Tick to add · your PC stays as it is')}</small>` : ''}</div>
+    <div class="addon-rail">${xs.map(x => `<button class="addon" type="button" aria-pressed="false" data-addon="${esc(x.id)}" title="${esc(x.name)}">
+      <span class="addon-m">${mediaHTML(x.media, { size: 220, alt: '' })}</span><b>${esc(x.name)}</b><small data-price="${x.price}">${money(x.price)}</small><i class="addon-tick" aria-hidden="true"></i></button>`).join('')}</div></div>`; }).join('');
+const priceHTML = `<div class="buy-price">
+      <div>${p.price == null ? `<strong>${t('price.quote', 'Price on request')}</strong>` : `<strong data-buy-price></strong>${p.was ? `<s data-price="${p.was}">${money(p.was)}</s>` : ''}`}</div>
+      ${p.price == null ? '' : `<small class="muted" data-tax-note>${taxNote()}</small><p class="tabby" data-tabby hidden></p>`}
+      ${isBuild ? '<p class="addon-sum" data-addon-sum hidden></p>' : ''}
+    </div>`;
+const actionsHTML = `<div class="buy-actions${isBuild ? ' buy-sticky' : ''}">${p.price == null
+      ? `<a class="btn btn-gold" href="mailto:${BRAND.email}?subject=${encodeURIComponent('Quote: ' + p.name)}">${t('pdp.quote', 'Request a quote')} ${ICON.arrow}</a>`
+      : `<button class="btn btn-gold" data-buy>${t('pdp.add', 'Add to cart')} ${ICON.bag}</button>`}
+      ${isBuild ? `<a class="btn btn-ghost" data-customise href="#">${t('cta.customize', 'Customise')}</a>` : ''}</div>`;
 $('[data-pdp]').innerHTML = `
   <div class="gallery" data-gallery></div>
   <div class="buy">
@@ -64,17 +99,12 @@ $('[data-pdp]').innerHTML = `
     <h1>${esc(p.name)} <span class="tier-name" data-tier-name></span></h1>
     <div class="buy-meta"><span>SKU <b data-sku>${esc(variant?.sku || p.sku)}</b></span><span class="stock stock-${p.stock}">${stockLabel(p.stock)}</span>${p.limited ? `<span>${t('pdp.limited', 'Limited to {n} pieces', { n: p.limited })}</span>` : ''}</div>
     ${fam ? '' : `<p class="lead">${esc(p.short)}</p>`}
+    ${isBuild ? priceHTML : ''}
     ${famBlock()}
     ${p.colors && !fam ? `<div class="opt-group"><span>${t('pdp.color', 'Colour')}: <b data-color-name>${esc(color.n)}</b></span><div class="swatches">${p.colors.map((cl, i) => `<button class="swatch" style="--c1:${cl.c1};--c2:${cl.c2}" data-color="${i}" aria-pressed="${i === 0}" aria-label="${esc(cl.n)}"></button>`).join('')}</div></div>
       <div class="opt-group"><span>${t('pdp.storage', 'Storage')}</span><div class="chips">${p.storage.map((st, i) => `<button class="chip${i === 0 ? ' on' : ''}" data-storage="${i}">${esc(st.s)}</button>`).join('')}</div></div>` : ''}
-    <div class="buy-price">
-      <div>${p.price == null ? `<strong>${t('price.quote', 'Price on request')}</strong>` : `<strong data-buy-price></strong>${p.was ? `<s data-price="${p.was}">${money(p.was)}</s>` : ''}`}</div>
-      ${p.price == null ? '' : `<small class="muted" data-tax-note>${taxNote()}</small><p class="tabby" data-tabby hidden></p>`}
-    </div>
-    <div class="buy-actions">${p.price == null
-      ? `<a class="btn btn-gold" href="mailto:${BRAND.email}?subject=${encodeURIComponent('Quote: ' + p.name)}">${t('pdp.quote', 'Request a quote')} ${ICON.arrow}</a>`
-      : `<button class="btn btn-gold" data-buy>${t('pdp.add', 'Add to cart')} ${ICON.bag}</button>`}
-      ${fam || p.build ? `<a class="btn btn-ghost" data-customise href="#">${t('cta.customize', 'Customise')}</a>` : ''}</div>
+    ${isBuild ? addonsBlock() : priceHTML}
+    ${actionsHTML}
     <ul class="perks">
       <li>${ICON.check}<span data-eta></span></li><li>${ICON.check}<span>${warranty}</span></li>
       ${fam || p.build ? `<li>${ICON.check}<span>${t('pdp.assembly', 'Hand-assembled and burn-in tested in Dubai')}</span></li>` : `<li>${ICON.check}<span>${t('pdp.genuine', 'Genuine stock from authorised distributors')}</span></li>`}
@@ -88,14 +118,15 @@ function updateBuy(animate = true) {
     variant = variantOf(fam, tier, fcolor);
     const tiers = $('[data-tiers]');
     if (tiers) tiers.innerHTML = fam.tiers.map(tk => { const v = variantOf(fam, tk, fcolor), g = part('gpu', v.build.gpu);
-      return `<button class="tier" role="radio" aria-checked="${tk === tier}" data-tier="${tk}"><span>${TIERS[tk]}</span><b>${money(v.price)}</b><small>${esc(g?.chip || '')}</small></button>`; }).join('');
+      const m4 = mini(v.build);
+      return `<button class="tier" role="radio" aria-checked="${tk === tier}" data-tier="${tk}"><span>${TIERS[tk]}</span><b>${money(v.price)}</b><small class="tier-mini">${(m4.length ? m4 : [g?.chip || '']).map(x => `<i>${esc(x)}</i>`).join('')}</small></button>`; }).join('');
     $$('[data-fcolor]').forEach(b => b.setAttribute('aria-pressed', b.dataset.fcolor === fcolor));
     const cn = $('[data-color-name]'); if (cn) cn.textContent = COLOR[fcolor][0];
     $('[data-tier-name]').textContent = tierName(variant.tier);
     $('[data-keyspecs]').innerHTML = KEY.filter(k => variant.specs[k]).map(k => `<dt>${t('spec.' + k, k)}</dt><dd>${esc(short(variant.specs[k]))}</dd>`).join('');
     $('[data-customise]').href = `configure.html?preset=${p.id}&tier=${variant.tier}&color=${variant.color}`;
     history.replaceState(null, '', `?id=${p.id}&tier=${variant.tier}&color=${variant.color}`);
-    renderPerf(); renderSpecs();
+    renderPerf(); renderSpecs(); renderTechSpecs();
   } else if (p.colors) {
     variant = p.variants.find(v => v.color === color.n && v.storage === storage.s);
     const cn = $('[data-color-name]'); if (cn) cn.textContent = color.n;
@@ -103,10 +134,16 @@ function updateBuy(animate = true) {
   if (p.build && !fam) $('[data-customise]').href = `configure.html?preset=${p.id}`;
   $('[data-sku]').textContent = variant?.sku || p.sku;
   if (p.price == null) return;
-  const el = $('[data-buy-price]'); if (!animate) delete el.dataset.val;
-  animateNumber(el, price(), v => money(v));
-  const tb = $('[data-tabby]'); tb.hidden = !market().tabby; tb.textContent = t('cart.tabby', 'or 4 interest-free payments of {x} with Tabby', { x: money(price() / 4) });
+  updateTotal(animate);
   refreshPrices($('.buy')); injectLD(); fbtTotal();
+}
+// price shown = this PC (or product) + any ticked add-ons; the PC itself never changes when an add-on is ticked
+function updateTotal(animate = true) {
+  const el = $('[data-buy-price]'); if (!el) return; if (!animate) delete el.dataset.val;
+  animateNumber(el, total(), v => money(v));
+  const tb = $('[data-tabby]'); tb.hidden = !market().tabby; tb.textContent = t('cart.tabby', 'or 4 interest-free payments of {x} with Tabby', { x: money(total() / 4) });
+  const sum = $('[data-addon-sum]');
+  if (sum) { sum.hidden = !addons.size; sum.textContent = t('pdp.addSum', '{pc} PC + {n} add-on(s) {a}', { pc: money(price()), n: addons.size, a: money(addonTotal()) }); }
 }
 
 // ── Sections ────────────────────────────────────────────────────────────────
@@ -118,13 +155,45 @@ const USE = {
 };
 const SCORE = { 'RTX 5060': 1, 'RTX 5060 Ti': 1.25, 'RTX 5070': 1.6, 'RTX 5070 Ti': 2, 'RTX 5080': 2.4, 'RTX 5090': 3.4, 'RTX PRO 6000': 3.4, 'RX 9070': 1.7, 'RX 9070 XT': 2 };
 const perfLabel = x => (x >= .95 ? t('perf.max', 'Maxed out') : x >= .7 ? t('perf.exc', 'Excellent') : x >= .45 ? t('perf.great', 'Great') : t('perf.good', 'Good'));
+// Per-game verdicts by resolution (tabs). Honest: a settings class from the GPU tier, never an invented FPS number.
+const GAMES = Object.entries(PC_FINDER.game).map(([id, [name, test]]) => ({ id, name, min: [1, 2, 3, 4, 5, 6].find(r => test({ rank: r })) || 1 }));
+const RES = [['1080p', 0], ['1440p', 1], ['4K', 2]];
+let perfRes = '1440p';
+const verdict = (rank, need) => (rank >= need + 2 ? ['max', t('st.max', 'Max settings'), 1] : rank > need ? ['high', t('st.high', 'High settings'), .75]
+  : rank === need ? ['ok', t('st.smooth', 'Smooth'), .5] : ['low', t('st.below', 'Below recommended'), .2]);
 function renderPerf() {
   const box = $('[data-perf]'); if (!box) return;
-  const chip = part('gpu', (variant?.build || p.build)?.gpu)?.chip, sc = SCORE[chip] || 1.5;
-  box.innerHTML = [['1080p', sc * .9], ['1440p', sc * .55], ['4K', sc * .3]].map(([r, v]) => { v = Math.min(1, v);
+  const chip = part('gpu', (variant?.build || p.build)?.gpu)?.chip, sc = SCORE[chip] || 1.5, rank = GPU_CLASS(chip)[0];
+  const off = RES.find(([r]) => r === perfRes)[1];
+  box.innerHTML = `<div class="ptabs" role="tablist">${RES.map(([r]) => `<button class="ptab" role="tab" aria-selected="${r === perfRes}" data-res="${r}">${r}</button>`).join('')}</div>
+    <div class="pgames">${GAMES.map(g => { const [k, label, v] = verdict(rank, Math.min(7, g.min + off));
+      return `<article class="pg pg-${k}"><span>${esc(g.name)}</span><b>${esc(label)}</b><i><em style="--p:${v}"></em></i></article>`; }).join('')}</div>`
+    + [['1080p', sc * .9], ['1440p', sc * .55], ['4K', sc * .3]].map(([r, v]) => { v = Math.min(1, v);
     return `<div class="perf-row"><span>${r}</span><i><em style="--p:${v}"></em></i><b>${perfLabel(v)}</b></div>`; }).join('')
     + `<p class="muted small">${t('perf.note', 'Estimated from the {chip} graphics tier — measured in-game FPS will be published after in-house testing.', { chip: chip || 'GPU' })}</p>`;
 }
+
+// "Tech specs": numbered groups beside the build, with matching numbered markers on the picture (hover either).
+// Marker positions are measured on the assembly-film poster, whose camera and layout are the same for every build.
+const TS_GROUPS = [['ts.perf', 'Performance', ['Graphics', 'Processor', 'Memory', 'Storage']],
+  ['ts.plat', 'Platform & cooling', ['Motherboard', 'Cooling', 'Power', 'Power supply']],
+  ['ts.case', 'Case & extras', ['Fans', 'Lighting', 'Custom cables', 'Chassis', 'Operating system']]];
+const SPOT = { Graphics: [44, 47], Processor: [41, 31], Memory: [56, 31], Storage: [40, 61], Motherboard: [57, 57], Cooling: [52, 19],
+  Power: [60, 74], 'Power supply': [60, 74], Fans: [78, 46], Lighting: [74, 27], 'Custom cables': [66, 38], Chassis: [82, 79] };
+const buildPoster = () => (!isPC ? null : fam ? `media/video/${fam.id}-${fcolor}-build.jpg` : p.assembly?.poster || null);
+function renderTechSpecs() {
+  const box = $('[data-ts]'); if (!box) return;
+  const specs = variant?.specs || p.specs || {}, poster = buildPoster(), spots = []; let n = 0;
+  const groups = TS_GROUPS.map(([k, label, keys]) => { const rows = keys.filter(x => specs[x]).map(x => { n++; if (SPOT[x]) spots.push([n, x]);
+    return `<li data-spot="${n}"><i>${n}</i><span>${esc(t('spec.' + x, x))}</span><b>${esc(short(specs[x]))}</b></li>`; }).join('');
+    return rows ? `<div class="ts-group"><p class="ts-h">${t(k, label)}</p><ol>${rows}</ol></div>` : ''; }).join('');
+  box.innerHTML = `<div class="ts-list">${groups}</div>${poster ? `<figure class="ts-fig"><img src="${poster}" alt="${esc(p.name)}" loading="lazy" decoding="async">
+    ${spots.map(([i, x]) => `<button class="ts-spot" type="button" data-spot="${i}" style="left:${SPOT[x][0]}%;top:${SPOT[x][1]}%" aria-label="${i}. ${esc(t('spec.' + x, x))}">${i}</button>`).join('')}</figure>` : ''}`;
+}
+document.addEventListener('pointerover', e => {
+  const el = e.target.closest?.('[data-ts] [data-spot]'), n = el?.dataset.spot;
+  $$('[data-ts] [data-spot]').forEach(x => x.classList.toggle('on', !!n && x.dataset.spot === n));
+});
 const logistics = () => ({ SKU: variant?.sku || p.sku, 'HS code': p.hs, ...(p.weight ? { Weight: p.weight } : {}), ...(p.dims ? { Dimensions: p.dims } : {}), Warranty: p.warranty });
 function renderSpecs() {
   const box = $('[data-specs]'); if (!box) return;
@@ -141,8 +210,6 @@ const pairs = (PAIRS[p.cat] || ['desk-mat-xl', 'superlight-2']).map(byId).filter
 const related = [...PRODUCTS.filter(x => x.series === p.series && x.id !== p.id), ...PRODUCTS.filter(x => x.cat === p.cat && x.series !== p.series && x.id !== p.id)].slice(0, 4);
 
 // ── Tier comparison (every tier of this model side by side) ────────────────
-const GPU_CLASS = chip => { const c = String(chip || ''); return /PRO|Ada/.test(c) ? [7, 'Pro visualisation'] : /5090/.test(c) ? [6, '4K ultra'] : /5080/.test(c) ? [5, '4K high']
-  : /5070 Ti|9070 XT/.test(c) ? [4, '1440p ultra'] : /5070|9070/.test(c) ? [3, '1440p high'] : /5060 Ti|9060/.test(c) ? [2, '1080p ultra'] : [1, '1080p high']; };
 const SICON = { Graphics: '<rect x="3" y="7" width="18" height="10" rx="1.5"/><circle cx="9" cy="12" r="2.5"/><circle cx="15.5" cy="12" r="2.5"/><path d="M5 17v2"/>',
   Processor: '<rect x="6" y="6" width="12" height="12" rx="1.5"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/>',
   Motherboard: '<rect x="4" y="3" width="16" height="18" rx="1.5"/><rect x="7" y="6" width="5" height="5"/><path d="M14 6h3M14 9h3M7 14h10M7 17h7"/>',
@@ -185,8 +252,9 @@ const buildSection = () => (buildSrc() ? `<section class="build-sec"><header cla
   <div class="build-film"><video data-build-film src="${buildSrc()}" muted playsinline preload="metadata"></video><button class="build-replay" data-build-replay>${t('bf.replay', 'Build it again')} ↻</button></div></section>` : '');
 $('[data-sections]').innerHTML = `
   ${tiersSection()}
-  ${buildSection()}
   ${isPC ? `<section class="perf-sec"><header class="sec-head"><p class="eyebrow">${t('perf.eyebrow', 'Performance class')}</p><h2 class="h-2 ink" data-split>${t('perf.title', 'How it plays.')}</h2></header><div class="perf" data-perf></div></section>` : ''}
+  ${isPC ? `<section class="ts-sec"><header class="sec-head"><p class="eyebrow">${t('ts.eyebrow', 'Inside the machine')}</p><h2 class="h-2 ink">${t('ts.title', 'Tech specs')}</h2></header><div class="ts-in" data-ts></div></section>` : ''}
+  ${buildSection()}
   <section><header class="sec-head"><p class="eyebrow">${fam || p.build ? t('pdp.use', 'Intended use') : t('pdp.why', 'Why buy here')}</p><h2 class="h-2 ink" data-split>${esc(fam ? L(s, 'desc') : p.name)}</h2></header>
     <div class="story story-4" data-stagger>${STORY.map(([g, h, d]) => `<article>${glyph(g, { size: 30 })}<h3>${h}</h3><p>${d}</p></article>`).join('')}</div></section>
   ${p.imported ? `<section><header class="sec-head"><p class="eyebrow">${t('pdp.desc', 'Description')}</p></header>
@@ -219,21 +287,27 @@ function addThis() {
   if (fam) cart.add({ key: `${p.id}|${variant.sku}`, id: p.id, name: `${p.name} ${tierName(variant.tier)}`.trim(), sub: `${COLOR[variant.color][0]} · ${p.short}`,
     price: variant.price, sku: variant.sku, media: variant.media, href: `product.html?id=${p.id}&tier=${variant.tier}&color=${variant.color}` });
   else addProduct(p, variant);
+  addons.forEach(id => { const x = byId(id); if (x) addProduct(x); });
 }
 
 document.addEventListener('click', e => {
-  const el = e.target.closest('[data-view],[data-color],[data-storage],[data-buy],[data-fbt-add],[data-tier],[data-fcolor]'); if (!el) return;
-  if (el.matches('[data-view]')) setView(el.dataset.view);
+  const el = e.target.closest('[data-view],[data-color],[data-storage],[data-buy],[data-fbt-add],[data-tier],[data-fcolor],[data-addon],[data-res]'); if (!el) return;
+  if (el.matches('[data-addon]')) {   // tick / untick: only the total changes — no navigation, no picture change
+    const id = el.dataset.addon; addons.has(id) ? addons.delete(id) : addons.add(id);
+    $$('[data-addon]').forEach(b => b.setAttribute('aria-pressed', addons.has(b.dataset.addon))); updateTotal();
+  } else if (el.matches('[data-res]')) { perfRes = el.dataset.res; renderPerf(); }
+  else if (el.matches('[data-view]')) setView(el.dataset.view);
   else if (el.matches('[data-tier]')) { tier = el.dataset.tier; updateBuy(); }
   else if (el.matches('[data-fcolor]')) { fcolor = el.dataset.fcolor; updateBuy(); renderGallery(curView === '3d' ? '34' : curView); }
   else if (el.matches('[data-color]')) { color = p.colors[+el.dataset.color]; $$('[data-color]').forEach(b => b.setAttribute('aria-pressed', b === el)); if (views().length) setView(el.dataset.color); updateBuy(); }
   else if (el.matches('[data-storage]')) { storage = p.storage[+el.dataset.storage]; $$('[data-storage]').forEach(b => b.classList.toggle('on', b === el)); updateBuy(); }
-  else if (el.matches('[data-buy]')) { addThis(); flyToCart($('[data-gmain] .media, [data-gmain] video') || el); toast(t('toast.added', 'Added to cart: {name}', { name: p.name })); }
+  else if (el.matches('[data-buy]')) { addThis(); flyToCart($('[data-gmain] .media, [data-gmain] video') || el);
+    toast(addons.size ? t('toast.addedSet', 'Added to cart: {name} + {n} add-on(s)', { name: p.name, n: addons.size }) : t('toast.added', 'Added to cart: {name}', { name: p.name })); }
   else if (el.matches('[data-fbt-add]')) { addThis(); $$('[data-fbt]:checked').forEach(i => addProduct(byId(i.dataset.fbt))); flyToCart(el); toast(t('pdp.fbtAdded', 'Bundle added to cart')); }
 });
 document.addEventListener('change', e => e.target.matches('[data-fbt]') && fbtTotal());
 document.addEventListener('market:change', () => updateBuy(false));
-renderGallery(); renderPerf(); renderSpecs(); updateBuy(false);
+renderGallery(); renderPerf(); renderSpecs(); renderTechSpecs(); updateBuy(false);
 initReveals($('[data-sections]')); hydrateMedia(); refreshPrices();
 
 // play the assembly film once when it comes into view; "Build it again" replays it
