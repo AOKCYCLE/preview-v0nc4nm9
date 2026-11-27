@@ -10,7 +10,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { BRAND } from './config.js?v=e7a5840b9b';
+import { BRAND } from './config.js?v=b23a7f7b30';
 
 // Light colours inside the 3D machines. Deeper than the UI accents (art.js) on purpose: emissive light washes colour
 // toward white, so a mid crimson glows pink and a mid emerald glows mint. These stay crimson, emerald and teal when lit.
@@ -450,10 +450,12 @@ export async function createStage(canvas, o = {}) {
   const coarse = matchMedia('(pointer: coarse)').matches;
   const cores = navigator.hardwareConcurrency || 8;
   const low = o.low ?? (cores <= 4);
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: !!o.preserve });
+  const clear = !!o.transparent;   // hero banners: no floor or backdrop of its own, the page's set shows through
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: clear, powerPreference: 'high-performance', preserveDrawingBuffer: !!o.preserve });
+  if (clear) renderer.setClearColor(0x000000, 0);
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
   const bg = new THREE.Color(o.bg ?? 0x060608);
-  const scene = new THREE.Scene(); scene.background = bg; scene.fog = new THREE.Fog(bg, ...(o.fog || [24, 52]));
+  const scene = new THREE.Scene(); if (!clear) { scene.background = bg; scene.fog = new THREE.Fog(bg, ...(o.fog || [24, 52])); }
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .35; pmrem.dispose();
   const camera = new THREE.PerspectiveCamera(30, 1, .1, 120);
@@ -464,7 +466,7 @@ export async function createStage(canvas, o = {}) {
   // Ground: glossy floor + accent light pool + contact shadow (follows the PC).
   const ground = new THREE.Group(); scene.add(ground);
   const floor = new THREE.Mesh(new THREE.CircleGeometry(44, 64), new THREE.MeshStandardMaterial({ color: 0x060608, metalness: .35, roughness: .62, envMapIntensity: .3 }));
-  floor.rotation.x = -Math.PI / 2; floor.position.y = -2.72; ground.add(floor);
+  floor.rotation.x = -Math.PI / 2; floor.position.y = -2.72; ground.add(floor); floor.visible = !clear;
   const poolMat = new THREE.MeshBasicMaterial({ map: radialTex('pool', 'rgba(255,255,255,1)', 'rgba(255,255,255,0)'), color: new THREE.Color(accentHex(o.accent)), transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false });
   const pool = new THREE.Mesh(PLANE(10, 7), poolMat); pool.rotation.x = -Math.PI / 2; pool.position.y = -2.71; ground.add(pool);
   const shadow = new THREE.Mesh(PLANE(6.4, 3.6), new THREE.MeshBasicMaterial({ map: radialTex('shadow', 'rgba(0,0,0,.95)', 'rgba(0,0,0,0)'), transparent: true, depthWrite: false }));
@@ -472,7 +474,7 @@ export async function createStage(canvas, o = {}) {
 
   // Sun-disk halo of glyphs behind the PC + drifting gold dust.
   const halo = new THREE.Mesh(PLANE(15, 15), new THREE.MeshBasicMaterial({ map: haloTex(), color: o.halo ?? 0xc8a96e, transparent: true, opacity: mode === 'config' ? .08 : .2, blending: THREE.AdditiveBlending, depthWrite: false }));
-  halo.position.set(0, .9, -7.5); ground.add(halo);
+  halo.position.set(0, .9, -7.5); ground.add(halo); halo.visible = !clear;
   const N = coarse ? 120 : 280, dpos = new Float32Array(N * 3), r = rng(3);
   for (let i = 0; i < N; i++) dpos.set([(r() - .5) * 22, -3 + r() * 11, -8 + r() * 13], i * 3);
   const dgeo = new THREE.BufferGeometry(); dgeo.setAttribute('position', new THREE.BufferAttribute(dpos, 3));
@@ -492,7 +494,7 @@ export async function createStage(canvas, o = {}) {
   rebuild();
 
   let composer = null;
-  if (o.bloom ?? !low) {
+  if (!clear && (o.bloom ?? !low)) {
     const rt = new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: o.samples ?? 4 });
     composer = new EffectComposer(renderer, rt);
     composer.addPass(new RenderPass(scene, camera));

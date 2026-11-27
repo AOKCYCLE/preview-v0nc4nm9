@@ -1,9 +1,10 @@
-import { initPage, initReveals, filmHTML, $, $$, t, L, esc, money, taxNote, market, mediaHTML, hydrateMedia, productCard, refreshPrices, addProduct, cart, flyToCart, toast, ICON, glyph, stockLabel, animateNumber, isAr } from './ui.js?v=e7a5840b9b';
-import { PRODUCTS, byId, cat, GROUPS, SERIES, TIERS, variantOf, PC_FINDER } from './catalog.js?v=e7a5840b9b';
-import { part } from './parts.js?v=e7a5840b9b';
-import { WARRANTY_YEARS, BRAND, BADGES, PARTNER_ICONS } from './config.js?v=e7a5840b9b';
-import { WTY_BASE, WTY_MAX, wtyEligible, wtyFee, yearsTxt, wtyGroupHTML, renderWty, wtyCartLine } from './warranty.js?v=e7a5840b9b';
-import { ACCENT_HEX } from './art.js?v=e7a5840b9b';
+import { initPage, initReveals, filmHTML, $, $$, t, L, esc, money, taxNote, market, mediaHTML, hydrateMedia, productCard, refreshPrices, addProduct, cart, flyToCart, toast, ICON, glyph, stockLabel, animateNumber, isAr } from './ui.js?v=b23a7f7b30';
+import { PRODUCTS, byId, cat, GROUPS, SERIES, TIERS, variantOf, PC_FINDER } from './catalog.js?v=b23a7f7b30';
+import { part } from './parts.js?v=b23a7f7b30';
+import { WARRANTY_YEARS, BRAND, BADGES, PARTNER_ICONS } from './config.js?v=b23a7f7b30';
+import { WTY_BASE, WTY_MAX, wtyEligible, wtyFee, yearsTxt, wtyGroupHTML, renderWty, wtyCartLine } from './warranty.js?v=b23a7f7b30';
+import { ACCENT_HEX } from './art.js?v=b23a7f7b30';
+import { promiseHTML, mountPromise } from './kapromise.js?v=b23a7f7b30';
 
 initPage();
 const q = new URLSearchParams(location.search);
@@ -36,12 +37,15 @@ $('[data-crumbs]').innerHTML = [`<a href="index.html">${t('crumb.home', 'Home')}
 
 // ── Gallery ─────────────────────────────────────────────────────────────────
 // a real photo of the case first (catalog.js → housePhoto), then the 3D model, films and live 3D as before
+// a real photo of the case: every view is that same case from another side (owner, 2026-11-28) — the 3D model and films
+// show a different, generic case, so they are only used for a colour that has no photo yet
 const curPhoto = () => (fam ? variant?.photo : p.photo);
-const photoView = () => (curPhoto() ? [['photo', t('pdp.photo', 'Photo')]] : []);
-const views = () => isPC ? [...photoView(), ...(curFilm() ? [['film', t('pdp.film', '360° film')]] : []), ['34', t('pdp.v34', 'Three-quarter')], ['front', t('pdp.front', 'Front')], ['side', t('pdp.side', 'Side')], ['3d', t('pdp.live', 'Live 3D')]]
-  : p.photo ? [...photoView(), ['main', t('pdp.render', '3D render')]]
+const angles = () => curPhoto()?.angles || (curPhoto() ? [curPhoto()] : []);
+const photoViews = () => angles().map((_, i) => [`ph${i}`, `${t('pdp.photo', 'Photo')} ${i + 1}`]);
+const views = () => curPhoto() ? photoViews()
+  : isPC ? [...(curFilm() ? [['film', t('pdp.film', '360° film')]] : []), ['34', t('pdp.v34', 'Three-quarter')], ['front', t('pdp.front', 'Front')], ['side', t('pdp.side', 'Side')], ['3d', t('pdp.live', 'Live 3D')]]
   : p.colors?.length > 1 ? p.colors.map((cl, i) => [String(i), cl.n]) : [];
-const viewMedia = v => (v === 'photo' && curPhoto() ? curPhoto() : isPC ? { ...curMedia(), angle: v } : p.colors ? { ...p.media, c1: p.colors[+v || 0].c1, c2: p.colors[+v || 0].c2 } : p.media);
+const viewMedia = v => (/^ph\d+$/.test(v) && curPhoto() ? { ...(angles()[+v.slice(2)] || curPhoto()), photoView: true } : isPC ? { ...curMedia(), angle: v } : p.colors ? { ...p.media, c1: p.colors[+v || 0].c1, c2: p.colors[+v || 0].c2 } : p.media);
 const viewHTML = (v, size = 1100) => (v === 'film' ? filmHTML({ name: p.name, video: curFilm() }) : mediaHTML(viewMedia(v), { size, alt: p.name }));
 const thumbHTML = v => v === 'film' ? `<img src="${curFilm().poster}" alt=""><span class="g-play">▶</span>`
   : v === '3d' ? `<span style="display:grid;place-items:center;height:100%;font:600 13px var(--font-display);color:var(--gold)">360°</span>` : viewHTML(v, 220);
@@ -49,8 +53,11 @@ let live = null, curView = null;
 function renderGallery(v = views()[0]?.[0] ?? 'main') {
   const V = views();
   if (V.length && !V.some(([k]) => k === v)) v = V[0][0];   // e.g. "Photo" on a colour that only has the 3D model
+  // a look-alike case photo says so: the customer always knows which chassis the build ships in
+  const ph = curPhoto(), chassis = short((fam ? variant?.specs : p.specs)?.Chassis || '');
+  const note = ph && !ph.exactCase && ph.caseName ? `<p class="g-note">${t('pdp.pictured', 'Pictured in the {case}. This build ships in the {chassis}.', { case: esc(ph.caseName), chassis: esc(chassis || t('pdp.chassisSpec', 'chassis listed in the specifications')) })}</p>` : '';
   $('[data-gallery]').innerHTML = `<div class="g-main" style="--ca:${accent}" data-gmain></div>
-    ${V.length > 1 ? `<div class="g-thumbs">${V.map(([k, label]) => `<button aria-pressed="false" data-view="${k}" aria-label="${esc(label)}" title="${esc(label)}">${thumbHTML(k)}</button>`).join('')}</div>` : ''}`;
+    ${V.length > 1 ? `<div class="g-thumbs">${V.map(([k, label]) => `<button aria-pressed="false" data-view="${k}" aria-label="${esc(label)}" title="${esc(label)}">${thumbHTML(k)}</button>`).join('')}</div>` : ''}${note}`;
   setView(v); hydrateMedia($('[data-gallery]'));
 }
 function setView(v) {
@@ -60,7 +67,7 @@ function setView(v) {
   if (v === '3d') {
     main.innerHTML = `<canvas style="position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y"></canvas><span class="g-hint">${t('cfg.drag', 'Drag to rotate')}</span>`;
     const m = curMedia();
-    import('./pc3d.js?v=e7a5840b9b').then(mod => mod.createStage($('canvas', main), { mode: 'config', accent: m.accent, glyph: m.glyph, finish: m.finish, config: m, bg: 0x0b0b0e })).then(st => (live = st));
+    import('./pc3d.js?v=b23a7f7b30').then(mod => mod.createStage($('canvas', main), { mode: 'config', accent: m.accent, glyph: m.glyph, finish: m.finish, config: m, bg: 0x0b0b0e })).then(st => (live = st));
   } else { main.innerHTML = viewHTML(v); hydrateMedia(main); }
 }
 
@@ -307,9 +314,7 @@ $('[data-sections]').innerHTML = `
     ${p.part ? `<p style="margin-top:18px"><a class="btn btn-ghost" data-use-in-builder href="configure.html?b=${p.part.cat === 'extras' ? '' : `${p.part.cat}:${encodeURIComponent(p.part.id)}`}${p.part.cat === 'extras' ? `&x=${encodeURIComponent(p.part.id)}*1` : ''}&step=${p.part.cat}">${t('pdp.useBuilder', 'Use in PC builder')} ${ICON.arrow}</a></p>` : ''}
     <p class="pdp-note" data-pdp-note>${[p.illustration ? t('pdp.noteImg', 'Image: illustration — product photo coming soon.') : '', p.priceStatus === 'estimate' ? t('pdp.notePrice', 'Price is an estimate and will be confirmed at order.') : '', p.review.some(r => r.startsWith('specs to verify')) ? t('pdp.noteSpecs', 'Some specifications are still being verified with the manufacturer.') : ''].filter(Boolean).join(' ')}</p></section>` : ''}
   <section><header class="sec-head"><p class="eyebrow">${t('pdp.specs', 'Specifications')}</p></header><dl class="spec-list" data-specs></dl></section>
-  ${fam || p.build ? `<section class="promise"><header class="sec-head"><p class="eyebrow">${t('pdp.promise', 'Our promise')}</p></header><div class="promise-row" data-stagger>
-    <div><b>${WARRANTY_YEARS}</b><span>${t('pdp.pr1b', 'Year warranty, extendable to 3')}</span></div><div><b>14</b><span>${t('pdp.pr2', 'Day returns, collected from your door')}</span></div>
-    <div><b>24h</b><span>${t('pdp.pr3', 'Burn-in test before every shipment')}</span></div><div><b>11</b><span>${t('pdp.pr4', 'Countries with insured delivery')}</span></div></div></section>` : ''}
+  ${promiseHTML(!!(fam || p.build || p.kind === 'pc'))}
   ${pairs.length && p.price ? `<section><header class="sec-head"><p class="eyebrow">${t('pdp.fbt', 'Frequently bought together')}</p></header>
     <div class="fbt"><div class="fbt-items"><label class="fbt-item"><input type="checkbox" checked disabled>${mediaHTML(curMedia(), { size: 200, alt: p.name })}<span><b>${esc(p.name)}</b><small data-fbt-main></small></span></label>
       ${pairs.map(x => `<span class="fbt-plus">+</span><label class="fbt-item"><input type="checkbox" checked data-fbt="${x.id}">${mediaHTML(x.media, { size: 200, alt: x.name })}<span><b>${esc(x.name)}</b><small data-price="${x.price}">${money(x.price)}</small></span></label>`).join('')}</div>
@@ -356,7 +361,7 @@ document.addEventListener('click', e => {
 document.addEventListener('change', e => e.target.matches('[data-fbt]') && fbtTotal());
 document.addEventListener('market:change', () => updateBuy(false));
 renderGallery(); renderPerf(); renderSpecs(); renderTechSpecs(); updateBuy(false);
-initReveals($('[data-sections]')); hydrateMedia(); refreshPrices();
+initReveals($('[data-sections]')); hydrateMedia(); refreshPrices(); mountPromise();
 
 // play the assembly film once when it comes into view; "Build it again" replays it
 {

@@ -2,9 +2,9 @@
 // Written in English and Arabic in place (A = tr: other languages translate the English, see i18n.js) and laid out
 // by policy.js — illustrated steps with Ka. Promises here match the rest of the site (config.js); confirm the details
 // with operations before launch.
-import { initPage, $, t, tr, esc } from './ui.js?v=e7a5840b9b';
-import { BRAND, WARRANTY_YEARS, WARRANTY_MIN_PRICE } from './config.js?v=e7a5840b9b';
-import { policyHTML, wakeScenes, F } from './policy.js?v=e7a5840b9b';
+import { initPage, $, t, tr, esc } from './ui.js?v=b23a7f7b30';
+import { BRAND, WARRANTY_YEARS, WARRANTY_MIN_PRICE } from './config.js?v=b23a7f7b30';
+import { policyHTML, wakeScenes, F } from './policy.js?v=b23a7f7b30';
 
 initPage();
 const A = tr;

@@ -1,11 +1,12 @@
-import { initPage, filmHTML, $, $$, t, tr, Llist, isAr, L, esc, money, taxNote, refreshPrices, mediaHTML, hydrateMedia, productCard, reduceMotion, finePointer, glyph, animateNumber, market, ICON } from './ui.js?v=e7a5840b9b';
-import { SERIES, CATEGORIES, PRODUCTS, byTag, byId, seriesProducts, fromPrice, catCount, skuCount } from './catalog.js?v=e7a5840b9b';
-import { MARKETS, TRUST, ASSEMBLY_FEE, BRAND, HERO_BANNERS } from './config.js?v=e7a5840b9b';
-import { numLocale } from './i18n.js?v=e7a5840b9b';
-import { mountFinder } from './finder.js?v=e7a5840b9b';
-import { mountNews } from './news.js?v=e7a5840b9b';
-import { PARTS, part } from './parts.js?v=e7a5840b9b';
-import { ACCENT_HEX } from './art.js?v=e7a5840b9b';
+import { initPage, filmHTML, $, $$, t, tr, Llist, isAr, L, esc, money, taxNote, refreshPrices, mediaHTML, hydrateMedia, productCard, reduceMotion, finePointer, glyph, animateNumber, market, ICON } from './ui.js?v=b23a7f7b30';
+import { stageHTML, mountStage } from './photostage.js?v=b23a7f7b30';
+import { SERIES, CATEGORIES, PRODUCTS, byTag, byId, seriesProducts, fromPrice, catCount, skuCount } from './catalog.js?v=b23a7f7b30';
+import { MARKETS, TRUST, ASSEMBLY_FEE, BRAND, HERO_BANNERS } from './config.js?v=b23a7f7b30';
+import { numLocale } from './i18n.js?v=b23a7f7b30';
+import { mountFinder } from './finder.js?v=b23a7f7b30';
+import { mountNews } from './news.js?v=b23a7f7b30';
+import { PARTS, part, buildTo3D } from './parts.js?v=b23a7f7b30';
+import { ACCENT_HEX } from './art.js?v=b23a7f7b30';
 
 initPage();
 const html = document.documentElement;
@@ -24,8 +25,16 @@ requestAnimationFrame(tick); setTimeout(() => (target = Math.max(target, 68)), 4
 const hb = $('[data-hero]'), SLIDE_MS = 7000;
 const hbFill = (s, x) => t(x[0], x[1], { n: catCount(s.count).toLocaleString(numLocale()) });
 const SWATCHES = [['ivory', '#EDE5D3'], ['emerald', '#2FA36F'], ['lapis', '#5B7BD0'], ['crimson', '#C43A4A']];
+// The set every banner model stands in (owner, 2026-11-28: "super premium banners like HYPERPC, and I can colour them
+// in 3D"): a dark textured wall washed in the chosen light colour, a top spotlight and a plinth — all CSS, all original.
+const SET = '<i class="hb-wall" aria-hidden="true"></i><i class="hb-beam" aria-hidden="true"></i><i class="hb-plinth" aria-hidden="true"></i>';
+const FIN = [['obsidian', '#1b1c20'], ['alabaster', '#ecebe7']];
+const swatchRow = (s, sel) => `<span class="hb-sw" role="group" aria-label="${t('hb.light', 'Light colour')}">${SWATCHES.map(([k, hex]) => `<button type="button" data-hb-light="${k}" data-hb-for="${s.key}" style="--c:${hex}" aria-label="${k}" aria-pressed="${k === sel}"></button>`).join('')}</span>`;
 function slideVisual(s, i) {
-  if (s.live === 'gpu') return `<canvas id="gpu-canvas" tabindex="0" aria-label="${t('hb.gpu.aria', 'Graphics card in 3D. Drag to turn it; press and hold to spin the fans up.')}"></canvas>
+  if (s.stage) return `${SET}<canvas class="hb-3d" data-hb-3d="${s.key}" tabindex="0" aria-label="${esc(byId(s.product)?.name || '')} — ${t('hb.drag3d', 'drag to turn')}"></canvas>
+    <div class="hb-hud"><span class="hb-hint">${t('hb.hint3d', 'Drag to turn · pick a light and a finish')}</span>${swatchRow(s, s.stage.accent)}
+      <span class="hb-sw hb-fin" role="group" aria-label="${t('hb.finish', 'Finish')}">${FIN.map(([k, hex]) => `<button type="button" data-hb-fin="${k}" data-hb-for="${s.key}" style="--c:${hex}" aria-label="${k === 'obsidian' ? t('pdp.black', 'Black') : t('pdp.white', 'White')}" aria-pressed="${k === s.stage.finish}"></button>`).join('')}</span></div>`;
+  if (s.live === 'gpu') return `${SET}<canvas id="gpu-canvas" tabindex="0" aria-label="${t('hb.gpu.aria', 'Graphics card in 3D. Drag to turn it; press and hold to spin the fans up.')}"></canvas>
     <div class="hb-hud"><span class="hb-rpm"><b data-rpm>900</b> RPM</span><span class="hb-hint">${t('hb.hint', 'Hold to spin up · drag to turn')}</span>
       <span class="hb-sw" role="group" aria-label="${t('hb.light', 'Light colour')}">${SWATCHES.map(([k, hex], j) => `<button type="button" data-hb-light="${k}" style="--c:${hex}" aria-label="${k}" aria-pressed="${j === 0}"></button>`).join('')}</span></div>`;
   if (s.image) return `<img class="hb-img" src="${esc(s.image)}" alt="" ${i ? 'loading="lazy"' : ''} decoding="async">`;
@@ -46,17 +55,41 @@ hydrateMedia(hb);
 const hbSlides = $$('.hb-slide', hb), hbTabs = $$('[data-hb-tab]', hb);
 let hbCur = 0, hbHeld = false, hbHover = false, hbStart = performance.now(), gpu = null, heroInView = true;
 const hbProgress = () => +hbTabs[hbCur].style.getPropertyValue('--p') || 0;
+const STAGES = new Map();   // slide key → Promise of its live 3D stage (pc3d.js, transparent over the CSS set)
+function hbStage(i) {
+  const s = HERO_BANNERS[i]; if (!s?.stage) return null;
+  if (!STAGES.has(s.key)) {
+    const cv = $(`[data-hb-3d="${s.key}"]`, hb), p = byId(s.product), build = p?.build || p?.family?.default?.build;
+    STAGES.set(s.key, !cv || !build ? Promise.resolve(null) : import('./pc3d.js?v=b23a7f7b30').then(m => m.createStage(cv, {
+      mode: 'config', transparent: true, bloom: false, accent: s.stage.accent, glyph: SERIES[p.series]?.glyph || 'ankh',
+      config: { ...buildTo3D(build), finish: s.stage.finish, accent: s.stage.accent }, yaw: -.62 }))
+      .then(st => { if (s.stage.open) setTimeout(() => st.focus?.('mobo'), 900); return st; })
+      .catch(err => { console.warn('banner 3D unavailable', err); const v = cv.closest('.hb-visual'); v.querySelector('.hb-hud')?.remove(); cv.outerHTML = mediaHTML(p.photo || p.media, { size: 900, alt: p.name }); hydrateMedia(v); return null; }));
+  }
+  return STAGES.get(s.key);
+}
+function hbRun(i) {   // pause every 3D stage but the shown one (and none while the banner is off screen)
+  HERO_BANNERS.forEach((s, j) => STAGES.get(s.key)?.then(st => st && (j === i && heroInView && !document.hidden ? st.resume() : st.pause())));
+  if (HERO_BANNERS[i]?.stage) hbStage(i)?.then(st => st && heroInView && hbCur === i && st.resume());
+}
 function hbGo(i) {
   i = (i + hbSlides.length) % hbSlides.length; if (i === hbCur) return;
   hbSlides.forEach((el, j) => { const on = j === i; el.classList.toggle('on', on); el.setAttribute('aria-hidden', !on); $$('a', el).forEach(a => (a.tabIndex = on ? 0 : -1)); });
   hbTabs.forEach((b, j) => { b.setAttribute('aria-selected', j === i); b.style.setProperty('--p', 0); });
-  hbCur = i; hbStart = performance.now();
+  hbCur = i; hbStart = performance.now(); hbRun(i);
   if (gpu) i === 0 && heroInView ? gpu.resume() : gpu.pause();
 }
 hb.addEventListener('click', e => {
   const tb = e.target.closest('[data-hb-tab]'); if (tb) return hbGo(+tb.dataset.hbTab);
   const sw = e.target.closest('[data-hb-light]');
-  if (sw) { gpu?.setAccent(sw.dataset.hbLight); $$('[data-hb-light]', hb).forEach(b => b.setAttribute('aria-pressed', b === sw)); }
+  if (sw) {
+    const key = sw.dataset.hbFor, row = sw.parentElement;
+    if (key) STAGES.get(key)?.then(st => st?.setAccent(sw.dataset.hbLight)); else gpu?.setAccent(sw.dataset.hbLight);
+    sw.closest('.hb-visual').style.setProperty('--hc', sw.style.getPropertyValue('--c'));
+    $$('[data-hb-light]', row).forEach(b => b.setAttribute('aria-pressed', b === sw));
+  }
+  const fin = e.target.closest('[data-hb-fin]');
+  if (fin) { STAGES.get(fin.dataset.hbFor)?.then(st => st?.setConfig({ finish: fin.dataset.hbFin })); $$('[data-hb-fin]', fin.parentElement).forEach(b => b.setAttribute('aria-pressed', b === fin)); }
 });
 $('.hb-tabs', hb).addEventListener('keydown', e => {
   if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
@@ -81,7 +114,7 @@ hb.addEventListener('touchend', e => {
 const canvas = $('#gpu-canvas'), hbRpm = $('[data-rpm]', hb);
 const hbOnBoost = on => { hbHeld = on; canvas.closest('.hb-visual').classList.toggle('boost', on); };
 const hbOnRpm = v => { if (hbRpm.textContent !== String(v)) hbRpm.textContent = v; };
-const gpuReady = canvas ? import('./gpu3d.js?v=e7a5840b9b')
+const gpuReady = canvas ? import('./gpu3d.js?v=b23a7f7b30')
   .then(m => m.createGPUStage(canvas, { accent: 'ivory', reduceMotion, onBoost: hbOnBoost, onRpm: hbOnRpm }))
   .then(s => { gpu = s; target = 92; if (hbCur === 0 && heroInView) s.resume(); return s; })
   .catch(err => {   // no WebGL: a real graphics-card photo stands in for the live one
@@ -89,7 +122,9 @@ const gpuReady = canvas ? import('./gpu3d.js?v=e7a5840b9b')
     const p = PRODUCTS.find(x => x.cat === 'graphics-cards' && x.media?.kind === 'img' && !x.media.placeholder && !x.colors);
     canvas.closest('.hb-visual').innerHTML = p ? mediaHTML(p.media, { size: 900, alt: p.name }) : '';
   }) : Promise.resolve();
-new IntersectionObserver(([e]) => { heroInView = e.isIntersecting; if (gpu) heroInView && hbCur === 0 && !document.hidden ? gpu.resume() : gpu.pause(); }).observe(hb);
+new IntersectionObserver(([e]) => { heroInView = e.isIntersecting; if (gpu) heroInView && hbCur === 0 && !document.hidden ? gpu.resume() : gpu.pause(); hbRun(hbCur); }).observe(hb);
+// warm the next banner's 3D set once the page has settled, so the first switch is instant
+setTimeout(() => hbStage(1)?.then(st => st && hbCur !== 1 && st.pause()), 6000);
 document.addEventListener('visibilitychange', () => { if (gpu) !document.hidden && heroInView && hbCur === 0 ? gpu.resume() : gpu.pause(); });
 Promise.race([gpuReady, new Promise(r => setTimeout(r, 4000))]).then(() => { target = 100; setTimeout(reveal, reduceMotion ? 0 : 380); });
 function reveal() { count.textContent = '100'; pre.classList.add('done'); html.classList.add('loaded'); setTimeout(() => pre.remove(), 1500); }
@@ -105,7 +140,10 @@ if (finePointer && !reduceMotion) $$('.magnetic').forEach(b => {
 // ── Series ("Choose your deity") ────────────────────────────────────────────
 const PAN = ['anubis', 'osiris', 'amun', 'bastet'];
 const pan = $('.pantheon'), tabs = $('[data-pan-tabs]'), info = $('[data-pan-info]'), panMedia = $('[data-pan-media]');
-const heroOf = k => { const items = seriesProducts(k); return items.find(p => p.tags.includes('best')) || items[items.length - 1]; };
+// the model each series is shown with: the one whose maker photo shows a complete, lit build (owner, 2026-11-28:
+// "premium photos … like real builds"), else the best seller, else the flagship
+const SHOWCASE = { anubis: 'anubis-2', osiris: 'osiris-3', amun: 'amun-2', bastet: 'bastet-1' };
+const heroOf = k => { const items = seriesProducts(k); return items.find(p => p.id === SHOWCASE[k] && p.photo) || items.find(p => p.tags.includes('best')) || items[items.length - 1]; };
 tabs.innerHTML = PAN.map((k, i) => `<button role="tab" id="tab-${k}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-k="${k}" style="--ca:${ACCENT_HEX[SERIES[k].accent]}">
   <span class="pt-glyph">${glyph(SERIES[k].glyph, { size: 30 })}</span><span class="pt-name">${esc(L(SERIES[k], 'name'))}</span></button>`).join('');
 let cur = null;
@@ -125,10 +163,11 @@ function showSeries(k, instant = false) {
   if (instant || reduceMotion) swap(); else { info.classList.remove('in'); info.classList.add('out'); setTimeout(swap, 260); }
   // Shape-morph the render in: a circle grows from the selected glyph.
   const layer = document.createElement('div'); layer.className = 'pan-layer';
-  layer.innerHTML = hero.video ? filmHTML(hero) : mediaHTML(hero.media, { size: 960, alt: hero.name });
+  // the series' real case photo on the 3D stage (drag turns it through the maker's angles); 3D render only without one
+  layer.innerHTML = hero.photo ? stageHTML(hero.photo, { alt: hero.name }) : hero.video ? filmHTML(hero) : mediaHTML(hero.media, { size: 960, alt: hero.name });
   const tb = $(`[data-k="${k}"] .pt-glyph`, tabs).getBoundingClientRect(), mb = panMedia.getBoundingClientRect();
   layer.style.setProperty('--ox', `${tb.left + tb.width / 2 - mb.left}px`); layer.style.setProperty('--oy', `${tb.top + tb.height / 2 - mb.top}px`);
-  panMedia.append(layer); hydrateMedia(layer);
+  panMedia.append(layer); hydrateMedia(layer); mountStage(layer.querySelector('[data-ps3]'));
   requestAnimationFrame(() => requestAnimationFrame(() => layer.classList.add('in')));
   $$('.pan-layer', panMedia).slice(0, -1).forEach(old => setTimeout(() => old.remove(), 900));
   cur = k;
@@ -141,18 +180,8 @@ tabs.addEventListener('keydown', e => {
 showSeries('anubis', true);
 document.addEventListener('market:change', () => showSeries(cur, true));
 // Warm the render cache for the other series so switching is instant.
-setTimeout(() => import('./studio.js?v=e7a5840b9b').then(s => PAN.filter(k => !heroOf(k).video).forEach(k => s.shot(heroOf(k).media, 960))), 2500);
-
-// ── Category bento ──────────────────────────────────────────────────────────
-const BENTO = [['gaming-pcs', 'xl'], ['luxury-phones', 'tall'], ['workstations', ''], ['graphics-cards', ''], ['monitors', 'wide'], ['memory', ''], ['processors', ''], ['headsets', 'wide'], ['servers', 'wide']];
-$('[data-bento]').innerHTML = BENTO.map(([id, size]) => {
-  const c = CATEGORIES.find(x => x.id === id);
-  return `<a class="tile tile-${size || 'one'} tilt" href="shop.html?cat=${id}" style="--ca:${ACCENT_HEX[c.media.accent] || ACCENT_HEX.gold}">
-    <div class="tile-media">${mediaHTML(c.media, { size: size === 'xl' ? 900 : 560, alt: L(c) })}</div>
-    <div class="tile-text"><h3>${esc(L(c))}</h3><span>${t('cat.count', '{n} products', { n: catCount(id) })}</span></div>
-    <span class="tile-arrow">${ICON.arrow}</span></a>`;
-}).join('');
-$('[data-all-link]').innerHTML = `${t('cats.all', 'Browse all {n} SKUs', { n: skuCount() })} ${ICON.arrow}`;
+setTimeout(() => PAN.forEach(k => { const h = heroOf(k); if (h.photo) new Image().src = h.photo.angles?.[0]?.src || h.photo.src;
+  else if (!h.video) import('./studio.js?v=b23a7f7b30').then(s => s.shot(h.media, 960)); }), 2500);
 
 // ── Featured tabs ───────────────────────────────────────────────────────────
 const featGrid = $('[data-feat-grid]');

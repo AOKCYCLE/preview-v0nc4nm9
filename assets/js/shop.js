@@ -1,9 +1,10 @@
-import { initPage, $, $$, t, L, Llist, esc, market, productCard, hydrateMedia, refreshPrices, mediaHTML, ICON, glyph, isAr } from './ui.js?v=e7a5840b9b';
-import { PRODUCTS, CATEGORIES, GROUPS, SERIES, catsFor, cat, stressCatalog, seriesProducts, PC_FINDER, pcMatches, pcBuilds, GAME_REQ } from './catalog.js?v=e7a5840b9b';
-import { search } from './search.js?v=e7a5840b9b';
-import { ACCENT_HEX } from './art.js?v=e7a5840b9b';
-import { BRAND } from './config.js?v=e7a5840b9b';
-import { facetsFor, valuesOf, facetLabel, valueLabel, sortValues, SWATCH, editionColour } from './facets.js?v=e7a5840b9b';
+import { initPage, $, $$, t, L, Llist, esc, market, productCard, hydrateMedia, refreshPrices, mediaHTML, ICON, glyph, isAr } from './ui.js?v=b23a7f7b30';
+import { PRODUCTS, CATEGORIES, GROUPS, SERIES, catsFor, cat, stressCatalog, seriesProducts, PC_FINDER, pcMatches, pcBuilds, pcEditions, byId, GAME_REQ } from './catalog.js?v=b23a7f7b30';
+import { part } from './parts.js?v=b23a7f7b30';
+import { search } from './search.js?v=b23a7f7b30';
+import { ACCENT_HEX } from './art.js?v=b23a7f7b30';
+import { BRAND } from './config.js?v=b23a7f7b30';
+import { facetsFor, valuesOf, facetLabel, valueLabel, sortValues, SWATCH, editionColour } from './facets.js?v=b23a7f7b30';
 
 initPage();
 const q = new URLSearchParams(location.search);
@@ -119,12 +120,11 @@ function renderFilters(base) {
   const brandList = brands.length > 1 ? `${brands.filter(([b, n]) => n || S.brands.has(b)).slice(0, showAllBrands ? 99 : 14).map(([b, n]) => `<label class="check${n || S.brands.has(b) ? '' : ' zero'}"><input type="checkbox" data-brand="${esc(b)}" ${S.brands.has(b) ? 'checked' : ''} ${n || S.brands.has(b) ? '' : 'disabled'}><span>${esc(b)}</span><em>${n}</em></label>`).join('')}${brands.length > 14 && !showAllBrands ? `<button class="f-more" data-all-brands>${t('shop.moreBrands', 'Show all {n} brands', { n: brands.length })}</button>` : ''}` : '';
   const brandGroup = brandList ? fold('brand', t('shop.brand', 'Brand'), brandList, S.brands.size) : '';
   const priceGroup = fold('price', `${t('shop.price', 'Price')} (${market().cur})`, `${priceHisto(base)}<div class="range-row"><input type="number" inputmode="numeric" min="0" placeholder="${t('shop.min', 'Min')}" data-min value="${S.min ?? ''}"><input type="number" inputmode="numeric" min="0" placeholder="${t('shop.max', 'Max')}" data-max value="${S.max ?? ''}"></div>`, (S.min != null) + (S.max != null));
-  const stockGroup = fold('stock', t('shop.avail', 'Availability'), `<label class="check"><input type="checkbox" data-stock ${S.stock ? 'checked' : ''}><span>${t('stock.in', 'In stock')}</span></label>`, +!!S.stock);
   const catGroup = fold('category', t('shop.category', 'Category'), `<a class="f-cat${!S.cat && !S.series ? ' on' : ''}" href="${link({ cat: '', series: '' })}"><span>${t('shop.all', 'All products')}</span><em>${all.length}</em></a>${groups}`);
   const seriesGroup = fold('series', t('shop.series', 'Series'), Object.entries(SERIES).map(([k, s]) => `<a class="f-cat${S.series === k ? ' on' : ''}" href="${link({ series: k, cat: '' })}"><span style="display:inline-flex;gap:8px;align-items:center;color:${ACCENT_HEX[s.accent]}">${glyph(s.glyph, { size: 14 })}<span style="color:var(--text)">${esc(L(s, 'name'))}</span></span><em>${seriesProducts(k).length}</em></a>`).join(''), +!!S.series);
   $('[data-filters]').innerHTML = `
     <div class="f-head"><strong>${t('shop.filters', 'Filters')}</strong><button class="icon-btn" data-close-filters aria-label="Close">${ICON.close}</button></div>
-    ${inCat ? `${brandGroup}${attrFacets(base)}${priceGroup}${stockGroup}${catGroup}${seriesGroup}` : `${catGroup}${seriesGroup}${brandGroup}${attrFacets(base)}${priceGroup}${stockGroup}`}`;
+    ${inCat ? `${brandGroup}${attrFacets(base)}${priceGroup}${catGroup}${seriesGroup}` : `${catGroup}${seriesGroup}${brandGroup}${attrFacets(base)}${priceGroup}`}`;
 }
 
 // Every filter group starts folded, like a clean list of headings (owner, 2026-11-28); the ones a customer opens stay
@@ -193,12 +193,23 @@ let sentinelIO;
 function finderCard(p) {
   const want = S.f.Colour, keys = Object.entries(S.pc).filter(([k, v]) => v && PC_FINDER[k]?.[v]);
   const pick = want && (p.cv?.find(v => want.has(editionColour(p, v)))?.id || p.family?.colors?.find(c => want.has(c[0].toUpperCase() + c.slice(1))));
-  if (!keys.length || !p.family) return productCard(p, { pick });
-  const builds = pcBuilds(p), i = builds.findIndex(b => keys.every(([k, v]) => PC_FINDER[k][v][1](b, p)));
-  const v = p.family.variants[i]; if (!v) return productCard(p, { pick });
-  const gpu = builds[i].gpu, id = encodeURIComponent(p.id);
+  if (!keys.length || !(p.family || p.kind === 'pc')) return productCard(p, { pick });
+  const builds = pcBuilds(p), fits = b => keys.every(([k, v]) => PC_FINDER[k][v][1](b, p));
+  // every card shows the exact build that matched (owner, 2026-11-28: "I click Ryzen and it shows Intel"): its
+  // processor, graphics card, memory and price, and it opens on that build — never the model's default
+  if (p.kind === 'pc') {   // a range model: the matching processor edition (prefer the colour already shown / filtered)
+    const eds = pcEditions(p), order = builds.map((b, i) => i).sort((a, b) => (want ? want.has(eds[b].color) - want.has(eds[a].color) : 0));
+    const i = order.find(k => fits(builds[k])); const ed = eds[i]; if (!ed) return productCard(p, { pick });
+    const fam = byId(ed.id) || ed;
+    return productCard(fam, { pick: ed.id });
+  }
+  const i = builds.findIndex(fits), v = p.family.variants[i]; if (!v) return productCard(p, { pick });
+  const cpu = part('cpu', v.build.cpu), ram = part('ram', v.build.ram), gpu = builds[i].gpu, id = encodeURIComponent(p.id);
+  const cpuShort = String(cpu?.name || '').replace(/[®™]/g, '').split(',')[0].replace(/ Desktop Processor| Processor/i, '').replace(/^(AMD|Intel)\s+/, '').replace(/\s*\(.*?\)/g, '').trim();
+  const gpuName = String(gpu || '').replace(/^(NVIDIA\s+|AMD\s+)/, ''), gpuLabel = gpuName && (/^RTX/.test(gpuName) ? `GeForce ${gpuName}` : gpuName);
+  const short = [gpuLabel, cpuShort, ram?.capacity && `${ram.capacity} GB`].filter(Boolean).join(' · ');
   // the card keeps this tier when another colour is picked on it (pickTier)
-  return productCard({ ...p, pickTier: v.tier, price: v.price, fromPrice: false, short: [gpu && `GeForce ${gpu}`, ...String(p.short || '').split(' · ').filter(x => !/RTX|Radeon/i.test(x))].filter(Boolean).join(' · ') }, { pick: pick || v.color })
+  return productCard({ ...p, pickTier: v.tier, price: v.price, fromPrice: false, short: short || p.short }, { pick: pick || v.color })
     .replaceAll(`product.html?id=${id}"`, `product.html?id=${id}&amp;tier=${encodeURIComponent(v.tier)}&amp;color=${encodeURIComponent(v.color)}"`);
 }
 function renderResults(reset = true) {

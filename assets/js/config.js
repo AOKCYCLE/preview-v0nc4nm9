@@ -14,11 +14,11 @@ export const BADGES = ['nvidia', 'amd', 'intel'];   // the makers' marks on the 
 // agreement with: a logo here tells customers you do.
 export const PARTNER_ICONS = 'https://cdn.jsdelivr.net/npm/simple-icons@16.38.1/icons/';
 // `wide`: the mark is a wordmark (letters), shown wider than a symbol so both read at the same weight.
+// Premium partners only, shown as one quiet line of marks (owner, 2026-11-28: "only premium … one line, no card blocks")
 export const PARTNERS = [
   { name: 'NVIDIA', icon: 'nvidia' }, { name: 'AMD', icon: 'amd', wide: true }, { name: 'Intel', icon: 'intel', wide: true },
-  { name: 'Microsoft', icon: 'microsoft', src: 'assets/img/brands/microsoft.svg' }, { name: 'ASUS', icon: 'asus', wide: true },
-  { name: 'MSI', icon: 'msi' }, { name: 'Samsung', icon: 'samsung', wide: true }, { name: 'Kingston', icon: 'kingstontechnology' },
-  { name: 'CORSAIR', icon: 'corsair' }, { name: 'Seagate', icon: 'seagate' },
+  { name: 'ASUS', icon: 'asus', wide: true }, { name: 'MSI', icon: 'msi' }, { name: 'Samsung', icon: 'samsung', wide: true },
+  { name: 'CORSAIR', icon: 'corsair' },
 ];
 
 export const BRAND = {
@@ -119,15 +119,15 @@ export const HERO_BANNERS = [
     eyebrow: ['hb.gpu.eyebrow', 'Graphics cards'], title: ['hb.gpu.title', 'GeForce RTX 50. <em class="gold-ink">In every class.</em>'],
     text: ['hb.gpu.text', '{n} graphics cards from ASUS, MSI, GIGABYTE and more, from RTX 5060 to RTX 5090, ready to ship or fitted in your build.'],
     cta: ['hb.gpu.cta', 'Shop graphics cards'], tab: ['hb.gpu.tab', 'Graphics cards'] },
-  { key: 'pcs', product: 'amun-3', count: 'gaming-pcs', href: 'shop.html?cat=gaming-pcs', image: null,
+  { key: 'pcs', product: 'amun-3', stage: { accent: 'crimson', finish: 'obsidian' }, count: 'gaming-pcs', href: 'shop.html?cat=gaming-pcs', image: null,
     eyebrow: ['hb.pcs.eyebrow', 'Gaming PCs'], title: ['hb.pcs.title', 'Hand-built gaming PCs. <em class="gold-ink">Yours to the last screw.</em>'],
     text: ['hb.pcs.text', 'Four series, black or white, 360 mm liquid cooling as standard. Assembled by one technician and burn-in tested.'],
     cta: ['hb.pcs.cta', 'Shop gaming PCs'], tab: ['hb.pcs.tab', 'Gaming PCs'] },
-  { key: 'work', product: 'thoth-pro', count: 'workstations', href: 'shop.html?cat=workstations', image: null,
+  { key: 'work', product: 'thoth-pro', stage: { accent: 'lapis', finish: 'alabaster' }, count: 'workstations', href: 'shop.html?cat=workstations', image: null,
     eyebrow: ['hb.work.eyebrow', 'Workstations & servers'], title: ['hb.work.title', 'Built for 3D, video, CAD <em class="gold-ink">and AI.</em>'],
     text: ['hb.work.text', 'Workstations up to RTX PRO 6000 and GPU servers with up to eight cards, configured with our engineers.'],
     cta: ['hb.work.cta', 'Explore workstations'], tab: ['hb.work.tab', 'Workstations'] },
-  { key: 'parts', media: { kind: 'ram', sticks: 2 }, count: 'components', href: 'shop.html?cat=components', image: null,
+  { key: 'parts', product: 'osiris-3', stage: { accent: 'emerald', finish: 'obsidian', open: true }, media: { kind: 'ram', sticks: 2 }, count: 'components', href: 'shop.html?cat=components', image: null,
     eyebrow: ['hb.parts.eyebrow', 'Components & accessories'], title: ['hb.parts.title', 'Every part. <em class="gold-ink">Every brand we trust.</em>'],
     text: ['hb.parts.text', 'Processors, memory, storage, cooling, cases, monitors, chairs and more, from the makers we partner with.'],
     cta: ['hb.parts.cta', 'Browse the catalogue'], tab: ['hb.parts.tab', 'Components'] },

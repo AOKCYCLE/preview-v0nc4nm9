@@ -3,8 +3,8 @@
 //   2) product families with tiers + colours for the catalog / StarForge-style product page.
 // House names are our own; component names are public facts. Part prices are estimates used only
 // for configurator deltas — the family/variant price comes from the reference list.
-import RAW from './lineup-data.js?v=e7a5840b9b';
-import { PARTS } from './parts.js?v=e7a5840b9b';
+import RAW from './lineup-data.js?v=b23a7f7b30';
+import { PARTS } from './parts.js?v=b23a7f7b30';
 
 export const FAMILIES = {
   'play/1': { id: 'anubis-1', series: 'anubis', name: 'Anubis I' },

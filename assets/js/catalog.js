@@ -1,25 +1,32 @@
 // SAMPLE catalog. Real data (8,000+ SKUs) comes from the PIM / supplier feeds — see ARCHITECTURE.md.
 // Prices are AED excluding VAT. Product facts are public manufacturer specs; verify before launch.
-import { PARTS, part, partSpec, buildPrice, buildTo3D, CATALOG, foldDuplicates, fullName } from './parts.js?v=e7a5840b9b';
+import { PARTS, part, partSpec, buildPrice, buildTo3D, CATALOG, foldDuplicates, fullName, applyRetail } from './parts.js?v=b23a7f7b30';
+import { retail } from './pricing.js?v=b23a7f7b30';
 const shortCpu = c => fullName(c).split(',')[0].replace(/ Desktop Processor| Processor/, '').replace(/^(AMD|Intel) /, '').replace('Ryzen Threadripper', 'Threadripper');
-import { ASSEMBLY_FEE, WARRANTY_YEARS, BRAND } from './config.js?v=e7a5840b9b';
+import { ASSEMBLY_FEE, WARRANTY_YEARS, BRAND } from './config.js?v=b23a7f7b30';
 // Every item carries the SEKHEM warranty (1 year) by default, whatever the brand offers; 2- and 3-year extensions
 // are SEKHEM's own add-on (warranty.js).
 const WTY_TXT = WARRANTY_YEARS === 1 ? '1 year' : `${WARRANTY_YEARS} years`;
-import { LINEUP, TIERS, variantOf } from './lineup.js?v=e7a5840b9b';
-import LUX from './partner-phones.js?v=e7a5840b9b';
-import PC_RANGE from './pc-range-data.js?v=e7a5840b9b';
+import { LINEUP, TIERS, variantOf } from './lineup.js?v=b23a7f7b30';
+import LUX from './partner-phones.js?v=b23a7f7b30';
+import PC_RANGE from './pc-range-data.js?v=b23a7f7b30';
 export { TIERS, variantOf };
 // Sample/lineup parts that duplicate an imported product are folded into it before anything is listed.
 export const ALIASES = foldDuplicates();
+applyRetail();   // parts carry the shop price from here on (pricing.js); builds keep their net-based prices
 // Real manufacturer photos cut out of their white studio background (tools/catalog/cutouts.py).
-export const CUT = await fetch(new URL('../../data/catalog/assembly.json?v=e7a5840b9b', import.meta.url)).then(r => (r.ok ? r.json() : {})).then(j => j.products || {}).catch(() => ({}));
+export const CUT = await fetch(new URL('../../data/catalog/assembly.json?v=b23a7f7b30', import.meta.url)).then(r => (r.ok ? r.json() : {})).then(j => j.products || {}).catch(() => ({}));
 // Real case photos for the house PCs, workstations and servers (tools/catalog/house_photos.py). Cards show the photo;
-// product pages keep the 3D model, live 3D and films, with the photo as one more view. A colour with no photo keeps 3D.
-const HOUSE = await fetch(new URL('../../data/catalog/house-photos.json?v=e7a5840b9b', import.meta.url)).then(r => (r.ok ? r.json() : {})).then(j => j.pcs || {}).catch(() => ({}));
+// product pages show only that case's real angles (no film or 3D of another case). A colour with no photo keeps 3D.
+const HOUSE = await fetch(new URL('../../data/catalog/house-photos.json?v=b23a7f7b30', import.meta.url)).then(r => (r.ok ? r.json() : {})).then(j => j.pcs || {}).catch(() => ({}));
 const housePhoto = (id, colour) => {
   const h = HOUSE[id], c = h?.photos?.[/white/i.test(colour || '') ? 'White' : 'Black'];
-  return c ? { kind: 'img', src: c.src, alt: h.case, cut: true, w: c.w, h: c.h, edge: c.edge, dark: c.lum != null && c.lum < 58, caseName: h.case, exactCase: h.exact } : null;
+  if (!c) return null;
+  // every angle of the SAME case (owner, 2026-11-28: "all the pictures should be the same case from different sides")
+  const angles = (c.gallery?.length ? c.gallery : [c.src]).map((src, i) => ({ kind: 'img', src, alt: h.case, cut: true, w: c.dims?.[i]?.[0] || (i ? 0 : c.w), h: c.dims?.[i]?.[1] || (i ? 0 : c.h) }));
+  // the first angle is shown large (product page, home showcase): the full-resolution cut-out when there is one
+  if (c.hi) angles[0] = { ...angles[0], src: c.hi.src, w: c.hi.w, h: c.hi.h };
+  return { kind: 'img', src: c.src, alt: h.case, cut: true, w: c.w, h: c.h, edge: c.edge, dark: c.lum != null && c.lum < 58, caseName: h.case, exactCase: h.exact, angles, hi: c.hi || null };
 };
 
 export const CATEGORIES = [
@@ -120,7 +127,7 @@ export const SERIES = {
 };
 
 const STOCK = { in: 'in', low: 'low', made: 'made', quote: 'quote' };
-const priceOf = b => Math.ceil((buildPrice(b) + ASSEMBLY_FEE) / 100) * 100 - 1;
+const priceOf = b => Math.ceil((buildPrice(b, {}, true) + ASSEMBLY_FEE) / 100) * 100 - 1;   // SEKHEM builds: net part prices
 
 // 3D assembly film (turntable.html?film=build): empty case → board, cooler, memory, GPU, radiator, fans → glass → power on.
 const buildFilm = name => ({ src: `media/video/${name}-build-1080.mp4`, poster: `media/video/${name}-build.jpg`, master: `media/video/${name}-build-4k.mp4` });
@@ -207,7 +214,8 @@ const PART_MEDIA = {
 };
 const STOCK_CYCLE = ['in', 'in', 'low', 'in', 'in', 'made'];
 const componentProducts = Object.entries(PART_CAT).flatMap(([k, c]) => PARTS[k].filter(p => p.src !== 'catalog').map((p, i) => ({
-  id: `${k}-${p.id}`, sku: `CMP-${p.id.toUpperCase()}`, cat: c, brand: p.brand === 'house' ? BRAND.name : p.brand, name: p.name, price: p.price, was: p.was,
+  id: `${k}-${p.id}`, sku: `CMP-${p.id.toUpperCase()}`, cat: c, brand: p.brand === 'house' ? BRAND.name : p.brand, name: p.name,
+  price: p.price, was: retail(p.was, k, p.chip || p.name), net: p.net,   // PARTS already carry the shop price
   stock: STOCK_CYCLE[i % STOCK_CYCLE.length], tags: p.tags || [], part: { cat: k, id: p.id }, short: partSpec(k, p),
   hs: cat(c).hs, warranty: WTY_TXT,
   specs: partSpecs(k, p), media: PART_MEDIA[k](p),
@@ -268,10 +276,10 @@ function baseMedia(p, a) {
 const importedAll = CATALOG.products.filter(p => cat(catOf(p))).map(p => {   // unrecognised ("unsorted") rows stay off the site
   const step = STEP_OF_KIND[p.kind], inCfg = p.configurator && p.price != null && step && part(step, p.id);
   return {
-    id: p.id, sku: p.sku, mpn: p.mpn, cat: catOf(p), sub: p.sub, kind: p.kind, brand: p.brand, name: p.name, price: p.price,
+    id: p.id, sku: p.sku, mpn: p.mpn, cat: catOf(p), sub: p.sub, kind: p.kind, brand: p.brand, name: p.name, price: retail(p.price, p.kind, p.attrs?.chip || p.name), net: p.price,
     priceStatus: p.price_status, stock: p.stock || 'ask', tags: [], imported: true, review: p.review || [],
     part: inCfg ? { cat: step, id: p.id } : null, short: inCfg ? partSpec(step, part(step, p.id)) : Object.values(p.specs).slice(0, 2).join(' · '),
-    hs: cat(p.cat)?.hs, warranty: WTY_TXT, description: p.description, image: p.image, source: p.source,
+    hs: cat(p.cat)?.hs, warranty: WTY_TXT, description: p.description, title: p.title, overview: p.overview, copy: p.copy, image: p.image, source: p.source,
     specs: { Brand: p.brand, ...(p.mpn ? { 'Model number': p.mpn } : {}), SKU: p.sku, ...p.specs },
     filters: p.filters || {}, media: importedMedia(p), illustration: !!p.image?.placeholder || !!CUT[p.id]?.scene,
     familyKey: p.family, color: p.color || p.attrs?.color || null, attrs: p.attrs || {},
@@ -509,7 +517,7 @@ export function optionPick(fam, currentId, key, value) {
 
 const svg = (art, accent = 'gold') => ({ kind: 'svg', art, accent });
 const simple = (id, c, brand, name, price, specs, media, extra = {}) => ({
-  id, sku: `${brand.slice(0, 3).toUpperCase()}-${id.toUpperCase()}`, cat: c, brand, name, price, stock: 'in', tags: [], specs: { Brand: brand, Model: name, ...specs },
+  id, sku: `${brand.slice(0, 3).toUpperCase()}-${id.toUpperCase()}`, cat: c, brand, name, price: retail(price, 'peripheral'), net: price, stock: 'in', tags: [], specs: { Brand: brand, Model: name, ...specs },
   short: Object.values(specs).slice(0, 2).join(' · '), hs: cat(c).hs, warranty: WTY_TXT, media, ...extra,
 });
 
@@ -553,9 +561,27 @@ const phoneProducts = [
   phone('rog-phone-9-pro', 'ASUS', 'ROG Phone 9 Pro', 4299, [['Phantom Black', '#1d1d20', '#060607']], [['512 GB', 0], ['1 TB', 800]], { Display: '6.78" 185 Hz AMOLED', Chip: 'Snapdragon 8 Elite', Feature: 'AirTrigger shoulder buttons' }),
 ];
 
-export const PRODUCTS = [...familyProducts, ...pcProducts, ...serverProducts, ...luxProducts, ...importedProducts.filter(p => !p.unlisted), ...componentProducts, ...otherProducts];
+// Memory: one card per kit (owner, 2026-11-28: "check the RAM, if anything is repeated delete it"). The same kit is sold
+// as RGB / non-RGB and Intel XMP / AMD EXPO editions, and some arrive twice from the feed; the shop lists ONE card per
+// brand · line · type · capacity · modules · speed · latency (a real photo first, then the most colours, then the lower
+// price). The others stay reachable as the Lighting / Profile / Colour options on that card's page, so nothing a customer can buy disappears.
+{
+  const hasPhoto = p => (p.illustration || p.media?.placeholder || p.media?.kind !== 'img' ? 1 : 0);
+  const best = new Map();
+  for (const p of importedProducts) {
+    if (p.kind !== 'ram' || p.unlisted) continue;
+    const a = p.attrs || {}, k = [p.brand, lineOf(p), a.type, a.capacity, a.sticks, a.speed, a.cl].join('|');
+    const cur = best.get(k);
+    if (!cur) { best.set(k, p); continue; }
+    const better = hasPhoto(p) - hasPhoto(cur) || (cur.cv?.length || 1) - (p.cv?.length || 1) || (p.price ?? Infinity) - (cur.price ?? Infinity);
+    if (better < 0) { cur.unlisted = true; best.set(k, p); } else p.unlisted = true;
+  }
+}
+// the PC builder's own sample memory kits repeat real catalogue kits (and have no photo): builder only, not in the shop
+const builderOnly = p => p.part?.cat === 'ram';
+export const PRODUCTS = [...familyProducts, ...pcProducts, ...serverProducts, ...luxProducts, ...importedProducts.filter(p => !p.unlisted), ...componentProducts.filter(p => !builderOnly(p)), ...otherProducts];
 // a range model's other processors are not listed on their own, but their pages and links still open
-const UNLISTED = importedProducts.filter(p => p.unlisted);
+const UNLISTED = [...importedProducts.filter(p => p.unlisted), ...componentProducts.filter(builderOnly)];
 // Old links to a sample component that was folded into an imported product (e.g. cpu-r7-9800x3d) still resolve.
 const PART_PREFIX = { cpu: 'cpu', mobo: 'mobo', ram: 'ram', gpu: 'gpu', storage: 'storage', cooling: 'cooling', psu: 'psu', case: 'case' };
 export const byId = id => PRODUCTS.find(p => p.id === id) || VARIANT_HOME.get(id) || UNLISTED.find(p => p.id === id) || (() => {
@@ -593,6 +619,8 @@ export function pcBuilds(p) {
       cores: cpu?.cores || 0, form: mobo?.form, liquid: cool?.type === 'aio' };
   });
 }
+// a range model's editions (every processor × colour), in the same order as pcBuilds(p)
+export const pcEditions = p => (p.kind === 'pc' ? PC_LINE.get(p.attrs?.line) || [p] : []);
 export const PC_FINDER = {
   task: { work: ['For work and study', b => b.cores >= 6], esports: ['For eSports', b => b.rank >= 1], streaming: ['For streaming', b => b.rank >= 3 && b.cores >= 8],
     '2k': ['PCs for 2K gaming', b => b.rank >= 3], '4k': ['PCs for 4K gaming', b => b.rank >= 5] },

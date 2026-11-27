@@ -6,23 +6,23 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { buildObject } from './pc3d.js?v=e7a5840b9b';
-import { initPage, $, $$, t, esc, money, taxNote, mediaHTML, hydrateMedia, productCard, refreshPrices, cart, flyToCart, toast, ICON, stockLabel, reduceMotion, colourName } from './ui.js?v=e7a5840b9b';
-import { PRODUCTS, byId, cat, GROUPS, optionsFor, optionPick, COLOUR_HEX } from './catalog.js?v=e7a5840b9b';
-import { BRAND } from './config.js?v=e7a5840b9b';
-import { WTY_BASE, wtyEligible, wtyFee, yearsTxt, wtyGroupHTML, renderWty, wtyCartLine } from './warranty.js?v=e7a5840b9b';
-import { hasPower, powerHTML, mountPower } from './power.js?v=e7a5840b9b';
+import { buildObject } from './pc3d.js?v=b23a7f7b30';
+import { initPage, $, $$, t, esc, money, taxNote, mediaHTML, hydrateMedia, productCard, refreshPrices, cart, flyToCart, toast, ICON, stockLabel, reduceMotion, colourName } from './ui.js?v=b23a7f7b30';
+import { PRODUCTS, byId, cat, GROUPS, optionsFor, optionPick, COLOUR_HEX } from './catalog.js?v=b23a7f7b30';
+import { BRAND } from './config.js?v=b23a7f7b30';
+import { WTY_BASE, wtyEligible, wtyFee, yearsTxt, wtyGroupHTML, renderWty, wtyCartLine } from './warranty.js?v=b23a7f7b30';
+import { hasPower, powerHTML, mountPower } from './power.js?v=b23a7f7b30';
 
 initPage();
 const q = new URLSearchParams(location.search);
 let P = byId(q.get('id'));   // switches in place when a spec option is picked (same model family, same category)
 const C = cat(P.cat);
 // Official brand videos (data/catalog/videos.json — uploader verified as the brand's own channel).
-const VIDEOS = await fetch(new URL('../../data/catalog/videos.json?v=e7a5840b9b', import.meta.url)).then(r => (r.ok ? r.json() : { videos: [] })).catch(() => ({ videos: [] }));
+const VIDEOS = await fetch(new URL('../../data/catalog/videos.json?v=b23a7f7b30', import.meta.url)).then(r => (r.ok ? r.json() : { videos: [] })).catch(() => ({ videos: [] }));
 const videoHit = (v, name) => (v.pattern ? new RegExp(v.pattern, 'i').test(name) : name.toUpperCase().includes(v.match.toUpperCase()));
 const videosFor = p => VIDEOS.videos.find(v => videoHit(v, p.name))?.items || [];
 // Which official videos passed the premium gate (tools/catalog/video_quality.py: 1080p+ brand files, HD YouTube).
-const VQ = await fetch(new URL('../../data/catalog/video-quality.json?v=e7a5840b9b', import.meta.url)).then(r => (r.ok ? r.json() : {})).catch(() => ({}));
+const VQ = await fetch(new URL('../../data/catalog/video-quality.json?v=b23a7f7b30', import.meta.url)).then(r => (r.ok ? r.json() : {})).catch(() => ({}));
 const canEmbed = window.top === window;   // embedded players are blocked inside sandboxed previews; link out there
 let V = P.cv ? P.cv.find(v => v.id === q.get('id')) || P.cv[0] : null;   // selected colour edition
 const cur = () => ({ ...P, ...(V || {}) });
@@ -273,8 +273,11 @@ document.addEventListener('click', e => {
 });
 
 function render() {
-  const p = cur(), { model, sub } = splitName(p.name);
+  const p = cur(), { model: rawModel, sub } = splitName(p.name), model = p.title || rawModel;
   document.title = `${model} — ${BRAND.name}`;
+  // search engines: the overview is the page's description
+  let md = document.querySelector('meta[name="description"]'); if (!md) { md = document.createElement('meta'); md.name = 'description'; document.head.append(md); }
+  md.content = (p.overview || p.description || model).slice(0, 300);
   const d = dims(p), kn = keyNumbers(p), contents = box(p), res = resources(p, model);
   const ic = p.icecat?.status === 'ok' ? p.icecat : null, photos = p.gallery || [];
   // 3D stays available next to real photos: real photos switch the card image to 'img', so rebuild the 3D spec from the kind.
@@ -334,9 +337,14 @@ function render() {
 
     <section class="cp-overview">
       <p class="eyebrow">${t('cp.overview', 'Overview')}</p>
-      <h2 class="h-2 ink">${esc(p.description?.split('. ')[0] || model)}.</h2>
+      <h2 class="h-2 ink">${esc((p.overview || p.description || model).split('. ')[0].replace(/\.$/, ''))}.</h2>
       ${kn.length ? `<div class="cp-numbers">${kn.map(([v, l]) => `<div><b data-count="${esc(v)}"${String(v).length > 6 ? ' class="long"' : ''}>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}</div>` : ''}
-      <p class="pdp-desc">${esc(p.description || '')}</p>
+      ${p.copy ? `<div class="cp-copy">
+        <div class="cp-copy-main"><h3>${t('cp.intro', 'Introduction')}</h3><p>${esc(p.copy.intro)}</p>
+          ${p.copy.performance ? `<h3>${t('cp.perf', 'Performance & capabilities')}</h3><p>${esc(p.copy.performance)}</p>` : ''}
+          ${p.copy.ideal ? `<h3>${t('cp.ideal', 'Ideal for')}</h3><p>${esc(p.copy.ideal[0].toUpperCase() + p.copy.ideal.slice(1))}.</p>` : ''}</div>
+        ${p.copy.features?.length ? `<div class="cp-copy-feat"><h3>${t('cp.features', 'Key features')}</h3><ul>${p.copy.features.map(f => `<li>${ICON.check || ''}<span>${esc(f)}</span></li>`).join('')}</ul></div>` : ''}
+      </div>` : `<p class="pdp-desc">${esc(p.description || '')}</p>`}
       ${ic?.description ? `<div class="cp-official"><p class="eyebrow">${t('cp.fromMaker', 'From {brand}', { brand: esc(p.brand) })}</p>${ic.description.split('\n').map(l => l.startsWith('• ') ? `<p class="cp-bullet">${esc(l.slice(2))}</p>` : `<p>${esc(l)}</p>`).join('')}</div>` : ''}
       ${d.length ? `<div class="cp-drawing">${drawing(p, d)}</div>` : ''}
     </section>

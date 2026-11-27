@@ -470,6 +470,62 @@ const AR = {
   'why.title': 'صُنع بإتقان. ودعم محلي.',
   'why.daysR': 'أيام عمل للتجهيز', 'why.daysB': 'حسب التجميعة', 'why.reachT': 'جاهز خلال 3–7 أيام عمل، ثم 2–4 أيام في دول الخليج أو 2–6 أيام إلى باقي العالم بالشحن السريع. تظهر الرسوم عند الدفع.',
   'fc.GPU model': 'طراز كرت الشاشة', 'fc.Generation': 'الجيل',
+  // 2026-11-28: Ka promise, catalogue page and guide, workstation configurator, banners, product descriptions
+  'kp.title': "كا يراجع كل طلب مقابل أربعة وعود.",
+  'kp.say1': "القطع والعمالة مشمولة لمدة سنة. أضف حتى سنتين إضافيتين عند الدفع.",
+  'kp.mfr': "ضمان الشركة المصنعة مع الخدمة في دبي",
+  'kp.say1m': "ضمان الشركة المصنعة يغطيه، ونتولى الخدمة عنك في دبي.",
+  'kp.say2': "غيّرت رأيك؟ نستلمه من بابك خلال 14 يوماً.",
+  'kp.say3': "كل جهاز يخضع لاختبار تحمّل كامل قبل إغلاقه وشحنه.",
+  'kp.pay': "طرق دفع، منها Apple Pay والعملات الرقمية",
+  'kp.say3p': "بطاقة أو تحويل بنكي أو عملات رقمية أو Apple Pay أو Google Pay: الخيار لك.",
+  'kp.say4': "مع التتبع والتأمين من ورشتنا حتى باب منزلك.",
+  'pdp.pictured': "الصورة في هيكل {case}. يُشحن هذا الجهاز في {chassis}.",
+  'pdp.chassisSpec': "الهيكل المذكور في المواصفات",
+  'ps.drag': "اسحب للتدوير",
+  'cat.eyebrow': "كتالوج المنتجات",
+  'cat.title': "كل قطعة. <em class=\"gold-ink\">في مكان واحد.</em>",
+  'cat.lead': "كل القطع والملحقات التي نبيعها، من العلامات التي نجمّع بها. لا تعرف من أين تبدأ؟ كا سيرشدك.",
+  'cat.computer': "الكمبيوتر",
+  'cat.components': "القطع",
+  'cat.periphery': "الملحقات الطرفية",
+  'cat.accessories': "الإكسسوارات",
+  'cat.hwLead': "الأفضل فقط لجهازك: القطع التي نثق بها في أجهزتنا للألعاب والعمل الاحترافي.",
+  'cat.perLead': "شاشات ولوحات مفاتيح وفأرات وسماعات وكراسٍ تليق بالجهاز.",
+  'cat.more': "اعرف المزيد",
+  'kg.pick': "اختيار كا",
+  'kg.hi': "أهلاً، أنا كا!",
+  'kg.label': "كا، دليلك",
+  'kg.role': "دليل سِخِم · متصل",
+  'kg.min': "تصغير",
+  'kg.ask': "اسأل كا",
+  'kg.build': "أجمّع جهازاً جديداً",
+  'kg.buildSay': "اختيار رائع. ابدأ بكرت الشاشة والمعالج فهما يحددان كل شيء. حددت لك أهم أربع قطع.",
+  'kg.buildCta': "جمّعه معي في مُجمِّع الأجهزة",
+  'kg.upgrade': "أرقّي جهازي",
+  'kg.upgradeSay': "أكبر تحسين يأتي من كرت شاشة جديد أو ذاكرة أكبر أو SSD أسرع. ها هي.",
+  'kg.setup': "مكتب الألعاب",
+  'kg.setupSay': "لنجعل المكتب يليق بالجهاز: شاشات ولوحات مفاتيح وفأرات وسماعات وكراسٍ.",
+  'kg.cool': "التبريد والمظهر",
+  'kg.coolSay': "أبرد وأهدأ وأجمل: مبردات المعالج والتبريد المائي والمراوح والهياكل الزجاجية.",
+  'kg.browse': "أتصفح فقط",
+  'kg.browseSay': "خذ وقتك. أشر إلى أي فئة وسأخبرك بما فيها.",
+  'kg.inside': "<b>{name}</b>: {n} منتجاً من {brands}{from}.",
+  'kg.from': "، تبدأ من {p}",
+  'kg.hello': "أهلاً! أنا <b>كا</b>، تميمة سِخِم. أنا هنا لأساعدك في اختيار القطع المناسبة.",
+  'kg.ask1': "ماذا تبحث عنه اليوم؟",
+  'cfg.work': "مُجمِّع محطات العمل",
+  'cfg.vPhoto': "صورة حقيقية",
+  'cfg.v3d': "التجميعة ثلاثية الأبعاد",
+  'cp.intro': "مقدمة",
+  'cp.perf': "الأداء والإمكانات",
+  'cp.ideal': "مثالي لـ",
+  'cp.features': "أبرز المزايا",
+  'hb.drag3d': "اسحب للتدوير",
+  'hb.hint3d': "اسحب للتدوير · اختر الإضاءة واللون",
+  'hb.finish': "اللون",
+  'pt.eyebrow': "شركاؤنا",
+  'pdp.photo': "صورة",
 };
 
 // Languages in the picker. A language appears only when its dictionary exists (en and ar are built in).
@@ -488,7 +544,7 @@ const known = c => LANGS.some(x => x.code === c);
 let lang = known(localStorage.getItem('lang')) ? localStorage.getItem('lang') : 'en';
 let DICT = null;
 if (lang !== 'en' && lang !== 'ar') {
-  DICT = await fetch(new URL(`../../data/i18n/${lang}.json?v=e7a5840b9b`, import.meta.url)).then(r => (r.ok ? r.json() : null)).catch(() => null);
+  DICT = await fetch(new URL(`../../data/i18n/${lang}.json?v=b23a7f7b30`, import.meta.url)).then(r => (r.ok ? r.json() : null)).catch(() => null);
   if (!DICT) lang = 'en';   // no dictionary: stay readable in English
 }
 export const getLang = () => lang;

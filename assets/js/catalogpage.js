@@ -1,0 +1,136 @@
+// Product catalogue (catalog.html), opened from "Catalog" in the main menu (owner, 2026-11-28: "like the HYPERPC catalogue
+// page, but Ka is there, with lots of animation to guide the customer and a small chat: 'Hey, I'm Ka…'").
+// Two doors (Components · Accessories), then every category as a tile with a real product photo, and Ka, the SEKHEM
+// mascot, as a live guide: he greets, asks what you are shopping for, marks the categories that fit, and tells you what is
+// inside any category you point at. Styles: obsidian.css → "Catalogue page".
+import { initPage, initReveals, $, $$, t, L, esc, money, mediaHTML, hydrateMedia, ICON, reduceMotion } from './ui.js?v=b23a7f7b30';
+import { PRODUCTS, CATEGORIES, cat, catCount } from './catalog.js?v=b23a7f7b30';
+import { kaSVG, setMood, trackEyes } from './ka.js?v=b23a7f7b30';
+
+initPage();
+
+const HARDWARE = ['graphics-cards', 'processors', 'motherboards', 'memory', 'storage', 'hdd', 'power-supplies', 'cases', 'cooling', 'liquid-cooling', 'case-fans', 'thermal-paste', 'pc-accessories'];
+const PERIPHERALS = ['monitors', 'keyboards', 'mice', 'headsets', 'keyboard-mouse-sets', 'gaming-chairs', 'accessories'];
+const inCat = id => PRODUCTS.filter(p => p.cat === id);
+const photo = p => p.media?.kind === 'img' && !p.illustration && !p.media.placeholder;
+// the category's face: a flagship chosen by eye (FACE), else its most premium product with a real, complete photo (never a
+// server / bulk part, never a liquid-cooled special); null = the category's own illustration (only box shots exist)
+const FACE = { 'graphics-cards': 'gpu-asus-asus-rog-astral-geforce-rtx-5090', motherboards: 'mobo-asus-asus-rog-maximus-z890-hero', memory: 'ram-kingston-kf564c32rsk2-96',
+  cases: 'case-asus-asus-rog-hyperion-gr701', cooling: 'cooler-asus-asus-rog-strix-lc-iii-360', 'liquid-cooling': null, 'power-supplies': 'psu-asus-asus-rog-thor-1200w',
+  storage: 'storage-gigabyte-gigabyte-aorus-gen5-12000-2tb', monitors: 'monitor-asus-asus-rog-swift-oled-pg32ucdm', 'case-fans': 'fan-be-quiet-be-quiet-light-wings-120mm' };
+function face(id) {
+  if (FACE[id] === null) return cat(id)?.media;
+  const list = inCat(id), chosen = FACE[id] && list.find(p => p.id.startsWith(FACE[id]) && photo(p));
+  if (chosen) return chosen.media;
+  const real = list.filter(p => photo(p) && !/server|\bECC\b|RDIMM|bulk|tray|\bLC\b|liquid|water|hybrid/i.test(p.name) && !(p.media.edge || []).some(v => v > .2));
+  const pick = (real.length ? real : list.filter(photo)).sort((a, b) => (b.price || 0) - (a.price || 0))[Math.min(2, Math.max(0, real.length - 1))]
+    || list.find(photo) || list[0];
+  return pick?.media || cat(id)?.media;
+}
+const brandsOf = id => [...inCat(id).reduce((m, p) => m.set(p.brand, (m.get(p.brand) || 0) + 1), new Map())].sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]);
+const fromOf = id => Math.min(...inCat(id).map(p => p.price ?? Infinity));
+const ids = list => list.filter(id => cat(id) && catCount(id));
+
+const tile = (id, i) => `<a class="ct" href="shop.html?cat=${id}" data-ct="${id}" style="--i:${i}">
+  <span class="ct-media">${mediaHTML(face(id), { size: 420, alt: L(cat(id)) })}</span><i class="ct-floor" aria-hidden="true"></i>
+  <b class="ct-name">${esc(L(cat(id)))}</b><small class="ct-n">${t('cat.count', '{n} products', { n: catCount(id) })}</small>
+  <span class="ct-pick" aria-hidden="true">${t('kg.pick', 'Ka’s pick')}</span></a>`;
+const door = (href, kicker, title, list) => `<a class="cd" href="${href}">
+  <span class="cd-k">${kicker}</span><b class="cd-t">${title}</b><span class="cd-more">${t('cat.more', 'Learn more')} ${ICON.arrow}</span>
+  <span class="cd-art">${list.slice(0, 3).map((id, i) => `<span class="cd-m cd-m${i}">${mediaHTML(face(id), { size: 360, alt: '' })}</span>`).join('')}</span></a>`;
+
+const hw = ids(HARDWARE), per = ids(PERIPHERALS);
+$('[data-catalog]').innerHTML = `<div class="container cat-page">
+  <header class="cat-hero">
+    <div class="cat-hero-copy"><p class="eyebrow">${t('cat.eyebrow', 'Product catalogue')}</p>
+      <h1 class="h-1 ink" data-split>${t('cat.title', 'Every part. <em class="gold-ink">One place.</em>')}</h1>
+      <p class="lead">${t('cat.lead', 'Every component and accessory we sell, from the brands we build with. Not sure where to start? Ka will walk you through it.')}</p></div>
+    <div class="cat-ka" aria-hidden="true"><i class="cat-ka-ring"></i><i class="cat-ka-ring r2"></i>${kaSVG(170)}<span class="cat-ka-say">${t('kg.hi', 'Hey, I’m Ka!')}</span></div>
+  </header>
+  <div class="cd-row">${door('#hardware', t('cat.computer', 'Computer'), t('cat.components', 'Components'), ['graphics-cards', 'cases', 'memory'])}
+    ${door('#peripherals', t('cat.periphery', 'Periphery'), t('cat.accessories', 'Accessories'), ['monitors', 'keyboards', 'mice'])}</div>
+  <section class="cat-sec" id="hardware"><header class="cat-sec-h"><h2 class="h-2 ink">${t('cat.components', 'Components')}</h2>
+    <p class="muted">${t('cat.hwLead', 'Only the best for your computer: the parts we trust in our own builds, for gaming and professional work.')}</p></header>
+    <div class="ct-grid" data-stagger>${hw.map(tile).join('')}</div></section>
+  <section class="cat-sec" id="peripherals"><header class="cat-sec-h"><h2 class="h-2 ink">${t('cat.accessories', 'Accessories')}</h2>
+    <p class="muted">${t('cat.perLead', 'Monitors, keyboards, mice, headsets and chairs to match the machine.')}</p></header>
+    <div class="ct-grid" data-stagger>${per.map(tile).join('')}</div></section>
+</div>
+<aside class="kg" data-kg aria-label="${t('kg.label', 'Ka, your guide')}">
+  <div class="kg-panel" role="log" aria-live="polite">
+    <header class="kg-head"><span class="kg-av">${kaSVG(44)}</span><div class="kg-id"><b>Ka</b><small><i class="ka-dot"></i>${t('kg.role', 'SEKHEM guide · online')}</small></div>
+      <button class="kg-min" type="button" data-kg-min aria-label="${t('kg.min', 'Minimise')}">${ICON.close}</button></header>
+    <div class="kg-log" data-kg-log></div>
+    <div class="kg-chips" data-kg-chips></div>
+  </div>
+  <button class="kg-fab" type="button" data-kg-fab aria-label="${t('kg.ask', 'Ask Ka')}">${kaSVG(58)}<span>${t('kg.ask', 'Ask Ka')}</span></button>
+</aside>`;
+hydrateMedia($('[data-catalog]')); initReveals($('[data-catalog]')); trackEyes();
+document.title = `${t('cat.eyebrow', 'Product catalogue')} — SEKHEM`;
+
+// ── Ka, the guide ──────────────────────────────────────────────────────────────────────────────────────────────
+const kg = $('[data-kg]'), log = $('[data-kg-log]', kg), chips = $('[data-kg-chips]', kg);
+const INTENTS = {
+  build: [t('kg.build', 'Building a new PC'), t('kg.buildSay', 'Great choice. Start with the graphics card and the processor: they decide everything else. I’ve marked the four parts that matter most.'), ['graphics-cards', 'processors', 'motherboards', 'memory'], ['configure.html', t('kg.buildCta', 'Build it with me in the PC builder')]],
+  upgrade: [t('kg.upgrade', 'Upgrading my PC'), t('kg.upgradeSay', 'The biggest jumps come from a new graphics card, more memory or a faster SSD. Here they are.'), ['graphics-cards', 'memory', 'storage']],
+  setup: [t('kg.setup', 'My gaming setup'), t('kg.setupSay', 'Let’s make the desk match the machine: monitors, keyboards, mice, headsets and chairs.'), ['monitors', 'keyboards', 'mice', 'headsets', 'gaming-chairs']],
+  cool: [t('kg.cool', 'Cooling and looks'), t('kg.coolSay', 'Cooler, quieter and better looking: CPU coolers, liquid cooling, fans and showcase cases.'), ['cooling', 'liquid-cooling', 'case-fans', 'cases']],
+  browse: [t('kg.browse', 'Just browsing'), t('kg.browseSay', 'Take your time. Point at any category and I’ll tell you what’s inside.'), []],
+};
+let busy = Promise.resolve(), hoverTimer = 0, lastHover = '';
+const wait = ms => new Promise(r => setTimeout(r, reduceMotion ? 0 : ms));
+function say(html, { me = false, mood = 'talk' } = {}) {
+  busy = busy.then(async () => {
+    if (!me) {
+      const dots = document.createElement('p'); dots.className = 'kg-msg kg-typing'; dots.innerHTML = '<i></i><i></i><i></i>';
+      log.append(dots); log.scrollTop = log.scrollHeight; setMood('think'); await wait(650); dots.remove();
+    }
+    const m = document.createElement('p'); m.className = `kg-msg${me ? ' me' : ''}`; m.innerHTML = html;
+    log.append(m); while (log.children.length > 14) log.firstChild.remove();
+    log.scrollTop = log.scrollHeight; if (!me) { setMood(mood, 1400); }
+    await wait(me ? 200 : 380);
+  });
+  return busy;
+}
+function offer(keys) {
+  chips.innerHTML = keys.map(k => `<button type="button" class="kg-chip" data-kg-i="${k}">${esc(INTENTS[k][0])}</button>`).join('');
+}
+function mark(list) {
+  $$('.ct.ka-pick').forEach(el => el.classList.remove('ka-pick'));
+  list.forEach((id, i) => { const el = $(`[data-ct="${id}"]`); if (el) { el.style.setProperty('--d', `${i * .12}s`); el.classList.add('ka-pick'); } });
+  const first = list.length && $(`[data-ct="${list[0]}"]`);
+  if (first) { const r = first.getBoundingClientRect(); if (r.top < 80 || r.bottom > innerHeight - 40) first.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' }); }
+}
+chips.addEventListener('click', e => {
+  const b = e.target.closest('[data-kg-i]'); if (!b) return;
+  const [label, line, list, cta] = INTENTS[b.dataset.kgI];
+  chips.innerHTML = '';
+  say(esc(label), { me: true });
+  say(esc(line), { mood: 'happy' }).then(() => {
+    mark(list);
+    if (cta) say(`<a class="kg-link" href="${cta[0]}">${esc(cta[1])} ${ICON.arrow}</a>`, { mood: 'wave' });
+    offer(Object.keys(INTENTS).filter(k => k !== b.dataset.kgI).slice(0, 3));
+  });
+});
+// point at a category: Ka tells you what is inside (a short pause first, so sweeping the mouse doesn't flood the chat)
+document.addEventListener('pointerover', e => {
+  const el = e.target.closest?.('[data-ct]'); if (!el || el.dataset.ct === lastHover) return;
+  clearTimeout(hoverTimer);
+  hoverTimer = setTimeout(() => {
+    if (kg.classList.contains('min')) return;
+    const id = el.dataset.ct, from = fromOf(id); lastHover = id;
+    say(t('kg.inside', '<b>{name}</b>: {n} products from {brands}{from}.', { name: esc(L(cat(id))), n: catCount(id), brands: esc(brandsOf(id).join(', ')),
+      from: Number.isFinite(from) ? t('kg.from', ', from {p}', { p: money(from) }) : '' }), { mood: 'wow' });
+  }, 700);
+});
+$('[data-kg-min]', kg).addEventListener('click', () => { kg.classList.add('min'); setMood('idle'); });
+$('[data-kg-fab]', kg).addEventListener('click', () => { kg.classList.remove('min'); setMood('wave', 1600); });
+if (matchMedia('(max-width: 720px)').matches) kg.classList.add('min');
+
+// the welcome: Ka pops in, waves, introduces himself and asks what you are shopping for
+(async () => {
+  await wait(700); kg.classList.add('in'); setMood('wave', 1800); await wait(500);
+  await say(t('kg.hello', 'Hey! I’m <b>Ka</b>, the SEKHEM mascot. I’m here to help you find the right parts.'), { mood: 'happy' });
+  await say(t('kg.ask1', 'What are you shopping for today?'));
+  offer(['build', 'upgrade', 'setup', 'cool', 'browse']);
+})();

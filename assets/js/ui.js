@@ -1,10 +1,10 @@
 // Shared site chrome + motion system: header/mega menu, footer, market & currency, cart,
 // search, page transitions, word reveals, tilt cards, lazy 3D product media.
-import { BRAND, MARKETS, DEFAULT_MARKET, PAYMENTS, TABBY, NO_SHIP, CURRENCIES, COUNTRY_CURRENCY, PARTNER_ICONS } from './config.js?v=e7a5840b9b';
-import { t, tr, tx, getLang, setLang, applyI18n, numLocale, langInfo, LANGS } from './i18n.js?v=e7a5840b9b';
-import { CATEGORIES, GROUPS, SERIES, PRODUCTS, byId, seriesProducts, fromPrice, cat, catCount, PC_FINDER, pcMatches, TIERS } from './catalog.js?v=e7a5840b9b';
-import { glyph, LOGO, productSVG, phoneArt, ACCENT_HEX } from './art.js?v=e7a5840b9b';
-import { search } from './search.js?v=e7a5840b9b';
+import { BRAND, MARKETS, DEFAULT_MARKET, PAYMENTS, TABBY, NO_SHIP, CURRENCIES, COUNTRY_CURRENCY, PARTNER_ICONS } from './config.js?v=b23a7f7b30';
+import { t, tr, tx, getLang, setLang, applyI18n, numLocale, langInfo, LANGS } from './i18n.js?v=b23a7f7b30';
+import { CATEGORIES, GROUPS, SERIES, PRODUCTS, byId, seriesProducts, fromPrice, cat, catCount, PC_FINDER, pcMatches, TIERS } from './catalog.js?v=b23a7f7b30';
+import { glyph, LOGO, productSVG, phoneArt, ACCENT_HEX } from './art.js?v=b23a7f7b30';
+import { search } from './search.js?v=b23a7f7b30';
 
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -160,7 +160,7 @@ const mio = new IntersectionObserver(entries => entries.forEach(async e => {
   if (!e.isIntersecting) return; mio.unobserve(e.target);
   const el = e.target, { size, ...spec } = JSON.parse(el.dataset.shot);
   try {
-    studio ||= await import('./studio.js?v=e7a5840b9b');
+    studio ||= await import('./studio.js?v=b23a7f7b30');
     const url = await studio.shot(spec, size);
     const img = new Image(); img.alt = el.getAttribute('aria-label') || ''; img.src = url;
     await img.decode().catch(() => {});
@@ -242,7 +242,7 @@ function cardEditions(p) {
     const all = f.variants.filter(v => v.color === c), v = all.find(x => x.tier === tier) || all[0];
     const film = p.assembly && { ...p.assembly, src: p.assembly.src.replace(`-${p.color}-build`, `-${c}-build`) };
     return { key: c, label: c === 'white' ? t('pdp.white', 'White') : t('pdp.black', 'Black'), hex: PC_HEX[c] || PC_HEX.black, variant: v.sku,
-      item: { ...p, media: v.photo || v.media, photo: null, assembly: film }, price: p.pickTier ? v.price : Math.min(...all.map(x => x.price)), from: !p.pickTier && all.length > 1,
+      item: { ...p, media: v.photo || v.media, photo: null, video: v.photo ? null : p.video, assembly: v.photo ? null : film }, price: p.pickTier ? v.price : Math.min(...all.map(x => x.price)), from: !p.pickTier && all.length > 1,
       href: `product.html?id=${encodeURIComponent(p.id)}${p.pickTier ? `&tier=${encodeURIComponent(v.tier)}` : ''}&color=${c}` };
   });
 }
@@ -251,7 +251,7 @@ const priceHTML = (price, from, was) => (price == null ? `<span class="quote">${
   : `${from ? `<small class="from">${t('pan.from', 'From')}</small>` : ''}<span data-price="${price}">${money(price)}</span>${was ? `<s data-price="${was}">${money(was)}</s>` : ''}`);
 const addHTML = (q, href, variant) => (q.price == null ? `<a class="card-add" href="${href}" aria-label="${t('a11y.quote', 'Request a quote')}">${ICON.arrow}</a>`
   : `<button class="card-add" data-add="${esc(q.id)}"${variant ? ` data-variant="${esc(variant)}"` : ''} aria-label="${t('a11y.add', 'Add to cart')}: ${esc(q.name)}">${ICON.plus}</button>`);
-const filmAttr = q => (q.assembly ? `data-video="${q.assembly.src}" data-once` : q.video ? `data-video="${q.video.src}"` : '');
+const filmAttr = q => (q.photo ? '' : q.assembly ? `data-video="${q.assembly.src}" data-once` : q.video ? `data-video="${q.video.src}"` : '');
 export function productCard(p, { size = 560, pick } = {}) {
   const eds = cardEditions(p), ed = eds && (eds.find(e => e.key === pick) || eds[0]);
   const q = ed ? ed.item : p, href = ed ? ed.href : `product.html?id=${encodeURIComponent(p.id)}`;
@@ -265,7 +265,7 @@ export function productCard(p, { size = 560, pick } = {}) {
       <div class="card-meta"><span>${esc(p.brand)}</span><span class="stock stock-${q.stock}">${stockLabel(q.stock)}</span></div>
       <h3 class="card-title" title="${esc(q.name)}"><a href="${href}">${esc(cardName(q))}</a></h3>
       <p class="card-short">${esc(shortOf(q))}</p>
-      ${eds ? `<div class="card-colors" role="radiogroup" aria-label="${t('pdp.colors', 'Colours')}">${eds.map(e => `<button type="button" class="card-sw" role="radio" aria-checked="${e === ed}" data-sw="${esc(e.key)}" aria-label="${esc(e.label)}" title="${esc(e.label)}" style="--c1:${e.hex[0]};--c2:${e.hex[1]}"><i></i></button>`).join('')}<span class="card-sw-name" data-sw-name>${esc(ed.label)}</span></div>` : ''}
+      ${eds ? `<div class="card-colors" role="radiogroup" aria-label="${t('pdp.colors', 'Colours')}">${eds.map(e => `<button type="button" class="card-sw" role="radio" aria-checked="${e === ed}" data-sw="${esc(e.key)}" aria-label="${esc(e.label)}" title="${esc(e.label)}" style="--c1:${e.hex[0]};--c2:${e.hex[1]}"><i></i></button>`).join('')}<span class="card-sw-name" data-sw-name>${esc(ed.label)}</span></div>` : '<div class="card-colors is-empty" aria-hidden="true"></div>'}
       <div class="card-foot">
         <div class="price">${priceHTML(price, from, q.was)}</div>
         ${addHTML(q, href, ed?.variant)}
@@ -284,7 +284,7 @@ function readyMedia(media, size, alt) {
   el.dataset.h = 1;
   const ready = (async () => {
     const { size: s, ...spec } = JSON.parse(el.dataset.shot);
-    studio ||= await import('./studio.js?v=e7a5840b9b');
+    studio ||= await import('./studio.js?v=b23a7f7b30');
     const img = new Image(); img.alt = alt || ''; img.src = await studio.shot(spec, s); await img.decode().catch(() => {});
     el.append(img); el.classList.add('loaded');
   })().catch(() => el.classList.add('failed'));
@@ -312,9 +312,10 @@ function cardSwatch(btn) {
   $('.card-add', card)?.insertAdjacentHTML('afterend', addHTML(q, e.href, e.variant)); $('.card-add', card)?.remove();
   // the picture: the new one slides in over the old, inside the same frame (the card never changes size)
   const frame = $('.card-media', card);
-  if (frame.dataset.video || q.assembly) {   // PC cards: the hover film follows the colour too
+  if (frame.dataset.video || q.assembly) {   // PC cards: the hover film follows the colour too (none over a real photo)
     frame.classList.remove('playing'); $('video', frame)?.remove();
     if (q.assembly) { frame.dataset.video = q.assembly.src; frame.setAttribute('data-once', ''); }
+    else { delete frame.dataset.video; frame.removeAttribute('data-once'); }
   }
   const tag = $('.illus-tag', frame); if (tag) tag.hidden = !q.illustration;
   swapMedia(frame, q.media, { size: +card.dataset.size || 560, alt: q.name });
@@ -363,7 +364,7 @@ function megaWork() {
   const pcs = PRODUCTS.filter(p => p.cat === 'workstations'), col = (...a) => finderCol('workstations', pcs, ...a);
   return `<div class="mega mega-catalog" id="mega-work"><div class="container mc-grid">
     ${rangeCol([['shop.html?cat=workstations', t('mc.all', 'All models')], ['server.html', t('mc.servers', 'GPU servers')],
-      ['shop.html?cat=workstations&stock=1', t('mc.stock', 'In stock')], ['configure.html', t('mc.cfg', 'Configurator')]])}
+      ['shop.html?cat=workstations&stock=1', t('mc.stock', 'In stock')], ['configure.html?preset=thoth-pro', t('mc.cfg', 'Configurator')]])}
     <div class="mc-stack">${col(t('mc.use', 'Select by purpose'), 'use')}</div>
     <div class="mc-stack">${col(t('mc.app', 'Select by software'), 'app', `<li><a href="shop.html?cat=workstations">${t('mc.allApps', 'View all programs')}</a></li>`)}</div>
     <div class="mc-stack">${col(t('mc.gpu', 'Select by graphics card'), 'wgpu')}${col(t('mc.cpu', 'Select by processor'), 'cpu')}</div>
@@ -404,7 +405,7 @@ function renderHeader() {
       <li data-mega="pcs"><a href="shop.html?cat=gaming-pcs" aria-haspopup="true">${t('nav.gaming', 'Gaming PCs')}${ICON.chev}</a></li>
       <li data-mega="work"><a href="shop.html?cat=workstations" aria-haspopup="true">${t('nav.work', 'Workstations')}${ICON.chev}</a></li>
       <li><a href="server.html">${t('nav.servers', 'Servers')}</a></li>
-      <li data-mega="catalog"><a href="shop.html?cat=components" aria-haspopup="true">${t('nav.catalog', 'Catalog')}${ICON.chev}</a></li>
+      <li data-mega="catalog"><a href="catalog.html" aria-haspopup="true">${t('nav.catalog', 'Catalog')}${ICON.chev}</a></li>
       <li><a href="shop.html?cat=luxury-phones">${t('nav.lux', 'Luxury phones')}</a></li>
     </ul>
     <div class="nav-actions">
@@ -447,7 +448,7 @@ function renderFooter() {
   const cols = [
     [group(t('nav.gaming', 'Gaming PCs'), [['shop.html?cat=gaming-pcs', t('foot.allModels', 'All models')], ['index.html#pantheon', t('foot.series', 'Compare the series')],
         ['configure.html', t('foot.configurator', 'Configurator')], ['shop.html?cat=gaming-pcs&help=1', t('mc.help', 'Help me choose')], ['configure.html?mode=guided', t('foot.ka', 'Build with Ka')]]),
-     group(t('nav.work', 'Workstations'), [['shop.html?cat=workstations', t('foot.allModels', 'All models')], ['configure.html', t('foot.configurator', 'Configurator')],
+     group(t('nav.work', 'Workstations'), [['shop.html?cat=workstations', t('foot.allModels', 'All models')], ['configure.html?preset=thoth-pro', t('foot.configurator', 'Configurator')],
         ['page.html?id=business#studios', t('foot.studios', 'For studios & engineering')]])],
     [group(t('nav.servers', 'Servers & AI'), [['shop.html?cat=servers', t('foot.allServers', 'All servers')], ['server.html', t('foot.serverCfg', 'Server configurator')]]),
      group(t('nav.components', 'Components'), [catLink('graphics-cards'), catLink('processors'),
@@ -521,7 +522,7 @@ function renderOverlays() {
   </dialog>`;
   const mobileLinks = [
     ['shop.html?cat=gaming-pcs', t('nav.gaming', 'Gaming PCs')], ['shop.html?cat=workstations', t('nav.work', 'Workstations')], ['shop.html?cat=servers', t('nav.servers', 'Servers')],
-    ['shop.html?cat=components', t('nav.components', 'Components')], ['shop.html?cat=luxury-phones', t('nav.lux', 'Luxury phones')],
+    ['catalog.html', t('nav.catalog', 'Catalog')], ['shop.html?cat=components', t('nav.components', 'Components')], ['shop.html?cat=luxury-phones', t('nav.lux', 'Luxury phones')],
     ['shop.html?cat=peripherals', t('nav.peripherals', 'Peripherals')], ['configure.html', t('nav.configure', 'Configure')]];
   wrap.innerHTML = `
   <aside class="drawer" id="cart" aria-hidden="true"><div class="scrim" data-close></div>
@@ -868,7 +869,9 @@ export function initPage() {
   initScroll(); initVeil(); initReveals(); initTilt(); bindGlobal();
   renderCart(); refreshPrices(); hydrateMedia();
   // motion layer (GSAP + ScrollTrigger + Lenis, React Bits ports) starts once the page script has rendered its content
-  if (window.gsap) import('./motion.js?v=e7a5840b9b').then(m => setTimeout(m.initMotion, 0)).catch(e => console.warn('motion', e));
+  if (window.gsap) import('./motion.js?v=b23a7f7b30').then(m => setTimeout(m.initMotion, 0)).catch(e => console.warn('motion', e));
+  // Ka, the offline chat assistant (kabot.js): every page but the catalogue and the PC builder, which have Ka built in
+  if (!document.body.matches('.page-catalog, .page-cfg')) setTimeout(() => import('./kabot.js?v=b23a7f7b30').then(m => m.mountKa()).catch(e => console.warn('Ka', e)), 1200);
 }
 
 export { t, tr, L as loc, glyph, CATEGORIES, SERIES, PRODUCTS, byId, fromPrice };

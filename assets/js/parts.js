@@ -1,3 +1,4 @@
+import { retail } from './pricing.js?v=b23a7f7b30';
 // Component database for the configurator AND the component catalog.
 // Specs are public manufacturer data (approximate); prices are SAMPLE AED net values.
 // In production this comes from the PIM / supplier feed, not a JS file.
@@ -97,7 +98,7 @@ export const PARTS = {
 // Every imported product becomes a configurator option here, so the shop and the PC builder use the same data.
 async function loadCatalog() {
   try {
-    const r = await fetch(new URL('../../data/catalog/components.json?v=e7a5840b9b', import.meta.url), { cache: 'no-cache' });
+    const r = await fetch(new URL('../../data/catalog/components.json?v=b23a7f7b30', import.meta.url), { cache: 'no-cache' });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     return await r.json();
   } catch (err) {
@@ -276,9 +277,22 @@ export function optionIssue(build, cat, id) {
   return after.find(e => !before.has(e.code)) || after.find(e => e.step === cat) || null;
 }
 
-export function buildPrice(b, extras = {}) {
-  return Object.entries(b).reduce((s, [k, id]) => s + (part(k, id)?.price || 0), 0)
-    + Object.entries(extras).reduce((s, [id, q]) => s + (part('extras', id)?.price || 0) * q, 0);
+// Shop prices for parts (owner, 2026-11-28: "the configurator should go up when I change the GPU or any item — everything
+// connected"): every part carries the same marked-up price as in the shop (pricing.js), so swapping a part in the builder
+// moves the total by the shop difference. `net` keeps the original price: SEKHEM's own build prices are made from it and
+// do not change. Called once by catalog.js, after the lineup has added its parts.
+let retailed = false;
+export function applyRetail() {
+  if (retailed) return; retailed = true;
+  for (const [k, list] of Object.entries(PARTS)) {
+    if (k === 'os') continue;                              // software is not a catalogue product
+    for (const p of list) if (p.price != null && p.net == null) { p.net = p.price; p.price = retail(p.price, k === 'gpu' ? 'gpu' : k, p.chip || p.name); }
+  }
+}
+export function buildPrice(b, extras = {}, net = false) {
+  const pr = x => (net ? x?.net ?? x?.price : x?.price) || 0;
+  return Object.entries(b).reduce((s, [k, id]) => s + pr(part(k, id)), 0)
+    + Object.entries(extras).reduce((s, [id, q]) => s + pr(part('extras', id)) * q, 0);
 }
 
 // 3D model parameters derived from a build.

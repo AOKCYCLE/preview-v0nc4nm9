@@ -1,13 +1,14 @@
 // PC builder — three columns: section menu (left), part sections (centre), live summary with 3D (right).
 // Same engine as before: presets/tiers, compatibility with one-click fixes, extras, share links, saved builds.
-import { initPage, $, $$, t, tr, isAr, L, esc, money, taxNote, market, totals, cart, toast, flyToCart, animateNumber, ICON, glyph, refreshPrices, stockLabel, mediaHTML, hydrateMedia, reduceMotion } from './ui.js?v=e7a5840b9b';
-import { STEPS, PARTS, part, partSpec, checkBuild, optionIssue, buildPrice, buildTo3D, canonical, canonicalBuild, fullName, needsVerify, EXTRA_KINDS } from './parts.js?v=e7a5840b9b';
-import { PRODUCTS, byId, SERIES, TIERS, variantOf, PC_FINDER } from './catalog.js?v=e7a5840b9b';
-import { BRAND, OS_LOGOS } from './config.js?v=e7a5840b9b';
-import { kaSVG, setMood, trackEyes, KA_NAME } from './ka.js?v=e7a5840b9b';
-import { WTY_BASE, wtyFee, yearsTxt, wtyGroupHTML, renderWty, wtyCartLine } from './warranty.js?v=e7a5840b9b';
-import { ACCENT_HEX, GLYPHS } from './art.js?v=e7a5840b9b';
-import { sfx, equip, tick, power } from './sfx.js?v=e7a5840b9b';
+import { initPage, $, $$, t, tr, isAr, L, esc, money, taxNote, market, totals, cart, toast, flyToCart, animateNumber, ICON, glyph, refreshPrices, stockLabel, mediaHTML, hydrateMedia, reduceMotion } from './ui.js?v=b23a7f7b30';
+import { STEPS, PARTS, part, partSpec, checkBuild, optionIssue, buildPrice, buildTo3D, canonical, canonicalBuild, fullName, needsVerify, EXTRA_KINDS } from './parts.js?v=b23a7f7b30';
+import { PRODUCTS, byId, SERIES, TIERS, variantOf, PC_FINDER } from './catalog.js?v=b23a7f7b30';
+import { BRAND, OS_LOGOS } from './config.js?v=b23a7f7b30';
+import { kaSVG, setMood, trackEyes, KA_NAME } from './ka.js?v=b23a7f7b30';
+import { WTY_BASE, wtyFee, yearsTxt, wtyGroupHTML, renderWty, wtyCartLine } from './warranty.js?v=b23a7f7b30';
+import { ACCENT_HEX, GLYPHS } from './art.js?v=b23a7f7b30';
+import { sfx, equip, tick, power } from './sfx.js?v=b23a7f7b30';
+import { stageHTML, mountStage } from './photostage.js?v=b23a7f7b30';
 
 initPage();
 const q = new URLSearchParams(location.search);
@@ -105,9 +106,29 @@ const UI = {};
 const ui = k => (UI[k] ||= { tab: 'all', q: '', compat: true, view: 'list', shown: PAGE });   // only compatible parts by default (untick to see all)
 const xui = { group: '', q: '', shown: PAGE };
 
+// ── Workstations (owner, 2026-11-28): the same builder, titled "Workstation configurator", workstation presets first,
+//    and the stage opens on the workstation's real case photo (the maker's own, on the 3D photo stage); "3D build" switches
+//    to the live model that follows every part change.
+const isWork = () => byId(presetId)?.cat === 'workstations';
+let stageView = q.get('view') || '', photoKey = '';
+function stagePhoto() {
+  const st = $('.st-stage'); if (!st) return;
+  const ph = presetVar?.photo || byId(presetId)?.photo;
+  let box = $('[data-st-photo]', st), tg = $('[data-st-view]', st);
+  if (!ph) { if (box) box.hidden = true; if (tg) tg.hidden = true; st.classList.remove('photo-on'); return; }
+  if (!stageView) stageView = isWork() ? 'photo' : '3d';
+  if (!box) { box = document.createElement('div'); box.className = 'st-photo'; box.dataset.stPhoto = ''; st.append(box); }
+  if (!tg) { tg = document.createElement('div'); tg.className = 'st-view'; tg.dataset.stView = ''; st.append(tg);
+    tg.addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) { stageView = b.dataset.v; stagePhoto(); } }); }
+  box.hidden = false; tg.hidden = false;
+  if (photoKey !== ph.src) { photoKey = ph.src; box.innerHTML = stageHTML(ph, { alt: byId(presetId).name }); mountStage($('[data-ps3]', box)); }
+  tg.innerHTML = `<button data-v="photo" aria-pressed="${stageView === 'photo'}">${t('cfg.vPhoto', 'Real photo')}</button><button data-v="3d" aria-pressed="${stageView === '3d'}">${t('cfg.v3d', '3D build')}</button>`;
+  st.classList.toggle('photo-on', stageView === 'photo');
+}
+
 // ── 3D preview in the summary ───────────────────────────────────────────────
 let stage = null, current = q.get('step') || 'gpu';
-import('./pc3d.js?v=e7a5840b9b')
+import('./pc3d.js?v=b23a7f7b30')
   .then(m => m.createStage($('#cfg-canvas'), { mode: 'config', accent: look.accent, glyph: look.glyph, config: buildTo3D(build), yaw: -.55 }))
   .then(s => { stage = s; stage.focus(HARDWARE.includes(current) ? current : null); })
   .catch(err => console.warn('3D preview unavailable', err));
@@ -186,7 +207,8 @@ function renderOpts(k, res = checkBuild(build)) {
   hydrateMedia(box); refreshPrices(box);
 }
 function lookSection() {
-  const presetOpts = Object.entries(SERIES).filter(([k]) => k !== 'ptah').map(([k, s]) => `<optgroup label="${esc(L(s, 'name'))}">${PRESETS.filter(p => p.series === k).map(p => `<option value="${p.id}" ${p.id === presetId ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</optgroup>`).join('');
+  const order = Object.entries(SERIES).filter(([k]) => k !== 'ptah').sort(([a], [b]) => isWork() ? (b === 'thoth') - (a === 'thoth') : 0);
+  const presetOpts = order.map(([k, s]) => `<optgroup label="${esc(L(s, 'name'))}">${PRESETS.filter(p => p.series === k).map(p => `<option value="${p.id}" ${p.id === presetId ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</optgroup>`).join('');
   $('[data-preset]').innerHTML = presetOpts;
   return sectionShell('look', `<div class="cx-look"><div><span class="cx-label">${t('cfg.light', 'Lighting')}</span><div class="dots">${Object.entries(ACCENT_HEX).map(([k, c]) => `<button class="dot" style="--c:${c}" data-accent="${k}" aria-pressed="${k === look.accent}" aria-label="${k}"></button>`).join('')}</div></div>
     <div><span class="cx-label">${t('cfg.glyph', 'Pump glyph')}</span><div class="dots">${Object.keys(GLYPHS).map(g => `<button class="dot glyph-dot" style="--c:#16161c;display:grid;place-items:center;color:var(--gold)" data-glyph="${g}" aria-pressed="${g === look.glyph}" aria-label="${g}">${glyph(g, { size: 16, stroke: 1.4 })}</button>`).join('')}</div></div></div>`);
@@ -239,7 +261,10 @@ function renderSummary(res) {
   $$('[data-add-build]').forEach(b => { b.disabled = blocked; });
   $('.cx-buy').innerHTML = blocked ? t('cfg.fix', 'Resolve compatibility to continue') : `${ICON.bag || ''}<span>${t('cx.buy', 'Buy')}</span>`;
   $$('[data-cfg-name]').forEach(el => (el.textContent = buildName()));
-  document.title = `${buildName()} — ${t('cfg.eyebrow', 'PC builder')} — ${BRAND.name}`;
+  const kind = isWork() ? t('cfg.work', 'Workstation configurator') : t('cfg.eyebrow', 'PC builder');
+  $$('.st-title small, .cx-sum-eyebrow').forEach(el => (el.textContent = kind));
+  document.title = `${buildName()} — ${kind} — ${BRAND.name}`;
+  stagePhoto();
 }
 
 // ── Render all ──────────────────────────────────────────────────────────────

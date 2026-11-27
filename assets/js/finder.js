@@ -1,10 +1,10 @@
 // Home page: "Which SEKHEM is right for you?" (series comparison), "Find your match" quiz, why-us numbers and
 // secure-checkout payment chips. Everything is computed from the real builds — no invented FPS figures.
-import { $, $$, t, esc, money, mediaHTML, hydrateMedia, refreshPrices, ICON, glyph, reduceMotion, swapMedia } from './ui.js?v=e7a5840b9b';
-import { PRODUCTS, SERIES, TIERS } from './catalog.js?v=e7a5840b9b';
-import { part, fullName } from './parts.js?v=e7a5840b9b';
-import { PAYMENTS, PAY_MARKS, BRAND, PARTNERS, PARTNER_ICONS } from './config.js?v=e7a5840b9b';
-import { ACCENT_HEX } from './art.js?v=e7a5840b9b';
+import { $, $$, t, esc, money, mediaHTML, hydrateMedia, refreshPrices, ICON, glyph, reduceMotion, swapMedia } from './ui.js?v=b23a7f7b30';
+import { PRODUCTS, SERIES, TIERS } from './catalog.js?v=b23a7f7b30';
+import { part, fullName } from './parts.js?v=b23a7f7b30';
+import { PAYMENTS, PAY_MARKS, BRAND, PARTNERS, PARTNER_ICONS } from './config.js?v=b23a7f7b30';
+import { ACCENT_HEX } from './art.js?v=b23a7f7b30';
 
 // Business numbers shown on the page — edit to match your operations.
 export const PROMISE = { deliveryDays: '3–7' };   // working days to prepare an order (depends on the build), then transit
@@ -38,7 +38,7 @@ function compareHTML() {
   const row = (label, ic, f) => `<div class="cmp-row"><span class="cmp-label">${ic ? glyph(ic, { size: 16 }) : ''}${label}</span>${cols.map(c => `<span>${f(c)}</span>`).join('')}</div>`;
   return `<div class="cmp" style="--n:${cols.length}">
     <div class="cmp-row cmp-head"><span></span>${cols.map(c => `<a class="cmp-col" href="shop.html?series=${c.k}" style="--ca:${ACCENT_HEX[c.S.accent]}" data-cmp-col="${c.k}">
-      <span class="cmp-media" data-cmp-media>${mediaHTML(c.top.v.media, { size: 360, alt: c.S.name })}</span><i class="cmp-bar"></i><b>${esc(c.S.name)}</b><small>${t('pan.from', 'From')} <span data-price="${c.low.v.price}" data-cmp-from>${money(c.low.v.price)}</span></small></a>`).join('')}</div>
+      <span class="cmp-media" data-cmp-media>${mediaHTML(c.top.v.photo || c.top.v.media, { size: 360, alt: c.S.name })}</span><i class="cmp-bar"></i><b>${esc(c.S.name)}</b><small>${t('pan.from', 'From')} <span data-price="${c.low.v.price}" data-cmp-from>${money(c.low.v.price)}</span></small></a>`).join('')}</div>
     ${row(t('cmp.best', 'Best for'), '', c => esc(bestRange(Math.min(...c.all.map(x => x.rank)), Math.max(...c.all.map(x => x.rank)))))}
     ${row(t('cmp.gpu', 'Graphics'), 'eye', c => esc(c.gpu))}
     ${row(t('cmp.cpu', 'Processor'), 'djed', c => esc(c.cpu))}
@@ -61,21 +61,23 @@ function match() {
 function quizHTML() {
   const opt = (k, v, label, sub = '') => `<button class="qz-opt" aria-pressed="${Q[k] === v}" data-q="${k}:${v}">${label}${sub ? `<small>${sub}</small>` : ''}</button>`;
   return `<div class="qz"><div class="qz-qs">
-      <div class="qz-q"><span class="qz-n">1</span><b>${t('qz.screen', 'What screen do you play on?')}</b><div class="qz-row">${opt('screen', '1080p', '1080p')}${opt('screen', '1440p', '1440p')}${opt('screen', '4k', '4K')}</div></div>
-      <div class="qz-q"><span class="qz-n">2</span><b>${t('qz.use', 'What do you mostly do?')}</b><div class="qz-row">${opt('use', 'competitive', t('qz.comp', 'Competitive games'), 'CS2, Valorant, Warzone')}${opt('use', 'open', t('qz.open', 'Big open worlds'), 'GTA, Forza, Cyberpunk')}${opt('use', 'create', t('qz.create', 'Streaming or creating'), 'OBS, editing, 3D')}</div></div>
-      <div class="qz-q"><span class="qz-n">3</span><b>${t('qz.color', 'Dark or light?')}</b><div class="qz-row">${opt('color', 'black', '● ' + t('pdp.black', 'Black'))}${opt('color', 'white', '○ ' + t('pdp.white', 'White'))}</div></div>
+      <div class="qz-q"><span class="qz-n">1</span><b class="qz-h">${t('qz.screen', 'What screen do you play on?')}</b><div class="qz-row">${opt('screen', '1080p', '1080p')}${opt('screen', '1440p', '1440p')}${opt('screen', '4k', '4K')}</div></div>
+      <div class="qz-q"><span class="qz-n">2</span><b class="qz-h">${t('qz.use', 'What do you mostly do?')}</b><div class="qz-row">${opt('use', 'competitive', t('qz.comp', 'Competitive games'), 'CS2, Valorant, Warzone')}${opt('use', 'open', t('qz.open', 'Big open worlds'), 'GTA, Forza, Cyberpunk')}${opt('use', 'create', t('qz.create', 'Streaming or creating'), 'OBS, editing, 3D')}</div></div>
+      <div class="qz-q"><span class="qz-n">3</span><b class="qz-h">${t('qz.color', 'Dark or light?')}</b><div class="qz-row">${opt('color', 'black', `<span class="qz-sw" style="--c1:#2b2b30;--c2:#0b0b0d"></span>${t('pdp.black', 'Black')}`)}${opt('color', 'white', `<span class="qz-sw" style="--c1:#f4f2ee;--c2:#c9c6bf"></span>${t('pdp.white', 'White')}`)}</div></div>
     </div><div class="qz-result" data-qz-result aria-live="polite"></div></div>`;
 }
 function renderMatch() {
   const m = match(), box = $('[data-qz-result]'); if (!m || !box) return;
   const S = SERIES[m.fam.series], tier = m.v.tier === 'std' ? '' : ` ${TIERS[m.v.tier]}`;
   box.style.setProperty('--ca', ACCENT_HEX[S.accent]);
-  box.innerHTML = `<p class="eyebrow">${t('qz.yours', 'Your match')}</p><h3>${esc(m.fam.name)}${esc(tier)}</h3>
-    <p class="muted">${esc(bestFor(m.rank))} · ${esc(m.gpu?.chip || '')} · ${esc(short(m.cpu?.name))} · ${m.ram?.capacity} GB</p>
-    <div class="qz-media">${mediaHTML(m.v.media, { size: 520, alt: m.fam.name })}</div>
-    <p class="qz-price">${t('pan.from', 'From')} <b data-price="${m.v.price}">${money(m.v.price)}</b></p>
-    <a class="cmp-btn" style="--ca:${ACCENT_HEX[S.accent]}" href="configure.html?preset=${m.fam.id}&tier=${m.v.tier}&color=${m.v.color}">${t('qz.cfg', 'Configure {name}', { name: esc(m.fam.name + tier) })} ${ICON.arrow}</a>
-    <a class="qz-more" href="product.html?id=${m.fam.id}&tier=${m.v.tier}&color=${m.v.color}">${t('tc.details', 'Details')}</a>`;
+  box.innerHTML = `<div class="qz-top"><p class="eyebrow">${t('qz.yours', 'Your match')}</p><span class="qz-glyph">${glyph(S.glyph, { size: 18 })}</span></div>
+    <h3>${esc(m.fam.name)}${esc(tier)}</h3>
+    <p class="qz-for">${esc(bestFor(m.rank))}</p>
+    <div class="qz-media">${mediaHTML(m.v.photo || m.v.media, { size: 620, alt: m.fam.name })}</div>
+    <ul class="qz-specs">${[[t('ct.gpu', 'Graphics'), m.gpu?.chip], [t('ct.cpu', 'Processor'), short(m.cpu?.name)], [t('ct.ram', 'Memory'), m.ram?.capacity && `${m.ram.capacity} GB`]].filter(x => x[1]).map(([k, v]) => `<li><small>${k}</small><b>${esc(v)}</b></li>`).join('')}</ul>
+    <div class="qz-buy"><p class="qz-price"><small>${t('pan.from', 'From')}</small> <b data-price="${m.v.price}">${money(m.v.price)}</b></p>
+      <a class="cmp-btn" style="--ca:${ACCENT_HEX[S.accent]}" href="configure.html?preset=${m.fam.id}&tier=${m.v.tier}&color=${m.v.color}">${t('qz.cfg', 'Configure {name}', { name: esc(m.fam.name + tier) })} ${ICON.arrow}</a></div>
+    <a class="qz-more" href="product.html?id=${m.fam.id}&tier=${m.v.tier}&color=${m.v.color}">${t('tc.details', 'Details')} ${ICON.arrow}</a>`;
   if (!reduceMotion) { box.classList.remove('pop'); void box.offsetWidth; box.classList.add('pop'); }
   hydrateMedia(box); refreshPrices(box);
 }
@@ -148,8 +150,8 @@ const list = pts => `<ul class="xp-list">${pts.map(p => `<li>${ICON.check}<span>
 // already live in How it works, the service centre, shipping and the payment box below). Brands: config.js PARTNERS.
 function partnersHTML() {
   const src = p => p.src || `${PARTNER_ICONS}${p.icon}.svg`;
-  return `<ul class="pt-grid" role="list">${PARTNERS.map(p => `<li class="pt-tile">
-      <img src="${esc(src(p))}" alt="${esc(p.name)}" loading="lazy" decoding="async" class="${p.src ? '' : 'pt-mono'}${p.wide ? ' pt-wide' : ''}"><span>${esc(p.name)}</span></li>`).join('')}</ul>`;
+  return `<div class="pt-line"><p class="eyebrow">${t('pt.eyebrow', 'Our partners')}</p><ul class="pt-row" role="list">${PARTNERS.map(p => `<li title="${esc(p.name)}">
+      <img src="${esc(src(p))}" alt="${esc(p.name)}" loading="lazy" decoding="async" class="${p.src ? '' : 'pt-mono'}${p.wide ? ' pt-wide' : ''}"></li>`).join('')}</ul></div>`;
 }
 
 function payHTML() {
@@ -173,9 +175,8 @@ export function mountFinder() {
   root.innerHTML = `<div class="container">
     <header class="sec-head"><p class="eyebrow">${t('cmp.eyebrow', 'Compare')}</p><h2 class="h-1 ink">${t('cmp.title', 'Which {brand} is right for you?', { brand: BRAND.name })}</h2></header>
     <div class="cmp-scroll">${compareHTML()}</div>
-    <header class="sec-head" style="margin-top:clamp(48px,7vw,90px)"><p class="eyebrow">${t('qz.eyebrow', 'Find your match')}</p><h2 class="h-1 ink">${t('qz.title', 'Three questions. One perfect build.')}</h2></header>
+    <header class="sec-head" style="margin-top:clamp(40px,5vw,72px)"><p class="eyebrow">${t('qz.eyebrow', 'Find your match')}</p><h2 class="h-1 ink">${t('qz.title', 'Three questions. One perfect build.')}</h2></header>
     ${quizHTML()}
-    <header class="sec-head" style="margin-top:clamp(48px,7vw,90px)"><p class="eyebrow">${t('pt.eyebrow', 'Our partners')}</p><h2 class="h-1 ink">${t('pt.title', 'Built with the names you trust.')}</h2></header>
     ${partnersHTML()}
     ${payHTML()}</div>`;
   hydrateMedia(root); refreshPrices(root); renderMatch();
@@ -195,7 +196,7 @@ export function mountFinder() {
       if (from) { from.dataset.price = low.v.price; from.textContent = money(low.v.price); }
       col.href = `shop.html?series=${k}`;
       const cfg = $(`[data-cmp-cfg="${k}"]`, root); if (cfg) cfg.href = `configure.html?preset=${top.fam.id}&tier=${top.v.tier}&color=${cl}`;
-      swapMedia($('[data-cmp-media]', col), top.v.media, { size: 360, alt: c.S.name });
+      swapMedia($('[data-cmp-media]', col), top.v.photo || top.v.media, { size: 360, alt: c.S.name });
       return;
     }
     const b = e.target.closest('[data-q]'); if (!b) return;
