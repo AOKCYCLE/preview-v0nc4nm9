@@ -80,6 +80,10 @@ export function productSVG(art, accent) {
       body = `${glow(200, 150, 140, 120)}${shadow}<circle cx="200" cy="148" r="96" fill="url(#${id}m)" stroke="${a}" stroke-width="3"/>
         <circle cx="200" cy="148" r="84" fill="none" stroke="${a}" stroke-opacity=".35"/>
         <g transform="translate(200 148) scale(58)" stroke="${a}" stroke-width=".07" fill="none" stroke-linecap="round">${GLYPHS.ankh}</g>`; break;
+    case 'shield':   // extended warranty (cart line)
+      body = `${glow(200, 145, 150, 120)}${shadow}<path d="M200 38l92 32v66c0 58-40 100-92 120-52-20-92-62-92-120V70z" fill="url(#${id}m)" stroke="${a}" stroke-width="3"/>
+        <path d="M200 58l74 26v54c0 46-31 81-74 98-43-17-74-52-74-98V84z" fill="none" stroke="${a}" stroke-opacity=".35"/>
+        <path d="M164 148l26 26 48-54" fill="none" stroke="${a}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`; break;
   }
   return `<svg class="art" viewBox="0 0 400 290" role="img" aria-hidden="true">${defs}${body}</svg>`;
 }

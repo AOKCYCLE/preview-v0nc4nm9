@@ -3,6 +3,9 @@
 import { PARTS, part, partSpec, buildPrice, buildTo3D, CATALOG, foldDuplicates, fullName } from './parts.js';
 const shortCpu = c => fullName(c).split(',')[0].replace(/ Desktop Processor| Processor/, '').replace(/^(AMD|Intel) /, '').replace('Ryzen Threadripper', 'Threadripper');
 import { ASSEMBLY_FEE, WARRANTY_YEARS, BRAND } from './config.js';
+// Every item carries the SEKHEM warranty (1 year) by default, whatever the brand offers; 2- and 3-year extensions
+// are SEKHEM's own add-on (warranty.js).
+const WTY_TXT = WARRANTY_YEARS === 1 ? '1 year' : `${WARRANTY_YEARS} years`;
 import { LINEUP, TIERS, variantOf } from './lineup.js';
 import LUX from './partner-phones.js';
 export { TIERS, variantOf };
@@ -32,6 +35,7 @@ export const CATEGORIES = [
   { id: 'pc-accessories', en: 'PC accessories',    ar: 'ملحقات الكمبيوتر',     group: 'components',  hs: '8473.30', media: { kind: 'img', src: 'assets/img/placeholders/pc-accessories.svg', placeholder: true } },
   { id: 'monitors',       en: 'Monitors',          ar: 'الشاشات',              group: 'peripherals', hs: '8528.52', media: { kind: 'svg', art: 'monitor' } },
   { id: 'input-audio',    en: 'Keyboards, mice & audio', ar: 'لوحات المفاتيح والفأرات والصوت', group: 'peripherals', hs: '8471.60', media: { kind: 'svg', art: 'keyboard' } },
+  { id: 'gaming-chairs',  en: 'Gaming chairs',     ar: 'كراسي الألعاب',         group: 'peripherals', hs: '9401.31', media: { kind: 'svg', art: 'mat' } },
   { id: 'accessories',    en: 'Accessories',       ar: 'الإكسسوارات',          group: 'peripherals', hs: '3926.90', media: { kind: 'svg', art: 'mat' } },
 ];
 
@@ -124,7 +128,7 @@ const pcProducts = PC_BUILDS.map(([id, s, name, build, stock, tags]) => {
     id, sku: `SKH-${id.toUpperCase()}`, cat: S.cat, series: s, brand: BRAND.name, name, price: priceOf(build),
     stock, tags, build, hs: '8471.41', weight: P('case').id === 'canopic-itx' ? '7.5 kg' : '17 kg',
     dims: P('case').id === 'canopic-itx' ? '330 × 180 × 260 mm' : '500 × 240 × 460 mm',
-    warranty: `${WARRANTY_YEARS} years parts & labour`,
+    warranty: `${WTY_TXT} parts & labour, extendable to 3 years`,
     short: `${P('gpu').chip} · ${shortCpu(P('cpu'))} · ${P('ram').capacity} GB`,
     specs: { Processor: fullName(P('cpu')), Graphics: fullName(P('gpu')), Memory: fullName(P('ram')), Storage: fullName(P('storage')),
       Cooling: fullName(P('cooling')), Motherboard: fullName(P('mobo')), Power: fullName(P('psu')),
@@ -146,7 +150,7 @@ const familyProducts = LINEUP.map(f => {
   return {
     id: f.id, family: f, sku: v.sku, cat: SERIES[f.series].cat, series: f.series, brand: BRAND.name, name: f.name,
     price: Math.min(...f.variants.map(x => x.price)), fromPrice: f.variants.length > 1, stock: 'made', tags: FAMILY_TAGS[f.id] || [],
-    build: v.build, tier: v.tier, color: v.color, hs: '8471.41', warranty: `${WARRANTY_YEARS} years parts & labour`,
+    build: v.build, tier: v.tier, color: v.color, hs: '8471.41', warranty: `${WTY_TXT} parts & labour, extendable to 3 years`,
     short: `${P('gpu').chip} · ${shortCpu(P('cpu')).replace(/\(F\)/, 'F')} · ${P('ram').capacity} GB`,
     specs: v.specs, media: v.media,
     assembly: buildFilm(`${f.id}-${v.color}`),
@@ -157,7 +161,7 @@ const familyProducts = LINEUP.map(f => {
 // Partner luxury phones (data supplied by the partner; see partner-phones.js for the feed format).
 const luxProducts = LUX.items.map(x => ({
   id: x.id, sku: x.sku, cat: 'luxury-phones', brand: LUX.partner, name: `${x.device} · ${x.edition}`, edition: x.edition, device: x.device,
-  collection: x.collection, price: x.price, stock: x.limited ? 'low' : 'made', tags: x.tags || [], hs: '8517.13', warranty: '1 year manufacturer + partner atelier',
+  collection: x.collection, price: x.price, stock: x.limited ? 'low' : 'made', tags: x.tags || [], hs: '8517.13', warranty: WTY_TXT,
   short: `${x.collection} · ${x.materials.join(', ')}${x.limited ? ` · ${x.limited} pieces` : ''}`, limited: x.limited,
   specs: { Device: x.device, Edition: x.edition, Collection: x.collection, Materials: x.materials.join(', '), ...(x.limited ? { 'Limited to': `${x.limited} pieces` } : {}), Storage: x.storage.join(' / ') },
   storage: x.storage.map((s, i) => ({ s, add: i * 900 })), colors: [{ n: x.edition, c1: x.c1, c2: x.c2 }],
@@ -167,10 +171,10 @@ const luxProducts = LUX.items.map(x => ({
 
 const serverProducts = [
   { id: 'ptah-r2', sku: 'SKH-PTAH-R2', cat: 'servers', series: 'ptah', brand: BRAND.name, name: 'Ptah R2 · 2U dual-GPU node', price: null, stock: 'quote', tags: [],
-    short: '2U · up to 2 GPUs · EPYC 9005', hs: '8471.50', weight: '28 kg', dims: '2U · 870 mm deep', warranty: '3 years next-business-day',
+    short: '2U · up to 2 GPUs · EPYC 9005', hs: '8471.50', weight: '28 kg', dims: '2U · 870 mm deep', warranty: WTY_TXT,
     specs: { Processor: 'AMD EPYC 9005 series', Graphics: 'Up to 2 × RTX PRO 6000 Blackwell', Memory: 'Up to 1.5 TB DDR5 ECC', 'Form factor': '2U rack' }, media: { kind: 'server', u: 2 } },
   { id: 'ptah-r4', sku: 'SKH-PTAH-R4', cat: 'servers', series: 'ptah', brand: BRAND.name, name: 'Ptah R4 · 4U 8-GPU AI server', price: null, stock: 'quote', tags: ['new'],
-    short: '4U · up to 8 GPUs · dual socket', hs: '8471.50', weight: '52 kg', dims: '4U · 900 mm deep', warranty: '3 years next-business-day',
+    short: '4U · up to 8 GPUs · dual socket', hs: '8471.50', weight: '52 kg', dims: '4U · 900 mm deep', warranty: WTY_TXT,
     specs: { Processor: 'Dual AMD EPYC 9005 or Intel Xeon 6', Graphics: 'Up to 8 × RTX PRO 6000 Blackwell', Memory: 'Up to 3 TB DDR5 ECC', 'Form factor': '4U rack' }, media: { kind: 'server', u: 4 } },
 ];
 
@@ -186,7 +190,7 @@ const STOCK_CYCLE = ['in', 'in', 'low', 'in', 'in', 'made'];
 const componentProducts = Object.entries(PART_CAT).flatMap(([k, c]) => PARTS[k].filter(p => p.src !== 'catalog').map((p, i) => ({
   id: `${k}-${p.id}`, sku: `CMP-${p.id.toUpperCase()}`, cat: c, brand: p.brand === 'house' ? BRAND.name : p.brand, name: p.name, price: p.price, was: p.was,
   stock: STOCK_CYCLE[i % STOCK_CYCLE.length], tags: p.tags || [], part: { cat: k, id: p.id }, short: partSpec(k, p),
-  hs: cat(c).hs, warranty: p.brand === 'house' ? `${WARRANTY_YEARS} years` : 'Manufacturer warranty',
+  hs: cat(c).hs, warranty: WTY_TXT,
   specs: partSpecs(k, p), media: PART_MEDIA[k](p),
 })));
 
@@ -240,7 +244,7 @@ const importedAll = CATALOG.products.filter(p => cat(p.cat)).map(p => {   // unr
     id: p.id, sku: p.sku, mpn: p.mpn, cat: p.cat, sub: p.sub, kind: p.kind, brand: p.brand, name: p.name, price: p.price,
     priceStatus: p.price_status, stock: p.stock || 'ask', tags: [], imported: true, review: p.review || [],
     part: inCfg ? { cat: step, id: p.id } : null, short: inCfg ? partSpec(step, part(step, p.id)) : Object.values(p.specs).slice(0, 2).join(' · '),
-    hs: cat(p.cat)?.hs, warranty: 'Manufacturer warranty', description: p.description, image: p.image, source: p.source,
+    hs: cat(p.cat)?.hs, warranty: WTY_TXT, description: p.description, image: p.image, source: p.source,
     specs: { Brand: p.brand, ...(p.mpn ? { 'Model number': p.mpn } : {}), SKU: p.sku, ...p.specs },
     filters: p.filters || {}, media: importedMedia(p), illustration: !!p.image?.placeholder,
     familyKey: p.family, color: p.color || p.attrs?.color || null, attrs: p.attrs || {},
@@ -292,6 +296,10 @@ const LINE = {
   cooler: { pre: [/\b\d{3}\s?mm\b/gi], stop: /^(all|in|one|liquid|cooler|cooling|processor|cpu|aio|air|argb|rgb|lcd|mm|radiator|kit|fan|for)$/i, num: t => !/^\d{3}$/.test(t) && !/mm$/i.test(t) },
   fan: { pre: [/\b\d\s?-?\s?pack\b/gi, /\b\d{2,3}\s?mm\b/gi], stop: /^(fan|fans|pwm|case|argb|rgb|pack|single|triple|mm|computer)$/i, num: t => /^\d$/.test(t) },
   monitor: { stop: /^(gaming|monitor|display|inch|hz|oled|qd|ips|va|uhd|qhd|fhd|4k|curved|flat|led)$/i, num: () => false },
+  mouse: { stop: /^(mouse|mice|gaming|wireless|wired|bluetooth|rf|usb|type|a|c|optical|dpi|right|left|hand|ambidextrous|lightweight|ergonomic|black|white|ice)$/i, num: () => false },
+  keyboard: { stop: /^(keyboard|gaming|mechanical|wireless|wired|bluetooth|rf|usb|qwerty|us|uk|international|english|arabic|rgb|led|tkl|full|size|switch|switches|red|brown|blue|linear|tactile|black|white|pbt)$/i, num: () => false },
+  combo: { stop: /^(keyboard|mouse|combo|set|desktop|included|wireless|wired|bluetooth|rf|usb|qwerty|us|uk|international|english|arabic|black|white)$/i, num: () => false },
+  chair: { stop: /^(gaming|chair|video|game|office|computer|seat|padded|black|white|orange|grey|gray|blue|red|pink|green)$/i, num: () => false },
   laptop: { stop: /^(gaming|laptop|notebook|rtx|geforce|intel|amd|core|ultra|ryzen|ai|gb|tb|ssd|oled|hz|with|and|edition)$/i, num: () => false },
 };
 function lineOf(p) {
@@ -330,6 +338,10 @@ const OPT_DIMS = {
     ['light', 'Lighting', p => (/\bA?RGB\b/i.test(p.name) ? 'ARGB' : 'None')], ['colour', 'Colour', colourOf]],
   fan: [['size', 'Size', p => (p.attrs.size ? `${p.attrs.size} mm` : null)], ['qty', 'Pack', p => (p.attrs.qty ? `${p.attrs.qty}-pack` : null)],
     ['light', 'Lighting', p => (p.attrs.rgb ? 'ARGB' : 'None')], ['colour', 'Colour', colourOf]],
+  mouse: [['connect', 'Connection', p => p.attrs.connect], ['colour', 'Colour', colourOf]],
+  keyboard: [['connect', 'Connection', p => p.attrs.connect], ['form', 'Form factor', p => p.attrs.form], ['switches', 'Switches', p => p.attrs.switches], ['colour', 'Colour', colourOf]],
+  combo: [['connect', 'Connection', p => p.attrs.connect], ['colour', 'Colour', colourOf]],
+  chair: [['colour', 'Colour', colourOf]],
   monitor: [['size', 'Size', p => (p.attrs.size ? `${p.attrs.size}"` : null)], ['res', 'Resolution', p => p.attrs.resolution], ['hz', 'Refresh', p => (p.attrs.refresh ? `${p.attrs.refresh} Hz` : null)], ['panel', 'Panel', p => p.attrs.panel]],
   laptop: [['gpu', 'Graphics', p => p.attrs.gpu], ['cpu', 'Processor', p => p.attrs.cpu], ['ram', 'Memory', p => (p.attrs.ram ? `${p.attrs.ram} GB` : null)],
     ['ssd', 'Storage', p => capLabel(p.attrs.ssd)], ['screen', 'Screen', p => (p.attrs.screen ? `${p.attrs.screen}"` : null)]],
@@ -383,7 +395,7 @@ export function optionPick(fam, currentId, key, value) {
 const svg = (art, accent = 'gold') => ({ kind: 'svg', art, accent });
 const simple = (id, c, brand, name, price, specs, media, extra = {}) => ({
   id, sku: `${brand.slice(0, 3).toUpperCase()}-${id.toUpperCase()}`, cat: c, brand, name, price, stock: 'in', tags: [], specs: { Brand: brand, Model: name, ...specs },
-  short: Object.values(specs).slice(0, 2).join(' · '), hs: cat(c).hs, warranty: 'Manufacturer warranty', media, ...extra,
+  short: Object.values(specs).slice(0, 2).join(' · '), hs: cat(c).hs, warranty: WTY_TXT, media, ...extra,
 });
 
 const otherProducts = [
@@ -396,8 +408,8 @@ const otherProducts = [
   simple('nova-pro', 'input-audio', 'SteelSeries', 'Arctis Nova Pro Wireless', 1349, { Type: 'Headset', Connectivity: '2.4 GHz + Bluetooth', Feature: 'Active noise cancelling' }, svg('headset', 'gold')),
   simple('pro-x2', 'input-audio', 'Logitech', 'PRO X 2 LIGHTSPEED Headset', 899, { Type: 'Headset', Drivers: '50 mm graphene', Connectivity: 'LIGHTSPEED / Bluetooth' }, svg('headset', 'lapis'), { was: 999, tags: ['offer'] }),
 
-  simple('desk-mat-xl', 'accessories', BRAND.name, 'Hieroglyph Desk Mat XL', 149, { Size: '900 × 400 mm', Surface: 'Micro-woven, stitched edges' }, svg('mat', 'gold'), { tags: ['new'], warranty: '1 year' }),
-  simple('glyph-plate', 'accessories', BRAND.name, 'Engraved Glyph Pump Plate', 199, { Material: 'Anodised aluminium', Fits: 'House AIO pumps', Service: 'Custom engraving' }, svg('glyph', 'gold'), { warranty: '1 year' }),
+  simple('desk-mat-xl', 'accessories', BRAND.name, 'Hieroglyph Desk Mat XL', 149, { Size: '900 × 400 mm', Surface: 'Micro-woven, stitched edges' }, svg('mat', 'gold'), { tags: ['new'], warranty: WTY_TXT }),
+  simple('glyph-plate', 'accessories', BRAND.name, 'Engraved Glyph Pump Plate', 199, { Material: 'Anodised aluminium', Fits: 'House AIO pumps', Service: 'Custom engraving' }, svg('glyph', 'gold'), { warranty: WTY_TXT }),
 ];
 
 // Phones: one product, many SKUs (colour × storage) — the pattern that scales a catalog to thousands of SKUs.
@@ -407,7 +419,7 @@ function phone(id, brand, name, price, colors, storage, specs, extra = {}) {
     color: cn, c1, c2, storage: s, price: price + add, ci,
   })));
   return {
-    id, sku: variants[0].sku, cat: 'smartphones', brand, name, price, stock: 'in', tags: [], hs: '8517.13', warranty: '1 year manufacturer',
+    id, sku: variants[0].sku, cat: 'smartphones', brand, name, price, stock: 'in', tags: [], hs: '8517.13', warranty: WTY_TXT,
     short: `${storage[0][0]}–${storage.at(-1)[0]} · ${colors.length} colours`,
     colors: colors.map(([n, c1, c2]) => ({ n, c1, c2 })), storage: storage.map(([s, add]) => ({ s, add })), variants,
     specs: { Brand: brand, Model: name, ...specs }, media: { kind: 'phone', c1: colors[0][1], c2: colors[0][2] }, ...extra,

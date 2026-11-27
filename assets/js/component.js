@@ -10,6 +10,7 @@ import { buildObject } from './pc3d.js';
 import { initPage, $, $$, t, esc, money, taxNote, mediaHTML, hydrateMedia, productCard, refreshPrices, cart, flyToCart, toast, ICON, stockLabel, reduceMotion } from './ui.js';
 import { PRODUCTS, byId, cat, GROUPS, optionsFor, optionPick, COLOUR_HEX } from './catalog.js';
 import { BRAND } from './config.js';
+import { WTY_BASE, wtyEligible, wtyFee, yearsTxt, wtyGroupHTML, renderWty, wtyCartLine } from './warranty.js';
 
 initPage();
 const q = new URLSearchParams(location.search);
@@ -19,9 +20,21 @@ const C = cat(P.cat);
 const VIDEOS = await fetch(new URL('../../data/catalog/videos.json', import.meta.url)).then(r => (r.ok ? r.json() : { videos: [] })).catch(() => ({ videos: [] }));
 const videoHit = (v, name) => (v.pattern ? new RegExp(v.pattern, 'i').test(name) : name.toUpperCase().includes(v.match.toUpperCase()));
 const videosFor = p => VIDEOS.videos.find(v => videoHit(v, p.name))?.items || [];
+// Which official videos passed the premium gate (tools/catalog/video_quality.py: 1080p+ brand files, HD YouTube).
+const VQ = await fetch(new URL('../../data/catalog/video-quality.json', import.meta.url)).then(r => (r.ok ? r.json() : {})).catch(() => ({}));
 const canEmbed = window.top === window;   // embedded players are blocked inside sandboxed previews; link out there
 let V = P.cv ? P.cv.find(v => v.id === q.get('id')) || P.cv[0] : null;   // selected colour edition
 const cur = () => ({ ...P, ...(V || {}) });
+// Extended warranty (warranty.js): electronics over AED 500, chairs and cases excluded. The choice carries over when
+// another spec or colour of the same model is picked.
+let wtyYears = WTY_BASE;
+const wtyOn = p => wtyEligible(p.cat, p.price);
+const wtyNow = p => (wtyOn(p) ? wtyFee(p.price, wtyYears) : 0);
+function paintPrice(p) {
+  const el = $('[data-cp-total]'); if (!el || p.price == null) return;
+  const w = wtyNow(p); el.dataset.price = p.price + w; el.textContent = money(p.price + w);
+  const n = $('[data-cp-wty-note]'); if (n) { n.hidden = !w; n.textContent = w ? t('cp.wtyNote', 'Includes {y} warranty (+{x})', { y: yearsTxt(wtyYears), x: money(w) }) : ''; }
+}
 
 // ── Naming: "NZXT H5 Flow (2024)" + "Compact Mid-Tower Airflow Case" ─────────────────────────────────────
 const DESCRIPTOR = /\b(\d+(\.\d+)?"|Gaming Laptop|Gaming Monitor|eSports Monitor|Mobile Workstation|AMD AM[45]|AMD sTR5|Intel LGA\d+|High-Performance|Pro-Grade|Extreme Performance|Desktop|Compact|Mid-Tower|Full-Tower|Dual-Chamber|Panoramic|Mini-ITX|Micro-ATX|MicroATX|E-ATX|ATX|CEB|Graphics Card|All-in-One|CPU Cooler|CPU Water|Single-Tower|Dual-Tower|Low-Profile|Low-Height|Premium|Internal|Portable|PCIe|Case Fans?|Power Supply|Thermal|Motherboard|Memory|DDR[45]|\d+(\.\d+)?\s?(GB|TB|W|mm)\b|80 PLUS|Processor|Workstation|Professional|Tempered|Mesh|Airflow|Vertical|Pump|Radiator|Fitting|Hard Tube|Wi-Fi|Encrypted|Starter Kit|Twin Pack|Triple Pack)/i;
@@ -45,7 +58,6 @@ const resources = (p, model) => {
   return [
     [t('cp.resOfficial', 'Official product page'), `https://www.google.com/search?q=${enc(`site:${d || ''} ${key}`)}`, d || p.brand],
     [t('cp.resManual', 'Manuals, drivers & downloads'), `https://www.google.com/search?q=${enc(`site:${d || ''} ${model} manual support`)}`, t('cp.resSupport', 'Support')],
-    [t('cp.resVideos', 'Official videos'), `https://www.youtube.com/results?search_query=${enc(`${model} official ${p.brand}`)}`, 'YouTube'],
     [t('cp.resCompare', 'Compare in our PC builder'), builderHref(p), BRAND.name],
   ];
 };
@@ -197,6 +209,53 @@ function optionsHTML(p) {
     }).join('')}</div></div>`; }).join('')}</div>`;
 }
 
+// ── Official videos, premium only ─────────────────────────────────────────────────────────────────────────
+// Sources: the brand's verified YouTube channel (data/catalog/videos.json) and the maker's own videos via Icecat.
+// Only videos that passed the premium gate are shown (1080p+ files with a real cover frame, HD YouTube). A product
+// without one borrows the video of another spec of the same model (same line, same look) — never a search page.
+const fromIcecat = (ic, title) => (ic?.videos || []).map(v => (v.youtube ? { yt: v.youtube, title: v.title || title } : v.url ? { mp4: v.url, title: v.title || title } : null)).filter(Boolean);
+function videoList(p) {
+  const out = [], seen = new Set();
+  const add = (v, sibling) => {
+    const k = v.yt || v.mp4; if (!k || seen.has(k)) return;
+    if (v.yt && !VQ.youtube?.[v.yt]?.hd) return;
+    if (v.mp4 && !VQ.mp4?.[v.mp4]?.ok) return;
+    seen.add(k); out.push({ ...v, sibling, poster: v.yt ? `https://i.ytimg.com/vi/${v.yt}/maxresdefault.jpg` : VQ.mp4[v.mp4].poster });
+  };
+  videosFor(p).forEach(v => add({ yt: v.id, title: v.title, by: v.channel }));
+  fromIcecat(p.icecat, p.name).forEach(v => add(v));
+  if (!out.length) for (const m of optionsFor(p.id)?.members || []) {
+    if (m.id === p.id) continue;
+    const x = byId(m.id), ed = x?.cv?.find(c => c.id === m.id) || x; if (!ed) continue;
+    videosFor(ed).forEach(v => add({ yt: v.id, title: v.title, by: v.channel }, true));
+    fromIcecat(ed.icecat, ed.name).forEach(v => add(v, true));
+    if (out.length >= 3) break;
+  }
+  return out.slice(0, 3);
+}
+function videoSection(p, model) {
+  const vids = videoList(p); if (!vids.length) return '';
+  const card = (v, i) => `<button type="button" class="cp-vcard${i === 0 ? ' vlead' : ''}" data-vid="${v.yt ? `yt:${esc(v.yt)}` : `mp4:${esc(v.mp4)}`}" aria-label="${t('cp.play', 'Play')}: ${esc(v.title)}">
+      <img src="${esc(v.poster)}" alt="" loading="lazy" decoding="async"${v.yt ? ` onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${esc(v.yt)}/hqdefault.jpg'"` : ''}>
+      <span class="cp-vplay" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M8 5.2v13.6L19 12z" fill="currentColor"/></svg></span>
+      <span class="cp-vcap"><b>${esc(v.title)}</b><small>${esc(v.by || p.brand)} · ${v.yt ? t('cp.vYt', 'Official channel · HD') : t('cp.vFile', 'Official film · 1080p')}${v.sibling ? ` · ${t('cp.vLine', 'same model line')}` : ''}</small></span></button>`;
+  return `<section class="cp-vids"><header class="cp-video-head"><p class="eyebrow">${t('cp.officialVideo', 'Official video')}</p><h2 class="h-2 ink">${esc(model)}, ${t('cp.byMaker', 'from {brand}', { brand: esc(p.brand) })}</h2></header>
+    <div class="cp-vgrid n${vids.length}">${vids.map(card).join('')}</div></section>`;
+}
+// play in place: YouTube in its privacy-enhanced player, brand films in a native player (cover stays as the poster)
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-vid]'); if (!b) return;
+  const [kind, src] = [b.dataset.vid.slice(0, b.dataset.vid.indexOf(':')), b.dataset.vid.slice(b.dataset.vid.indexOf(':') + 1)];
+  if (kind === 'yt' && !canEmbed) { window.open(`https://www.youtube.com/watch?v=${encodeURIComponent(src)}`, '_blank', 'noopener'); return; }
+  const poster = b.querySelector('img')?.getAttribute('src') || '';
+  const player = kind === 'yt'
+    ? `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(src)}?autoplay=1&rel=0&modestbranding=1&playsinline=1" title="${esc(b.getAttribute('aria-label') || 'Video')}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`
+    : `<video src="${esc(src)}" poster="${esc(poster)}" controls autoplay playsinline></video>`;
+  const box = document.createElement('div'); box.className = `${b.className} playing`; box.innerHTML = player; b.replaceWith(box);
+  const v = box.querySelector('video');   // a strict autoplay policy refuses sound: start muted then (controls stay)
+  v?.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
+});
+
 function render() {
   const p = cur(), { model, sub } = splitName(p.name);
   document.title = `${model} — ${BRAND.name}`;
@@ -229,7 +288,8 @@ function render() {
         ${optionsHTML(p)}
         ${P.cv && !optionsFor(p.id)?.dims.some(dm => dm.key === 'colour') ? `<div class="cp-row"><span>${t('pdp.color', 'Colour')}</span><div class="cp-pills" role="radiogroup">${P.cv.map(v => `<button class="cp-pill" role="radio" aria-checked="${v.id === p.id}" data-cv="${esc(v.id)}"><i style="--c1:${v.hex[0]};--c2:${v.hex[1]}"></i>${esc(v.color)}</button>`).join('')}</div></div>` : ''}
         <div class="cp-row"><span>SKU</span><b class="cp-sku">${esc(p.sku)}${p.mpn ? ` · ${esc(p.mpn)}` : ''}</b></div>
-        <div class="cp-price">${p.price != null ? `<strong data-price="${p.price}">${money(p.price)}</strong>` : `<strong>${t('price.quote', 'Price on request')}</strong>`}<small>${taxNote()}</small></div>
+        ${wtyOn(p) ? wtyGroupHTML('cp-wty') : ''}
+        <div class="cp-price">${p.price != null ? `<strong data-cp-total data-price="${p.price + wtyNow(p)}">${money(p.price + wtyNow(p))}</strong>` : `<strong>${t('price.quote', 'Price on request')}</strong>`}<small>${taxNote()}</small><small class="cp-wty-note" data-cp-wty-note hidden></small></div>
         <button class="cp-cta" data-cp-add ${p.price == null ? 'disabled' : ''}>${t('a11y.add', 'Add to cart')} ${ICON.arrow}</button>
         ${p.part ? `<a class="cp-cta ghost" href="${builderHref(p)}">${t('pdp.useBuilder', 'Use in PC builder')}</a>` : ''}
         <p class="cp-note">${stockLabel(p.stock)}${p.priceStatus === 'estimate' ? ` · ${t('pdp.notePrice', 'Price is an estimate and will be confirmed at order.')}` : ''}</p>
@@ -238,24 +298,13 @@ function render() {
           ${ic?.specs?.length ? acc('full', t('cp.fullSpecs', 'Full manufacturer specifications'), ic.specs.map(g => `<h4 class="cp-spec-h">${esc(g.group)}</h4><dl class="cp-dl">${g.rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`).join('') + `<p class="cp-small">${t('cp.viaIcecat', 'Source: Icecat (manufacturer data).')}</p>`) : ''}
           ${acc('dims', t('cp.dims', 'Dimensions'), d.length ? `<dl class="cp-dl">${d.map(x => `<dt>${esc(x.label)}</dt><dd>${esc(x.value)}<small>${esc(x.note)}</small></dd>`).join('')}</dl>` : `<p>${t('cp.dimsNone', 'See the manufacturer spec sheet.')}</p>`)}
           ${acc('box', t('cp.box', 'Inside the Box'), `<ul class="cp-list">${contents.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="cp-small">${t('cp.boxNote', 'Typical contents — confirm on the manufacturer’s page.')}</p>`)}
-          ${acc('warranty', t('cp.warranty', 'Warranty & Return Policy'), `<p>${t('pdp.warrantyMfr', 'Manufacturer warranty, serviced in Dubai')}. ${t('cp.returns', 'Unopened items can be returned within 14 days; we handle warranty claims with the maker for you.')}</p>`)}
+          ${acc('warranty', t('cp.warranty', 'Warranty & Return Policy'), `<p>${t('cp.wty1', 'Every item comes with a 1-year warranty from us, serviced in Dubai.')} ${t('cp.returns', 'Unopened items can be returned within 14 days; we handle warranty claims with the maker for you.')}</p>${wtyOn(p) ? `<p>${t('cp.wtyExt', 'Extend it when you order: 2 years for 6% of the price, or 3 years for 12%.')}</p>` : ''}`)}
           ${acc('resources', t('cp.resources', 'Resources'), `<ul class="cp-res">${res.map(([l, h, s]) => `<li><a href="${esc(h)}" ${h.startsWith('http') ? 'target="_blank" rel="noopener"' : ''}><span>${esc(l)}</span><small>${esc(s)}</small>${ICON.arrow}</a></li>`).join('')}</ul>`)}
         </div>
       </div>
     </section>
 
-    ${ic?.videos?.some(v => v.url) && !videosFor(p).length ? `<section class="cp-video">
-      <header class="cp-video-head"><p class="eyebrow">${t('cp.officialVideo', 'Official video')}</p><h2 class="h-2 ink">${esc(model)}, ${t('cp.byMaker', 'from {brand}', { brand: esc(p.brand) })}</h2></header>
-      <div class="cp-video-grid${ic.videos.filter(v => v.url).length > 1 ? ' two' : ''}">${ic.videos.filter(v => v.url).slice(0, 2).map(v => `<figure class="cp-yt"><video class="cp-yt-frame" src="${esc(v.url)}" controls preload="metadata" playsinline></video>
-        <figcaption><b>${esc(v.title || model)}</b><span class="muted small">${esc(p.brand)} · ${t('cp.viaIcecatShort', 'via Icecat')}</span></figcaption></figure>`).join('')}</div>
-    </section>` : ''}
-    ${videosFor(p).length ? `<section class="cp-video">
-      <header class="cp-video-head"><p class="eyebrow">${t('cp.officialVideo', 'Official video')}</p><h2 class="h-2 ink">${esc(model)}, ${t('cp.byMaker', 'from {brand}', { brand: esc(p.brand) })}</h2></header>
-      <div class="cp-video-grid${videosFor(p).length > 1 ? ' two' : ''}">${videosFor(p).map(v => `<figure class="cp-yt">
-        <a class="cp-yt-frame" href="https://www.youtube.com/watch?v=${esc(v.id)}" target="_blank" rel="noopener" data-yt="${esc(v.id)}" aria-label="${t('cp.play', 'Play')}: ${esc(v.title)}">
-          <img src="https://i.ytimg.com/vi/${esc(v.id)}/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><span class="cp-yt-play" aria-hidden="true">▶</span></a>
-        <figcaption><b>${esc(v.title)}</b><a href="${esc(v.channelUrl)}" target="_blank" rel="noopener">${esc(v.channel)} · ${t('cp.officialChannel', 'official channel')}</a></figcaption></figure>`).join('')}</div>
-    </section>` : ''}
+    ${videoSection(p, model)}
 
     ${is3D ? `<section class="cp-explode" data-explode-sec>
       <div class="cp-explode-sticky">
@@ -277,7 +326,7 @@ function render() {
 
     <section class="cp-maker">
       <p class="eyebrow">${t('cp.maker', 'From the maker')}</p>
-      <div class="cp-maker-grid">${res.slice(0, 3).map(([l, h, s], i) => `<a class="cp-maker-card" href="${esc(h)}" target="_blank" rel="noopener"><span class="cp-maker-ic">${i === 2 ? '▶' : i === 1 ? '↓' : '↗'}</span><b>${esc(l)}</b><small>${esc(s)} · ${esc(model)}</small></a>`).join('')}</div>
+      <div class="cp-maker-grid">${res.slice(0, 3).map(([l, h, s], i) => `<a class="cp-maker-card" href="${esc(h)}" ${h.startsWith('http') ? 'target="_blank" rel="noopener"' : ''}><span class="cp-maker-ic">${i === 1 ? '↓' : '↗'}</span><b>${esc(l)}</b><small>${esc(s)} · ${esc(model)}</small></a>`).join('')}</div>
     </section>
 
     <section class="cp-related"><header class="sec-head split"><div><p class="eyebrow">${t('pdp.more', 'More in {cat}', { cat: esc(C.en) })}</p></div><a class="link-arrow" href="shop.html?cat=${C.id}">${t('cta.view', 'View')} ${ICON.arrow}</a></header>
@@ -285,6 +334,7 @@ function render() {
   </div>`;
   hydrateMedia($('#main')); refreshPrices($('#main'));
   mount3D();
+  if (wtyOn(p)) { renderWty($('.cp-buy'), p.price, wtyYears); paintPrice(p); }
 }
 const acc = (k, title, body, open = false) => `<details class="cp-item" data-acc="${k}" ${open ? 'open' : ''}><summary><span>${title}</span><i aria-hidden="true">+</i></summary><div class="cp-body">${body}</div></details>`;
 
@@ -340,7 +390,8 @@ document.addEventListener('click', e => {
     yt.outerHTML = `<iframe class="cp-yt-frame" src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(yt.dataset.yt)}?autoplay=1&rel=0&modestbranding=1" title="${esc(yt.getAttribute('aria-label') || 'Video')}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
     return;
   }
-  const el = e.target.closest('[data-photo],[data-angle],[data-split],[data-cv],[data-cp-add],[data-pick]'); if (!el) return;
+  const el = e.target.closest('[data-photo],[data-angle],[data-split],[data-cv],[data-cp-add],[data-pick],[data-wty-y]'); if (!el) return;
+  if (el.matches('[data-wty-y]')) { wtyYears = +el.dataset.wtyY; const p = cur(); renderWty($('.cp-buy'), p.price, wtyYears); paintPrice(p); return; }
   if (el.matches('[data-pick]')) {   // another spec of the same model: switch in place, keep the scroll position
     const id = el.dataset.pick; if (id === cur().id) return;
     P = byId(id); V = P.cv ? P.cv.find(v => v.id === id) || P.cv[0] : null;
@@ -365,6 +416,7 @@ document.addEventListener('click', e => {
   } else if (el.matches('[data-cp-add]')) {
     const p = cur();
     cart.add({ key: p.id, id: p.id, name: p.name, sub: p.color ? `${p.color} · ${p.sku}` : p.sku, price: p.price, href: `product.html?id=${encodeURIComponent(p.id)}`, media: p.media });
+    if (wtyNow(p)) cart.add(wtyCartLine({ key: p.id, name: splitName(p.name).model, price: p.price, years: wtyYears, href: `product.html?id=${encodeURIComponent(p.id)}` }));
     flyToCart(el); toast(t('toast.added', 'Added to cart: {name}', { name: splitName(p.name).model }));
   }
 });

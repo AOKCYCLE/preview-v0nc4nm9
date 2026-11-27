@@ -4,6 +4,8 @@ import { initPage, $, $$, t, isAr, L, esc, money, taxNote, market, totals, cart,
 import { STEPS, PARTS, part, partSpec, checkBuild, optionIssue, buildPrice, buildTo3D, canonical, canonicalBuild, fullName, needsVerify, EXTRA_KINDS } from './parts.js';
 import { PRODUCTS, byId, SERIES, TIERS, variantOf, PC_FINDER } from './catalog.js';
 import { BRAND } from './config.js';
+import { kaSVG, setMood, trackEyes, KA_NAME } from './ka.js';
+import { WTY_BASE, wtyFee, yearsTxt, wtyGroupHTML, renderWty, wtyCartLine } from './warranty.js';
 import { ACCENT_HEX, GLYPHS } from './art.js';
 import { sfx, equip, tick, power } from './sfx.js';
 
@@ -35,7 +37,11 @@ const modified = () => JSON.stringify(build) !== JSON.stringify(presetBuild());
 const presetName = () => `${byId(presetId).name}${presetVar && presetVar.tier !== 'std' ? ' ' + TIERS[presetVar.tier] : ''}${presetVar?.color === 'white' ? ' · ' + t('pdp.white', 'White') : ''}`;
 const buildName = () => `${presetName()}${modified() ? ' · ' + t('cfg.custom', 'custom') : ''}`;
 const extrasTotal = () => buildPrice({}, extras);
-const total = () => presetPrice() + buildPrice(build) - buildPrice(presetBuild()) + extrasTotal();
+const pcTotal = () => presetPrice() + buildPrice(build) - buildPrice(presetBuild()) + extrasTotal();
+// Extended warranty (warranty.js): 1 year free · 2 years +6 % · 3 years +12 % of the whole build, extras included.
+let wtyYears = WTY_BASE;
+const wtyPrice = () => wtyFee(pcTotal(), wtyYears);
+const total = () => pcTotal() + wtyPrice();
 const extrasQuery = () => (Object.keys(extras).length ? `&x=${Object.entries(extras).map(([id, n]) => `${id}*${n}`).join(',')}` : '');
 const shareQuery = () => `b=${STEPS.map(s => `${s.id}:${build[s.id]}`).join(',')}${extrasQuery()}&accent=${look.accent}&glyph=${look.glyph}&preset=${presetId}${presetVar ? `&tier=${presetVar.tier}&color=${presetVar.color}` : ''}`;
 // The real product (3D render, page link) behind a part: imported parts share their id, others are "<step>-<id>".
@@ -205,7 +211,9 @@ function renderSummary(res) {
   $('[data-summary]').innerHTML = `<dl class="totals"><dt>${t('cfg.base', 'Base build')} · ${esc(presetName())}</dt><dd>${money(presetPrice())}</dd>
     <dt>${t('cfg.changes', 'Your changes')}</dt><dd>${delta ? `${delta > 0 ? '+' : '−'}${money(Math.abs(delta))}` : '—'}</dd>
     <dt>${t('cfg.extras', 'Fans & accessories')}</dt><dd data-extras-total>${xt ? `+${money(xt)}` : '—'}</dd>
+    <dt>${t('pdp.wty', 'Warranty')} · ${yearsTxt(wtyYears)}</dt><dd>${wtyPrice() ? `+${money(wtyPrice())}` : t('why.wtyFree', 'Free')}</dd>
     <dt>${t('cart.ship', 'Delivery')}</dt><dd>${tt.ship ? money(tt.ship) : t('cart.freeShort', 'Free')}</dd>${m.incl ? '' : `<dt>${esc(m.tax)}</dt><dd>${t('cart.atCheckout', 'At checkout')}</dd>`}</dl><p class="muted small">${taxNote()}</p>`;
+  const wb = $('[data-cfg-wty]'); if (wb) { if (!wb.firstChild) wb.innerHTML = wtyGroupHTML('cx-wty'); renderWty(wb, pcTotal(), wtyYears); }
   $('[data-tabby]').textContent = m.tabby ? t('cart.tabby', 'or 4 interest-free payments of {x} with Tabby', { x: money(tt.total / 4, { tax: false }) }) : '';
   for (const el of [$('[data-total]'), $('[data-bar-total]'), $('[data-st-total]')].filter(Boolean)) { if (lastTotal != null) el.dataset.val = lastTotal; animateNumber(el, tt.total, v => money(v, { tax: false })); }
   if (lastTotal != null && lastTotal !== tt.total && !reduceMotion) { const pr = $('.cx-price'); pr.classList.remove('pulse'); void pr.offsetWidth; pr.classList.add('pulse'); }
@@ -273,8 +281,9 @@ function choose(k, id) {
 document.addEventListener('click', e => {
   if (e.target.closest('[data-stop]')) return;
   if (studioClick(e)) return;
-  const el = e.target.closest('.cx-opt[data-step],[data-tab],[data-view],[data-more-opts],[data-xgroup],[data-more-x],[data-x-add],[data-x-inc],[data-x-dec],[data-x-rm],[data-fix],[data-add-build],[data-save],[data-share],[data-reset],[data-load-last],[data-load],[data-dup],[data-del],[data-accent],[data-glyph],[data-full-spec],[data-nav]');
+  const el = e.target.closest('.cx-opt[data-step],[data-tab],[data-view],[data-more-opts],[data-xgroup],[data-more-x],[data-x-add],[data-x-inc],[data-x-dec],[data-x-rm],[data-fix],[data-add-build],[data-save],[data-share],[data-reset],[data-load-last],[data-load],[data-dup],[data-del],[data-accent],[data-glyph],[data-full-spec],[data-nav],[data-wty-y]');
   if (!el) return;
+  if (el.matches('[data-wty-y]')) { wtyYears = +el.dataset.wtyY; return renderSummary(checkBuild(build)); }
   if (el.matches('[data-nav]')) { e.preventDefault(); $(`#cx-${el.dataset.nav}`)?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' }); return; }
   if (el.matches('.cx-opt[data-step]')) return choose(el.dataset.step, el.dataset.id);
   if (el.matches('[data-tab]')) { const [k, tab] = el.dataset.tab.split(/:(.+)/); Object.assign(ui(k), { tab, shown: PAGE }); $$(`[data-tab^="${k}:"]`).forEach(b => b.setAttribute('aria-selected', b === el)); return renderOpts(k); }
@@ -290,8 +299,9 @@ document.addEventListener('click', e => {
     if (checkBuild(build).errors.length) return;
     cart.add({ key: 'build|' + shareQuery(), id: 'custom', name: buildName(), href: `configure.html?${shareQuery()}`,
       sub: `${shortName('cpu', build.cpu).replace(/ Desktop Processor.*| Processor.*/, '')} · ${part('gpu', build.gpu).chip} · ${part('ram', build.ram).capacity} GB${Object.keys(extras).length ? ` · +${Object.values(extras).reduce((a, b) => a + b, 0)} extras` : ''}`,
-      price: total(), media: { kind: 'pc', ...buildTo3D(build), accent: look.accent, glyph: look.glyph },
+      price: pcTotal(), media: { kind: 'pc', ...buildTo3D(build), accent: look.accent, glyph: look.glyph },
       parts: [...STEPS.map(s => shortName(s.id, build[s.id])), ...Object.entries(extras).map(([id, n]) => `${n}× ${nameOf(part('extras', id))}`)] });
+    if (wtyPrice()) cart.add(wtyCartLine({ key: 'build|' + shareQuery(), name: buildName(), price: pcTotal(), years: wtyYears, href: `configure.html?${shareQuery()}` }));
     flyToCart(el); return toast(t('toast.added', 'Added to cart: {name}', { name: buildName() }));
   }
   if (el.matches('[data-save]')) { const list = saved(); list.unshift({ name: `${buildName()} · ${new Date().toLocaleDateString(isAr() ? 'ar-AE' : 'en-GB')}`, build: { ...build }, extras: { ...extras }, look: { ...look }, preset: presetId, tier: presetVar?.tier, color: presetVar?.color }); store(list); renderSaved(); return toast(t('cfg.savedToast', 'Build saved on this device.')); }
@@ -388,79 +398,268 @@ function renderPick(res) {
   hydrateMedia(box); refreshPrices(box);
 }
 
-// ── Guided: the build assistant asks four questions, then assembles the final build on stage ──
+// ── Guided: Ka, the build guide (assets/js/ka.js) — a short, friendly chat. Every answer is tapped or typed right inside
+//    the chat (nothing hidden below the stage); Ka reacts, sums up, lets you change anything, then assembles the build on
+//    stage and says why it fits. Scripted on this page: nothing typed here is sent anywhere.
+const SCREEN = { 1: '1080p', 3: '1440p', 5: '4K' };
 const GQ = [
-  ['budget', t('ga.q1', 'What is your budget?'), [...['8,000', '12,000', '18,000', '25,000'].map(n => [n.replace(',', ''), t('ga.upto', 'Up to AED {n}', { n })]), ['99999', t('ga.nolimit', 'No limit')]]],
-  ['games', t('ga.q2', 'Which games do you play most?'), [...GAMES.map(x => [x.id, x.name]), ['create', t('ga.create', 'Video, 3D & AI work')]], true],
-  ['screen', t('ga.q3', 'What screen do you play on?'), [['1', t('ga.1080', '1080p · high refresh')], ['3', '1440p'], ['5', '4K']]],
-  ['gpu', t('ga.q4', 'Graphics card preference?'), [['nvidia', 'NVIDIA GeForce'], ['amd', 'AMD Radeon'], ['any', t('ga.nopref', 'No preference')]]],
+  { k: 'use', q: () => t('ka.q.use', 'What will this PC mostly be doing?'), short: () => t('ka.s.use', 'Use'),
+    opts: () => [['game', t('ka.use.game', 'Gaming')], ['stream', t('ka.use.stream', 'Gaming and streaming')], ['create', t('ka.use.create', 'Video, 3D and AI work')], ['work', t('ka.use.work', 'Work and study')], ['all', t('ka.use.all', 'A bit of everything')]],
+    kw: [['create', /video|edit|3d|render|\bai\b|blender|premiere|davinci|creat|design|مونتاج|تصميم|فيديو/i], ['stream', /stream|twitch|obs|kick|بث|ستريم/i],
+      ['work', /work|study|office|school|uni|excel|عمل|دراس|مكتب/i], ['all', /every|all|mix|both|كل/i], ['game', /gam|play|لعب|ألعاب|العاب|قيم/i]] },
+  { k: 'games', when: a => a.use !== 'create' && a.use !== 'work', multi: true, q: () => t('ka.q.games', 'Which games are you playing most these days? Pick as many as you like.'), short: () => t('ka.s.games', 'Games'),
+    opts: () => [...GAMES.map(x => [x.id, x.name]), ['other', t('ka.games.other', 'Something else')]],
+    kw: [['cs2', /\bcs|counter/i], ['dota2', /dota/i], ['pubg', /pubg|battleground|ببجي/i], ['gta5', /gta|grand theft/i], ['cyberpunk', /cyber/i],
+      ['warzone', /warzone|\bcod\b|call of duty|وارزون/i], ['other', /other|else|valorant|fortnite|apex|minecraft|fifa|\bfc|league|\blol\b|غير/i]] },
+  { k: 'screen', q: () => t('ka.q.screen', 'What screen do you play on? If you’re planning a new one, pick that.'), short: () => t('ka.s.screen', 'Screen'),
+    opts: () => [['1', t('ga.1080', '1080p · high refresh')], ['3', '1440p'], ['5', '4K'], ['0', t('ka.notsure', 'Not sure yet')]],
+    kw: [['5', /4k|2160|uhd/i], ['3', /1440|2k|qhd/i], ['1', /1080|fhd|full ?hd/i], ['0', /sure|know|idk|maybe|أعرف|اعرف|متأكد|ادري/i]] },
+  { k: 'priority', q: () => t('ka.q.priority', 'What matters most to you?'), short: () => t('ka.s.priority', 'Priority'),
+    opts: () => [['fps', t('ka.pr.fps', 'Highest frame rates')], ['quiet', t('ka.pr.quiet', 'Quiet and cool')], ['looks', t('ka.pr.looks', 'Looks and lighting')], ['value', t('ka.pr.value', 'Best value for money')]],
+    kw: [['quiet', /quiet|silent|cool|noise|هادئ|صوت/i], ['looks', /rgb|look|light|pretty|beaut|style|شكل|إضاءة|اضاءة/i], ['value', /value|cheap|price|save|afford|سعر|توفير|رخيص/i],
+      ['fps', /fps|fast|frame|speed|perform|power|أداء|اداء|سرعة|قوة/i]] },
+  { k: 'budget', q: () => t('ka.q.budget', 'Roughly how much would you like to spend?'), short: () => t('ka.s.budget', 'Budget'),
+    opts: () => [...[8000, 12000, 18000, 25000].map(n => [String(n), t('ka.upto', 'Up to {x}', { x: money(n, { tax: false }) })]), ['99999', t('ga.nolimit', 'No limit')]],
+    hint: () => t('ka.ph.budget', 'Or type an amount, like 15000') },
+  { k: 'gpu', q: () => t('ka.q.gpu', 'Any favourite graphics card brand?'), short: () => t('ka.s.gpu', 'Graphics'),
+    opts: () => [['nvidia', 'NVIDIA GeForce'], ['amd', 'AMD Radeon'], ['any', t('ga.nopref', 'No preference')]],
+    kw: [['nvidia', /nvidia|geforce|rtx|انفيديا/i], ['amd', /amd|radeon|\brx\b/i], ['any', /any|whatever|no pref|don.?t mind|either|أي|اي|يهم|مهم/i]] },
+  { k: 'color', q: () => t('ka.q.color', 'Last one: dark or light?'), short: () => t('ka.s.color', 'Colour'),
+    opts: () => [['black', t('pdp.black', 'Black')], ['white', t('pdp.white', 'White')], ['any', t('ka.surprise', 'Surprise me')]],
+    kw: [['white', /white|light|أبيض|ابيض|فاتح/i], ['black', /black|dark|أسود|اسود|غامق/i], ['any', /surprise|any|either|whatever|فاجئ|أي|اي/i]] },
 ];
-let ga = {}, gi = 0;
-function renderGuide() {
-  const side = $('[data-st-side]'), box = $('[data-st-pick]');
-  const asked = GQ.slice(0, gi).map(([k, qq, opts]) => `<div class="ga-q">${esc(qq)}</div><div class="ga-a">${esc([].concat(ga[k]).map(v => opts.find(o => o[0] === v)?.[1] || v).join(', '))}</div>`).join('');
-  const cur = GQ[gi];
-  side.innerHTML = `<p class="st-side-h">${t('ga.title', 'Build assistant')}</p><div class="ga-log"><div class="ga-q">${t('ga.hi', 'Hi! Answer four quick questions and I will build the right PC for you.')}</div>${asked}${cur ? `<div class="ga-q now">${esc(cur[1])}</div>` : ''}</div>
-    ${gi ? `<button class="ga-restart" data-ga-restart>${t('ga.over', 'Start over')}</button>` : ''}`;
-  if (!cur) return;
-  const multi = cur[3], chosen = [].concat(ga[cur[0]] || []);
-  box.innerHTML = `<div class="st-pick-h"><h2>${esc(cur[1])}</h2><p>${t('ga.qn', 'Question {i} of {n}', { i: gi + 1, n: GQ.length })}${multi ? ` · ${t('ga.multi', 'choose one or more')}` : ''}</p></div>
-    <div class="st-cards ga-chips">${cur[2].map(([v, l]) => `<button class="st-card ga-chip${chosen.includes(v) ? ' on' : ''}" data-ga="${cur[0]}:${v}"><b>${esc(l)}</b></button>`).join('')}
-    ${multi ? `<button class="st-card ga-next" data-ga-next ${chosen.length ? '' : 'disabled'}><b>${t('ga.next', 'Next →')}</b></button>` : ''}</div>`;
+// Budgets are kept in AED and shown in the visitor's currency; they are compared with the shelf price (VAT included where the market shows it).
+const aed = n => money(+n, { tax: false });
+const shelf = c => { const m = market(); return c.price * (m.incl ? 1 + m.vat : 1); };
+const labelOf = (g, v) => (g.k === 'budget' && !g.opts().some(o => o[0] === String(v)) ? t('ka.upto', 'Up to {x}', { x: aed(v) })
+  : [].concat(v).map(x => g.opts().find(o => o[0] === String(x))?.[1] || x).join(', '));
+function parseBudget(s) {
+  if (/no ?limit|unlimit|any amount|بلا حد|بدون حد|مفتوح/i.test(s)) return 99999;
+  const m = s.replace(/[,٬]/g, '').match(/(\d+(?:\.\d+)?)\s*(k|ألف|الف)?/i); if (!m) return null;
+  let n = +m[1] * (m[2] ? 1000 : 1); if (n < 100) n *= 1000;   // "15" → 15,000 (in the visitor's currency)
+  n = Math.round(n / market().rate);                            // → AED
+  return n >= 2000 ? n : null;
 }
-function guideAnswer(k, v) {
-  const q0 = GQ[gi]; tick();
-  if (q0[3]) { const a = new Set([].concat(ga[k] || [])); a.has(v) ? a.delete(v) : a.add(v); ga[k] = [...a]; return renderGuide(); }
-  ga[k] = v; gi++; gi < GQ.length ? renderGuide() : finishGuide();
+function reaction(k, v) {
+  switch (k) {
+    case 'use': return { game: [t('ka.r.game', 'A gamer. My favourite kind of build.'), 'happy'], stream: [t('ka.r.stream', 'Streaming too? Then I’ll leave plenty of power for OBS while you play.'), 'happy'],
+      create: [t('ka.r.create', 'A creator. I’ll look for lots of cores, memory and a strong graphics card for rendering.'), 'wow'], work: [t('ka.r.work', 'Got it: fast, quiet and reliable.'), 'happy'],
+      all: [t('ka.r.all', 'A bit of everything. I’ll keep it balanced.'), 'happy'] }[v];
+    case 'games': { const gs = [].concat(v), heavy = GAMES.find(x => gs.includes(x.id) && x.min >= 4), comp = gs.some(id => ['cs2', 'warzone', 'pubg', 'dota2'].includes(id));
+      return heavy ? [t('ka.r.heavy', '{game} is one of the most demanding games out there, so the graphics card has to be strong.', { game: heavy.name }), 'wow']
+        : comp ? [t('ka.r.comp', 'Competitive games love high frame rates. Noted.'), 'happy'] : [t('ka.r.games', 'Great picks.'), 'happy']; }
+    case 'screen': return { 5: [t('ka.r.4k', 'Ooh, 4K. Beautiful, and it needs serious graphics power.'), 'wow'], 3: [t('ka.r.1440', '1440p is the sweet spot: sharp and smooth.'), 'happy'],
+      1: [t('ka.r.1080', 'High refresh 1080p: smooth and responsive.'), 'happy'], 0: [t('ka.r.unsure', 'No problem. I’ll plan for 1440p, so you can upgrade your screen later.'), 'happy'] }[v];
+    case 'priority': return { fps: [t('ka.r.fps', 'Frame rates first. Understood.'), 'happy'], quiet: [t('ka.r.quiet', 'Quiet and cool. I’ll favour liquid cooling.'), 'happy'],
+      looks: [t('ka.r.looks', 'A PC should look as good as it plays. Agreed.'), 'happy'], value: [t('ka.r.value', 'Smart. I’ll find the best value that still runs everything you want.'), 'happy'] }[v];
+    case 'budget': return +v >= 99999 ? [t('ka.r.nolimit', 'No limit. Now we’re talking.'), 'wow'] : [t('ka.r.budget', 'Got it, around {x}.', { x: aed(v) }), 'happy'];
+    case 'gpu': return { nvidia: [t('ka.r.nvidia', 'NVIDIA it is.'), 'happy'], amd: [t('ka.r.amd', 'Team Radeon. Nice.'), 'happy'], any: [t('ka.r.anygpu', 'Then I’ll pick whichever gives you more for your money.'), 'happy'] }[v];
+    case 'color': return { black: [t('ka.r.black', 'Black it is. Classic.'), 'happy'], white: [t('ka.r.white', 'White. Clean and bright.'), 'happy'], any: [t('ka.r.anycol', 'A surprise, then.'), 'happy'] }[v];
+  }
 }
-function finishGuide() {
-  const budget = +ga.budget || 99999, games = [].concat(ga.games || []), screen = +ga.screen || 1;
-  const need = Math.max(screen, ...games.map(id => GAMES.find(x => x.id === id)?.min || 1), games.includes('create') ? 4 : 1);
-  const all = PRODUCTS.filter(p => p.build && ['gaming-pcs', 'workstations'].includes(p.cat)).flatMap(p => (p.family ? p.family.variants.map(v => ({ p, v, build: v.build, price: v.price })) : [{ p, v: null, build: p.build, price: p.price }]))
+
+let ga = {}, kaRun = 0, kaStep = null, kaName = '', kaPick = new Set();
+const kaWait = ms => new Promise(r => setTimeout(r, reduceMotion ? Math.min(ms, 80) : ms));
+const kaLogEl = () => $('[data-ka-log]');
+const kaScroll = () => { const l = kaLogEl(); if (l) l.scrollTop = l.scrollHeight; };
+function kaAdd(cls, html) { const l = kaLogEl(); if (!l) return null; const m = document.createElement('div'); m.className = `ka-msg ${cls}`; m.innerHTML = html; l.append(m); kaScroll(); return m; }
+async function kaSay(html, mood = 'idle', wait = 480) {
+  const run = kaRun; if (!kaLogEl()) return false;
+  const typing = kaAdd('bot typing', '<i></i><i></i><i></i>'); setMood('talk');
+  await kaWait(wait + Math.min(800, html.replace(/<[^>]+>/g, '').length * 9));
+  if (run !== kaRun) return false;
+  typing.remove(); kaAdd('bot', html); setMood(mood, mood === 'idle' || mood === 'think' ? 0 : 1800);
+  return true;
+}
+const kaMe = text => kaAdd('me', esc(text));
+const kaReplies = html => { const r = $('[data-ka-replies]'); if (r) r.innerHTML = html; };
+const kaForm = ph => `<form class="ka-form" data-ka-form autocomplete="off"><input data-ka-text type="text" maxlength="60" enterkeyhint="send" placeholder="${esc(ph)}" aria-label="${esc(ph)}">
+  <button type="submit" aria-label="${t('ka.send', 'Send')}">${svg('<path d="M4 12h15M13 6l6 6-6 6"/>', 18)}</button></form>`;
+const kaFocus = () => { if (matchMedia('(hover: hover) and (pointer: fine)').matches) $('[data-ka-text]')?.focus({ preventScroll: true }); };
+const kaQs = () => GQ.filter(g => !g.when || g.when(ga));
+function kaProgress() {
+  const qs = kaQs(), done = (kaStep === 'name' ? 0 : 1) + qs.filter(g => ga[g.k] != null).length + (kaStep === 'done' ? 1 : 0);
+  $('[data-ka-prog]')?.style.setProperty('--p', Math.min(1, done / (qs.length + 2)));
+}
+
+function kaStart() {
+  kaRun++; ga = {}; kaName = ''; kaPick = new Set(); kaStep = 'name';
+  $('[data-st-pick]').innerHTML = '';
+  $('[data-st-side]').innerHTML = `<div class="ka-chat" data-ka>
+    <header class="ka-head"><div class="ka-av">${kaSVG(46)}</div><div class="ka-id"><b>${KA_NAME}</b><small><i class="ka-dot"></i>${t('ka.role', 'Your build guide · online')}</small></div>
+      <button class="ka-reset" data-ga-restart title="${t('ga.over', 'Start over')}" aria-label="${t('ga.over', 'Start over')}">${svg('<path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/>', 18)}</button></header>
+    <div class="ka-prog" aria-hidden="true"><i data-ka-prog></i></div>
+    <div class="ka-log" data-ka-log role="log" aria-live="polite"><div class="ka-hero">${kaSVG(112)}<b>${KA_NAME}</b><small>${t('ka.tag', 'Your PC, matched in about a minute')}</small></div></div>
+    <div class="ka-replies" data-ka-replies></div></div>`;
+  trackEyes(); kaProgress(); setMood('wave', 2400);
+  (async () => {
+    if (!await kaSay(t('ka.intro1', 'Hi! I’m Ka, your SEKHEM build guide.'), 'wave', 700)) return;
+    if (!await kaSay(t('ka.intro2', 'Tell me a little about how you use your PC, by tapping or typing, and I’ll match you with a build where every part is already checked to fit.'))) return;
+    if (!await kaSay(t('ka.askName', 'First, what should I call you?'))) return;
+    kaReplies(`<div class="ka-chips"><button class="ka-chip" data-ka-skip>${t('ka.skip', 'Skip')}</button></div>${kaForm(t('ka.ph.name', 'Your first name'))}`); kaFocus();
+  })();
+}
+async function kaSetName(raw) {
+  if (kaStep !== 'name') return;
+  const clean = raw.replace(/^(hi|hello|hey|salam|مرحبا|هلا|السلام عليكم)[\s,!.]*/i, '').replace(/^(i'?m|i am|my name is|it'?s|call me|name'?s|انا|أنا|اسمي)\s+/i, '');
+  const word = (clean.match(/[\p{L}][\p{L}'’-]*/u)?.[0] || '').slice(0, 20);
+  if (!word) return kaSkip();
+  kaStep = null; kaReplies(''); kaMe(raw);
+  kaName = word[0].toUpperCase() + word.slice(1);
+  if (!await kaSay(t('ka.nice', 'Nice to meet you, {name}!', { name: `<b class="ka-hl">${esc(kaName)}</b>` }), 'happy')) return;
+  kaNext();
+}
+async function kaSkip() {
+  if (kaStep !== 'name') return; kaStep = null; tick(); kaReplies(''); kaMe(t('ka.skip', 'Skip'));
+  if (!await kaSay(t('ka.noName', 'No problem. Let’s jump in.'), 'happy', 300)) return;
+  kaNext();
+}
+async function kaNext() {
+  const g = kaQs().find(x => ga[x.k] == null);
+  if (!g) return kaConfirm();
+  kaStep = null; kaProgress();
+  const first = !kaQs().some(x => ga[x.k] != null);
+  const q0 = g.q(), qLow = isAr() ? q0 : q0[0].toLowerCase() + q0.slice(1);
+  if (!await kaSay(first && kaName ? t('ka.so', 'So, {name}, {q}', { name: esc(kaName), q: qLow }) : q0)) return;
+  kaStep = g.k; kaPick = new Set(); kaOptions(g); kaFocus();
+}
+function kaOptions(g) {
+  kaReplies(`<div class="ka-chips">${g.opts().map(([v, l]) => `<button class="ka-chip" data-ga="${g.k}:${v}"${g.multi ? ` aria-pressed="${kaPick.has(v)}"` : ''}>${esc(l)}</button>`).join('')}
+    ${g.multi ? `<button class="ka-chip ka-go" data-ga-next ${kaPick.size ? '' : 'disabled'}>${t('ka.done', 'Done')} →</button>` : ''}</div>${kaForm(g.hint?.() || t('ka.ph.any', 'Or type your answer'))}`);
+}
+async function kaAnswer(k, v, typed) {
+  const g = GQ.find(x => x.k === k); if (!g || kaStep !== k) return;
+  tick();
+  if (g.multi && !Array.isArray(v)) {   // multi-pick: toggle until "Done"
+    kaPick.has(v) ? kaPick.delete(v) : kaPick.add(v);
+    $$('[data-ka-replies] [data-ga]').forEach(b => b.setAttribute('aria-pressed', kaPick.has(b.dataset.ga.split(':')[1])));
+    const go = $('[data-ga-next]'); if (go) go.disabled = !kaPick.size; return;
+  }
+  ga[k] = v; kaStep = null; kaReplies(''); kaMe(typed ?? labelOf(g, v)); kaProgress();
+  const r = reaction(k, v); if (r && !await kaSay(r[0], r[1])) return;
+  kaNext();
+}
+async function kaTyped(text) {
+  if (kaStep === 'name') return kaSetName(text);
+  if (kaStep === 'confirm') {
+    if (/yes|yeah|yep|sure|ok|go|build|do it|نعم|أيوه|ايوه|تمام|يلا|ابن/i.test(text)) return kaBuild();
+    kaMe(text); return kaSay(t('ka.confirmHint', 'Tap “Build my PC” when you’re ready, or change any answer above.'));
+  }
+  const g = GQ.find(x => x.k === kaStep); if (!g) return;
+  let v = null;
+  if (g.k === 'budget') v = parseBudget(text);
+  else if (g.multi) { const hits = g.kw.filter(([, re]) => re.test(text)).map(([id]) => id); v = hits.length ? hits : null; }
+  else v = g.kw.find(([, re]) => re.test(text))?.[0] ?? null;
+  if (v == null) { kaMe(text); return kaSay(t('ka.huh', 'Sorry, I didn’t quite catch that. Could you tap one of the answers below?'), 'oops'); }
+  kaAnswer(g.k, g.multi ? v : String(v), text);
+}
+async function kaConfirm() {
+  kaStep = null; kaProgress();
+  if (!await kaSay(kaName ? t('ka.sumN', 'Perfect, {name}. Here’s what I have:', { name: esc(kaName) }) : t('ka.sum', 'Perfect. Here’s what I have:'))) return;
+  kaAdd('bot ka-sumwrap', `<ul class="ka-sum">${kaQs().map(g => `<li><span><small>${esc(g.short())}</small><b>${esc(labelOf(g, ga[g.k]))}</b></span>
+    <button class="ka-edit" data-ka-edit="${g.k}">${t('ka.change', 'Change')}</button></li>`).join('')}</ul>`);
+  kaStep = 'confirm';
+  kaReplies(`<div class="ka-chips"><button class="ka-chip ka-go" data-ka-build>${t('ka.buildBtn', 'Build my PC')} →</button><button class="ka-chip" data-ga-restart>${t('ga.over', 'Start over')}</button></div>${kaForm(t('ka.ph.confirm', 'Or type “yes”'))}`);
+}
+async function kaEdit(k) {
+  if (kaStep !== 'confirm') return;
+  const g = GQ.find(x => x.k === k); if (!g) return;
+  tick(); kaStep = null; kaReplies(''); kaMe(t('ka.changeX', 'Change: {what}', { what: g.short() }));
+  delete ga[k]; if (k === 'use') delete ga.games;   // the games question depends on the use
+  if (!await kaSay(t('ka.sure', 'Sure.'), 'happy', 250)) return;
+  kaNext();
+}
+function kaPickBuild() {
+  const budget = +ga.budget || 99999, games = [].concat(ga.games || []).filter(g => g !== 'other'), screen = +ga.screen || 3;
+  const create = ga.use === 'create', stream = ga.use === 'stream';
+  const need = Math.max(screen, ...games.map(id => GAMES.find(x => x.id === id)?.min || 1), create ? 4 : 1, stream ? 3 : 1);
+  let all = PRODUCTS.filter(p => p.build && ['gaming-pcs', 'workstations'].includes(p.cat)).flatMap(p => (p.family ? p.family.variants.map(v => ({ p, v, build: v.build, price: v.price })) : [{ p, v: null, build: p.build, price: p.price }]))
     .map(c => ({ ...c, gpu: part('gpu', c.build.gpu) })).filter(c => c.gpu && !checkBuild(canonicalBuild(c.build)).errors.length)
     .map(c => ({ ...c, rank: RANK(c.gpu.chip || c.gpu.name)[0], brand: /RX|Radeon/i.test(c.gpu.chip || c.gpu.name) ? 'amd' : 'nvidia' }))
-    .filter(c => c.rank < 7 || games.includes('create'))
-    .filter(c => ga.gpu === 'any' || !ga.gpu || c.brand === ga.gpu);
-  const fits = all.filter(c => c.rank >= need && c.price <= budget);
-  // best fit: meets the need within budget → the most capable, then the best value; otherwise the closest we can do
-  const wantCat = games.includes('create') ? 'workstations' : 'gaming-pcs', catFirst = (a, b) => (b.p.cat === wantCat) - (a.p.cat === wantCat);
-  const pick = fits.sort((a, b) => catFirst(a, b) || b.rank - a.rank || a.price - b.price)[0]
-    || all.filter(c => c.price <= budget).sort((a, b) => catFirst(a, b) || b.rank - a.rank || b.price - a.price)[0]
+    .filter(c => c.rank < 7 || create)
+    .filter(c => !ga.gpu || ga.gpu === 'any' || c.brand === ga.gpu);
+  if (ga.color && ga.color !== 'any') { const col = all.filter(c => c.v?.color === ga.color); if (col.length) all = col; }
+  const wantCat = create ? 'workstations' : 'gaming-pcs', catFirst = (a, b) => (b.p.cat === wantCat) - (a.p.cat === wantCat);
+  const aio = c => (part('cooling', c.build.cooling)?.type === 'aio' ? 1 : 0);
+  const pref = (a, b) => (ga.priority === 'value' ? a.price - b.price : 0) || (ga.priority === 'quiet' ? aio(b) - aio(a) : 0);
+  const pick = all.filter(c => c.rank >= need && shelf(c) <= budget).sort((a, b) => catFirst(a, b) || pref(a, b) || b.rank - a.rank || a.price - b.price)[0]
+    || all.filter(c => shelf(c) <= budget).sort((a, b) => catFirst(a, b) || b.rank - a.rank || b.price - a.price)[0]
     || all.filter(c => c.rank >= need).sort((a, b) => catFirst(a, b) || a.price - b.price)[0];
-  if (!pick) { $('[data-st-pick]').innerHTML = `<div class="st-pick-h"><h2>${t('ga.nomatch', 'No exact match')}</h2><p>${t('ga.engineer', 'Talk to an engineer and we will build it for you.')}</p></div>`; return; }
-  loadPreset(pick.p.id, pick.v?.tier, pick.v?.color);
+  return { pick, budget, games, screen, need };
+}
+function kaReasons({ pick, budget, games, screen, need }) {
+  const g = part('gpu', build.gpu), [, cls] = RANK(g?.chip || g?.name), cool = part('cooling', build.cooling);
+  const names = games.map(id => GAMES.find(x => x.id === id)?.name).filter(Boolean);
+  return [
+    t('ga.why1', '{gpu} — {cls} class', { gpu: g?.chip || shortName('gpu', build.gpu), cls }),
+    pick.rank < need ? t('ka.why.under', 'The strongest build within your budget. For full {res}, a bigger budget unlocks a stronger graphics card.', { res: SCREEN[screen] })
+      : names.length ? t('ka.why.games', 'Ready for {games} at {res}', { games: names.join(', '), res: SCREEN[screen] }) : '',
+    ga.use === 'create' ? t('ka.why.create', 'Plenty of cores and memory for creative work') : '',
+    ga.use === 'stream' ? t('ka.why.stream', 'Power to spare for streaming while you play') : '',
+    ga.priority === 'quiet' && cool?.type === 'aio' ? t('ka.why.quiet', 'Liquid cooling keeps it quiet under load') : '',
+    ga.priority === 'value' ? t('ka.why.value', 'The best value build that meets your needs') : '',
+    ga.color && ga.color !== 'any' && pick.v?.color === ga.color ? t('ka.why.color', 'In {colour}, as you asked', { colour: ga.color === 'white' ? t('pdp.white', 'White') : t('pdp.black', 'Black') }) : '',
+    budget >= 99999 ? '' : shelf(pick) > budget ? t('ka.why.above', 'A little above your budget: the closest build that runs your games well') : t('ka.why.budget', 'Within your {x} budget', { x: aed(budget) }),
+    t('ka.why.burnin', 'Hand-assembled and burn-in tested in Dubai'),
+  ].filter(Boolean);
+}
+async function kaBuild() {
+  if (kaStep !== 'confirm') return;
+  kaStep = null; tick(); kaReplies(''); kaMe(t('ka.buildBtn', 'Build my PC'));
+  const run = kaRun;
+  if (!await kaSay(t('ka.checking', 'On it. I’m checking every part for compatibility…'), 'think', 650)) return;
+  const res = kaPickBuild();
+  if (!res.pick) {
+    await kaSay(t('ga.engineer', 'Talk to an engineer and we will build it for you.'), 'oops');
+    kaReplies(`<a class="btn btn-gold" href="mailto:${BRAND.email}">${t('ka.mail', 'Email an engineer')}</a><div class="ka-chips"><button class="ka-chip" data-ga-restart>${t('ga.again', 'Ask again')}</button></div>`); return;
+  }
+  loadPreset(res.pick.p.id, res.pick.v?.tier, res.pick.v?.color);
   look = { accent: seriesOf(presetId).accent, glyph: seriesOf(presetId).glyph }; extras = {};
   render(); apply3D();
-  const why = [t('ga.why1', '{gpu} — {cls} class', { gpu: part('gpu', build.gpu).chip || shortName('gpu', build.gpu), cls: RANK(part('gpu', build.gpu).chip)[1] }),
-    games.length ? t('ga.why2', 'ready for {games}', { games: games.filter(g => g !== 'create').map(g => GAMES.find(x => x.id === g)?.name).filter(Boolean).join(', ') || t('ga.creative', 'creative work') }) : '',
-    pick.price > budget ? t('ga.above', 'slightly above your budget — the closest build that meets your games') : t('ga.within', 'within your budget')].filter(Boolean);
-  $('[data-st-side]').innerHTML = `<p class="st-side-h">${t('ga.yours', 'Your build')}</p><div class="ga-log"><div class="ga-q">${t('ga.recommend', 'Here is the PC I recommend:')}</div><div class="ga-final"><b>${esc(buildName())}</b><span data-price="${total()}">${money(total())}</span></div>
-    <ul class="ga-why">${why.map(w => `<li>${esc(w)}</li>`).join('')}</ul></div>${BURNIN()}<button class="btn btn-gold" data-add-build>${t('ga.add', 'Add to cart')}</button><button class="ga-restart" data-mode="custom">${t('ga.custom', 'Customise every part →')}</button><button class="ga-restart" data-ga-restart>${t('ga.again', 'Ask again')}</button>`;
   $('[data-st-pick]').innerHTML = `<div class="st-pick-h"><h2>${t('ga.building', 'Building it now…')}</h2><p>${t('ga.buildingText', 'Motherboard, cooler, memory, graphics card, radiator and fans go in — then it powers on.')}</p></div>`;
   const order = ['mobo', 'cpu', 'ram', 'gpu', 'cooling', 'psu', 'case'];
   stage?.install(order, { gap: .42 }); order.forEach((k, i) => equip(PITCH[k] ?? .5, i * .42));
-  setTimeout(() => { stage?.install([], {}); power(); $('[data-st-pick]').innerHTML = `<div class="st-pick-h"><h2>${esc(buildName())}</h2><p>Every part checked for compatibility. Add it to your cart, or switch to Custom to change any part.</p></div>`; }, order.length * 420 + 700);
-  refreshPrices($('[data-st-side]'));
+  if (!await kaSay(t('ka.watch', 'Watch the stage. I’m putting it together now.'), 'think', 250)) return;
+  await kaWait(order.length * 420 + 300);
+  if (run !== kaRun) return;
+  stage?.install([], {}); power();
+  $('[data-st-pick]').innerHTML = `<div class="st-pick-h"><h2>${esc(buildName())}</h2><p>${t('ga.checked', 'Every part checked for compatibility. Add it to your cart, or switch to Custom to change any part.')}</p></div>`;
+  if (!await kaSay(kaName ? t('ka.hereN', 'Here it is, {name}!', { name: `<b class="ka-hl">${esc(kaName)}</b>` }) : t('ka.here', 'Here it is!'), 'happy', 200)) return;
+  const card = document.createElement('div'); card.className = 'ka-result';
+  card.innerHTML = `<small>${t('ka.match', 'Your match')}</small><b>${esc(buildName())}</b><span class="ka-price" data-price="${total()}">${money(total())}</span>
+    <ul>${kaReasons(res).map(w => `<li>${ICON.check}<span>${esc(w)}</span></li>`).join('')}</ul>`;
+  kaLogEl()?.append(card); refreshPrices(card); kaScroll();
+  kaStep = 'done'; kaProgress(); setMood('happy', 2400);
+  kaReplies(`<button class="btn btn-gold" data-add-build>${t('ga.add', 'Add to cart')}</button>
+    <div class="ka-chips"><button class="ka-chip" data-mode="custom">${t('ga.custom', 'Customise every part →')}</button><button class="ka-chip" data-ga-restart>${t('ga.again', 'Ask again')}</button></div>`);
 }
 function setMode(m) {
-  mode = m; $$('[data-mode]').forEach(b => b.setAttribute('aria-selected', b.dataset.mode === m && b.closest('.st-mode') ? 'true' : 'false'));
+  mode = m; kaRun++; $$('[data-mode]').forEach(b => b.setAttribute('aria-selected', b.dataset.mode === m && b.closest('.st-mode') ? 'true' : 'false'));
   $('[data-studio]').classList.toggle('guided', m === 'guided');
-  if (m === 'guided') { ga = {}; gi = 0; renderStudio(checkBuild(build)); renderGuide(); } else renderStudio(checkBuild(build));
+  renderStudio(checkBuild(build)); if (m === 'guided') kaStart();
 }
 function studioClick(e) {
-  const el = e.target.closest('[data-rail],[data-pick],[data-mode],[data-sound],[data-ga],[data-ga-next],[data-ga-restart],[data-st-all]');
+  const el = e.target.closest('[data-rail],[data-pick],[data-mode],[data-sound],[data-ga],[data-ga-next],[data-ga-restart],[data-st-all],[data-ka-skip],[data-ka-edit],[data-ka-build]');
   if (!el) return false;
   if (el.matches('[data-rail]')) { studioStep = el.dataset.rail; tick(); if (mode !== 'custom') setMode('custom'); if (HARDWARE.includes(studioStep)) stage?.focus(studioStep); renderStudio(checkBuild(build)); return true; }
   if (el.matches('[data-pick]')) { const [k, id] = el.dataset.pick.split(/:(.+)/); choose(k, id); return true; }
   if (el.matches('[data-mode]')) { tick(); setMode(el.dataset.mode); return true; }
   if (el.matches('[data-sound]')) { sfx.muted = !sfx.muted; if (!sfx.muted) tick(); renderStudio(checkBuild(build)); return true; }
-  if (el.matches('[data-ga]')) { const [k, v] = el.dataset.ga.split(':'); guideAnswer(k, v); return true; }
-  if (el.matches('[data-ga-next]')) { tick(); gi++; gi < GQ.length ? renderGuide() : finishGuide(); return true; }
+  if (el.matches('[data-ga]')) { const [k, v] = el.dataset.ga.split(':'); kaAnswer(k, v); return true; }
+  if (el.matches('[data-ga-next]')) { if (kaPick.size) kaAnswer(kaStep, [...kaPick]); return true; }
   if (el.matches('[data-ga-restart]')) { tick(); setMode('guided'); return true; }
+  if (el.matches('[data-ka-skip]')) { kaSkip(); return true; }
+  if (el.matches('[data-ka-edit]')) { kaEdit(el.dataset.kaEdit); return true; }
+  if (el.matches('[data-ka-build]')) { kaBuild(); return true; }
   if (el.matches('[data-st-all]')) { e.preventDefault(); $(`#cx-${el.dataset.stAll}`)?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' }); return true; }
   return false;
 }
 
+// typed replies to Ka
+document.addEventListener('submit', e => {
+  const f = e.target.closest?.('[data-ka-form]'); if (!f) return; e.preventDefault();
+  const i = f.querySelector('input'), v = i.value.trim(); if (!v) return; i.value = ''; kaTyped(v);
+});
 document.addEventListener('market:change', () => render());
 render();
 if (q.get('mode') === 'guided') setMode('guided');

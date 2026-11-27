@@ -1,6 +1,6 @@
 // Shared site chrome + motion system: header/mega menu, footer, market & currency, cart,
 // search, page transitions, word reveals, tilt cards, lazy 3D product media.
-import { BRAND, MARKETS, DEFAULT_MARKET, TRUST, PAYMENTS } from './config.js';
+import { BRAND, MARKETS, DEFAULT_MARKET, TRUST, PAYMENTS, TABBY } from './config.js';
 import { t, getLang, setLang, applyI18n } from './i18n.js';
 import { CATEGORIES, GROUPS, SERIES, PRODUCTS, byId, seriesProducts, fromPrice, cat, catCount, PC_FINDER, pcMatches } from './catalog.js';
 import { glyph, LOGO, productSVG, phoneArt, ACCENT_HEX } from './art.js';
@@ -37,11 +37,11 @@ function guessMarket() {
   if (tz.startsWith('Australia/')) return 'AU';
   if (/^America\/(Toronto|Vancouver|Edmonton|Winnipeg|Halifax|St_Johns|Regina|Montreal)/.test(tz)) return 'CA';
   if (tz.startsWith('America/')) return 'US';
-  return DEFAULT_MARKET;
+  return tz ? 'WW' : DEFAULT_MARKET;   // anywhere else: worldwide delivery, priced in USD
 }
 let marketCode = localStorage.getItem('market') || guessMarket();
 if (!MARKETS[marketCode] || MARKETS[marketCode].restricted) marketCode = DEFAULT_MARKET;
-export const market = () => ({ code: marketCode, ...MARKETS[marketCode] });
+export const market = () => ({ code: marketCode, ...MARKETS[marketCode], tabby: TABBY && !!MARKETS[marketCode].tabby });
 export function setMarket(code) {
   if (!MARKETS[code] || MARKETS[code].restricted) return;
   marketCode = code; localStorage.setItem('market', code);
@@ -66,7 +66,7 @@ export function refreshPrices(root = document) {
   $$('[data-price]', root).forEach(el => (el.textContent = money(+el.dataset.price)));
   $$('[data-quarter]', root).forEach(el => (el.textContent = money(+el.dataset.quarter / 4)));
   $$('[data-tax-note]', root).forEach(el => (el.textContent = taxNote()));
-  $$('[data-eta]', root).forEach(el => (el.textContent = t('ship.eta', 'Delivery to {country}: {eta} business days', { country: L(market(), 'name'), eta: market().eta })));
+  $$('[data-eta]', root).forEach(el => (el.textContent = t('ship.eta', 'Delivery to {country}: {eta} working days', { country: L(market(), 'name'), eta: market().eta })));
 }
 
 // ── Media (3D renders are hydrated lazily from studio.js) ──────────────────
@@ -238,7 +238,7 @@ function renderFooter() {
       ${col(t('foot.support', 'Support'), [['index.html#faq', t('foot.faq', 'FAQ')], ['index.html#process', t('foot.delivery', 'Delivery & returns')], ['index.html#services', t('foot.warranty', 'Warranty & service')], ['index.html#services', t('foot.tradein', 'Trade-in')]])}
       ${col(t('foot.company', 'Company'), [['index.html#atelier', t('foot.atelier', 'Custom atelier')], ['shop.html?cat=servers', t('foot.business', 'For business')], ['index.html#markets', t('foot.ship', 'Where we ship')], [`mailto:${BRAND.email}`, t('foot.contact', 'Contact')]])}
     </div>
-    <div class="foot-pay">${PAYMENTS.map(p => `<span class="pill">${p}</span>`).join('')}</div>
+    <div class="foot-pay">${PAYMENTS.map(p => `<span class="pill">${t('pay.' + p.key, p.en)}</span>`).join('')}</div>
     <div class="foot-bottom">
       <span>© ${new Date().getFullYear()} ${BRAND.name}. ${t('foot.rights', 'Prototype — product data and prices are samples.')}</span>
       <div class="foot-ctrl"><button class="tb-btn" data-open-market>${ICON.globe}<span data-market-label>${market().code} · ${market().cur}</span></button>
@@ -343,7 +343,7 @@ export function renderCart() {
     </dl>
     ${m.incl && m.vat ? `<p class="muted small">${t('cart.vatIncl', 'Includes {tax} of {x}', { tax: m.tax, x: money(tt.tax, { tax: false }) })}</p>` : ''}
     ${m.tabby ? `<p class="tabby">${t('cart.tabby', 'or 4 interest-free payments of {x} with Tabby', { x: money(tt.total / 4, { tax: false }) })}</p>` : ''}
-    <button class="btn btn-gold btn-block" data-toast="${t('toast.checkout', 'Checkout connects to Stripe, Tabby and PayPal in production.')}">${t('cart.checkout', 'Secure checkout')} ${ICON.arrow}</button>`;
+    <button class="btn btn-gold btn-block" data-toast="${t('toast.checkout', 'Checkout connects to card, bank transfer, crypto, Apple Pay and Google Pay in production.')}">${t('cart.checkout', 'Secure checkout')} ${ICON.arrow}</button>`;
   hydrateMedia(body);
 }
 export function flyToCart(from) {

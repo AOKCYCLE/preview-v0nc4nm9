@@ -1,7 +1,8 @@
 import { initPage, initReveals, filmHTML, $, $$, t, L, esc, money, taxNote, market, mediaHTML, hydrateMedia, productCard, refreshPrices, addProduct, cart, flyToCart, toast, ICON, glyph, stockLabel, animateNumber, isAr } from './ui.js';
 import { PRODUCTS, byId, cat, GROUPS, SERIES, TIERS, variantOf, PC_FINDER } from './catalog.js';
 import { part } from './parts.js';
-import { WARRANTY_YEARS, BRAND } from './config.js';
+import { WARRANTY_YEARS, BRAND, BADGES } from './config.js';
+import { WTY_BASE, WTY_MAX, wtyEligible, wtyFee, yearsTxt, wtyGroupHTML, renderWty, wtyCartLine } from './warranty.js';
 import { ACCENT_HEX } from './art.js';
 
 initPage();
@@ -61,11 +62,12 @@ function setView(v) {
 // ── Buy panel ───────────────────────────────────────────────────────────────
 const KEY = ['Graphics', 'Processor', 'Memory', 'Storage', 'Chassis', 'Cooling'];
 const short = v => String(v).replace(/\s*\[.*?\]/g, '');
-const warranty = (fam || p.build) ? t('pdp.warrantyPC', '{n}-year parts & labour warranty', { n: WARRANTY_YEARS }) : p.warranty === 'Manufacturer warranty' ? t('pdp.warrantyMfr', 'Manufacturer warranty, serviced in Dubai') : esc(p.warranty);
+const warranty = (fam || p.build) ? t('pdp.warrantyPC2', '{y} parts & labour warranty, extendable to {max}', { y: yearsTxt(WARRANTY_YEARS), max: yearsTxt(WTY_MAX) })
+  : t('pdp.warranty1', '{y} warranty, serviced in Dubai', { y: yearsTxt(WARRANTY_YEARS) });
 const famBlock = () => !fam ? '' : `
   ${fam.tiers.length > 1 ? `<div class="opt-group"><span>${t('pdp.tier', 'Tier')}</span><div class="tiers" role="radiogroup" data-tiers></div></div>` : ''}
   ${fam.colors.length > 1 ? `<div class="opt-group"><span>${t('pdp.color', 'Colour')}: <b data-color-name></b></span><div class="swatches">${fam.colors.map(k => `<button class="swatch" style="--c1:${COLOR[k][1]};--c2:${COLOR[k][2]}" data-fcolor="${k}" aria-label="${COLOR[k][0]}"></button>`).join('')}</div></div>` : ''}
-  <dl class="keyspecs" data-keyspecs></dl>`;
+  <div class="keyspecs-wrap" data-keyspecs></div>`;
 // ── Add-ons (PC pages): small cards that only tick into the total. The page never leaves the PC and the PC
 //    picture never changes, so the customer always sees what they are building. Added to the cart with the PC.
 const resOf = x => { const s2 = `${x.name} ${Object.values(x.specs || {}).join(' ')}`; return /3840|\b4K\b|UHD/i.test(s2) ? 3 : /2560|1440|QHD/i.test(s2) ? 2 : 1; };
@@ -78,7 +80,17 @@ const ADDON_SETS = isBuild ? [
 ] : [];
 const addons = new Set();
 const addonTotal = () => [...addons].reduce((n, id) => n + (byId(id)?.price || 0), 0);
-const total = () => price() + addonTotal();
+// ── Warranty (warranty.js): 1 year free · 2 years +6 % · 3 years +12 % of this product's price, on every electronic
+//    product over AED 500 (PCs, phones, monitors, peripherals). Ticks into the total; its own line in the cart.
+let wtyYears = WTY_BASE;
+const wtyOK = () => p.price != null && wtyEligible(p.cat, price());
+const wtyPrice = () => (wtyOK() ? wtyFee(price(), wtyYears) : 0);
+function renderWtyBox() {
+  const g = $('[data-wty-group]'); if (!g) return;
+  g.hidden = !wtyOK(); if (!wtyOK()) { wtyYears = WTY_BASE; return; }
+  renderWty(g, price(), wtyYears);
+}
+const total = () => price() + addonTotal() + wtyPrice();
 const addonsBlock = () => ADDON_SETS.map(([k, label, list], i) => { const xs = list(); if (!xs.length) return '';
   return `<div class="addons" data-addons="${k}"><div class="addons-h"><span>${label}</span>${i === 0 ? `<small>${t('pdp.addHint', 'Tick to add · your PC stays as it is')}</small>` : ''}</div>
     <div class="addon-rail">${xs.map(x => `<button class="addon" type="button" aria-pressed="false" data-addon="${esc(x.id)}" title="${esc(x.name)}">
@@ -103,13 +115,14 @@ $('[data-pdp]').innerHTML = `
     ${famBlock()}
     ${p.colors && !fam ? `<div class="opt-group"><span>${t('pdp.color', 'Colour')}: <b data-color-name>${esc(color.n)}</b></span><div class="swatches">${p.colors.map((cl, i) => `<button class="swatch" style="--c1:${cl.c1};--c2:${cl.c2}" data-color="${i}" aria-pressed="${i === 0}" aria-label="${esc(cl.n)}"></button>`).join('')}</div></div>
       <div class="opt-group"><span>${t('pdp.storage', 'Storage')}</span><div class="chips">${p.storage.map((st, i) => `<button class="chip${i === 0 ? ' on' : ''}" data-storage="${i}">${esc(st.s)}</button>`).join('')}</div></div>` : ''}
-    ${isBuild ? addonsBlock() : priceHTML}
+    ${isBuild ? (p.price == null ? '' : wtyGroupHTML()) + addonsBlock() : (p.price == null ? '' : wtyGroupHTML()) + priceHTML}
     ${actionsHTML}
     <ul class="perks">
-      <li>${ICON.check}<span data-eta></span></li><li>${ICON.check}<span>${warranty}</span></li>
+      <li>${ICON.check}<span data-eta></span></li><li>${ICON.check}<span>${warranty}${!isBuild && wtyOK() ? ` · ${t('pdp.wtyExt', 'extend to {y}', { y: yearsTxt(WTY_MAX) })}` : ''}</span></li>
       ${fam || p.build ? `<li>${ICON.check}<span>${t('pdp.assembly', 'Hand-assembled and burn-in tested in Dubai')}</span></li>` : `<li>${ICON.check}<span>${t('pdp.genuine', 'Genuine stock from authorised distributors')}</span></li>`}
       <li>${ICON.check}<span>${t('pdp.returns', '14-day returns on unopened items')}</span></li>
     </ul>
+    ${!fam && p.build ? '<div class="keyspecs-wrap" data-keyspecs></div>' : ''}
     ${!fam && p.build ? `<dl class="spec-list">${Object.entries(p.specs).slice(0, 5).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}
   </div>`;
 
@@ -123,7 +136,8 @@ function updateBuy(animate = true) {
     $$('[data-fcolor]').forEach(b => b.setAttribute('aria-pressed', b.dataset.fcolor === fcolor));
     const cn = $('[data-color-name]'); if (cn) cn.textContent = COLOR[fcolor][0];
     $('[data-tier-name]').textContent = tierName(variant.tier);
-    $('[data-keyspecs]').innerHTML = KEY.filter(k => variant.specs[k]).map(k => `<dt>${t('spec.' + k, k)}</dt><dd>${esc(short(variant.specs[k]))}</dd>`).join('');
+    $('[data-keyspecs]').innerHTML = specTiles(variant.build)
+      + `<dl class="keyspecs">${['Chassis', 'Cooling'].filter(k => variant.specs[k]).map(k => `<dt>${t('spec.' + k, k)}</dt><dd>${esc(short(variant.specs[k]))}</dd>`).join('')}</dl>`;
     $('[data-customise]').href = `configure.html?preset=${p.id}&tier=${variant.tier}&color=${variant.color}`;
     history.replaceState(null, '', `?id=${p.id}&tier=${variant.tier}&color=${variant.color}`);
     renderPerf(); renderSpecs(); renderTechSpecs();
@@ -131,10 +145,10 @@ function updateBuy(animate = true) {
     variant = p.variants.find(v => v.color === color.n && v.storage === storage.s);
     const cn = $('[data-color-name]'); if (cn) cn.textContent = color.n;
   }
-  if (p.build && !fam) $('[data-customise]').href = `configure.html?preset=${p.id}`;
+  if (p.build && !fam) { $('[data-customise]').href = `configure.html?preset=${p.id}`; const ks = $('[data-keyspecs]'); if (ks) ks.innerHTML = specTiles(p.build); }
   $('[data-sku]').textContent = variant?.sku || p.sku;
   if (p.price == null) return;
-  updateTotal(animate);
+  renderWtyBox(); updateTotal(animate);
   refreshPrices($('.buy')); injectLD(); fbtTotal();
 }
 // price shown = this PC (or product) + any ticked add-ons; the PC itself never changes when an add-on is ticked
@@ -143,7 +157,9 @@ function updateTotal(animate = true) {
   animateNumber(el, total(), v => money(v));
   const tb = $('[data-tabby]'); tb.hidden = !market().tabby; tb.textContent = t('cart.tabby', 'or 4 interest-free payments of {x} with Tabby', { x: money(total() / 4) });
   const sum = $('[data-addon-sum]');
-  if (sum) { sum.hidden = !addons.size; sum.textContent = t('pdp.addSum', '{pc} PC + {n} add-on(s) {a}', { pc: money(price()), n: addons.size, a: money(addonTotal()) }); }
+  if (sum) { const w = wtyPrice(); sum.hidden = !addons.size && !w;
+    sum.textContent = [addons.size ? t('pdp.addSum', '{pc} PC + {n} add-on(s) {a}', { pc: money(price()), n: addons.size, a: money(addonTotal()) }) : `${money(price())} PC`,
+      w ? t('pdp.wtySum', '+ {y} warranty {x}', { y: yearsTxt(wtyYears), x: money(w) }) : ''].filter(Boolean).join(' '); }
 }
 
 // ── Sections ────────────────────────────────────────────────────────────────
@@ -194,7 +210,7 @@ document.addEventListener('pointerover', e => {
   const el = e.target.closest?.('[data-ts] [data-spot]'), n = el?.dataset.spot;
   $$('[data-ts] [data-spot]').forEach(x => x.classList.toggle('on', !!n && x.dataset.spot === n));
 });
-const logistics = () => ({ SKU: variant?.sku || p.sku, 'HS code': p.hs, ...(p.weight ? { Weight: p.weight } : {}), ...(p.dims ? { Dimensions: p.dims } : {}), Warranty: p.warranty });
+const logistics = () => ({ SKU: variant?.sku || p.sku, 'HS code': p.hs, ...(p.weight ? { Weight: p.weight } : {}), ...(p.dims ? { Dimensions: p.dims } : {}), Warranty: yearsTxt(WARRANTY_YEARS) });
 function renderSpecs() {
   const box = $('[data-specs]'); if (!box) return;
   box.innerHTML = Object.entries({ ...(variant?.specs || p.specs), ...logistics() }).map(([k, v]) => `<dt>${esc(t('spec.' + k, k))}</dt><dd>${esc(v)}</dd>`).join('');
@@ -208,6 +224,28 @@ const PAIRS = { 'gaming-pcs': ['pg27ucdm', 'wooting-80he', 'superlight-2'], work
   processors: ['mobo-x870e-strix', 'cooling-aio-360b'], motherboards: ['ram-ddr5-32-6000'], memory: ['storage-990pro-2tb'], 'luxury-phones': ['nova-pro', 'desk-mat-xl'], laptops: ['superlight-2', 'nova-pro'], monitors: ['wooting-80he', 'superlight-2'] };
 const pairs = (PAIRS[p.cat] || ['desk-mat-xl', 'superlight-2']).map(byId).filter(x => x && x.id !== p.id && x.price);
 const related = [...PRODUCTS.filter(x => x.series === p.series && x.id !== p.id), ...PRODUCTS.filter(x => x.cat === p.cat && x.series !== p.series && x.id !== p.id)].slice(0, 4);
+
+// ── Spec tiles (StarForge-style "Pro specs"): the graphics card is the hero tile in its maker's colour, then
+// processor, memory and storage. Icons are original drawings; official NVIDIA / AMD / Intel badges need partner-program
+// approval — once you have them, save as assets/img/brands/<nvidia|amd|intel>.svg and list them in config.js BADGES.
+const gpuMaker = chip => (/RX|Radeon/i.test(chip) ? 'amd' : /\bArc\b/i.test(chip) ? 'intel' : 'nvidia');
+const cpuMaker = name => (/Ryzen|Threadripper|EPYC|\bAMD\b/i.test(name) ? 'amd' : 'intel');
+const badge = (maker, icon) => (BADGES.includes(maker) ? `<img class="pspec-logo" src="assets/img/brands/${maker}.svg" alt="${maker}">` : svgI(icon));
+function specTiles(build) {
+  if (!build) return '';
+  const g = part('gpu', build.gpu), c = part('cpu', build.cpu), r = part('ram', build.ram), sd = part('storage', build.storage);
+  const chip = String(g?.chip || '').replace(/^(GeForce|Radeon)\s+/i, ''), gm = gpuMaker(chip);
+  const [gFamily, gModel] = (chip.match(/^(RTX PRO|RTX|RX|Arc)\s+(.+)$/i) || [null, chip, '']).slice(1);
+  const cName = cpuShort(c), cm = cpuMaker(c?.name || cName);
+  const [cFamily, cModel] = (cName.match(/^((?:Core )?Ultra \d|Core i\d|Ryzen \d|Ryzen Threadripper|Threadripper(?: PRO)?)[\s-]+(.+)$/i) || [null, cName, '']).slice(1);
+  const tile = (cls, icon, small, big) => `<div class="pspec ${cls}"><span class="pspec-ic">${icon}</span><span class="pspec-t"><small>${esc(small)}</small><b>${esc(big)}</b></span></div>`;
+  const label = { nvidia: gFamily === 'RTX PRO' ? 'NVIDIA RTX PRO' : 'GeForce RTX', amd: 'Radeon RX', intel: 'Intel Arc' }[gm];
+  return `<p class="pspecs-h">${t('pdp.proSpecs', '{name} specs', { name: esc(`${p.name} ${tierName(variant?.tier) || ''}`.trim()) })}</p><div class="pspecs">
+    ${g ? tile(`gpu ${gm}`, badge(gm, SICON.Graphics), label, gModel || chip) : ''}
+    ${c ? tile(`cpu ${cm}`, badge(cm, SICON.Processor), cFamily ? (cm === 'amd' ? `AMD ${cFamily}` : `Intel ${cFamily.replace(/^Ultra/i, 'Core Ultra')}`) : t('spec.Processor', 'Processor'), cFamily ? cModel : cName) : ''}
+    ${r ? tile('mem', svgI(SICON.Memory), t('spec.Memory', 'Memory'), `${r.capacity} GB ${String(r.type || 'DDR5').replace(' RDIMM', '')}`) : ''}
+    ${sd ? tile('ssd', svgI(SICON.Storage), t('spec.Storage', 'Storage'), `${capLabel(sd.capacity, 'TB')} ${sd.gen ? 'NVMe' : 'SSD'}`) : ''}</div>`;
+}
 
 // ── Tier comparison (every tier of this model side by side) ────────────────
 const SICON = { Graphics: '<rect x="3" y="7" width="18" height="10" rx="1.5"/><circle cx="9" cy="12" r="2.5"/><circle cx="15.5" cy="12" r="2.5"/><path d="M5 17v2"/>',
@@ -263,7 +301,7 @@ $('[data-sections]').innerHTML = `
     <p class="pdp-note" data-pdp-note>${[p.illustration ? t('pdp.noteImg', 'Image: illustration — product photo coming soon.') : '', p.priceStatus === 'estimate' ? t('pdp.notePrice', 'Price is an estimate and will be confirmed at order.') : '', p.review.some(r => r.startsWith('specs to verify')) ? t('pdp.noteSpecs', 'Some specifications are still being verified with the manufacturer.') : ''].filter(Boolean).join(' ')}</p></section>` : ''}
   <section><header class="sec-head"><p class="eyebrow">${t('pdp.specs', 'Specifications')}</p></header><dl class="spec-list" data-specs></dl></section>
   ${fam || p.build ? `<section class="promise"><header class="sec-head"><p class="eyebrow">${t('pdp.promise', 'Our promise')}</p></header><div class="promise-row" data-stagger>
-    <div><b>${WARRANTY_YEARS}</b><span>${t('pdp.pr1', 'Year parts & labour warranty')}</span></div><div><b>14</b><span>${t('pdp.pr2', 'Day returns, collected from your door')}</span></div>
+    <div><b>${WARRANTY_YEARS}</b><span>${t('pdp.pr1b', 'Year warranty, extendable to 3')}</span></div><div><b>14</b><span>${t('pdp.pr2', 'Day returns, collected from your door')}</span></div>
     <div><b>24h</b><span>${t('pdp.pr3', 'Burn-in test before every shipment')}</span></div><div><b>11</b><span>${t('pdp.pr4', 'Countries with insured delivery')}</span></div></div></section>` : ''}
   ${pairs.length && p.price ? `<section><header class="sec-head"><p class="eyebrow">${t('pdp.fbt', 'Frequently bought together')}</p></header>
     <div class="fbt"><div class="fbt-items"><label class="fbt-item"><input type="checkbox" checked disabled>${mediaHTML(curMedia(), { size: 200, alt: p.name })}<span><b>${esc(p.name)}</b><small data-fbt-main></small></span></label>
@@ -288,10 +326,13 @@ function addThis() {
     price: variant.price, sku: variant.sku, media: variant.media, href: `product.html?id=${p.id}&tier=${variant.tier}&color=${variant.color}` });
   else addProduct(p, variant);
   addons.forEach(id => { const x = byId(id); if (x) addProduct(x); });
+  if (wtyPrice()) cart.add(wtyCartLine({ key: `${p.id}|${variant?.sku || p.sku}`, name: `${p.name} ${fam ? tierName(variant.tier) : variant?.storage || ''}`.trim(),
+    price: price(), years: wtyYears, href: location.pathname + location.search }));
 }
 
 document.addEventListener('click', e => {
-  const el = e.target.closest('[data-view],[data-color],[data-storage],[data-buy],[data-fbt-add],[data-tier],[data-fcolor],[data-addon],[data-res]'); if (!el) return;
+  const el = e.target.closest('[data-view],[data-color],[data-storage],[data-buy],[data-fbt-add],[data-tier],[data-fcolor],[data-addon],[data-res],[data-wty-y]'); if (!el) return;
+  if (el.matches('[data-wty-y]')) { wtyYears = +el.dataset.wtyY; renderWtyBox(); return updateTotal(); }
   if (el.matches('[data-addon]')) {   // tick / untick: only the total changes — no navigation, no picture change
     const id = el.dataset.addon; addons.has(id) ? addons.delete(id) : addons.add(id);
     $$('[data-addon]').forEach(b => b.setAttribute('aria-pressed', addons.has(b.dataset.addon))); updateTotal();
