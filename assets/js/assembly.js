@@ -1,8 +1,8 @@
 // Hover motion on component cards — real manufacturer photos only (cut out by tools/catalog/cutouts.py):
 // the product lifts and turns to its second real angle, then turns back. PCs play their 3D assembly film instead
 // (ui.js, media/video/<id>-build-*.mp4).
-import { reduceMotion } from './ui.js?v=4344a9220c';
-import { CUT } from './catalog.js?v=4344a9220c';
+import { reduceMotion } from './ui.js?v=c8ebbb45a6';
+import { CUT } from './catalog.js?v=c8ebbb45a6';
 
 const idOf = card => new URLSearchParams((card.querySelector('a[href*="id="]')?.getAttribute('href') || '').split('?')[1] || '').get('id');
 

@@ -6,23 +6,24 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { buildObject } from './pc3d.js?v=4344a9220c';
-import { initPage, $, $$, t, esc, money, taxNote, mediaHTML, hydrateMedia, productCard, refreshPrices, cart, flyToCart, toast, ICON, stockLabel, reduceMotion, colourName } from './ui.js?v=4344a9220c';
-import { PRODUCTS, byId, cat, GROUPS, optionsFor, optionPick, COLOUR_HEX } from './catalog.js?v=4344a9220c';
-import { BRAND } from './config.js?v=4344a9220c';
-import { WTY_BASE, wtyEligible, wtyFee, yearsTxt, wtyGroupHTML, renderWty, wtyCartLine } from './warranty.js?v=4344a9220c';
-import { hasPower, powerHTML, mountPower } from './power.js?v=4344a9220c';
+import { buildObject } from './pc3d.js?v=c8ebbb45a6';
+import { initPage, $, $$, t, esc, money, taxNote, mediaHTML, hydrateMedia, productCard, refreshPrices, cart, flyToCart, toast, ICON, stockLabel, reduceMotion, colourName } from './ui.js?v=c8ebbb45a6';
+import { PRODUCTS, byId, cat, GROUPS, optionsFor, optionPick, COLOUR_HEX } from './catalog.js?v=c8ebbb45a6';
+import { BRAND } from './config.js?v=c8ebbb45a6';
+import { familyOf, familyKey } from './families.js?v=c8ebbb45a6';
+import { WTY_BASE, wtyEligible, wtyFee, yearsTxt, wtyGroupHTML, renderWty, wtyCartLine } from './warranty.js?v=c8ebbb45a6';
+import { hasPower, powerHTML, mountPower } from './power.js?v=c8ebbb45a6';
 
 initPage();
 const q = new URLSearchParams(location.search);
 let P = byId(q.get('id'));   // switches in place when a spec option is picked (same model family, same category)
 const C = cat(P.cat);
 // Official brand videos (data/catalog/videos.json — uploader verified as the brand's own channel).
-const VIDEOS = await fetch(new URL('../../data/catalog/videos.json?v=4344a9220c', import.meta.url)).then(r => (r.ok ? r.json() : { videos: [] })).catch(() => ({ videos: [] }));
+const VIDEOS = await fetch(new URL('../../data/catalog/videos.json?v=c8ebbb45a6', import.meta.url)).then(r => (r.ok ? r.json() : { videos: [] })).catch(() => ({ videos: [] }));
 const videoHit = (v, name) => (v.pattern ? new RegExp(v.pattern, 'i').test(name) : name.toUpperCase().includes(v.match.toUpperCase()));
 const videosFor = p => VIDEOS.videos.find(v => videoHit(v, p.name))?.items || [];
 // Which official videos passed the premium gate (tools/catalog/video_quality.py: 1080p+ brand files, HD YouTube).
-const VQ = await fetch(new URL('../../data/catalog/video-quality.json?v=4344a9220c', import.meta.url)).then(r => (r.ok ? r.json() : {})).catch(() => ({}));
+const VQ = await fetch(new URL('../../data/catalog/video-quality.json?v=c8ebbb45a6', import.meta.url)).then(r => (r.ok ? r.json() : {})).catch(() => ({}));
 const canEmbed = window.top === window;   // embedded players are blocked inside sandboxed previews; link out there
 let V = P.cv ? P.cv.find(v => v.id === q.get('id')) || P.cv[0] : null;   // selected colour edition
 const cur = () => ({ ...P, ...(V || {}) });
@@ -272,6 +273,17 @@ document.addEventListener('click', e => {
   v?.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
 });
 
+// "More …" shows the same family only (owner, 2026-11-28: "never unrelated items"): other RTX 5060 cards on an RTX 5060
+// page, other 850 W units on an 850 W page; no section at all when the family has nothing else
+function relatedHTML(p) {
+  const fam = familyOf(p), k = fam?.key; if (!k) return '';
+  const list = PRODUCTS.filter(x => x.cat === p.cat && x.id !== P.id && !(P.cv || []).some(v => v.id === x.id) && familyKey(x) === k)
+    .sort((a, b) => Math.abs((a.price || 0) - (p.price || 0)) - Math.abs((b.price || 0) - (p.price || 0))).slice(0, 4);
+  if (!list.length) return '';
+  return `<section class="cp-related"><header class="sec-head split"><div><p class="eyebrow">${t('pdp.moreFam', 'More {fam}', { fam: esc(fam.label) })}</p></div><a class="link-arrow" href="shop.html?cat=${C.id}&fam=${encodeURIComponent(k)}">${t('cta.viewAll', 'View all')} ${ICON.arrow}</a></header>
+      <div class="grid grid-4">${list.map(x => productCard(x)).join('')}</div></section>`;
+}
+
 function render() {
   const p = cur(), { model: rawModel, sub } = splitName(p.name), model = p.title || rawModel;
   document.title = `${model} — ${BRAND.name}`;
@@ -354,8 +366,7 @@ function render() {
       <div class="cp-maker-grid">${res.slice(0, 3).map(([l, h, s], i) => `<a class="cp-maker-card" href="${esc(h)}" ${h.startsWith('http') ? 'target="_blank" rel="noopener"' : ''}><span class="cp-maker-ic">${i === 1 ? '↓' : '↗'}</span><b>${esc(l)}</b><small>${esc(s)} · ${esc(model)}</small></a>`).join('')}</div>
     </section>
 
-    <section class="cp-related"><header class="sec-head split"><div><p class="eyebrow">${t('pdp.more', 'More in {cat}', { cat: esc(C.en) })}</p></div><a class="link-arrow" href="shop.html?cat=${C.id}">${t('cta.view', 'View')} ${ICON.arrow}</a></header>
-      <div class="grid grid-4">${PRODUCTS.filter(x => x.cat === p.cat && x.id !== P.id && x.imported).sort((a, b) => Math.abs((a.price || 0) - (p.price || 0)) - Math.abs((b.price || 0) - (p.price || 0))).slice(0, 4).map(x => productCard(x)).join('')}</div></section>
+    ${relatedHTML(p)}
   </div>`;
   hydrateMedia($('#main')); refreshPrices($('#main'));
   mount3D();

@@ -1589,3 +1589,15 @@ html[dir="rtl"] .pf-trail { right: auto; left: 70%; background: linear-gradient(
 .ct:hover .cat-art-mat svg { transform: rotateX(46deg) rotateZ(-10deg) translateY(-4px); }
 /* every tile's product sits the same size in its frame: whole, centred, on the floor glow */
 .ct-media .media-img img[style*="--fw"] { width: calc(var(--fw) * .9); height: calc(var(--fh) * .9); -webkit-mask-image: none; mask-image: none; }
+
+/* families (families.js): one click to a whole family, and a heading where each family starts in the listing */
+.fam-bar { display: flex; gap: 8px; margin: 0 0 14px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.fam-bar::-webkit-scrollbar { display: none; }
+.fam-bar:empty { display: none; }
+.fam-bar .chip { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 34px; white-space: nowrap; }
+.fam-bar .chip small { font: 600 10.5px var(--font-mono); color: var(--muted); }
+.fam-bar .chip.on small { color: inherit; opacity: .7; }
+.fam-h { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 10px; margin: 18px 0 2px; padding-bottom: 10px; border-bottom: 1px solid var(--line); font: 650 20px/1.2 var(--font-display); }
+.fam-h:first-child { margin-top: 0; }
+.fam-h a { color: var(--text); } .fam-h a:hover { color: var(--lime); }
+.fam-h small { font: 600 11px var(--font-mono); letter-spacing: .1em; color: var(--muted); }

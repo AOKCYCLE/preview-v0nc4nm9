@@ -1,10 +1,11 @@
-import { initPage, $, $$, t, L, Llist, esc, market, productCard, hydrateMedia, refreshPrices, mediaHTML, ICON, glyph, isAr } from './ui.js?v=4344a9220c';
-import { PRODUCTS, CATEGORIES, GROUPS, SERIES, catsFor, cat, stressCatalog, seriesProducts, PC_FINDER, pcMatches, pcBuilds, pcEditions, byId, GAME_REQ } from './catalog.js?v=4344a9220c';
-import { part } from './parts.js?v=4344a9220c';
-import { search } from './search.js?v=4344a9220c';
-import { ACCENT_HEX } from './art.js?v=4344a9220c';
-import { BRAND } from './config.js?v=4344a9220c';
-import { facetsFor, valuesOf, facetLabel, valueLabel, sortValues, SWATCH, editionColour } from './facets.js?v=4344a9220c';
+import { initPage, $, $$, t, L, Llist, esc, market, productCard, hydrateMedia, refreshPrices, mediaHTML, ICON, glyph, isAr } from './ui.js?v=c8ebbb45a6';
+import { PRODUCTS, CATEGORIES, GROUPS, SERIES, catsFor, cat, stressCatalog, seriesProducts, PC_FINDER, pcMatches, pcBuilds, pcEditions, byId, GAME_REQ } from './catalog.js?v=c8ebbb45a6';
+import { part } from './parts.js?v=c8ebbb45a6';
+import { familyOf, familyKey, familyCmp } from './families.js?v=c8ebbb45a6';
+import { search } from './search.js?v=c8ebbb45a6';
+import { ACCENT_HEX } from './art.js?v=c8ebbb45a6';
+import { BRAND } from './config.js?v=c8ebbb45a6';
+import { facetsFor, valuesOf, facetLabel, valueLabel, sortValues, SWATCH, editionColour } from './facets.js?v=c8ebbb45a6';
 
 initPage();
 const q = new URLSearchParams(location.search);
@@ -14,7 +15,7 @@ const S = {
   cat: q.get('cat') === 'input-audio' ? 'peripherals' : q.get('cat') || '', series: q.get('series') || '', q: q.get('q') || '',
   brands: new Set((q.get('brand') || '').split(',').filter(Boolean)),
   min: q.get('min') ? +q.get('min') : null, max: q.get('max') ? +q.get('max') : null,
-  stock: q.get('stock') === '1', sort: q.get('sort') || 'featured', for: q.get('for') || '',
+  stock: q.get('stock') === '1', sort: q.get('sort') || 'featured', for: q.get('for') || '', fam: q.get('fam') || '',
   // PC finder (Catalog menu): ?task=4k&game=pubg&gpu=5080&cpu=amd&feature=white&under=20000
   pc: Object.fromEntries(Object.keys(PC_FINDER).map(k => [k, PC_FINDER[k][q.get(k)] ? q.get(k) : ''])),
   help: q.get('help') === '1',
@@ -36,7 +37,7 @@ const defOf = k => facetsFor(S.cat).find(d => d.id === k);
 const valsFor = (p, k) => { const d = defOf(k); return d ? valuesOf(p, d) : [String(p.filters?.[k] ?? p.specs?.[k] ?? '')]; };
 const attrOk = (p, skip) => Object.entries(S.f).every(([k, set]) => k === skip || !set.size || valsFor(p, k).some(v => set.has(v)));
 // skip = one filter group to leave out: that is how each group counts "what you would get if you ticked this too"
-const passes = (p, skip) => (skip === 'brand' || !S.brands.size || S.brands.has(p.brand)) && attrOk(p, skip) && (!S.stock || p.stock === 'in' || p.stock === 'low') && (!S.for || (p.for || []).includes(S.for))
+const passes = (p, skip) => (skip === 'brand' || !S.brands.size || S.brands.has(p.brand)) && attrOk(p, skip) && (!S.stock || p.stock === 'in' || p.stock === 'low') && (!S.for || (p.for || []).includes(S.for)) && (skip === 'fam' || !S.fam || familyKey(p) === S.fam)
   && (skip === 'price' || ((S.min == null || (local(p) ?? -1) >= S.min) && (S.max == null || (local(p) ?? Infinity) <= S.max)));
 const facet = list => list.filter(p => passes(p));
 const RANK = p => (p.series ? 4 : 0) + (p.tags?.includes('best') ? 2 : 0) + (p.tags?.includes('new') ? 1 : 0);
@@ -47,12 +48,16 @@ function sorted(list) {
     case 'price-desc': return l.sort((a, b) => (b.price ?? -1) - (a.price ?? -1));
     case 'name': return l.sort((a, b) => a.name.localeCompare(b.name));
     case 'new': return l.sort((a, b) => (b.tags?.includes('new') ? 1 : 0) - (a.tags?.includes('new') ? 1 : 0));
-    default: return S.q ? l : l.sort((a, b) => RANK(b) - RANK(a));
+    // a category lists its families together (owner, 2026-11-28): every RTX 5060 side by side, then the 5070s …
+    default: return S.q ? l : grouped() ? l.sort((a, b) => familyCmp(familyOf(a), familyOf(b)) || RANK(b) - RANK(a) || (a.price ?? Infinity) - (b.price ?? Infinity)) : l.sort((a, b) => RANK(b) - RANK(a));
   }
 }
+// families apply inside one category (not a group like "Components", not a series or a search)
+const grouped = () => !!S.cat && !GROUPS[S.cat] && !S.series && !S.q;
 function link(over = {}) {
   // (attribute facets are category-specific, so category links drop them)
-  const o = { cat: S.cat, series: S.series, q: S.q, sort: S.sort === 'featured' ? '' : S.sort, ...over }, u = new URLSearchParams();
+  const o = { cat: S.cat, series: S.series, q: S.q, fam: S.fam, sort: S.sort === 'featured' ? '' : S.sort, ...over }, u = new URLSearchParams();
+  if ('cat' in over && over.cat !== S.cat) o.fam = '';
   for (const [k, v] of Object.entries(o)) if (v) u.set(k, v);
   if (stress) u.set('stress', stress);
   return 'shop.html' + (u.toString() ? `?${u}` : '');
@@ -215,11 +220,23 @@ function finderCard(p) {
 function renderResults(reset = true) {
   const base = scope(), list = sorted(facet(base)), grid = $('[data-grid]');
   if (reset) { shown = PER; renderFilters(base); }
-  const from = reset ? 0 : grid.children.length;
-  const html = list.slice(from, shown).map((p, i) => finderCard(p).replace('style="--ca', `style="--i:${i};--ca`)).join('');
+  const from = reset ? 0 : grid.querySelectorAll(':scope > .card').length;
+  // a heading where a new family starts (featured order, whole category): "GeForce RTX 5060 · 24"
+  const heads = grouped() && !S.fam && S.sort === 'featured', count = new Map();
+  if (heads) list.forEach(p => { const k = familyKey(p); count.set(k, (count.get(k) || 0) + 1); });
+  const html = list.slice(from, shown).map((p, i) => { const k = heads && familyKey(p), prev = heads && from + i > 0 && familyKey(list[from + i - 1]), f = k && familyOf(p);
+    return `${k && k !== prev ? `<h3 class="fam-h" id="fam-${esc(k)}"><a href="${link({ fam: k })}">${esc(f.label)}</a><small>${count.get(k)}</small></h3>` : ''}${finderCard(p).replace('style="--ca', `style="--i:${i};--ca`)}`; }).join('');
   if (reset) grid.innerHTML = html; else grid.insertAdjacentHTML('beforeend', html);
   hydrateMedia(grid);
   $('[data-count]').textContent = t('shop.count', '{n} products', { n: list.length.toLocaleString() });
+  // one click to a whole family: "All · GeForce RTX 5090 · RTX 5080 · …" (counts follow the other filters)
+  let bar = $('[data-fams]'); if (!bar) { $('[data-active]').insertAdjacentHTML('beforebegin', '<nav class="fam-bar" data-fams aria-label="Families"></nav>'); bar = $('[data-fams]'); }
+  if (grouped()) {
+    const fams = new Map();
+    for (const p of base) { if (!passes(p, 'fam')) continue; const f = familyOf(p); if (f) fams.set(f.key, { ...f, n: (fams.get(f.key)?.n || 0) + 1 }); }
+    const items = [...fams.values()].sort(familyCmp);
+    bar.innerHTML = items.length > 1 ? `<a class="chip${S.fam ? '' : ' on'}" href="${link({ fam: '' })}">${t('shop.allFam', 'All')}</a>${items.map(f => `<a class="chip${S.fam === f.key ? ' on' : ''}" href="${link({ fam: f.key })}">${esc(f.label)}<small>${f.n}</small></a>`).join('')}` : '';
+  } else bar.innerHTML = '';
   const more = $('[data-more]');
   if (!list.length) more.innerHTML = `<div class="empty">${glyph('eye', { size: 48 })}<p>${t('shop.none', 'Nothing matches these filters.')}</p><a class="btn btn-ghost" href="${link({ q: '', cat: '', series: '' })}">${t('shop.clear', 'Clear all filters')}</a></div>`;
   else if (shown < list.length) more.innerHTML = `<div class="bar"><i style="transform:scaleX(${shown / list.length})"></i></div><span>${t('shop.showing', 'Showing {a} of {b}', { a: Math.min(shown, list.length).toLocaleString(), b: list.length.toLocaleString() })}</span><button class="btn btn-sm btn-ghost" data-more-btn>${t('shop.more', 'Load more')}</button><span data-sentinel></span>`;

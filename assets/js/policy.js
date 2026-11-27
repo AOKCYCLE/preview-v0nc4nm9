@@ -1,8 +1,8 @@
 // Policy pages (shipping, warranty, returns and the other info pages): one premium layout, illustrated by Ka — the
 // SEKHEM guide (ka.js) — acting out each step next to an original prop drawn in the house style. Ka's mood changes
 // as each scene scrolls into view (and again on hover), so every step feels alive without moving the text.
-import { $, $$, t, tr, esc, ICON, reduceMotion } from './ui.js?v=4344a9220c';
-import { kaSVG, trackEyes } from './ka.js?v=4344a9220c';
+import { $, $$, t, tr, esc, ICON, reduceMotion } from './ui.js?v=c8ebbb45a6';
+import { kaSVG, trackEyes } from './ka.js?v=c8ebbb45a6';
 
 // A sentence in English + Arabic with {placeholders} filled after translation (so the English stays one fixed text)
 export const F = (en, ar, p = {}) => tr(en, ar).replace(/\{(\w+)\}/g, (_, k) => p[k] ?? '');
