@@ -1,10 +1,10 @@
 // Shared site chrome + motion system: header/mega menu, footer, market & currency, cart,
 // search, page transitions, word reveals, tilt cards, lazy 3D product media.
-import { BRAND, MARKETS, DEFAULT_MARKET, PAYMENTS, TABBY, NO_SHIP, CURRENCIES, COUNTRY_CURRENCY, PARTNER_ICONS } from './config.js?v=b23a7f7b30';
-import { t, tr, tx, getLang, setLang, applyI18n, numLocale, langInfo, LANGS } from './i18n.js?v=b23a7f7b30';
-import { CATEGORIES, GROUPS, SERIES, PRODUCTS, byId, seriesProducts, fromPrice, cat, catCount, PC_FINDER, pcMatches, TIERS } from './catalog.js?v=b23a7f7b30';
-import { glyph, LOGO, productSVG, phoneArt, ACCENT_HEX } from './art.js?v=b23a7f7b30';
-import { search } from './search.js?v=b23a7f7b30';
+import { BRAND, MARKETS, DEFAULT_MARKET, PAYMENTS, TABBY, NO_SHIP, CURRENCIES, COUNTRY_CURRENCY, PARTNER_ICONS } from './config.js?v=bc3cf25b72';
+import { t, tr, tx, getLang, setLang, applyI18n, numLocale, langInfo, LANGS } from './i18n.js?v=bc3cf25b72';
+import { CATEGORIES, GROUPS, SERIES, PRODUCTS, byId, seriesProducts, fromPrice, cat, catCount, PC_FINDER, pcMatches, TIERS } from './catalog.js?v=bc3cf25b72';
+import { glyph, LOGO, productSVG, phoneArt, ACCENT_HEX } from './art.js?v=bc3cf25b72';
+import { search } from './search.js?v=bc3cf25b72';
 
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -25,6 +25,7 @@ export const ICON = {
   minus: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 12h14"/></svg>',
   arrow: '<svg class="arr" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
   close: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  ext: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
   check: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   chev: '<svg class="chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
   globe: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.6 5.4 3.6 8.5s-1.1 5.9-3.6 8.5c-2.5-2.6-3.6-5.4-3.6-8.5S9.5 6.1 12 3.5z"/></svg>',
@@ -160,7 +161,7 @@ const mio = new IntersectionObserver(entries => entries.forEach(async e => {
   if (!e.isIntersecting) return; mio.unobserve(e.target);
   const el = e.target, { size, ...spec } = JSON.parse(el.dataset.shot);
   try {
-    studio ||= await import('./studio.js?v=b23a7f7b30');
+    studio ||= await import('./studio.js?v=bc3cf25b72');
     const url = await studio.shot(spec, size);
     const img = new Image(); img.alt = el.getAttribute('aria-label') || ''; img.src = url;
     await img.decode().catch(() => {});
@@ -284,7 +285,7 @@ function readyMedia(media, size, alt) {
   el.dataset.h = 1;
   const ready = (async () => {
     const { size: s, ...spec } = JSON.parse(el.dataset.shot);
-    studio ||= await import('./studio.js?v=b23a7f7b30');
+    studio ||= await import('./studio.js?v=bc3cf25b72');
     const img = new Image(); img.alt = alt || ''; img.src = await studio.shot(spec, s); await img.decode().catch(() => {});
     el.append(img); el.classList.add('loaded');
   })().catch(() => el.classList.add('failed'));
@@ -406,6 +407,8 @@ function renderHeader() {
       <li data-mega="work"><a href="shop.html?cat=workstations" aria-haspopup="true">${t('nav.work', 'Workstations')}${ICON.chev}</a></li>
       <li><a href="server.html">${t('nav.servers', 'Servers')}</a></li>
       <li data-mega="catalog"><a href="catalog.html" aria-haspopup="true">${t('nav.catalog', 'Catalog')}${ICON.chev}</a></li>
+      <li><a href="page.html?id=services">${t('nav.services', 'Services')}</a></li>
+      <li><a href="page.html?id=service-center">${t('nav.support', 'Support')}</a></li>
       <li><a href="shop.html?cat=luxury-phones">${t('nav.lux', 'Luxury phones')}</a></li>
     </ul>
     <div class="nav-actions">
@@ -869,9 +872,9 @@ export function initPage() {
   initScroll(); initVeil(); initReveals(); initTilt(); bindGlobal();
   renderCart(); refreshPrices(); hydrateMedia();
   // motion layer (GSAP + ScrollTrigger + Lenis, React Bits ports) starts once the page script has rendered its content
-  if (window.gsap) import('./motion.js?v=b23a7f7b30').then(m => setTimeout(m.initMotion, 0)).catch(e => console.warn('motion', e));
+  if (window.gsap) import('./motion.js?v=bc3cf25b72').then(m => setTimeout(m.initMotion, 0)).catch(e => console.warn('motion', e));
   // Ka, the offline chat assistant (kabot.js): every page but the catalogue and the PC builder, which have Ka built in
-  if (!document.body.matches('.page-catalog, .page-cfg')) setTimeout(() => import('./kabot.js?v=b23a7f7b30').then(m => m.mountKa()).catch(e => console.warn('Ka', e)), 1200);
+  if (!document.body.matches('.page-catalog, .page-cfg')) setTimeout(() => import('./kabot.js?v=bc3cf25b72').then(m => m.mountKa()).catch(e => console.warn('Ka', e)), 1200);
 }
 
 export { t, tr, L as loc, glyph, CATEGORIES, SERIES, PRODUCTS, byId, fromPrice };

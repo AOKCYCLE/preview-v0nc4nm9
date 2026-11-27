@@ -10,7 +10,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { BRAND } from './config.js?v=b23a7f7b30';
+import { BRAND } from './config.js?v=bc3cf25b72';
 
 // Light colours inside the 3D machines. Deeper than the UI accents (art.js) on purpose: emissive light washes colour
 // toward white, so a mid crimson glows pink and a mid emerald glows mint. These stay crimson, emerald and teal when lit.

@@ -1,10 +1,10 @@
-import { initPage, $, $$, t, L, Llist, esc, market, productCard, hydrateMedia, refreshPrices, mediaHTML, ICON, glyph, isAr } from './ui.js?v=b23a7f7b30';
-import { PRODUCTS, CATEGORIES, GROUPS, SERIES, catsFor, cat, stressCatalog, seriesProducts, PC_FINDER, pcMatches, pcBuilds, pcEditions, byId, GAME_REQ } from './catalog.js?v=b23a7f7b30';
-import { part } from './parts.js?v=b23a7f7b30';
-import { search } from './search.js?v=b23a7f7b30';
-import { ACCENT_HEX } from './art.js?v=b23a7f7b30';
-import { BRAND } from './config.js?v=b23a7f7b30';
-import { facetsFor, valuesOf, facetLabel, valueLabel, sortValues, SWATCH, editionColour } from './facets.js?v=b23a7f7b30';
+import { initPage, $, $$, t, L, Llist, esc, market, productCard, hydrateMedia, refreshPrices, mediaHTML, ICON, glyph, isAr } from './ui.js?v=bc3cf25b72';
+import { PRODUCTS, CATEGORIES, GROUPS, SERIES, catsFor, cat, stressCatalog, seriesProducts, PC_FINDER, pcMatches, pcBuilds, pcEditions, byId, GAME_REQ } from './catalog.js?v=bc3cf25b72';
+import { part } from './parts.js?v=bc3cf25b72';
+import { search } from './search.js?v=bc3cf25b72';
+import { ACCENT_HEX } from './art.js?v=bc3cf25b72';
+import { BRAND } from './config.js?v=bc3cf25b72';
+import { facetsFor, valuesOf, facetLabel, valueLabel, sortValues, SWATCH, editionColour } from './facets.js?v=bc3cf25b72';
 
 initPage();
 const q = new URLSearchParams(location.search);

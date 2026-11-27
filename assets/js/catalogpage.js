@@ -3,9 +3,9 @@
 // Two doors (Components · Accessories), then every category as a tile with a real product photo, and Ka, the SEKHEM
 // mascot, as a live guide: he greets, asks what you are shopping for, marks the categories that fit, and tells you what is
 // inside any category you point at. Styles: obsidian.css → "Catalogue page".
-import { initPage, initReveals, $, $$, t, L, esc, money, mediaHTML, hydrateMedia, ICON, reduceMotion } from './ui.js?v=b23a7f7b30';
-import { PRODUCTS, CATEGORIES, cat, catCount } from './catalog.js?v=b23a7f7b30';
-import { kaSVG, setMood, trackEyes } from './ka.js?v=b23a7f7b30';
+import { initPage, initReveals, $, $$, t, L, esc, money, mediaHTML, hydrateMedia, ICON, reduceMotion } from './ui.js?v=bc3cf25b72';
+import { PRODUCTS, CATEGORIES, cat, catCount } from './catalog.js?v=bc3cf25b72';
+import { kaSVG, setMood, trackEyes } from './ka.js?v=bc3cf25b72';
 
 initPage();
 

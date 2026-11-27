@@ -1437,3 +1437,34 @@ html[lang="ar"] .kb-trend { letter-spacing: 0; font-family: var(--font-body); }
 
 /* every card keeps the colour row's height, so a card without colour editions is exactly as tall as one with them (owner, 2026-11-28: "all cards the same size, same position") */
 .card-colors.is-empty { visibility: hidden; }
+
+/* ── Header, slimmer and cleaner (owner, 2026-11-28: "this size and the clean way, like HYPERPC") ─────────────────── */
+:root { --nav-h: 56px; --top-h: 28px; }
+.topbar { font-size: 11.5px; }
+.brand { font-size: 16px; gap: 8px; }
+.brand svg { width: 22px; height: 22px; }
+.menu { gap: 0; }
+.menu > li > a { height: 34px; padding: 0 11px; font: 500 13.5px/1 var(--font-ui); color: #E4E4E8; letter-spacing: 0; }
+.menu > li > a svg { width: 12px; height: 12px; opacity: .6; }
+.nav-actions .btn-sm.nav-cfg { height: 34px; min-height: 34px; padding: 0 16px; font-size: 11px; letter-spacing: .14em; }
+.nav-actions .icon-btn { width: 36px; height: 36px; }
+@media (min-width: 1181px) and (max-width: 1440px) { .menu > li:nth-child(n+7) { display: list-item; } .menu > li > a { padding: 0 8px; font-size: 13px; } .nav-in { gap: 16px; } }
+@media (min-width: 1181px) and (max-width: 1280px) { .menu > li:nth-child(n+8) { display: none; } }
+
+/* ── Services (pages.js → serviceCards): picture on top, title bar beneath that lights up lime on hover ─────────── */
+.svc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.svc { display: grid; gap: 8px; color: inherit; }
+.svc-img { position: relative; display: block; aspect-ratio: 16 / 8; overflow: hidden; border-radius: 16px; border: 1px solid var(--line);
+  background: radial-gradient(70% 80% at 50% 60%, rgba(242, 240, 234, .07), transparent 70%), linear-gradient(180deg, #191b20, #0c0d10); }
+.svc-img > img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease-out); }
+.svc-img .media { position: absolute; inset: 6% 10%; width: auto; height: auto; transition: transform .8s var(--ease-out); }
+.svc-img .media img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 20px 30px rgba(0, 0, 0, .6)); }
+.svc:hover .svc-img > img, .svc:hover .svc-img .media { transform: scale(1.04); }
+.svc-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 92px; padding: 18px 24px; border-radius: 16px; background: #1b1d21;
+  border: 1px solid var(--line); transition: background-color .35s var(--ease-out), color .35s var(--ease-out), border-color .35s; }
+.svc-bar b { display: block; font: 500 clamp(18px, 1.6vw, 22px)/1.2 var(--font-ui); color: var(--text); }
+.svc-bar small { display: block; margin-top: 4px; font: 400 12.5px var(--font-ui); color: var(--muted); }
+.svc-bar svg { flex: none; color: var(--lime); }
+.svc:hover .svc-bar, .svc:focus-visible .svc-bar { background: var(--lime); border-color: var(--lime); }
+.svc:hover .svc-bar b, .svc:hover .svc-bar small, .svc:hover .svc-bar svg, .svc:focus-visible .svc-bar b, .svc:focus-visible .svc-bar small, .svc:focus-visible .svc-bar svg { color: #0B0D10; }
+@media (max-width: 720px) { .svc-grid { grid-template-columns: minmax(0, 1fr); } .svc-bar { min-height: 76px; padding: 14px 18px; } }

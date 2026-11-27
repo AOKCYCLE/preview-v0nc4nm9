@@ -2,14 +2,29 @@
 // Written in English and Arabic in place (A = tr: other languages translate the English, see i18n.js) and laid out
 // by policy.js — illustrated steps with Ka. Promises here match the rest of the site (config.js); confirm the details
 // with operations before launch.
-import { initPage, $, t, tr, esc } from './ui.js?v=b23a7f7b30';
-import { BRAND, WARRANTY_YEARS, WARRANTY_MIN_PRICE } from './config.js?v=b23a7f7b30';
-import { policyHTML, wakeScenes, F } from './policy.js?v=b23a7f7b30';
+import { initPage, $, t, tr, esc, mediaHTML, hydrateMedia, ICON } from './ui.js?v=bc3cf25b72';
+import { PRODUCTS } from './catalog.js?v=bc3cf25b72';
+import { BRAND, WARRANTY_YEARS, WARRANTY_MIN_PRICE } from './config.js?v=bc3cf25b72';
+import { policyHTML, wakeScenes, F } from './policy.js?v=bc3cf25b72';
 
 initPage();
 const A = tr;
 const wa = `https://wa.me/${BRAND.phone.replace(/\D/g, '')}`;
 const mail = subject => `mailto:${BRAND.email}?subject=${encodeURIComponent(subject)}`;
+
+// Service cards (HYPERPC-style): a picture on top, a title bar underneath that lights up lime on hover. The pictures are
+// licensed maker photos of the parts each service handles; put your own workshop photos in media/services/<id>.jpg and
+// list them in SERVICE_IMG to replace them.
+const SERVICE_IMG = {};   // e.g. { upgrade: 'media/services/upgrade.jpg' }
+const SERVICE_FACE = { upgrade: 'gpu-asus-asus-rog-astral-geforce-rtx-5090', maintenance: 'cooler-asus-asus-rog-strix-lc-iii-360',
+  'service-center': 'mobo-asus-asus-rog-maximus-z890-hero', modding: 'osiris-3' };
+function serviceCards() {
+  const face = id => { const want = SERVICE_FACE[id]; const p = PRODUCTS.find(x => x.id === want || x.id.startsWith(want)); return p ? (p.photo || p.media) : null; };
+  const card = (id, h, sub) => `<a class="svc" href="page.html?id=${id}"><span class="svc-img">${SERVICE_IMG[id] ? `<img src="${SERVICE_IMG[id]}" alt="" loading="lazy">` : mediaHTML(face(id), { size: 640, alt: '' })}</span>
+    <span class="svc-bar"><span><b>${esc(h)}</b><small>${esc(sub)}</small></span>${ICON.ext}</span></a>`;
+  return `<div class="svc-grid">${card('upgrade', A('Upgrade Center', 'مركز الترقية'), A('Upgrade your PC', 'رقِّ جهازك'))}${card('maintenance', A('Maintenance', 'الصيانة'), A('Taking care of your PC', 'العناية بجهازك'))}
+    ${card('service-center', A('Service Center', 'مركز الخدمة'), A('Professional workshop', 'ورشة احترافية'))}${card('modding', A('Modding', 'التعديل والتخصيص'), A('Personalise your PC', 'خصّص جهازك'))}</div>`;
+}
 const P = {
   warranty: () => ({
     eyebrow: A('Warranty & repairs', 'الضمان والإصلاح'),
@@ -84,16 +99,73 @@ const P = {
     cta: { h: A('Ready to start a return?', 'جاهز لبدء الإرجاع؟'), p: A('Send us your order number and we will take it from there.', 'أرسل لنا رقم الطلب وسنتولى الباقي.'),
       links: [[mail('Return request'), A('Start a return', 'ابدأ الإرجاع')], [wa, A('WhatsApp us', 'راسلنا على واتساب')]] },
   }),
+  // Services (owner, 2026-11-28: "like HYPERPC's assistance page, the four cards, no trade-in"). Each card opens its own page.
   services: () => ({
-    eyebrow: A('Service centre', 'مركز الخدمة'),
+    eyebrow: A('Services', 'الخدمات'),
     title: A('Looked after <em class="gold-ink">for years.</em>', 'رعاية تدوم <em class="gold-ink">لسنوات.</em>'),
-    lead: A('Upgrades, maintenance, trade-in and customisation — by the same technicians who build our machines.', 'ترقيات وصيانة واستبدال وتخصيص — على يد الفنيين أنفسهم الذين يجمّعون أجهزتنا.'),
-    art: ['repair', 'happy'],
+    lead: A('Upgrades, maintenance, repairs and modding — by the same technicians who build our machines.', 'ترقيات وصيانة وإصلاح وتعديل — على يد الفنيين أنفسهم الذين يجمّعون أجهزتنا.'),
     sections: [
-      { id: 'upgrades', h: A('Upgrades', 'الترقيات'), text: A('Next-generation graphics cards, processors, memory and storage fitted, tuned and benchmarked — with your data left exactly where it was.', 'تركيب كروت الشاشة والمعالجات والذاكرة والتخزين من الجيل الجديد وضبطها واختبارها — مع بقاء بياناتك كما هي.') },
-      { id: 'maintenance', h: A('Maintenance', 'الصيانة'), text: A('A deep clean, fresh thermal paste, cable check and a full diagnostic, so your PC runs as cool and quiet as the day it arrived.', 'تنظيف عميق ومعجون حراري جديد وفحص الكابلات وتشخيص كامل، ليعمل جهازك بهدوء وبرودة كيوم وصوله.') },
-      { id: 'trade-in', h: A('Trade-in', 'الاستبدال بقيمة'), text: A('Bring your old PC or parts and put their value towards your next build. We give you a quote before anything changes hands.', 'أحضر جهازك أو قطعك القديمة واستخدم قيمتها في جهازك القادم. نعطيك عرض سعر قبل أي تبادل.') },
-      { id: 'customisation', h: A('Customisation', 'التخصيص'), text: A('Vinyl wraps, custom paint, lighting and engraved glyph plates — made to order in our atelier.', 'تغليف وطلاء مخصص وإضاءة ولوحات منقوشة — تُصنع حسب الطلب في مشغلنا.') },
+      { id: 'all', wide: true, html: serviceCards() },
+      { id: 'how', h: A('How it works', 'كيف تعمل الخدمة'), steps: [A('Tell us what you need, by WhatsApp, phone or email.', 'أخبرنا بما تحتاجه عبر واتساب أو الهاتف أو البريد.'),
+        A('Bring the PC to our atelier in Dubai, or we collect it.', 'أحضر الجهاز إلى مشغلنا في دبي، أو نستلمه منك.'),
+        A('We diagnose it and send you a quote before any work starts.', 'نشخّص الجهاز ونرسل لك عرض سعر قبل بدء أي عمل.'),
+        A('Your PC comes back tested, with a short report of what we did.', 'يعود جهازك مختبراً مع تقرير قصير بما قمنا به.')] },
+      { id: 'contact', h: A('Book a service', 'احجز خدمة'), contact: true },
+    ],
+  }),
+  upgrade: () => ({
+    eyebrow: A('Upgrade Center', 'مركز الترقية'), art: ['box', 'happy'],
+    title: A('More power, <em class="gold-ink">same machine.</em>', 'قوة أكبر <em class="gold-ink">في الجهاز نفسه.</em>'),
+    lead: A('New graphics cards, processors, memory and storage, fitted, tuned and tested by the technicians who build our PCs.', 'كروت شاشة ومعالجات وذاكرة وتخزين جديدة، تُركّب وتُضبط وتُختبر على يد فنيي أجهزتنا.'),
+    sections: [
+      { id: 'what', h: A('What we upgrade', 'ما نرقّيه'), list: [A('Graphics cards, with a power and clearance check first', 'كروت الشاشة، مع فحص الطاقة والمساحة أولاً'),
+        A('Processors and motherboards, with a BIOS update', 'المعالجات واللوحات الأم، مع تحديث BIOS'), A('Memory, set to its rated speed profile', 'الذاكرة، مضبوطة على سرعتها المصنّفة'),
+        A('Storage: faster SSDs and more space, your data moved for you', 'التخزين: أقراص SSD أسرع ومساحة أكبر مع نقل بياناتك'), A('Power supplies and cooling to match the new parts', 'مزودات الطاقة والتبريد بما يناسب القطع الجديدة')] },
+      { id: 'how', h: A('How an upgrade works', 'كيف تتم الترقية'), steps: [A('Tell us what you have and what you want to run.', 'أخبرنا بما لديك وما تريد تشغيله.'),
+        A('We recommend parts that fit your case, board and power supply.', 'نقترح قطعاً تناسب الهيكل واللوحة ومزود الطاقة.'),
+        A('We fit, update and stress-test everything.', 'نركّب ونحدّث ونختبر كل شيء تحت الضغط.'),
+        A('You get the PC back with before-and-after results.', 'تستلم جهازك مع نتائج قبل وبعد.')] },
+      { id: 'parts', h: A('Your old parts', 'قطعك القديمة'), text: A('Everything we take out is packed and returned to you with the PC.', 'كل ما نزيله يُغلّف ويُعاد إليك مع الجهاز.'), link: ['catalog.html', A('Browse parts', 'تصفّح القطع')] },
+    ],
+  }),
+  maintenance: () => ({
+    eyebrow: A('Maintenance', 'الصيانة'), art: ['repair', 'happy'],
+    title: A('As cool and quiet <em class="gold-ink">as day one.</em>', 'بارد وهادئ <em class="gold-ink">كاليوم الأول.</em>'),
+    lead: A('A full service for your PC: cleaned, re-pasted, checked and tested, so it keeps running the way it did when it arrived.', 'خدمة كاملة لجهازك: تنظيف وتغيير المعجون الحراري وفحص واختبار، ليبقى كما وصلك.'),
+    sections: [
+      { id: 'included', h: A('What is included', 'ما تشمله الخدمة'), list: [A('Deep clean of fans, filters, radiators and heatsinks', 'تنظيف عميق للمراوح والفلاتر والرادياتير والمشتتات'),
+        A('Fresh thermal paste on the processor', 'معجون حراري جديد على المعالج'), A('Fan, pump and cable check', 'فحص المراوح والمضخة والكابلات'),
+        A('BIOS, firmware and driver updates', 'تحديث BIOS والبرامج الثابتة والتعريفات'), A('Stress test with a temperature report', 'اختبار تحمّل مع تقرير درجات الحرارة')] },
+      { id: 'when', h: A('How often', 'كل متى'), text: A('Once a year keeps most PCs at their best; sooner in dusty rooms or for machines that run day and night.', 'مرة في السنة تكفي لمعظم الأجهزة، وأبكر في الأماكن المغبرة أو للأجهزة التي تعمل ليلاً ونهاراً.') },
+    ],
+  }),
+  'service-center': () => ({
+    eyebrow: A('Service Center', 'مركز الخدمة'), art: ['shield', 'think'],
+    title: A('Something wrong? <em class="gold-ink">We fix it.</em>', 'هناك مشكلة؟ <em class="gold-ink">نصلحها.</em>'),
+    lead: A('Professional diagnosis and repair in our workshop, with a quote before any work and every repair tested before it goes back.', 'تشخيص وإصلاح احترافي في ورشتنا، مع عرض سعر قبل أي عمل واختبار كل إصلاح قبل التسليم.'),
+    sections: [
+      { id: 'problems', h: A('Problems we fix', 'مشكلات نصلحها'), list: [A('The PC will not turn on, or turns off on its own', 'الجهاز لا يعمل أو ينطفئ وحده'),
+        A('Crashes, freezes and blue screens', 'الأعطال والتجمّد والشاشة الزرقاء'), A('No picture on the monitor', 'لا صورة على الشاشة'),
+        A('Overheating, loud fans or a noisy pump', 'ارتفاع الحرارة أو ضجيج المراوح أو المضخة'), A('Slower than it used to be', 'أبطأ مما كان'),
+        A('Wi-Fi, Bluetooth, USB or audio problems', 'مشكلات الواي فاي أو البلوتوث أو USB أو الصوت')] },
+      { id: 'how', h: A('How repairs work', 'كيف يتم الإصلاح'), steps: [A('Describe the problem; we try to solve it remotely first.', 'صف المشكلة، ونحاول حلّها عن بُعد أولاً.'),
+        A('If it needs the workshop, bring it in or we collect it.', 'إن احتاج للورشة، أحضره أو نستلمه منك.'),
+        A('We diagnose it and quote before we repair anything.', 'نشخّص ونرسل عرض السعر قبل أي إصلاح.'),
+        A('Repaired, stress-tested and returned with a report.', 'يُصلح ويُختبر ويُعاد مع تقرير.')] },
+      { id: 'warranty', h: A('Under warranty?', 'ضمن الضمان؟'), text: A('Repairs covered by your SEKHEM warranty cost nothing. For other machines, the diagnosis is quoted first.', 'الإصلاحات المشمولة بضمان سِخِم مجانية. وللأجهزة الأخرى نرسل عرض سعر للتشخيص أولاً.'), link: ['page.html?id=warranty', A('Warranty & service', 'الضمان والخدمة')] },
+    ],
+  }),
+  modding: () => ({
+    eyebrow: A('Modding', 'التعديل والتخصيص'), art: ['open', 'wow'],
+    title: A('Make it <em class="gold-ink">unmistakably yours.</em>', 'اجعله <em class="gold-ink">لك وحدك.</em>'),
+    lead: A('Personalisation made to order in our atelier: wraps, paint, lighting, cables and custom liquid cooling.', 'تخصيص حسب الطلب في مشغلنا: تغليف وطلاء وإضاءة وكابلات وتبريد مائي مخصص.'),
+    sections: [
+      { id: 'what', h: A('What we make', 'ما نصنعه'), list: [A('Vinyl wraps and custom paint for cases and panels', 'تغليف وطلاء مخصص للهياكل واللوحات'),
+        A('Lighting designed around your build and your colours', 'إضاءة مصممة حول جهازك وألوانك'), A('Custom sleeved cables in your colours', 'كابلات مغلّفة بألوانك'),
+        A('Hardline liquid-cooling loops with the coolant colour of your choice', 'دوائر تبريد مائي بأنابيب صلبة وسائل بالألوان التي تختارها'), A('Engraved glyph plates and name badges', 'لوحات منقوشة وشارات بالاسم')] },
+      { id: 'how', h: A('How a mod works', 'كيف يتم التعديل'), steps: [A('Share your idea, a reference or a mood.', 'شاركنا فكرتك أو مرجعاً أو إحساساً تريده.'),
+        A('We send a design and a quote.', 'نرسل لك التصميم وعرض السعر.'), A('Our atelier builds it by hand.', 'يصنعه مشغلنا يدوياً.'),
+        A('Tested, photographed and delivered.', 'يُختبر ويُصوّر ويُسلّم.')] },
     ],
   }),
   business: () => ({
@@ -143,6 +215,6 @@ if (!page) {
   const contact = `<div class="pg-contact"><a href="tel:${esc(BRAND.phone.replace(/\s/g, ''))}"><small>${A('Phone & WhatsApp', 'الهاتف وواتساب')}</small><b dir="ltr">${esc(BRAND.phone)}</b></a>
     <a href="mailto:${esc(BRAND.email)}"><small>${A('Email', 'البريد الإلكتروني')}</small><b>${esc(BRAND.email)}</b></a><div><small>${A('Atelier', 'المشغل')}</small><b>${esc(F('{city}, United Arab Emirates', 'دبي، الإمارات العربية المتحدة', { city: BRAND.city }))}</b></div></div>`;
   root.innerHTML = policyHTML(page, { contact });
-  wakeScenes(root);
+  wakeScenes(root); hydrateMedia(root);
   if (location.hash) requestAnimationFrame(() => document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: 'start' }));
 }
