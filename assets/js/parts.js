@@ -97,7 +97,7 @@ export const PARTS = {
 // Every imported product becomes a configurator option here, so the shop and the PC builder use the same data.
 async function loadCatalog() {
   try {
-    const r = await fetch(new URL('../../data/catalog/components.json', import.meta.url), { cache: 'no-cache' });
+    const r = await fetch(new URL('../../data/catalog/components.json?v=e7a5840b9b', import.meta.url), { cache: 'no-cache' });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     return await r.json();
   } catch (err) {

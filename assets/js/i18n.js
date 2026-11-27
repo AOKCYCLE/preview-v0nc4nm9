@@ -488,7 +488,7 @@ const known = c => LANGS.some(x => x.code === c);
 let lang = known(localStorage.getItem('lang')) ? localStorage.getItem('lang') : 'en';
 let DICT = null;
 if (lang !== 'en' && lang !== 'ar') {
-  DICT = await fetch(new URL(`../../data/i18n/${lang}.json`, import.meta.url)).then(r => (r.ok ? r.json() : null)).catch(() => null);
+  DICT = await fetch(new URL(`../../data/i18n/${lang}.json?v=e7a5840b9b`, import.meta.url)).then(r => (r.ok ? r.json() : null)).catch(() => null);
   if (!DICT) lang = 'en';   // no dictionary: stay readable in English
 }
 export const getLang = () => lang;

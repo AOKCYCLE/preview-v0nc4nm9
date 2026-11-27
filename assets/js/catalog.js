@@ -1,22 +1,22 @@
 // SAMPLE catalog. Real data (8,000+ SKUs) comes from the PIM / supplier feeds — see ARCHITECTURE.md.
 // Prices are AED excluding VAT. Product facts are public manufacturer specs; verify before launch.
-import { PARTS, part, partSpec, buildPrice, buildTo3D, CATALOG, foldDuplicates, fullName } from './parts.js';
+import { PARTS, part, partSpec, buildPrice, buildTo3D, CATALOG, foldDuplicates, fullName } from './parts.js?v=e7a5840b9b';
 const shortCpu = c => fullName(c).split(',')[0].replace(/ Desktop Processor| Processor/, '').replace(/^(AMD|Intel) /, '').replace('Ryzen Threadripper', 'Threadripper');
-import { ASSEMBLY_FEE, WARRANTY_YEARS, BRAND } from './config.js';
+import { ASSEMBLY_FEE, WARRANTY_YEARS, BRAND } from './config.js?v=e7a5840b9b';
 // Every item carries the SEKHEM warranty (1 year) by default, whatever the brand offers; 2- and 3-year extensions
 // are SEKHEM's own add-on (warranty.js).
 const WTY_TXT = WARRANTY_YEARS === 1 ? '1 year' : `${WARRANTY_YEARS} years`;
-import { LINEUP, TIERS, variantOf } from './lineup.js';
-import LUX from './partner-phones.js';
-import PC_RANGE from './pc-range-data.js';
+import { LINEUP, TIERS, variantOf } from './lineup.js?v=e7a5840b9b';
+import LUX from './partner-phones.js?v=e7a5840b9b';
+import PC_RANGE from './pc-range-data.js?v=e7a5840b9b';
 export { TIERS, variantOf };
 // Sample/lineup parts that duplicate an imported product are folded into it before anything is listed.
 export const ALIASES = foldDuplicates();
 // Real manufacturer photos cut out of their white studio background (tools/catalog/cutouts.py).
-export const CUT = await fetch(new URL('../../data/catalog/assembly.json', import.meta.url)).then(r => (r.ok ? r.json() : {})).then(j => j.products || {}).catch(() => ({}));
+export const CUT = await fetch(new URL('../../data/catalog/assembly.json?v=e7a5840b9b', import.meta.url)).then(r => (r.ok ? r.json() : {})).then(j => j.products || {}).catch(() => ({}));
 // Real case photos for the house PCs, workstations and servers (tools/catalog/house_photos.py). Cards show the photo;
 // product pages keep the 3D model, live 3D and films, with the photo as one more view. A colour with no photo keeps 3D.
-const HOUSE = await fetch(new URL('../../data/catalog/house-photos.json', import.meta.url)).then(r => (r.ok ? r.json() : {})).then(j => j.pcs || {}).catch(() => ({}));
+const HOUSE = await fetch(new URL('../../data/catalog/house-photos.json?v=e7a5840b9b', import.meta.url)).then(r => (r.ok ? r.json() : {})).then(j => j.pcs || {}).catch(() => ({}));
 const housePhoto = (id, colour) => {
   const h = HOUSE[id], c = h?.photos?.[/white/i.test(colour || '') ? 'White' : 'Black'];
   return c ? { kind: 'img', src: c.src, alt: h.case, cut: true, w: c.w, h: c.h, edge: c.edge, dark: c.lum != null && c.lum < 58, caseName: h.case, exactCase: h.exact } : null;

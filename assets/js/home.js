@@ -1,11 +1,11 @@
-import { initPage, filmHTML, $, $$, t, tr, Llist, isAr, L, esc, money, taxNote, refreshPrices, mediaHTML, hydrateMedia, productCard, reduceMotion, finePointer, glyph, animateNumber, market, ICON } from './ui.js';
-import { SERIES, CATEGORIES, PRODUCTS, byTag, byId, seriesProducts, fromPrice, catCount, skuCount } from './catalog.js';
-import { MARKETS, TRUST, ASSEMBLY_FEE, BRAND, HERO_BANNERS } from './config.js';
-import { numLocale } from './i18n.js';
-import { mountFinder } from './finder.js';
-import { mountNews } from './news.js';
-import { PARTS, part } from './parts.js';
-import { ACCENT_HEX } from './art.js';
+import { initPage, filmHTML, $, $$, t, tr, Llist, isAr, L, esc, money, taxNote, refreshPrices, mediaHTML, hydrateMedia, productCard, reduceMotion, finePointer, glyph, animateNumber, market, ICON } from './ui.js?v=e7a5840b9b';
+import { SERIES, CATEGORIES, PRODUCTS, byTag, byId, seriesProducts, fromPrice, catCount, skuCount } from './catalog.js?v=e7a5840b9b';
+import { MARKETS, TRUST, ASSEMBLY_FEE, BRAND, HERO_BANNERS } from './config.js?v=e7a5840b9b';
+import { numLocale } from './i18n.js?v=e7a5840b9b';
+import { mountFinder } from './finder.js?v=e7a5840b9b';
+import { mountNews } from './news.js?v=e7a5840b9b';
+import { PARTS, part } from './parts.js?v=e7a5840b9b';
+import { ACCENT_HEX } from './art.js?v=e7a5840b9b';
 
 initPage();
 const html = document.documentElement;
@@ -81,7 +81,7 @@ hb.addEventListener('touchend', e => {
 const canvas = $('#gpu-canvas'), hbRpm = $('[data-rpm]', hb);
 const hbOnBoost = on => { hbHeld = on; canvas.closest('.hb-visual').classList.toggle('boost', on); };
 const hbOnRpm = v => { if (hbRpm.textContent !== String(v)) hbRpm.textContent = v; };
-const gpuReady = canvas ? import('./gpu3d.js')
+const gpuReady = canvas ? import('./gpu3d.js?v=e7a5840b9b')
   .then(m => m.createGPUStage(canvas, { accent: 'ivory', reduceMotion, onBoost: hbOnBoost, onRpm: hbOnRpm }))
   .then(s => { gpu = s; target = 92; if (hbCur === 0 && heroInView) s.resume(); return s; })
   .catch(err => {   // no WebGL: a real graphics-card photo stands in for the live one
@@ -141,7 +141,7 @@ tabs.addEventListener('keydown', e => {
 showSeries('anubis', true);
 document.addEventListener('market:change', () => showSeries(cur, true));
 // Warm the render cache for the other series so switching is instant.
-setTimeout(() => import('./studio.js').then(s => PAN.filter(k => !heroOf(k).video).forEach(k => s.shot(heroOf(k).media, 960))), 2500);
+setTimeout(() => import('./studio.js?v=e7a5840b9b').then(s => PAN.filter(k => !heroOf(k).video).forEach(k => s.shot(heroOf(k).media, 960))), 2500);
 
 // ── Category bento ──────────────────────────────────────────────────────────
 const BENTO = [['gaming-pcs', 'xl'], ['luxury-phones', 'tall'], ['workstations', ''], ['graphics-cards', ''], ['monitors', 'wide'], ['memory', ''], ['processors', ''], ['headsets', 'wide'], ['servers', 'wide']];

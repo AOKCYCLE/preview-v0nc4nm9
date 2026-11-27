@@ -1,9 +1,9 @@
-import { initPage, $, $$, t, L, Llist, esc, market, productCard, hydrateMedia, refreshPrices, mediaHTML, ICON, glyph, isAr } from './ui.js';
-import { PRODUCTS, CATEGORIES, GROUPS, SERIES, catsFor, cat, stressCatalog, seriesProducts, PC_FINDER, pcMatches, pcBuilds, GAME_REQ } from './catalog.js';
-import { search } from './search.js';
-import { ACCENT_HEX } from './art.js';
-import { BRAND } from './config.js';
-import { facetsFor, valuesOf, facetLabel, valueLabel, sortValues, SWATCH, editionColour } from './facets.js';
+import { initPage, $, $$, t, L, Llist, esc, market, productCard, hydrateMedia, refreshPrices, mediaHTML, ICON, glyph, isAr } from './ui.js?v=e7a5840b9b';
+import { PRODUCTS, CATEGORIES, GROUPS, SERIES, catsFor, cat, stressCatalog, seriesProducts, PC_FINDER, pcMatches, pcBuilds, GAME_REQ } from './catalog.js?v=e7a5840b9b';
+import { search } from './search.js?v=e7a5840b9b';
+import { ACCENT_HEX } from './art.js?v=e7a5840b9b';
+import { BRAND } from './config.js?v=e7a5840b9b';
+import { facetsFor, valuesOf, facetLabel, valueLabel, sortValues, SWATCH, editionColour } from './facets.js?v=e7a5840b9b';
 
 initPage();
 const q = new URLSearchParams(location.search);
