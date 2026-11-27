@@ -72,8 +72,12 @@ export function wakeScenes(root = document) {
   const figs = $$('[data-pa]', root);
   const play = f => { const k = $('.ka', f); if (!k) return; k.dataset.mood = 'idle'; requestAnimationFrame(() => { k.dataset.mood = f.dataset.pa; }); };
   if (reduceMotion || !('IntersectionObserver' in window)) { figs.forEach(f => { const k = $('.ka', f); if (k) k.dataset.mood = f.dataset.pa; }); return; }
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); play(e.target); io.unobserve(e.target); } }), { threshold: .45 });
+  // A scene appears as soon as any part of it is on screen. One that was scrolled or jumped past (a table-of-contents
+  // click, a fast swipe) appears too, and after a few seconds every scene shows whatever happened.
+  const show = f => { if (f.classList.contains('in')) return; f.classList.add('in'); play(f); io.unobserve(f); };
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting || e.boundingClientRect.top < 0) show(e.target); }), { threshold: 0, rootMargin: '0px 0px -6% 0px' });
   figs.forEach(f => { io.observe(f); f.closest('.pj-step, .pc-card, .pg-hero')?.addEventListener('pointerenter', () => play(f)); });
+  setTimeout(() => figs.forEach(f => { if (!f.classList.contains('in')) { f.classList.add('in'); io.unobserve(f); } }), 3500);
 }
 
 // ── Page ──────────────────────────────────────────────────────────────────────────────────────────────────────────

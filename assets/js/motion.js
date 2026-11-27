@@ -289,9 +289,9 @@ export function initMotion() {
   if (!gsap) return;
   if (ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
   // 1 · home title: BlurText
-  const title = $('.beat-hero h1'); if (title) blurText(title);
+  const title = $('.beat-hero h1') || $('.hb-slide.on .hb-title'); if (title) blurText(title);
   // 2 · home hero background: LightRays in the house light (warm white, a breath of lime), fading as the story starts
-  const pc = $('#pc-canvas');
+  const pc = $('#pc-canvas');   // (the banner's live graphics card stands on the banner itself: no rays behind it)
   if (pc) {
     const c = document.createElement('canvas'); c.className = 'rays-canvas'; c.setAttribute('aria-hidden', 'true'); pc.after(c);
     const rays = lightRays(c, { color: '#F2F0EA', anchor: [document.dir === 'rtl' ? .35 : .65, -.18], spread: .42, length: 2.4, density: .9, sharpness: .3,
@@ -300,13 +300,13 @@ export function initMotion() {
       const go = () => rays.start();
       document.documentElement.classList.contains('loaded') ? go() : new MutationObserver((_, mo) => { if (document.documentElement.classList.contains('loaded')) { mo.disconnect(); go(); } })
         .observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-      ScrollTrigger?.create({ trigger: '#stage', start: 'top top', end: 'bottom bottom', onUpdate: st => rays.fade(1 - smooth(.012, .085, st.progress)) });
+      if ($('#stage')) ScrollTrigger?.create({ trigger: '#stage', start: 'top top', end: 'bottom bottom', onUpdate: st => rays.fade(1 - smooth(.012, .085, st.progress)) });
     } else c.remove();
   }
   // 3 · every section rises in softly
   revealSections();
   // 4 · numbers count up; the primary button wears the StarBorder light
   $$(COUNT_SELECTORS).forEach(el => countUp(el));
-  starBorder($('.beat-hero .hero-ctas .btn-gold'), { color: '#B7F34A', trailColor: '#F2F0EA', duration: 5.5, thickness: 1.4, trailLength: .34, glow: .7, outset: 3 });
+  starBorder($('.beat-hero .hero-ctas .btn-gold') || $('.hb-slide.on .hb-ctas .btn-gold'), { color: '#B7F34A', trailColor: '#F2F0EA', duration: 5.5, thickness: 1.4, trailLength: .34, glow: .7, outset: 3 });
   ScrollTrigger?.refresh();
 }

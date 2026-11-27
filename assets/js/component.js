@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { buildObject } from './pc3d.js';
-import { initPage, $, $$, t, esc, money, taxNote, mediaHTML, hydrateMedia, productCard, refreshPrices, cart, flyToCart, toast, ICON, stockLabel, reduceMotion } from './ui.js';
+import { initPage, $, $$, t, esc, money, taxNote, mediaHTML, hydrateMedia, productCard, refreshPrices, cart, flyToCart, toast, ICON, stockLabel, reduceMotion, colourName } from './ui.js';
 import { PRODUCTS, byId, cat, GROUPS, optionsFor, optionPick, COLOUR_HEX } from './catalog.js';
 import { BRAND } from './config.js';
 import { WTY_BASE, wtyEligible, wtyFee, yearsTxt, wtyGroupHTML, renderWty, wtyCartLine } from './warranty.js';
@@ -214,14 +214,14 @@ const OPT_PICTURE = new Set(['pack', 'ver']);   // Box/Tray or a revision: show 
 function optionsHTML(p) {
   const fam = optionsFor(p.id); if (!fam) return '';
   const me = fam.members.find(m => m.id === p.id); if (!me) return '';
-  return `<div class="cp-opts">${fam.dims.map(d => { const label = t(`opt.${d.key}`, d.label);
-    return `<div class="cp-opt-g"><p class="cp-opt-h">${t('opt.select', 'Select {what}', { what: esc(label) })}: <b>${esc(me.vals[d.key])}</b></p>
+  return `<div class="cp-opts">${fam.dims.map(d => { const label = t(`opt.${d.key}`, d.label), shown = v => (d.key === 'colour' ? colourName(v) : v);
+    return `<div class="cp-opt-g"><p class="cp-opt-h">${t('opt.select', 'Select {what}', { what: esc(label) })}: <b>${esc(shown(me.vals[d.key]))}</b></p>
     <div class="cp-opt-row" role="radiogroup" aria-label="${esc(label)}">${d.values.map(v => {
       const pick = me.vals[d.key] === v ? { member: me, exact: true } : optionPick(fam, me.id, d.key, v); if (!pick) return '';
       const m = pick.member, on = m.id === me.id;
       const pic = d.key === 'colour' && COLOUR_HEX[v] ? `<i class="cp-opt-sw" style="--c1:${COLOUR_HEX[v][0]};--c2:${COLOUR_HEX[v][1]}"></i>`
         : OPT_PICTURE.has(d.key) && m.media?.kind === 'img' ? `<span class="cp-opt-img">${mediaHTML(m.media, { size: 120, alt: '' })}</span>` : '';
-      return `<button class="cp-opt${pick.exact ? '' : ' na'}" role="radio" aria-checked="${on}" data-pick="${esc(m.id)}" title="${esc(m.name)}">${pic}<b>${esc(v)}</b><small>${m.price != null ? money(m.price) : t('price.quote', 'Price on request')}</small></button>`;
+      return `<button class="cp-opt${pick.exact ? '' : ' na'}" role="radio" aria-checked="${on}" data-pick="${esc(m.id)}" title="${esc(m.name)}">${pic}<b>${esc(shown(v))}</b><small>${m.price != null ? money(m.price) : t('price.quote', 'Price on request')}</small></button>`;
     }).join('')}</div></div>`; }).join('')}</div>`;
 }
 
@@ -313,7 +313,7 @@ function render() {
           ${ic?.specs?.length ? acc('full', t('cp.fullSpecs', 'Full manufacturer specifications'), ic.specs.map(g => `<h4 class="cp-spec-h">${esc(g.group)}</h4><dl class="cp-dl">${g.rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`).join('')) : ''}
           ${acc('dims', t('cp.dims', 'Dimensions'), d.length ? `<dl class="cp-dl">${d.map(x => `<dt>${esc(x.label)}</dt><dd>${esc(x.value)}<small>${esc(x.note)}</small></dd>`).join('')}</dl>` : `<p>${t('cp.dimsNone', 'See the manufacturer spec sheet.')}</p>`)}
           ${acc('box', t('cp.box', 'Inside the Box'), `<ul class="cp-list">${contents.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="cp-small">${t('cp.boxNote', 'Typical contents — confirm on the manufacturer’s page.')}</p>`)}
-          ${acc('warranty', t('cp.warranty', 'Warranty & Return Policy'), `<p>${t('cp.wty1', 'Every item comes with a 1-year warranty from us, serviced in Dubai.')} ${t('cp.returns', 'Unopened items can be returned within 14 days; we handle warranty claims with the maker for you.')}</p>${wtyOn(p) ? `<p>${t('cp.wtyExt2', 'Extend it to 2 or 3 years when you order.')}</p>` : ''}`)}
+          ${acc('warranty', t('cp.warranty', 'Warranty & Return Policy'), `<p>${t('cp.wty1', 'Every item comes with a 1-year warranty from us, and we handle every claim, wherever you are.')} ${t('cp.returns', 'Unopened items can be returned within 14 days; we handle warranty claims with the maker for you.')}</p>${wtyOn(p) ? `<p>${t('cp.wtyExt2', 'Extend it to 2 or 3 years when you order.')}</p>` : ''}`)}
           ${acc('resources', t('cp.resources', 'Resources'), `<ul class="cp-res">${res.map(([l, h, s]) => `<li><a href="${esc(h)}" ${h.startsWith('http') ? 'target="_blank" rel="noopener"' : ''}><span>${esc(l)}</span><small>${esc(s)}</small>${ICON.arrow}</a></li>`).join('')}</ul>`)}
         </div>
       </div>

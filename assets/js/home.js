@@ -1,6 +1,7 @@
 import { initPage, filmHTML, $, $$, t, tr, Llist, isAr, L, esc, money, taxNote, refreshPrices, mediaHTML, hydrateMedia, productCard, reduceMotion, finePointer, glyph, animateNumber, market, ICON } from './ui.js';
-import { SERIES, CATEGORIES, PRODUCTS, byTag, seriesProducts, fromPrice, catCount, skuCount } from './catalog.js';
-import { MARKETS, TRUST, ASSEMBLY_FEE, BRAND } from './config.js';
+import { SERIES, CATEGORIES, PRODUCTS, byTag, byId, seriesProducts, fromPrice, catCount, skuCount } from './catalog.js';
+import { MARKETS, TRUST, ASSEMBLY_FEE, BRAND, HERO_BANNERS } from './config.js';
+import { numLocale } from './i18n.js';
 import { mountFinder } from './finder.js';
 import { mountNews } from './news.js';
 import { PARTS, part } from './parts.js';
@@ -11,54 +12,87 @@ const html = document.documentElement;
 const { gsap, ScrollTrigger } = window;
 $$('[data-brand]').forEach(el => (el.textContent = BRAND.name));
 
-// ── Preloader → 3D stage ────────────────────────────────────────────────────
-const canvas = $('#pc-canvas'), stageEl = $('#stage'), pre = $('#preloader'), count = $('[data-pl-count]');
-let stage = null, progress = 0, shown = 0, target = 24;
+// ── Hero banner: four hbSlides (config.js → HERO_BANNERS) ────────────────────────────────────────────────────────
+// Slide 1 is a live graphics card (gpu3d.js): it leans toward the pointer, turns when dragged, and spins its fans up
+// while it is hbHeld. Slides 2–4 are banner slots: a picture from media/banners when one is set, else a product render.
+// The hbSlides advance on their own every few seconds, and stop while the pointer is on the banner or it is in use.
+const pre = $('#preloader'), count = $('[data-pl-count]');
+let shown = 0, target = 24;
 const tick = () => { shown += (target - shown) * .07; count.textContent = Math.round(shown); if (!pre.classList.contains('done')) requestAnimationFrame(tick); };
-requestAnimationFrame(tick); setTimeout(() => (target = Math.max(target, 68)), 500);
+requestAnimationFrame(tick); setTimeout(() => (target = Math.max(target, 68)), 400);
 
-const stageReady = import('./pc3d.js')
-  .then(m => { target = 86; return m.createStage(canvas, { mode: 'hero', rtl: isAr(), accent: 'ivory', halo: 0xd6d8db, glyph: 'ankh', wake: reduceMotion ? 1 : 0 }); })   // v4: warm-white light; gold is for luxury editions only
-  .then(s => { stage = s; stage.setProgress(progress); window.__stage = s; if (html.classList.contains('loaded')) s.wake(); return s; })
-  .catch(err => { console.error(err); html.classList.add('no-webgl'); });
-Promise.race([stageReady, new Promise(r => setTimeout(r, 8000))]).then(() => {
-  target = 100; setTimeout(reveal, reduceMotion ? 0 : 520);
+const hb = $('[data-hero]'), SLIDE_MS = 7000;
+const hbFill = (s, x) => t(x[0], x[1], { n: catCount(s.count).toLocaleString(numLocale()) });
+const SWATCHES = [['ivory', '#EDE5D3'], ['emerald', '#2FA36F'], ['lapis', '#5B7BD0'], ['crimson', '#C43A4A']];
+function slideVisual(s, i) {
+  if (s.live === 'gpu') return `<canvas id="gpu-canvas" tabindex="0" aria-label="${t('hb.gpu.aria', 'Graphics card in 3D. Drag to turn it; press and hold to spin the fans up.')}"></canvas>
+    <div class="hb-hud"><span class="hb-rpm"><b data-rpm>900</b> RPM</span><span class="hb-hint">${t('hb.hint', 'Hold to spin up · drag to turn')}</span>
+      <span class="hb-sw" role="group" aria-label="${t('hb.light', 'Light colour')}">${SWATCHES.map(([k, hex], j) => `<button type="button" data-hb-light="${k}" style="--c:${hex}" aria-label="${k}" aria-pressed="${j === 0}"></button>`).join('')}</span></div>`;
+  if (s.image) return `<img class="hb-img" src="${esc(s.image)}" alt="" ${i ? 'loading="lazy"' : ''} decoding="async">`;
+  const media = s.media || byId(s.product)?.media;
+  return media ? mediaHTML(media, { size: 900, alt: '' }) : '';
+}
+const hbTag = i => (i ? 'h2' : 'h1'), hbOff = i => (i ? ' tabindex="-1"' : '');
+hb.innerHTML = `<div class="hb-track">${HERO_BANNERS.map((s, i) => `<article class="hb-slide hb-${s.key}${i ? '' : ' on'}" role="group" aria-roledescription="slide" aria-label="${i + 1} / ${HERO_BANNERS.length}" aria-hidden="${!!i}" data-slide="${i}">
+    <div class="hb-copy"><p class="eyebrow">${hbFill(s, s.eyebrow)}</p>
+      <${hbTag(i)} class="h-1 ink hb-title">${hbFill(s, s.title)}</${hbTag(i)}>
+      <p class="lead">${hbFill(s, s.text)}</p>
+      <div class="hero-ctas hb-ctas"><a class="btn btn-gold magnetic" href="${esc(s.href)}"${hbOff(i)}><span>${hbFill(s, s.cta)}</span>${ICON.arrow}</a>
+        <a class="btn btn-ghost" href="configure.html"${hbOff(i)}>${t('cta.configure', 'Configure your PC')}</a></div></div>
+    <div class="hb-visual${s.live ? ' hb-live' : ''}">${slideVisual(s, i)}</div></article>`).join('')}</div>
+  <div class="hb-tabs" role="tablist" aria-label="${t('hb.tabs', 'Featured')}">${HERO_BANNERS.map((s, i) => `<button type="button" role="tab" aria-selected="${!i}" data-hb-tab="${i}"><span>${hbFill(s, s.tab)}</span><i><b></b></i></button>`).join('')}</div>`;
+hydrateMedia(hb);
+
+const hbSlides = $$('.hb-slide', hb), hbTabs = $$('[data-hb-tab]', hb);
+let hbCur = 0, hbHeld = false, hbHover = false, hbStart = performance.now(), gpu = null, heroInView = true;
+const hbProgress = () => +hbTabs[hbCur].style.getPropertyValue('--p') || 0;
+function hbGo(i) {
+  i = (i + hbSlides.length) % hbSlides.length; if (i === hbCur) return;
+  hbSlides.forEach((el, j) => { const on = j === i; el.classList.toggle('on', on); el.setAttribute('aria-hidden', !on); $$('a', el).forEach(a => (a.tabIndex = on ? 0 : -1)); });
+  hbTabs.forEach((b, j) => { b.setAttribute('aria-selected', j === i); b.style.setProperty('--p', 0); });
+  hbCur = i; hbStart = performance.now();
+  if (gpu) i === 0 && heroInView ? gpu.resume() : gpu.pause();
+}
+hb.addEventListener('click', e => {
+  const tb = e.target.closest('[data-hb-tab]'); if (tb) return hbGo(+tb.dataset.hbTab);
+  const sw = e.target.closest('[data-hb-light]');
+  if (sw) { gpu?.setAccent(sw.dataset.hbLight); $$('[data-hb-light]', hb).forEach(b => b.setAttribute('aria-pressed', b === sw)); }
 });
-function reveal() {
-  count.textContent = '100'; pre.classList.add('done'); html.classList.add('loaded');
-  setTimeout(() => stage?.wake(), reduceMotion ? 0 : 350);   // the machine's lights come up as the veil lifts
-  setTimeout(() => pre.remove(), 1500); updateBeats(progress);
-}
+$('.hb-tabs', hb).addEventListener('keydown', e => {
+  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+  hbGo(hbCur + (e.key === 'ArrowRight' ? 1 : -1) * (isAr() ? -1 : 1)); hbTabs[hbCur].focus();
+});
+hb.addEventListener('pointerenter', () => (hbHover = true));
+hb.addEventListener('pointerleave', () => { hbHover = false; hbStart = performance.now() - SLIDE_MS * hbProgress(); });
+// swipe on touch screens (not on the live card, which turns when dragged)
+let hbSx = null;
+hb.addEventListener('touchstart', e => { hbSx = e.target.closest('#gpu-canvas') ? null : e.touches[0].clientX; }, { passive: true });
+hb.addEventListener('touchend', e => {
+  if (hbSx == null) return; const dx = e.changedTouches[0].clientX - hbSx;
+  if (Math.abs(dx) > 50) hbGo(hbCur + (dx < 0 ? 1 : -1) * (isAr() ? -1 : 1)); hbSx = null;
+});
+(function auto(now) {
+  requestAnimationFrame(auto);
+  if (reduceMotion || hbHover || hbHeld || document.hidden || !heroInView) { hbStart = now - SLIDE_MS * hbProgress(); return; }
+  const p = Math.min(1, (now - hbStart) / SLIDE_MS); hbTabs[hbCur].style.setProperty('--p', p.toFixed(4));
+  if (p >= 1) hbGo(hbCur + 1);
+})(performance.now());
 
-// ── Scroll story ────────────────────────────────────────────────────────────
-const beats = $$('.beat').map(el => ({ el, id: el.dataset.beat, from: +el.dataset.from, to: +el.dataset.to }));
-const ticks = $$('.rail i');
-const activeBeat = () => beats.find(b => progress >= b.from && progress <= b.to)?.id;
-function updateBeats(p) {
-  if (!html.classList.contains('loaded')) return;
-  beats.forEach((b, i) => { const on = p >= b.from && p <= b.to; b.el.classList.toggle('on', on); ticks[i]?.classList.toggle('on', p >= b.from); });
-  stageEl.classList.toggle('scrolled', p > .02);
-}
-function onProgress(p) { progress = p; stage?.setProgress(p); updateBeats(p); }
-if (ScrollTrigger) ScrollTrigger.create({ trigger: stageEl, start: 'top top', end: 'bottom bottom', onUpdate: s => onProgress(s.progress) });
-else addEventListener('scroll', () => { const r = stageEl.getBoundingClientRect(); onProgress(Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)))); }, { passive: true });
-
-// Callout labels pinned to 3D anchors.
-const labels = $$('.label').map(el => ({ el, anchor: el.dataset.anchor, show: el.dataset.show.split(' ') }));
-function placeLabels() {
-  if (!stage || !html.classList.contains('loaded')) return;
-  const ab = activeBeat(), w = canvas.clientWidth;
-  for (const l of labels) {
-    const pos = stage.project(l.anchor), on = !!pos && l.show.includes(ab);
-    l.el.classList.toggle('on', on);
-    if (pos && on) { l.el.style.transform = `translate3d(${pos.x.toFixed(1)}px,${pos.y.toFixed(1)}px,0)`; l.el.classList.toggle('flip', isAr() ? pos.x > w * .3 : pos.x > w * .8); }
-  }
-}
-gsap ? gsap.ticker.add(placeLabels) : (function loop() { placeLabels(); requestAnimationFrame(loop); })();
-
-if (finePointer) addEventListener('pointermove', e => stage?.setPointer(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1), { passive: true });
-new IntersectionObserver(([e]) => { if (stage) e.isIntersecting && !document.hidden ? stage.resume() : stage.pause(); }).observe(stageEl);
-document.addEventListener('visibilitychange', () => { if (!stage) return; const r = stageEl.getBoundingClientRect(); document.hidden || r.bottom < 0 ? stage.pause() : stage.resume(); });
+const canvas = $('#gpu-canvas'), hbRpm = $('[data-rpm]', hb);
+const hbOnBoost = on => { hbHeld = on; canvas.closest('.hb-visual').classList.toggle('boost', on); };
+const hbOnRpm = v => { if (hbRpm.textContent !== String(v)) hbRpm.textContent = v; };
+const gpuReady = canvas ? import('./gpu3d.js')
+  .then(m => m.createGPUStage(canvas, { accent: 'ivory', reduceMotion, onBoost: hbOnBoost, onRpm: hbOnRpm }))
+  .then(s => { gpu = s; target = 92; if (hbCur === 0 && heroInView) s.resume(); return s; })
+  .catch(err => {   // no WebGL: a real graphics-card photo stands in for the live one
+    console.error(err); html.classList.add('no-webgl');
+    const p = PRODUCTS.find(x => x.cat === 'graphics-cards' && x.media?.kind === 'img' && !x.media.placeholder && !x.colors);
+    canvas.closest('.hb-visual').innerHTML = p ? mediaHTML(p.media, { size: 900, alt: p.name }) : '';
+  }) : Promise.resolve();
+new IntersectionObserver(([e]) => { heroInView = e.isIntersecting; if (gpu) heroInView && hbCur === 0 && !document.hidden ? gpu.resume() : gpu.pause(); }).observe(hb);
+document.addEventListener('visibilitychange', () => { if (gpu) !document.hidden && heroInView && hbCur === 0 ? gpu.resume() : gpu.pause(); });
+Promise.race([gpuReady, new Promise(r => setTimeout(r, 4000))]).then(() => { target = 100; setTimeout(reveal, reduceMotion ? 0 : 380); });
+function reveal() { count.textContent = '100'; pre.classList.add('done'); html.classList.add('loaded'); setTimeout(() => pre.remove(), 1500); }
 
 $('[data-trust]').innerHTML = TRUST.slice(0, 3).map(x => `<li>${ICON.check}<span>${t(x.key, x.en)}</span></li>`).join('');
 
@@ -110,7 +144,7 @@ document.addEventListener('market:change', () => showSeries(cur, true));
 setTimeout(() => import('./studio.js').then(s => PAN.filter(k => !heroOf(k).video).forEach(k => s.shot(heroOf(k).media, 960))), 2500);
 
 // ── Category bento ──────────────────────────────────────────────────────────
-const BENTO = [['gaming-pcs', 'xl'], ['luxury-phones', 'tall'], ['workstations', ''], ['graphics-cards', ''], ['monitors', 'wide'], ['laptops', ''], ['processors', ''], ['headsets', 'wide'], ['servers', 'wide']];
+const BENTO = [['gaming-pcs', 'xl'], ['luxury-phones', 'tall'], ['workstations', ''], ['graphics-cards', ''], ['monitors', 'wide'], ['memory', ''], ['processors', ''], ['headsets', 'wide'], ['servers', 'wide']];
 $('[data-bento]').innerHTML = BENTO.map(([id, size]) => {
   const c = CATEGORIES.find(x => x.id === id);
   return `<a class="tile tile-${size || 'one'} tilt" href="shop.html?cat=${id}" style="--ca:${ACCENT_HEX[c.media.accent] || ACCENT_HEX.gold}">
@@ -229,7 +263,7 @@ const FAQ = [
   ['Which countries do you deliver to?', 'إلى أي الدول توصلون؟', 'Almost every country in the world — the full list of exceptions is on our shipping page. Choose where we deliver in the bar at the top and every price, tax line and delivery estimate updates.', 'إلى معظم دول العالم — والقائمة الكاملة للاستثناءات في صفحة الشحن. اختر بلد التوصيل من الشريط أعلى الصفحة وستتحدّث جميع الأسعار والضرائب ومواعيد التوصيل.'],
   ['How can I pay?', 'كيف يمكنني الدفع؟', 'By credit or debit card, bank transfer, crypto, Apple Pay or Google Pay. Card and wallet payments are confirmed by your bank or device; bank transfers and crypto payments are confirmed before your build starts.', 'بالبطاقة الائتمانية أو بطاقة الخصم، أو بالتحويل البنكي، أو بالعملات الرقمية، أو عبر Apple Pay أو Google Pay. تُؤكَّد مدفوعات البطاقات والمحافظ من بنكك أو جهازك، أما التحويل البنكي والعملات الرقمية فتُؤكَّد قبل بدء تجميع جهازك.'],
   ['How long does delivery take?', 'كم يستغرق التوصيل؟', 'Every order takes 3–7 working days to prepare, depending on the build: parts are checked and packed, and PCs are assembled and burn-in tested. In the UAE it reaches you within that time; across the GCC add 2–4 days and anywhere else 2–6 days by express, tracked and insured.', 'يستغرق تجهيز كل طلب 3–7 أيام عمل حسب التجميعة: نفحص القطع ونغلّفها، ونجمّع الأجهزة ونختبرها تحت الضغط. داخل الإمارات يصلك خلال هذه المدة، وفي دول الخليج أضف 2–4 أيام، وفي باقي العالم 2–6 أيام بالشحن السريع، مع التتبّع والتأمين.'],
-  ['What warranty do I get?', 'ما الضمان الذي أحصل عليه؟', 'Everything we sell comes with a 1-year warranty from us, handled by our Dubai service centre. On any electronic product over AED 500 you can extend it to 2 or 3 years when you order. Gaming chairs and PC cases are not included in the extension.', 'كل ما نبيعه يأتي بضمان لمدة سنة منّا، عبر مركز الخدمة في دبي. ويمكنك تمديده إلى سنتين أو 3 سنوات عند الطلب على أي منتج إلكتروني يزيد سعره على 500 درهم. كراسي الألعاب وهياكل الأجهزة غير مشمولة بالتمديد.'],
+  ['What warranty do I get?', 'ما الضمان الذي أحصل عليه؟', 'Everything we sell comes with a 1-year warranty from us, handled by our own service team, wherever you are. On any electronic product over AED 500 you can extend it to 2 or 3 years when you order. Gaming chairs and PC cases are not included in the extension.', 'كل ما نبيعه يأتي بضمان لمدة سنة منّا، عبر مركز الخدمة في دبي. ويمكنك تمديده إلى سنتين أو 3 سنوات عند الطلب على أي منتج إلكتروني يزيد سعره على 500 درهم. كراسي الألعاب وهياكل الأجهزة غير مشمولة بالتمديد.'],
   ['Are prices shown with VAT?', 'هل الأسعار شاملة ضريبة القيمة المضافة؟', 'Where your market expects it — for example 5% in the UAE, 15% in Saudi Arabia and 20% in the UK. In the US and Canada, sales tax is calculated at checkout.', 'حسب ما يتوقعه سوقك — مثلاً 5% في الإمارات و15% في السعودية و20% في المملكة المتحدة. في الولايات المتحدة وكندا تُحسب ضريبة المبيعات عند الدفع.'],
   ['Can I upgrade later?', 'هل يمكنني الترقية لاحقاً؟', 'Any time. The upgrade centre fits next-generation parts, re-tunes the system and offers trade-in credit for what comes out.', 'في أي وقت. يركّب مركز الترقية قطع الجيل التالي ويعيد ضبط الجهاز ويقدّم رصيد استبدال للقطع القديمة.'],
 ];

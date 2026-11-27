@@ -368,7 +368,7 @@ const INFO = {
 
 // "Hand assembly & burn-in" — the final, meaningful step of every build (shown in the studio and the summary)
 const BURNIN = () => `<div class="burnin"><span class="burnin-ic">${svg('<path d="M12 3c2 3 5 5 5 9a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-8z"/>', 20)}</span>
-  <div><b>${t('bi.title', 'Hand assembly & burn-in')}</b><p>${t('bi.text', 'One technician builds your machine from start to finish in our Dubai atelier, then proves it before it ships.')}</p>
+  <div><b>${t('bi.title', 'Hand assembly & burn-in')}</b><p>${t('bi.text', 'One technician builds your machine from start to finish in our atelier, then proves it before it ships.')}</p>
   <ol><li>${t('bi.1', 'Hand assembly & cable routing')}</li><li>${t('bi.2', 'BIOS, drivers & firmware tuned')}</li><li>${t('bi.3', '24-hour stress & thermal burn-in')}</li><li>${t('bi.4', 'Final inspection, signed & sealed')}</li></ol></div></div>`;
 let studioStep = HARDWARE.includes(q.get('step')) ? q.get('step') : 'gpu', mode = 'custom';
 const RANK = chip => { const c = String(chip || ''); return /PRO|Ada/.test(c) ? [7, t('st.r7', 'Pro visualisation')] : /5090/.test(c) ? [6, t('st.r6', '4K ultra')] : /5080/.test(c) ? [5, t('st.r5', '4K high')]
@@ -618,7 +618,7 @@ function kaReasons({ pick, budget, games, screen, need }) {
     ga.priority === 'value' ? t('ka.why.value', 'The best value build that meets your needs') : '',
     ga.color && ga.color !== 'any' && pick.v?.color === ga.color ? t('ka.why.color', 'In {colour}, as you asked', { colour: ga.color === 'white' ? t('pdp.white', 'White') : t('pdp.black', 'Black') }) : '',
     budget >= 99999 ? '' : shelf(pick) > budget ? t('ka.why.above', 'A little above your budget: the closest build that runs your games well') : t('ka.why.budget', 'Within your {x} budget', { x: aed(budget) }),
-    t('ka.why.burnin', 'Hand-assembled and burn-in tested in Dubai'),
+    t('ka.why.burnin', 'Hand-assembled and burn-in tested before it ships'),
   ].filter(Boolean);
 }
 async function kaBuild() {

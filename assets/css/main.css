@@ -864,9 +864,7 @@ form.news input:focus { border-color: var(--gold); }
 .cfg-panel { grid-template-columns: minmax(0, 1fr); }
 .step-head > span { min-width: 0; }
 .step-head small { overflow: hidden; text-overflow: ellipsis; }
-.card-colors { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; color: var(--muted); }
-.card-colors i { width: 14px; height: 14px; border-radius: 50%; background: linear-gradient(135deg, var(--c1), var(--c2)); box-shadow: 0 0 0 1px rgba(255,255,255,.18); }
-.card-colors span { margin-inline-start: 4px; }
+/* .card-colors: the clickable colour swatches on cards live in obsidian.css (Colour editions on product cards) */
 
 /* Catalog finder mega menu */
 .mega-catalog .mc-grid { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 28px 40px; padding-block: 28px 36px; }
@@ -925,6 +923,20 @@ form.news input:focus { border-color: var(--gold); }
 .qz-result h3 { margin: 0; font: 700 clamp(24px, 3vw, 34px) var(--font-display); color: var(--ca, var(--gold)); }
 .qz-media { aspect-ratio: 4 / 3; } .qz-media .media { width: 100%; height: 100%; }
 .qz-price { margin: 0; } .qz-price b { font: 700 22px var(--font-display); } .qz-more { color: var(--muted); font-size: 13px; text-align: center; }
+/* Our partners (finder.js → partnersHTML): white marks on quiet black tiles, five across */
+.pt-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin: 0 0 clamp(48px, 7vw, 90px); padding: 0; list-style: none; }
+.pt-tile { position: relative; display: grid; place-items: center; gap: 14px; padding: 30px 16px 18px; border-radius: 18px; border: 1px solid var(--line);
+  background: radial-gradient(120% 90% at 50% 0%, rgba(255, 255, 255, .05), transparent 60%), var(--surface, #0E0E10); transition: border-color .4s, transform .5s var(--ease, ease); }
+.pt-tile img { display: block; height: 40px; width: auto; max-width: 70%; opacity: .86; transition: opacity .4s; }
+.pt-tile img.pt-mono { filter: invert(1); }   /* Simple Icons marks are black: shown white on the dark tile */
+.pt-tile img.pt-wide { width: 112px; height: 40px; max-width: 80%; object-fit: cover; }   /* a wordmark in a square frame: keep its band, full width */
+.pt-tile span { font: 600 10.5px/1 var(--font-mono); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+html[lang="ar"] .pt-tile span { letter-spacing: 0; font-family: var(--font-body); }
+.pt-tile:hover { border-color: var(--line-2); transform: translateY(-2px); }
+.pt-tile:hover img { opacity: 1; }
+@media (max-width: 980px) { .pt-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .pt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pt-tile img { height: 32px; } }
+@media (prefers-reduced-motion: reduce) { .pt-tile { transition: none; } .pt-tile:hover { transform: none; } }
 .why-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .why-card { display: grid; gap: 4px; padding: 22px; border-radius: 18px; border: 1px solid var(--line); background: var(--surface, #0E0E10); }
 .why-card b { font: 700 clamp(34px, 4vw, 48px) var(--font-display); color: var(--gold); } .why-card span { font-weight: 600; } .why-card small { color: var(--muted); }
@@ -994,6 +1006,13 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .nw-tabs button { padding: 11px 20px; border-radius: 999px; border: 1px solid var(--line-2); background: transparent; color: var(--text); font: 600 14px var(--font-body); cursor: pointer; transition: background .25s, color .25s, border-color .25s; }
 .nw-tabs button:hover { border-color: var(--pink); }
 .nw-tabs button[aria-selected="true"] { background: #fff; color: #000; border-color: #fff; }
+/* news by brand: one quiet row of every brand we carry, scrolls sideways on small screens */
+.nw-brands { display: flex; align-items: center; gap: 6px; margin-top: 14px; overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, #000 92%, transparent); mask-image: linear-gradient(90deg, #000 92%, transparent); padding-bottom: 2px; }
+.nw-brands::-webkit-scrollbar { display: none; }
+.nw-brands-l { flex: none; margin-inline-end: 6px; font: 600 10.5px/1 var(--font-mono); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+.nw-brands button { flex: none; padding: 7px 13px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255, 255, 255, .02); color: var(--text-2); font: 500 12.5px var(--font-body); white-space: nowrap; cursor: pointer; transition: background .25s, color .25s, border-color .25s; }
+.nw-brands button:hover { border-color: var(--line-2); color: var(--text); }
+.nw-brands button[aria-pressed="true"] { background: var(--lime, #b7f34a); border-color: transparent; color: #000; }
 .nw-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(270px, 340px); gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 14px; scrollbar-width: thin; }
 .nw-card { scroll-snap-align: start; display: flex; flex-direction: column; gap: 10px; padding: 10px 10px 18px; border-radius: var(--radius); border: 1px solid var(--line); background: linear-gradient(180deg, var(--surface), #09090A); color: var(--text); text-decoration: none; transition: transform .5s var(--ease), border-color .3s; min-width: 0; }
 .nw-card:hover { transform: translateY(-4px); border-color: color-mix(in srgb, var(--pink) 50%, transparent); }

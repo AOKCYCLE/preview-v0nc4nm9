@@ -1,7 +1,7 @@
 import { initPage, initReveals, filmHTML, $, $$, t, L, esc, money, taxNote, market, mediaHTML, hydrateMedia, productCard, refreshPrices, addProduct, cart, flyToCart, toast, ICON, glyph, stockLabel, animateNumber, isAr } from './ui.js';
 import { PRODUCTS, byId, cat, GROUPS, SERIES, TIERS, variantOf, PC_FINDER } from './catalog.js';
 import { part } from './parts.js';
-import { WARRANTY_YEARS, BRAND, BADGES } from './config.js';
+import { WARRANTY_YEARS, BRAND, BADGES, PARTNER_ICONS } from './config.js';
 import { WTY_BASE, WTY_MAX, wtyEligible, wtyFee, yearsTxt, wtyGroupHTML, renderWty, wtyCartLine } from './warranty.js';
 import { ACCENT_HEX } from './art.js';
 
@@ -35,15 +35,20 @@ $('[data-crumbs]').innerHTML = [`<a href="index.html">${t('crumb.home', 'Home')}
   `<a href="shop.html?cat=${c.id}">${esc(L(c))}</a>`, `<span>${esc(p.name)}</span>`].join('<span aria-hidden="true">/</span>');
 
 // ── Gallery ─────────────────────────────────────────────────────────────────
-const views = () => isPC ? [...(curFilm() ? [['film', t('pdp.film', '360° film')]] : []), ['34', t('pdp.v34', 'Three-quarter')], ['front', t('pdp.front', 'Front')], ['side', t('pdp.side', 'Side')], ['3d', t('pdp.live', 'Live 3D')]]
+// a real photo of the case first (catalog.js → housePhoto), then the 3D model, films and live 3D as before
+const curPhoto = () => (fam ? variant?.photo : p.photo);
+const photoView = () => (curPhoto() ? [['photo', t('pdp.photo', 'Photo')]] : []);
+const views = () => isPC ? [...photoView(), ...(curFilm() ? [['film', t('pdp.film', '360° film')]] : []), ['34', t('pdp.v34', 'Three-quarter')], ['front', t('pdp.front', 'Front')], ['side', t('pdp.side', 'Side')], ['3d', t('pdp.live', 'Live 3D')]]
+  : p.photo ? [...photoView(), ['main', t('pdp.render', '3D render')]]
   : p.colors?.length > 1 ? p.colors.map((cl, i) => [String(i), cl.n]) : [];
-const viewMedia = v => (isPC ? { ...curMedia(), angle: v } : p.colors ? { ...p.media, c1: p.colors[+v || 0].c1, c2: p.colors[+v || 0].c2 } : p.media);
+const viewMedia = v => (v === 'photo' && curPhoto() ? curPhoto() : isPC ? { ...curMedia(), angle: v } : p.colors ? { ...p.media, c1: p.colors[+v || 0].c1, c2: p.colors[+v || 0].c2 } : p.media);
 const viewHTML = (v, size = 1100) => (v === 'film' ? filmHTML({ name: p.name, video: curFilm() }) : mediaHTML(viewMedia(v), { size, alt: p.name }));
 const thumbHTML = v => v === 'film' ? `<img src="${curFilm().poster}" alt=""><span class="g-play">▶</span>`
   : v === '3d' ? `<span style="display:grid;place-items:center;height:100%;font:600 13px var(--font-display);color:var(--gold)">360°</span>` : viewHTML(v, 220);
 let live = null, curView = null;
 function renderGallery(v = views()[0]?.[0] ?? 'main') {
   const V = views();
+  if (V.length && !V.some(([k]) => k === v)) v = V[0][0];   // e.g. "Photo" on a colour that only has the 3D model
   $('[data-gallery]').innerHTML = `<div class="g-main" style="--ca:${accent}" data-gmain></div>
     ${V.length > 1 ? `<div class="g-thumbs">${V.map(([k, label]) => `<button aria-pressed="false" data-view="${k}" aria-label="${esc(label)}" title="${esc(label)}">${thumbHTML(k)}</button>`).join('')}</div>` : ''}`;
   setView(v); hydrateMedia($('[data-gallery]'));
@@ -63,7 +68,7 @@ function setView(v) {
 const KEY = ['Graphics', 'Processor', 'Memory', 'Storage', 'Chassis', 'Cooling'];
 const short = v => String(v).replace(/\s*\[.*?\]/g, '');
 const warranty = (fam || p.build) ? t('pdp.warrantyPC2', '{y} parts & labour warranty, extendable to {max}', { y: yearsTxt(WARRANTY_YEARS), max: yearsTxt(WTY_MAX) })
-  : t('pdp.warranty1', '{y} warranty, serviced in Dubai', { y: yearsTxt(WARRANTY_YEARS) });
+  : t('pdp.warranty1', '{y} warranty, handled by us end to end', { y: yearsTxt(WARRANTY_YEARS) });
 const famBlock = () => !fam ? '' : `
   ${fam.tiers.length > 1 ? `<div class="opt-group"><span>${t('pdp.tier', 'Tier')}</span><div class="tiers" role="radiogroup" data-tiers></div></div>` : ''}
   ${fam.colors.length > 1 ? `<div class="opt-group"><span>${t('pdp.color', 'Colour')}: <b data-color-name></b></span><div class="swatches">${fam.colors.map(k => `<button class="swatch" style="--c1:${COLOR[k][1]};--c2:${COLOR[k][2]}" data-fcolor="${k}" aria-label="${COLOR[k][0]}"></button>`).join('')}</div></div>` : ''}
@@ -119,7 +124,7 @@ $('[data-pdp]').innerHTML = `
     ${actionsHTML}
     <ul class="perks">
       <li>${ICON.check}<span data-eta></span></li><li>${ICON.check}<span>${warranty}${!isBuild && wtyOK() ? ` · ${t('pdp.wtyExt', 'extend to {y}', { y: yearsTxt(WTY_MAX) })}` : ''}</span></li>
-      ${fam || p.build ? `<li>${ICON.check}<span>${t('pdp.assembly', 'Hand-assembled and burn-in tested in Dubai')}</span></li>` : `<li>${ICON.check}<span>${t('pdp.genuine', 'Genuine stock from authorised distributors')}</span></li>`}
+      ${fam || p.build ? `<li>${ICON.check}<span>${t('pdp.assembly', 'Hand-assembled and burn-in tested before it ships')}</span></li>` : `<li>${ICON.check}<span>${t('pdp.genuine', 'Genuine stock from authorised distributors')}</span></li>`}
       <li>${ICON.check}<span>${t('pdp.returns', '14-day returns on unopened items')}</span></li>
     </ul>
     ${!fam && p.build ? '<div class="keyspecs-wrap" data-keyspecs></div>' : ''}
@@ -230,7 +235,9 @@ const related = [...PRODUCTS.filter(x => x.series === p.series && x.id !== p.id)
 // approval — once you have them, save as assets/img/brands/<nvidia|amd|intel>.svg and list them in config.js BADGES.
 const gpuMaker = chip => (/RX|Radeon/i.test(chip) ? 'amd' : /\bArc\b/i.test(chip) ? 'intel' : 'nvidia');
 const cpuMaker = name => (/Ryzen|Threadripper|EPYC|\bAMD\b/i.test(name) ? 'amd' : 'intel');
-const badge = (maker, icon) => (BADGES.includes(maker) ? `<img class="pspec-logo" src="assets/img/brands/${maker}.svg" alt="${maker}">` : svgI(icon));
+// The makers' own marks (owner, 2026-11-28), from the same pinned set as the partner row, in each maker's colour.
+const MAKER = { nvidia: 'NVIDIA', amd: 'AMD', intel: 'Intel' };
+const badge = (maker, icon) => (BADGES.includes(maker) ? `<i class="pspec-logo" role="img" aria-label="${MAKER[maker]}" style="--logo:url('${PARTNER_ICONS}${maker}.svg')"></i>` : svgI(icon));
 function specTiles(build) {
   if (!build) return '';
   const g = part('gpu', build.gpu), c = part('cpu', build.cpu), r = part('ram', build.ram), sd = part('storage', build.storage);
@@ -285,7 +292,7 @@ function tiersSection() {
 
 // "Watch it being built": the 3D assembly film, played when it scrolls into view (4K master linked).
 const buildSrc = () => (isPC && p.assembly ? (fam ? `media/video/${fam.id}-${fcolor}-build-1080.mp4` : p.assembly.src) : null);
-const buildSection = () => (buildSrc() ? `<section class="build-sec"><header class="sec-head"><p class="eyebrow">${t('bf.eyebrow', 'Hand-built in Dubai')}</p>
+const buildSection = () => (buildSrc() ? `<section class="build-sec"><header class="sec-head"><p class="eyebrow">${t('bf.eyebrow', 'Hand-built, shipped worldwide')}</p>
   <h2 class="h-2 ink" data-split>${t('bf.title', 'Watch it being built.')}</h2><p class="muted">${t('bf.text', 'Empty chassis, motherboard, cooler, memory, graphics card, radiator, fans — then the glass closes and it powers on.')}</p></header>
   <div class="build-film"><video data-build-film src="${buildSrc()}" muted playsinline preload="metadata"></video><button class="build-replay" data-build-replay>${t('bf.replay', 'Build it again')} ↻</button></div></section>` : '');
 $('[data-sections]').innerHTML = `

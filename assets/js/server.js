@@ -86,7 +86,7 @@ function studioHTML(r, p, ch) {
         <div class="power"><div style="display:flex;justify-content:space-between;gap:12px;font-size:12.5px"><span>${t('srv.power', 'Power')}: <b>${r.load} W</b></span><span>${t('srv.budget', 'Redundant')}: <b>${r.redundant} W</b></span></div><div class="power-bar" style="--p:${Math.min(1, r.load / r.redundant)};--r:.85"><i></i><b></b></div></div>
         ${r.errors.length || r.warnings.length ? `<div class="issues">${[...r.errors.map(e => ['err', e]), ...r.warnings.map(w => ['warn', w])].map(([k, e]) => `<div class="issue ${k === 'warn' ? 'warn' : ''}"><strong>${k === 'warn' ? '◆' : '✕'}</strong><span>${esc(e.msg)}</span></div>`).join('')}</div>`
           : `<div class="compat-ok">${ICON.check}<span>${t('srv.ok', 'Compatible and within the power budget.')}</span></div>`}
-        <div class="burnin"><span class="burnin-ic">${svg('<path d="M12 3c2 3 5 5 5 9a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-8z"/>', 20)}</span><div><b>${t('bi.srvTitle', 'Assembly, burn-in & deployment')}</b><p>${t('bi.srvText', 'Built and burn-in tested in Dubai, then installed in your rack by our engineers.')}</p><ol><li>${t('bi.s1', 'Rack assembly & cable management')}</li><li>${t('bi.s2', 'Firmware, BMC & driver stack')}</li><li>${t('bi.s3', '48-hour GPU & memory burn-in')}</li><li>${t('bi.s4', 'On-site installation & handover')}</li></ol></div></div></aside>
+        <div class="burnin"><span class="burnin-ic">${svg('<path d="M12 3c2 3 5 5 5 9a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-8z"/>', 20)}</span><div><b>${t('bi.srvTitle', 'Assembly, burn-in & deployment')}</b><p>${t('bi.srvText', 'Built and burn-in tested in our atelier, then installed in your rack by our engineers.')}</p><ol><li>${t('bi.s1', 'Rack assembly & cable management')}</li><li>${t('bi.s2', 'Firmware, BMC & driver stack')}</li><li>${t('bi.s3', '48-hour GPU & memory burn-in')}</li><li>${t('bi.s4', 'On-site installation & handover')}</li></ol></div></div></aside>
     </div>
     <div class="st-pick"><div class="st-pick-h"><h2>${title}</h2><p>${INFO[sec] || ''}</p>${qtyHTML(sec)}</div>
       <div class="st-cards">${list.map(x => { const on = c[field] === x.id, d = x.price - (cur?.price || 0), m = CARD_MEDIA[sec]?.(x);
@@ -103,7 +103,7 @@ function render() {
   <section class="srv-hero" hidden>
     <div class="srv-hero-copy"><p class="eyebrow">${t('srv.eyebrow', 'Ptah · GPU servers')}</p><h1 class="srv-title">${t('srv.title', 'GPU Servers')}</h1>
       <p class="srv-lead">${t('srv.lead', 'High-tech solutions for business.')}</p>
-      <p class="muted">${t('srv.text', 'AI training and inference, rendering, simulation and VDI. Built in Dubai, burn-in tested, deployed by our engineers.')}</p>
+      <p class="muted">${t('srv.text', 'AI training and inference, rendering, simulation and VDI. Hand-built, burn-in tested, deployed by our engineers wherever you are.')}</p>
       <div class="srv-cta"><a class="btn btn-gold" href="#cx-chassis">${t('srv.configure', 'Configure your server')}</a><a class="btn btn-ghost" href="#srv-quote">${t('srv.quote', 'Configure & quote')}</a></div></div>
     <div class="srv-hero-media">${mediaHTML({ kind: 'server', u: 4 }, { size: 900, alt: 'GPU server' })}</div></section>
   <section class="srv-presets"><p class="eyebrow">${t('srv.start', 'Start from a proven build')}</p><div class="srv-preset-row">${Object.entries(PRESETS).map(([k, [n, v]]) =>

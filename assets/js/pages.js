@@ -93,7 +93,7 @@ const P = {
       { id: 'upgrades', h: A('Upgrades', 'الترقيات'), text: A('Next-generation graphics cards, processors, memory and storage fitted, tuned and benchmarked — with your data left exactly where it was.', 'تركيب كروت الشاشة والمعالجات والذاكرة والتخزين من الجيل الجديد وضبطها واختبارها — مع بقاء بياناتك كما هي.') },
       { id: 'maintenance', h: A('Maintenance', 'الصيانة'), text: A('A deep clean, fresh thermal paste, cable check and a full diagnostic, so your PC runs as cool and quiet as the day it arrived.', 'تنظيف عميق ومعجون حراري جديد وفحص الكابلات وتشخيص كامل، ليعمل جهازك بهدوء وبرودة كيوم وصوله.') },
       { id: 'trade-in', h: A('Trade-in', 'الاستبدال بقيمة'), text: A('Bring your old PC or parts and put their value towards your next build. We give you a quote before anything changes hands.', 'أحضر جهازك أو قطعك القديمة واستخدم قيمتها في جهازك القادم. نعطيك عرض سعر قبل أي تبادل.') },
-      { id: 'customisation', h: A('Customisation', 'التخصيص'), text: A('Vinyl wraps, custom paint, lighting and engraved glyph plates — made to order in our Dubai atelier.', 'تغليف وطلاء مخصص وإضاءة ولوحات منقوشة — تُصنع حسب الطلب في مشغلنا بدبي.') },
+      { id: 'customisation', h: A('Customisation', 'التخصيص'), text: A('Vinyl wraps, custom paint, lighting and engraved glyph plates — made to order in our atelier.', 'تغليف وطلاء مخصص وإضاءة ولوحات منقوشة — تُصنع حسب الطلب في مشغلنا.') },
     ],
   }),
   business: () => ({
@@ -114,7 +114,7 @@ const P = {
   about: () => ({
     eyebrow: A('About us', 'من نحن'),
     title: A('Power, <em class="gold-ink">forged by hand.</em>', 'قوّة <em class="gold-ink">تُصنع باليد.</em>'),
-    lead: A('SEKHEM builds gaming PCs, workstations and servers in Dubai — every one assembled by hand, burn-in tested and delivered across the GCC and the world.', 'تجمّع SEKHEM أجهزة الألعاب ومحطات العمل والخوادم في دبي — كل جهاز يُجمَّع يدوياً ويُختبر تحت الضغط ويُوصَل إلى الخليج والعالم.'),
+    lead: A('SEKHEM builds gaming PCs, workstations and servers for people everywhere — every one assembled by hand, burn-in tested and delivered to your door, wherever you are.', 'تجمّع SEKHEM أجهزة الألعاب ومحطات العمل والخوادم لعملائها في كل مكان — كل جهاز يُجمَّع يدوياً ويُختبر تحت الضغط ويصل إلى بابك أينما كنت.'),
     art: ['build', 'wave'],
     sections: [
       { id: 'how', h: A('How we build', 'كيف نجمّع'), list: [

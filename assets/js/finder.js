@@ -1,9 +1,9 @@
 // Home page: "Which SEKHEM is right for you?" (series comparison), "Find your match" quiz, why-us numbers and
 // secure-checkout payment chips. Everything is computed from the real builds — no invented FPS figures.
-import { $, $$, t, L, esc, money, mediaHTML, hydrateMedia, refreshPrices, ICON, glyph, reduceMotion } from './ui.js';
+import { $, $$, t, esc, money, mediaHTML, hydrateMedia, refreshPrices, ICON, glyph, reduceMotion, swapMedia } from './ui.js';
 import { PRODUCTS, SERIES, TIERS } from './catalog.js';
 import { part, fullName } from './parts.js';
-import { WARRANTY_YEARS, WARRANTY_EXTEND, WARRANTY_MIN_PRICE, PAYMENTS, PAY_MARKS, MARKETS, BRAND } from './config.js';
+import { PAYMENTS, PAY_MARKS, BRAND, PARTNERS, PARTNER_ICONS } from './config.js';
 import { ACCENT_HEX } from './art.js';
 
 // Business numbers shown on the page — edit to match your operations.
@@ -19,27 +19,33 @@ const bestFor = r => (r >= 5 ? '4K gaming + creation' : r >= 3 ? '1440p gaming +
 const range = arr => { const u = [...new Set(arr.filter(Boolean))]; return u.length > 2 ? `${u[0]} – ${u.at(-1)}` : u.join(' or '); };
 
 // ── Series comparison ─────────────────────────────────────────────────────
+// The Colours row picks the colour for that series (owner, 2026-11-27): the column's picture, its "from" price and
+// its Configure link all follow the dot, in place.
+const PC_DOT = { black: ['#2b2b30', '#0b0b0d'], white: ['#f4f2ee', '#c9c6bf'] };
+const colourWord = c => (c === 'white' ? t('pdp.white', 'White') : t('pdp.black', 'Black'));
+let COLS = [];
 function compareHTML() {
   const cols = ['anubis', 'osiris', 'amun', 'bastet'].map(k => {
     const fams = FAMS.filter(p => p.series === k); if (!fams.length) return null;
     const all = fams.flatMap(variants).sort((a, b) => a.v.price - b.v.price);
     const top = all.at(-1), low = all[0], S = SERIES[k];
-    const colors = [...new Set(all.map(x => x.v.color))];
+    const colors = [...new Set(all.map(x => x.v.color))].sort((a, b) => (a === top.v.color ? -1 : b === top.v.color ? 1 : 0));
     return { k, S, fams, low, top, all, colors,
       gpu: range(all.map(x => x.gpu?.chip).sort((a, b) => rankOf(a) - rankOf(b))), cpu: range(all.map(x => short(x.cpu?.name)).sort()),
       ram: range([...new Set(all.map(x => x.ram?.capacity))].sort((a, b) => a - b).map(c => `${c} GB`)), ssd: range([...new Set(all.map(x => x.ssd?.capacity))].sort((a, b) => a - b).map(c => `${c} TB`)) };
   }).filter(Boolean);
+  COLS = cols;
   const row = (label, ic, f) => `<div class="cmp-row"><span class="cmp-label">${ic ? glyph(ic, { size: 16 }) : ''}${label}</span>${cols.map(c => `<span>${f(c)}</span>`).join('')}</div>`;
   return `<div class="cmp" style="--n:${cols.length}">
-    <div class="cmp-row cmp-head"><span></span>${cols.map(c => `<a class="cmp-col" href="shop.html?series=${c.k}" style="--ca:${ACCENT_HEX[c.S.accent]}">
-      <span class="cmp-media">${mediaHTML(c.top.v.media, { size: 360, alt: c.S.name })}</span><i class="cmp-bar"></i><b>${esc(c.S.name)}</b><small>${t('pan.from', 'From')} <span data-price="${c.low.v.price}">${money(c.low.v.price)}</span></small></a>`).join('')}</div>
+    <div class="cmp-row cmp-head"><span></span>${cols.map(c => `<a class="cmp-col" href="shop.html?series=${c.k}" style="--ca:${ACCENT_HEX[c.S.accent]}" data-cmp-col="${c.k}">
+      <span class="cmp-media" data-cmp-media>${mediaHTML(c.top.v.media, { size: 360, alt: c.S.name })}</span><i class="cmp-bar"></i><b>${esc(c.S.name)}</b><small>${t('pan.from', 'From')} <span data-price="${c.low.v.price}" data-cmp-from>${money(c.low.v.price)}</span></small></a>`).join('')}</div>
     ${row(t('cmp.best', 'Best for'), '', c => esc(bestRange(Math.min(...c.all.map(x => x.rank)), Math.max(...c.all.map(x => x.rank)))))}
     ${row(t('cmp.gpu', 'Graphics'), 'eye', c => esc(c.gpu))}
     ${row(t('cmp.cpu', 'Processor'), 'djed', c => esc(c.cpu))}
     ${row(t('cmp.ram', 'Memory'), 'was', c => esc(c.ram))}
     ${row(t('cmp.ssd', 'Storage'), 'feather', c => esc(c.ssd))}
-    ${row(t('cmp.colours', 'Colours'), '', c => c.colors.map(cl => `<i class="cmp-dot ${cl}"></i>`).join(''))}
-    <div class="cmp-row cmp-cta"><span></span>${cols.map(c => `<a class="cmp-btn" style="--ca:${ACCENT_HEX[c.S.accent]}" href="configure.html?preset=${c.fams[0].id}">${t('cmp.configure', 'Configure')}</a>`).join('')}</div>
+    ${row(t('cmp.colours', 'Colours'), '', c => `<span class="card-colors cmp-colors" role="radiogroup" aria-label="${esc(c.S.name)} · ${t('cmp.colours', 'Colours')}">${c.colors.map((cl, i) => `<button type="button" class="card-sw" role="radio" aria-checked="${i === 0}" data-cmp-sw="${c.k}:${cl}" aria-label="${esc(colourWord(cl))}" title="${esc(colourWord(cl))}" style="--c1:${PC_DOT[cl]?.[0] || '#555'};--c2:${PC_DOT[cl]?.[1] || '#222'}"><i></i></button>`).join('')}<span class="card-sw-name" data-cmp-name="${c.k}">${esc(colourWord(c.colors[0]))}</span></span>`)}
+    <div class="cmp-row cmp-cta"><span></span>${cols.map(c => `<a class="cmp-btn" style="--ca:${ACCENT_HEX[c.S.accent]}" href="configure.html?preset=${c.fams[0].id}&color=${c.colors[0]}" data-cmp-cfg="${c.k}">${t('cmp.configure', 'Configure')}</a>`).join('')}</div>
   </div>`;
 }
 
@@ -74,16 +80,8 @@ function renderMatch() {
   hydrateMedia(box); refreshPrices(box);
 }
 
-// ── Why us + payments ─────────────────────────────────────────────────────
-// Promise cards and payment cards open in place (aria-expanded) to show the details — no page jump.
-const GCC = ['AE', 'SA', 'KW', 'QA', 'BH', 'OM'];
-const IC = {
-  truck: '<path d="M2.5 6.5h11v9.5h-11zM13.5 9.5h4.2l3.3 3.4V16h-7.5"/><circle cx="6.5" cy="17.4" r="1.7"/><circle cx="17" cy="17.4" r="1.7"/>',
-  shield: '<path d="M12 3l7.5 2.7v5.6c0 4.6-3.2 8-7.5 9.7-4.3-1.7-7.5-5.1-7.5-9.7V5.7z"/><path d="M8.7 12.2l2.3 2.3 4.4-4.7"/>',
-  globe: '<circle cx="12" cy="12" r="8.6"/><path d="M3.4 12h17.2M12 3.4c2.4 2.5 3.6 5.4 3.6 8.6s-1.2 6.1-3.6 8.6c-2.4-2.5-3.6-5.4-3.6-8.6S9.6 5.9 12 3.4z"/>',
-  card: '<rect x="2.8" y="5.5" width="18.4" height="13" rx="2.4"/><path d="M2.8 9.6h18.4M6.4 15h4"/>',
-};
-const ico = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
+// ── Partners + payments ───────────────────────────────────────────────────
+// Payment cards open in place (aria-expanded) to show the details — no page jump.
 
 // Card art: SEKHEM's own illustrations (no third-party logos — see PAY_MARKS in config.js for official marks).
 const PAY_ART = {
@@ -146,28 +144,15 @@ const plus = '<i class="xp-plus" aria-hidden="true"></i>';
 const more = (id, body) => `<div class="xp-more" id="${id}" role="region"><div class="xp-in">${body}</div></div>`;
 const list = pts => `<ul class="xp-list">${pts.map(p => `<li>${ICON.check}<span>${p}</span></li>`).join('')}</ul>`;
 
-function whyHTML() {
-  const mk = Object.entries(MARKETS).filter(([, m]) => !m.restricted);
-  const chip = ([code, m]) => `<span class="why-chip"><b>${code === 'WW' ? ico('globe') : code}</b>${esc(L(m, 'name'))}</span>`;
-  const yrs = n => n === 1 ? t('pdp.wty1', '1 year') : n === 2 ? t('pdp.wty2', '2 years') : t('pdp.wtyN', '{n} years', { n });
-  const card = (k, icon, n, label, sub, body) => `<article class="why-card xp" data-xp>
-      <button class="xp-top" type="button" aria-expanded="false" aria-controls="why-${k}">
-        <span class="why-ic">${ico(icon)}</span><b>${n}</b><span class="why-l">${label}</span><small>${sub}</small>${plus}</button>
-      ${more('why-' + k, body)}</article>`;
-  const why = [
-    card('ship', 'truck', PROMISE.deliveryDays, t('why.daysR', 'working days to get it ready'), t('why.daysB', 'Depends on the build'),
-      list([t('why.d1', 'Hand-assembled, cable-managed and burn-in tested before it leaves Dubai'), t('why.d2', 'Tracked and insured door to door, with a live tracking link'),
-        t('why.d3', 'Need it sooner? Ask our team about a priority build')])),
-    card('wty', 'shield', WARRANTY_YEARS, t('why.warranty2', 'year warranty, extendable'), t('why.warrantyS', 'Parts and labour, serviced locally'),
-      `<div class="why-plan">${[{ years: WARRANTY_YEARS }, ...WARRANTY_EXTEND].map((o, i) => `<span class="${i ? '' : 'on'}"><b>${yrs(o.years)}</b><small>${i ? t('why.wtyAdd', 'Add when you order') : t('why.wtyFree', 'Free')}</small></span>`).join('')}</div>
-      ${list([t('why.w1', 'Every part inside is covered, labour included'), t('why.w2', 'We handle manufacturer claims for you'), t('why.w3b', 'Choose it on any electronic product over {x}, when you order', { x: t('why.aed', 'AED {n}', { n: WARRANTY_MIN_PRICE }) })])}`),
-    card('reach', 'globe', 'GCC', t('why.reach', '+ worldwide delivery'), t('why.reachS', 'Priced in your currency'),
-      `<p class="xp-h">${t('why.gcc', 'All six GCC countries')}</p><div class="why-chips">${mk.filter(([c]) => GCC.includes(c)).map(chip).join('')}</div>
-      <p class="xp-h">${t('why.world', 'And beyond')}</p><div class="why-chips">${mk.filter(([c]) => !GCC.includes(c)).map(chip).join('')}</div>
-      <p class="xp-note">${t('why.reachT', 'Ready in 3–7 working days, then 2–4 days across the GCC or 2–6 days worldwide by express. Duties are shown at checkout.')}</p>`),
-    card('pay', 'card', PAYMENTS.length, t('why.payments2', 'ways to pay'), t('why.payS', 'Card, bank, crypto and wallets'),
-      `<div class="why-paylist">${PAYMENTS.map(p => `<a href="#pay-${p.key}" data-open-pay="${p.key}">${t('pay.' + p.key, p.en)}<span aria-hidden="true">→</span></a>`).join('')}</div>`),
-  ].join('');
+// "Our partners" — once on the home page, where the "Why SEKHEM" numbers used to be (owner, 2026-11-27: those four facts
+// already live in How it works, the service centre, shipping and the payment box below). Brands: config.js PARTNERS.
+function partnersHTML() {
+  const src = p => p.src || `${PARTNER_ICONS}${p.icon}.svg`;
+  return `<ul class="pt-grid" role="list">${PARTNERS.map(p => `<li class="pt-tile">
+      <img src="${esc(src(p))}" alt="${esc(p.name)}" loading="lazy" decoding="async" class="${p.src ? '' : 'pt-mono'}${p.wide ? ' pt-wide' : ''}"><span>${esc(p.name)}</span></li>`).join('')}</ul>`;
+}
+
+function payHTML() {
   const marks = keys => keys.filter(k => PAY_MARKS[k]).map(k => `<img src="${esc(PAY_MARKS[k])}" alt="${esc(k)}" loading="lazy">`).join('');
   const pays = PAYMENTS.map(p => { const I = PAY_INFO[p.key]; if (!I) return '';
     return `<article class="pay-card xp" data-xp id="pay-${p.key}" data-pay="${p.key}">
@@ -175,8 +160,7 @@ function whyHTML() {
         <span class="pay-art">${PAY_ART[p.key]}</span>
         <span class="pay-name">${t('pay.' + p.key, p.en)}</span><small class="pay-sub">${marks(I.marks) || tt(I.sub)}</small>${plus}</button>
       ${more('pay-x-' + p.key, `${list(I.pts.map(x => tt(x)))}<p class="pay-when"><span>${t('pay.when', 'Confirmed')}</span><b>${tt(I.when)}</b></p>`)}</article>`; }).join('');
-  return `<div class="why-grid">${why}</div>
-    <div class="pay-box"><p class="eyebrow">${t('pay.secure', 'Secure checkout')}</p><h3>${t('pay.title', 'Pay the way that suits you.')}</h3>
+  return `<div class="pay-box"><p class="eyebrow">${t('pay.secure', 'Secure checkout')}</p><h3>${t('pay.title', 'Pay the way that suits you.')}</h3>
       <p class="muted">${t('pay.text2', 'Five ways to pay, each confirmed before your build begins. Tap a card for the details.')}</p>
       <div class="pay-grid">${pays}</div></div>`;
 }
@@ -191,14 +175,29 @@ export function mountFinder() {
     <div class="cmp-scroll">${compareHTML()}</div>
     <header class="sec-head" style="margin-top:clamp(48px,7vw,90px)"><p class="eyebrow">${t('qz.eyebrow', 'Find your match')}</p><h2 class="h-1 ink">${t('qz.title', 'Three questions. One perfect build.')}</h2></header>
     ${quizHTML()}
-    <header class="sec-head" style="margin-top:clamp(48px,7vw,90px)"><p class="eyebrow">${t('why.eyebrow', 'Why {brand}', { brand: BRAND.name })}</p><h2 class="h-1 ink">${t('why.title', 'Built properly. Supported locally.')}</h2></header>
-    ${whyHTML()}</div>`;
+    <header class="sec-head" style="margin-top:clamp(48px,7vw,90px)"><p class="eyebrow">${t('pt.eyebrow', 'Our partners')}</p><h2 class="h-1 ink">${t('pt.title', 'Built with the names you trust.')}</h2></header>
+    ${partnersHTML()}
+    ${payHTML()}</div>`;
   hydrateMedia(root); refreshPrices(root); renderMatch();
   root.addEventListener('click', e => {
     const jump = e.target.closest('[data-open-pay]');
     if (jump) { e.preventDefault(); const c = $(`#pay-${jump.dataset.openPay}`, root); if (!c) return; toggleXp(c, true);
       c.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' }); return; }
     const x = e.target.closest('.xp-top'); if (x) return toggleXp(x.closest('[data-xp]'));
+    const sw = e.target.closest('[data-cmp-sw]');
+    if (sw) {
+      e.preventDefault(); if (sw.getAttribute('aria-checked') === 'true') return;
+      const [k, cl] = sw.dataset.cmpSw.split(':'), c = COLS.find(x => x.k === k); if (!c) return;
+      const mine = c.all.filter(x => x.v.color === cl), top = mine.at(-1), low = mine[0]; if (!top) return;
+      $$(`[data-cmp-sw^="${k}:"]`, root).forEach(b => b.setAttribute('aria-checked', b === sw));
+      const name = $(`[data-cmp-name="${k}"]`, root); if (name) name.textContent = colourWord(cl);
+      const col = $(`[data-cmp-col="${k}"]`, root), from = $('[data-cmp-from]', col);
+      if (from) { from.dataset.price = low.v.price; from.textContent = money(low.v.price); }
+      col.href = `shop.html?series=${k}`;
+      const cfg = $(`[data-cmp-cfg="${k}"]`, root); if (cfg) cfg.href = `configure.html?preset=${top.fam.id}&tier=${top.v.tier}&color=${cl}`;
+      swapMedia($('[data-cmp-media]', col), top.v.media, { size: 360, alt: c.S.name });
+      return;
+    }
     const b = e.target.closest('[data-q]'); if (!b) return;
     const [k, v] = b.dataset.q.split(':'); Q[k] = v;
     $$(`[data-q^="${k}:"]`, root).forEach(x => x.setAttribute('aria-pressed', x === b)); renderMatch();

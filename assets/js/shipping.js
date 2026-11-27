@@ -18,7 +18,7 @@ function estimate() {
   const row = (label, days, who) => rows.push(`<div class="se-row"><span><b>${esc(label)}</b><small>${esc(who)}</small></span><strong>${esc(days)}<small>${esc(DAYS())}</small></strong></div>`);
   if (c === 'AE') row(A('Prepared and delivered', 'التجهيز والتوصيل'), SHIPPING.prepDays, A('Depends on the build · door to door across the UAE', 'حسب التجميعة · من الباب إلى الباب في جميع أنحاء الإمارات'));
   else {
-    row(A('Prepared and tested', 'التجهيز والاختبار'), SHIPPING.prepDays, A('Depends on the build · in our Dubai atelier', 'حسب التجميعة · في مشغلنا بدبي'));
+    row(A('Prepared and tested', 'التجهيز والاختبار'), SHIPPING.prepDays, A('Depends on the build · in our atelier', 'حسب التجميعة · في مشغلنا'));
     if (c === 'OM') row(A('Then on the road', 'ثم الطريق'), lane('oman').transit, A('Express road freight, door to door', 'شحن بري سريع من الباب إلى الباب'));
     else if (GULF.includes(c)) {
       row(A('Then express', 'ثم الشحن السريع'), lane('gcc-x').transit, lane('gcc-x').who);

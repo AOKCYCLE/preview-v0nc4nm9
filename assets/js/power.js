@@ -1,16 +1,20 @@
-// Power specs — the stage on graphics-card and processor pages, between the buy panel and the films.
+// Power specs — the stage on graphics-card, processor, memory, SSD and hard-drive pages, between the buy panel and
+// the films. A new product in one of these categories gets it automatically: everything comes from its own specs.
 //   left    quick specs: the handful of numbers people compare (count up as the stage arrives)
 //   centre  the REAL product turning in 360°: the maker's straight-on photo on a solid cut to the card's true outline
 //           and real thickness (outline traced by tools/catalog/spin_faces.py). Drag to turn it, scroll turns it too,
 //           it idles on a slow turntable. Cards without a straight-on photo float and tilt on their real photo;
 //           processors turn as the 3D package model.
 //   right   benchmark bars against the cards / chips around it, plus "value": how much performance the price buys.
-// Performance figures are SEKHEM estimates compiled from published reviews — the page says so under the bars.
+// Graphics and processor figures are SEKHEM estimates compiled from published reviews; memory, SSD and hard-drive bars
+// are the makers' rated numbers (speed, timings, MB/s). The page says which, under the bars.
+// Every bar opens that product from the same model line where one exists (an ASUS TUF 4060 Ti opens the ASUS TUF
+// 5090), and the new page lands on this stage, at the same height on screen.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { buildObject } from './pc3d.js';
 import { $, $$, t, esc, money, reduceMotion } from './ui.js';
-import { PRODUCTS } from './catalog.js';
+import { PRODUCTS, lineOfId } from './catalog.js';
 
 // ── Performance (estimates) ─────────────────────────────────────────────────────────────────────────────────────
 // Graphics: relative gaming performance at 1440p, GeForce RTX 5090 = 100.
@@ -33,7 +37,30 @@ const CPU_PERF = {
 };
 export const cpuKey = p => p.name.match(/([A-Za-z0-9-]+)\s+(?:Desktop\s+)?Processor/)?.[1].replace(/^i\d-/, '') || null;
 const cpuLabel = p => p.name.replace(/^(AMD|Intel)\s+/, '').replace(/\s+(Desktop\s+)?Processor.*$/, '');
-export const hasPower = p => (p.kind === 'gpu' && GPU_PERF[p.attrs?.chip] != null) || (p.kind === 'cpu' && CPU_PERF[cpuKey(p)] != null);
+export const hasPower = p => {
+  if (p.kind === 'gpu') return GPU_PERF[p.attrs?.chip] != null;
+  if (p.kind === 'cpu') return CPU_PERF[cpuKey(p)] != null;
+  if (!KINDS[p.kind]) return false;
+  try { return quick(p).length >= 3 && rowsFor(p, MODES(p)[0][0]).length >= 2; } catch { return false; }
+};
+// memory, SSDs and hard drives: what the stage reads from a product's own specs
+const KINDS = { ram: 'memory', storage: 'storage', hdd: 'hdd' };
+const ramOk = p => p.attrs?.speed > 0 && p.attrs?.cl > 0 && p.attrs?.type;
+const ramLat = p => (p.attrs.cl * 2000) / p.attrs.speed;                                   // first-word latency, ns
+const ramChannels = p => Math.min(2, p.attrs?.sticks || 2);
+const ramBw = p => (p.attrs.speed * 8 * ramChannels(p)) / 1000;                              // GB/s at the rated speed
+const ssdRead = p => num(icRow(p, 'Read speed')), ssdWrite = p => num(icRow(p, 'Write speed'));
+const ssdPortable = p => /usb|external/i.test(`${p.attrs?.interface} ${p.attrs?.form}`) || /portable/i.test(p.name);
+const hddRate = p => num(icRow(p, 'HDD sustained transfer rate', 'HDD average transfer rate'));
+const tbOf = p => p.attrs?.capacity || null;                                                 // SSD and HDD capacity, in TB
+const capTxt = tb => (tb >= 1 ? `${+tb.toFixed(2)} TB` : `${Math.round(tb * 1000)} GB`);
+// "Samsung 870 EVO 1TB 2.5-inch SATA III Internal SSD" → "Samsung 870 EVO"; "Kingston 2T FURY RENEGADE G5 M.2 …" → "Kingston FURY RENEGADE G5"
+// Samsung lists some drives by part code only ("Samsung MZ-V9P2T0 2 TB …" is a 990 PRO)
+const SAMSUNG_CODE = { 'MZ-V9P': '990 PRO', 'MZ-VAP': '9100 PRO', 'MZ-V9E': '990 EVO', 'MZ-V9S': '990 EVO Plus', 'MZ-V8P': '980 PRO', 'MZ-V8V': '980',
+  'MZ-77E': '870 EVO', 'MZ-77Q': '870 QVO', 'MZ-7TE': '840 EVO', 'MZ-7PD': '840 PRO' };
+const driveModel = p => (p.brand === 'Samsung' && SAMSUNG_CODE[String(p.name).match(/\bMZ-\w{3}/)?.[0]] ? `Samsung ${SAMSUNG_CODE[p.name.match(/\bMZ-\w{3}/)[0]]}` : null) || String(p.name).replace(/\b\d+(\.\d+)?\s?(TB|GB|T|G)\b/gi, ' ')
+  .split(/,|\s(?:PCIe|PCI Express|NVMe|M\.2|2\.5|Internal|internal|SSD|Solid|SATA|Serial|Portable|External|with|up to|Hard Drive|Enterprise|NAS|Surveillance|Desktop)\b/i)[0]
+  .replace(/\s+/g, ' ').trim() || p.name;
 
 // ── Quick specs ─────────────────────────────────────────────────────────────────────────────────────────────────
 const icRow = (p, ...names) => { for (const n of names) for (const g of p.icecat?.specs || []) for (const [k, v] of g.rows) if (k === n && v) return String(v); return null; };
@@ -50,6 +77,33 @@ function quick(p) {
     add(t('pw.psu', 'Recommended PSU'), num(icRow(p, 'Minimum system power supply')), 'W');
     add(t('pw.length', 'Length'), a.length, 'mm');
     add(t('pw.slots', 'Slot width'), a.slots, t('pw.slotU', 'slots'));
+  } else if (p.kind === 'ram') {
+    if (!ramOk(p)) return out;
+    const expo = icRow(p, 'AMD Extended Profiles for Overclocking (EXPO)'), xmp = icRow(p, 'Intel Extreme Memory Profile (XMP)');
+    const prof = /^yes/i.test(expo || '') || /EXPO/i.test(p.name) ? 'AMD EXPO' : /^yes/i.test(xmp || '') || /XMP/i.test(p.name) ? 'Intel XMP' : '';
+    add(t('pw.kit', 'Kit capacity'), a.capacity, 'GB', a.sticks > 1 ? `${a.sticks} × ${a.capacity / a.sticks} GB` : t('pw.oneMod', '1 module'));
+    add(t('pw.speed', 'Speed'), a.speed, 'MT/s', [a.type, prof].filter(Boolean).join(' · '));
+    add(t('pw.cas', 'CAS latency'), a.cl, '', t('pw.cycles', 'clock cycles'));
+    add(t('pw.lat', 'First-word latency'), Math.round(ramLat(p) * 10) / 10, 'ns', t('pw.latSub', 'lower is faster'));
+    add(t('pw.bw', 'Bandwidth'), Math.round(ramBw(p)), 'GB/s', ramChannels(p) > 1 ? t('pw.dual', 'dual channel') : t('pw.single', 'single channel'));
+    add(t('pw.volt', 'Voltage'), num(icRow(p, 'Memory voltage')), 'V');
+  } else if (p.kind === 'storage') {
+    const tb = tbOf(p), r = ssdRead(p), w = ssdWrite(p);
+    if (tb) add(t('pw.cap', 'Capacity'), tb >= 1 ? tb : Math.round(tb * 1000), tb >= 1 ? 'TB' : 'GB', a.form || '');
+    add(t('pw.read', 'Read speed'), r, 'MB/s', t('pw.seq', 'sequential'));
+    add(t('pw.write', 'Write speed'), w, 'MB/s', t('pw.seq', 'sequential'));
+    add(t('pw.iface', 'Interface'), a.gen ? `PCIe ${a.gen}.0` : a.interface, '', a.gen ? 'NVMe' : '');
+    add(t('pw.tbw', 'Endurance'), num(icRow(p, 'TBW rating')), 'TBW', t('pw.tbwSub', 'terabytes written'));
+    const iops = num(icRow(p, 'Random read (4KB)')); add(t('pw.iops', 'Random read'), iops ? Math.round(iops / 1000) : null, 'K IOPS', '4 KB');
+    const mtbf = num(icRow(p, 'Mean time between failures (MTBF)')); add(t('pw.mtbf', 'Reliability (MTBF)'), mtbf ? mtbf / 1e6 : null, t('pw.mh', 'M hours'));
+  } else if (p.kind === 'hdd') {
+    add(t('pw.cap', 'Capacity'), a.capacity, 'TB', a.form ? `${a.form} · ${a.interface || 'SATA'}` : '');
+    add(t('pw.rpm', 'Spindle speed'), a.rpm || num(icRow(p, 'HDD speed')), 'RPM');
+    add(t('pw.rate', 'Sustained transfer'), hddRate(p), 'MB/s');
+    add(t('pw.cache', 'Cache'), num(icRow(p, 'Storage drive buffer size')), 'MB');
+    const mtbf = num(icRow(p, 'Mean time between failures (MTBF)')); add(t('pw.mtbf', 'Reliability (MTBF)'), mtbf ? mtbf / 1e6 : null, t('pw.mh', 'M hours'));
+    add(t('pw.work', 'Workload rating'), num(icRow(p, 'Workload rate limit')), t('pw.tby', 'TB / year'));
+    add(t('pw.use', 'Designed for'), a.use);
   } else {
     add(t('pw.cores', 'Cores'), a.cores); add(t('pw.threads', 'Threads'), a.threads); add(t('pw.boostG', 'Max boost'), a.boost, 'GHz');
     add(t('pw.tdp', 'Max power'), a.power, 'W'); add(t('pw.socket', 'Socket'), a.socket); add(t('pw.mem', 'Memory'), a.memory);
@@ -73,60 +127,124 @@ function ladder(list, me) {
 const PRO = /Ada|PRO/;
 const pct = r => (Math.abs(r) < .005 ? '±0%' : `${r > 0 ? '+' : '−'}${Math.round(Math.abs(r) * 100)}%`);
 
+// Every edition in the catalogue (colour editions included), once per page view.
+let EDITIONS = null;
+const editions = () => (EDITIONS ||= PRODUCTS.flatMap(x => (x.cv ? x.cv.map(v => ({ ...x, ...v })) : [x])).filter(x => x.id));
+// The product a bar opens: from the same model line when one exists (an ASUS TUF 4060 Ti opens the ASUS TUF 5090),
+// then the same maker, then the closest spec (capacity, kit, colour, OC edition), then the lower price.
+function pickFor(p, list) {
+  const line = lineOfId(p.id), a = p.attrs || {};
+  const fit = x => (line && lineOfId(x.id) === line ? 16 : 0) + (x.brand === p.brand ? 8 : 0) + (x.price != null ? 4 : 0)
+    + (x.attrs?.capacity === a.capacity ? 2 : 0) + (x.attrs?.sticks === a.sticks ? 1 : 0) + (x.color === p.color ? 1 : 0)
+    + (/\bOC\b/i.test(x.name) === /\bOC\b/i.test(p.name) ? .5 : 0);
+  return list.reduce((b, x) => (!b || fit(x) > fit(b) || (fit(x) === fit(b) && (x.price ?? Infinity) < (b.price ?? Infinity)) ? x : b), null);
+}
+const go = x => (x ? `product.html?id=${encodeURIComponent(x.id)}#power` : null);
+// one bar per key (a chip, a speed class, a drive model): the product it opens, the lowest price it starts from
+function bars(p, list, keyOf, extra) {
+  const groups = new Map();
+  for (const x of list) { const k = keyOf(x); if (k == null) continue; (groups.get(k) || groups.set(k, []).get(k)).push(x); }
+  const mine = keyOf(p);
+  return [...groups].map(([k, xs]) => {
+    const prices = xs.map(x => x.price).filter(v => v != null), pick = k === mine ? p : pickFor(p, xs);
+    return { key: k, price: k === mine ? p.price ?? null : prices.length ? Math.min(...prices) : null, me: k === mine, href: k === mine ? null : go(pick), ...extra(k, xs, pick) };
+  });
+}
+
 function gpuRows(p, mode) {
-  const chips = new Map();
-  for (const x of PRODUCTS) {
-    const c = x.attrs?.chip; if (x.kind !== 'gpu' || x.price == null || GPU_PERF[c] == null) continue;
-    const e = chips.get(c) || { key: c, label: c, idx: GPU_PERF[c], price: Infinity }; e.price = Math.min(e.price, x.price); chips.set(c, e);
-  }
-  const me = { key: p.attrs.chip, label: p.attrs.chip, idx: GPU_PERF[p.attrs.chip], price: p.price ?? chips.get(p.attrs.chip)?.price ?? null, me: true };
-  chips.set(me.key, me);
+  const list = editions().filter(x => x.kind === 'gpu' && GPU_PERF[x.attrs?.chip] != null && (x.price != null || x.id === p.id));
+  const all = bars(p, list, x => x.attrs.chip, k => ({ label: k, idx: GPU_PERF[k] }));
+  if (!all.some(r => r.me)) all.push({ key: p.attrs.chip, label: p.attrs.chip, idx: GPU_PERF[p.attrs.chip], price: p.price ?? null, me: true });
+  const me = all.find(r => r.me);
   // workstation cards are compared with workstation cards, gaming cards with gaming cards
-  const list = [...chips.values()].filter(r => r.me || PRO.test(r.key) === PRO.test(me.key)).sort((a, b) => b.idx - a.idx), rows = ladder(list, me);
-  rows.forEach(r => { r.href = r.me ? null : `shop.html?cat=graphics-cards&q=${encodeURIComponent(r.key)}`; });
+  const rows = ladder(all.filter(r => r.me || PRO.test(r.key) === PRO.test(me.key)).sort((a, b) => b.idx - a.idx), me);
   return score(rows, me, mode === 'value' ? r => (r.price ? r.idx / r.price : 0) : r => r.idx, mode);
 }
 function cpuRows(p, mode) {
-  const m = mode === 'multi' ? 1 : 0, fam = new Map();
-  const me = { key: cpuKey(p), label: cpuLabel(p), idx: CPU_PERF[cpuKey(p)][m], price: p.price, me: true, id: p.id };
-  for (const x of PRODUCTS) {
-    const k = x.kind === 'cpu' && cpuKey(x); if (!k || CPU_PERF[k] == null || x.id === p.id) continue;
-    const f = k.replace(/KF$/, 'K');   // a KF is the K without graphics: one bar for the pair
-    if (/Threadripper/.test(x.name) && !/Threadripper/.test(p.name)) continue;   // a desktop chip is not measured against 32-core workstations
-    if (f === me.key.replace(/KF$/, 'K') || fam.has(f)) continue;
-    fam.set(f, { key: k, label: cpuLabel(x), idx: CPU_PERF[k][m], price: x.price, id: x.id });
-  }
-  const list = [...fam.values(), me].sort((a, b) => b.idx - a.idx), rows = ladder(list, me);
-  rows.forEach(r => { r.href = r.me ? null : `product.html?id=${encodeURIComponent(r.id)}`; });
+  const m = mode === 'multi' ? 1 : 0, fam = k => k.replace(/KF$/, 'K');   // a KF is the K without graphics: one bar for the pair
+  const list = editions().filter(x => x.kind === 'cpu' && CPU_PERF[cpuKey(x)] != null
+    && !(/Threadripper/.test(x.name) && !/Threadripper/.test(p.name)));   // a desktop chip is not measured against 32-core workstations
+  const all = bars(p, list, x => fam(cpuKey(x)), (k, xs, pick) => ({ label: k === fam(cpuKey(p)) ? cpuLabel(p) : cpuLabel(pick), idx: CPU_PERF[k === fam(cpuKey(p)) ? cpuKey(p) : cpuKey(pick)][m] }));
+  const me = all.find(r => r.me), rows = ladder(all.sort((a, b) => b.idx - a.idx), me);
   return score(rows, me, r => r.idx, mode);
 }
-function score(rows, me, val, mode) {
+// memory: one bar per speed class of the same memory type ("DDR5-6000 CL30"), from the kit's rated profile
+function ramRows(p, mode) {
+  const type = p.attrs.type, list = editions().filter(x => x.kind === 'ram' && ramOk(x) && x.attrs.type === type && (x.price != null || x.id === p.id));
+  const gen = String(type).split(' ')[0];
+  const all = bars(p, list, x => `${x.attrs.speed}|${x.attrs.cl}`, (k, xs) => { const [s, cl] = k.split('|').map(Number), x = { attrs: { speed: s, cl, sticks: 2 } };
+    return { label: `${gen}-${s} CL${cl}`, idx: mode === 'lat' ? 1 / ramLat(x) : ramBw(x), lat: ramLat(x), bw: ramBw(x) }; });
+  const me = all.find(r => r.me), rows = ladder(all.sort((a, b) => b.idx - a.idx), me);
+  return score(rows, me, r => r.idx, mode, r => (mode === 'lat' ? `${r.lat.toFixed(1)} ns` : `${Math.round(r.bw)} GB/s`));
+}
+// SSDs: one bar per drive model (internal drives with internal drives), at this capacity where the model comes in it
+function ssdRows(p, mode) {
+  const port = ssdPortable(p), tb = tbOf(p);
+  const list = editions().filter(x => x.kind === 'storage' && ssdPortable(x) === port && ssdRead(x) && (x.price != null || x.id === p.id));
+  const all = bars(p, list, x => driveModel(x).toUpperCase(), (k, xs, pick) => {
+    const at = xs.filter(x => tbOf(x) === tb), use = k === driveModel(p).toUpperCase() ? p : (at.length ? at : xs).reduce((a, b) => (ssdRead(b) > ssdRead(a) ? b : a));
+    const cheap = xs.filter(x => x.price && tbOf(x)).reduce((a, b) => (!a || b.price / tbOf(b) < a.price / tbOf(a) ? b : a), null);
+    return { label: driveModel(use), idx: mode === 'write' ? ssdWrite(use) || 0 : mode === 'value' ? (cheap ? tbOf(cheap) * 1000 / cheap.price : 0) : ssdRead(use), mbs: mode === 'write' ? ssdWrite(use) : ssdRead(use), perTb: cheap ? cheap.price / tbOf(cheap) : null };
+  });
+  const me = all.find(r => r.me); if (mode === 'value' && p.price && tb) { me.idx = tb * 1000 / p.price; me.perTb = p.price / tb; }
+  const rows = ladder(all.filter(r => r.idx > 0 || r.me).sort((a, b) => b.idx - a.idx), me);
+  return score(rows, me, r => r.idx, mode, r => (mode === 'value' ? (r.perTb ? t('pw.perTb', '{x} / TB', { x: money(r.perTb) }) : '—') : r.mbs ? `${r.mbs.toLocaleString('en-US')} MB/s` : '—'));
+}
+// hard drives: one bar per line (BarraCuda, IronWolf, Exos…), at this capacity where the line comes in it
+function hddRows(p, mode) {
+  const list = editions().filter(x => x.kind === 'hdd' && (x.price != null || x.id === p.id));
+  const all = bars(p, list, x => x.attrs?.line || driveModel(x), (k, xs) => {
+    const at = xs.filter(x => x.attrs?.capacity === p.attrs?.capacity && hddRate(x)), use = k === (p.attrs?.line || driveModel(p)) ? p : (at[0] || xs.filter(hddRate).sort((a, b) => hddRate(b) - hddRate(a))[0] || xs[0]);
+    const cheap = xs.filter(x => x.price && x.attrs?.capacity).reduce((a, b) => (!a || b.price / b.attrs.capacity < a.price / a.attrs.capacity ? b : a), null);
+    return { label: `${p.brand} ${k}`, idx: mode === 'value' ? (cheap ? cheap.attrs.capacity / cheap.price : 0) : hddRate(use) || 0, mbs: hddRate(use), perTb: cheap ? cheap.price / cheap.attrs.capacity : null };
+  });
+  const me = all.find(r => r.me); if (mode === 'value' && p.price && p.attrs?.capacity) { me.idx = p.attrs.capacity / p.price; me.perTb = p.price / p.attrs.capacity; }
+  const rows = ladder(all.filter(r => r.idx > 0 || r.me).sort((a, b) => b.idx - a.idx), me);
+  return score(rows, me, r => r.idx, mode, r => (mode === 'value' ? (r.perTb ? t('pw.perTb', '{x} / TB', { x: money(r.perTb) }) : '—') : r.mbs ? `${r.mbs} MB/s` : '—'));
+}
+// bar lengths against the longest; the label shows the difference to this one, the price, or the maker's number
+function score(rows, me, val, mode, show) {
   const top = Math.max(...rows.map(val)) || 1, best = mode === 'value' ? rows.reduce((a, b) => (val(b) > val(a) ? b : a)) : null;
   return rows.map(r => ({ ...r, w: Math.max(.04, val(r) / top), best: r === best,
-    val: mode === 'value' ? (r.price ? `${r.me ? '' : t('pw.from', 'from') + ' '}${money(r.price)}` : '—') : r.me ? t('pw.this', 'This one') : pct(r.idx / me.idx - 1) }));
+    val: show ? show(r) : mode === 'value' ? (r.price ? `${r.me ? '' : t('pw.from', 'from') + ' '}${money(r.price)}` : '—') : r.me ? t('pw.this', 'This one') : pct(r.idx / me.idx - 1) }));
 }
-const rowsFor = (p, mode) => (p.kind === 'gpu' ? gpuRows(p, mode) : cpuRows(p, mode));
-const MODES = p => (p.kind === 'gpu'
-  ? [['perf', t('pw.perf', 'Performance')], ['value', t('pw.value', 'Value')]]
-  : [['game', t('pw.gaming', 'Gaming')], ['multi', t('pw.multi', 'Multi-core')]]);
-const noteFor = (p, mode) => (p.kind === 'gpu'
-  ? (mode === 'value' ? t('pw.noteValue', 'Bar length: performance for the price. Other cards show the lowest price we list.')
-    : t('pw.noteGpu', 'Relative gaming performance at 1440p (RTX 5090 = 100).'))
-  : (mode === 'multi' ? t('pw.noteMulti', 'Relative multi-core performance for rendering, compiling and encoding (Ryzen 9 9950X = 100).')
-    : t('pw.noteGame', 'Relative gaming performance with a top graphics card (Ryzen 7 9800X3D = 100).')))
-  + ' ' + t('pw.est', 'SEKHEM estimate from published reviews — measured results follow our in-house testing.');
+const rowsFor = (p, mode) => ({ gpu: gpuRows, cpu: cpuRows, ram: ramRows, storage: ssdRows, hdd: hddRows }[p.kind](p, mode));
+const MODES = p => ({
+  gpu: [['perf', t('pw.perf', 'Performance')], ['value', t('pw.value', 'Value')]],
+  cpu: [['game', t('pw.gaming', 'Gaming')], ['multi', t('pw.multi', 'Multi-core')]],
+  ram: [['bw', t('pw.bw', 'Bandwidth')], ['lat', t('pw.latency', 'Latency')]],
+  storage: [['read', t('pw.readS', 'Read')], ['write', t('pw.writeS', 'Write')], ['value', t('pw.value', 'Value')]],
+  hdd: [['rate', t('pw.speedS', 'Speed')], ['value', t('pw.value', 'Value')]],
+}[p.kind]);
+const EST = () => ' ' + t('pw.est', 'SEKHEM estimate from published reviews — measured results follow our in-house testing.');
+const RATED = () => ' ' + t('pw.rated', 'Rated figures from each maker’s spec sheet.');
+const noteFor = (p, mode) => ({
+  gpu: () => (mode === 'value' ? t('pw.noteValue', 'Bar length: performance for the price. Other cards show the lowest price we list.')
+    : t('pw.noteGpu', 'Relative gaming performance at 1440p (RTX 5090 = 100).')) + EST(),
+  cpu: () => (mode === 'multi' ? t('pw.noteMulti', 'Relative multi-core performance for rendering, compiling and encoding (Ryzen 9 9950X = 100).')
+    : t('pw.noteGame', 'Relative gaming performance with a top graphics card (Ryzen 7 9800X3D = 100).')) + EST(),
+  ram: () => (mode === 'lat' ? t('pw.noteLat', 'First-word latency, CAS latency × 2000 ÷ speed: the shorter the wait, the longer the bar.')
+    : t('pw.noteBw', 'Dual-channel bandwidth at the kit’s rated speed (speed × 16 bytes).')) + ' ' + t('pw.noteRam', 'Every {type} speed we list, at its XMP / EXPO profile.', { type: p.attrs.type }) + RATED(),
+  storage: () => (mode === 'value' ? t('pw.noteTb', 'Bar length: storage for the price. Other drives show their lowest price per terabyte.')
+    : t('pw.noteSsd', 'Sequential {what} speed of each drive model, at {cap} where the model comes in that size.', { what: mode === 'write' ? t('pw.writeW', 'write') : t('pw.readW', 'read'), cap: capTxt(tbOf(p) || 1) })) + RATED(),
+  hdd: () => (mode === 'value' ? t('pw.noteTb', 'Bar length: storage for the price. Other drives show their lowest price per terabyte.')
+    : t('pw.noteHdd', 'Sustained transfer rate of each drive line, at {cap} where the line comes in that size.', { cap: capTxt(p.attrs?.capacity || 1) })) + RATED(),
+}[p.kind]());
 
 function rowsHTML(rows) {
   return rows.map((r, i) => {
     const inner = `<span class="pw-name">${esc(r.label)}${r.best ? `<em>${t('pw.best', 'Best value')}</em>` : ''}</span>
       <span class="pw-track"><i data-w="${r.w.toFixed(3)}" style="--d:${i}"></i></span><span class="pw-val">${r.val}</span>`;
-    return `<li class="pw-row${r.me ? ' me' : ''}">${r.href ? `<a href="${r.href}">${inner}</a>` : `<div aria-current="true">${inner}</div>`}</li>`;
+    return `<li class="pw-row${r.me ? ' me' : ''}">${r.href ? `<a href="${r.href}" data-pw-go>${inner}</a>` : `<div aria-current="true">${inner}</div>`}</li>`;
   }).join('');
 }
 
 // ── HTML ────────────────────────────────────────────────────────────────────────────────────────────────────────
+const TITLE = { gpu: p => p.attrs.chip, ram: (p, model) => `${model} ${String(p.attrs.type).split(' ')[0]}-${p.attrs.speed}`, storage: p => driveModel(p), hdd: p => `${p.brand} ${p.attrs?.line || driveModel(p)}` };
+const COMPARE = { gpu: ['graphics-cards', 'pw.cmpGpu', 'Compare graphics cards'], cpu: ['processors', 'pw.cmpCpu', 'Compare processors'], ram: ['memory', 'pw.cmpRam', 'Compare memory'],
+  storage: ['storage', 'pw.cmpSsd', 'Compare SSDs'], hdd: ['hdd', 'pw.cmpHdd', 'Compare hard drives'] };
 export function powerHTML(p, model) {
-  const q = quick(p), modes = MODES(p), title = p.kind === 'gpu' ? p.attrs.chip : model;
+  const q = quick(p), modes = MODES(p), title = TITLE[p.kind]?.(p, model) || model, [cmpCat, cmpKey, cmpEn] = COMPARE[p.kind];
   return `<section class="pw" data-pw data-no-reveal aria-labelledby="pw-title">
     <header class="pw-head"><p class="eyebrow">${t('pw.eyebrow', 'Power specs')}</p>
       <h2 class="h-2 ink" id="pw-title">${t('pw.title', '{name}, in numbers.', { name: esc(title) })}</h2></header>
@@ -149,7 +267,7 @@ export function powerHTML(p, model) {
           <div class="pw-seg" role="tablist" aria-label="${t('pw.bench', 'Benchmark')}">${modes.map(([k, l], i) => `<button type="button" role="tab" aria-selected="${i === 0}" data-pw-mode="${k}">${esc(l)}</button>`).join('')}</div></div>
         <ol class="pw-bars" data-pw-bars>${rowsHTML(rowsFor(p, modes[0][0]))}</ol>
         <p class="pw-note" data-pw-note>${esc(noteFor(p, modes[0][0]))}</p>
-        <a class="pw-more" href="shop.html?cat=${p.kind === 'gpu' ? 'graphics-cards' : 'processors'}"><span aria-hidden="true">+</span> ${p.kind === 'gpu' ? t('pw.cmpGpu', 'Compare graphics cards') : t('pw.cmpCpu', 'Compare processors')}</a>
+        <a class="pw-more" href="shop.html?cat=${cmpCat}"><span aria-hidden="true">+</span> ${t(cmpKey, cmpEn)}</a>
       </div>
     </div>
   </section>`;
@@ -297,6 +415,30 @@ function stage(root, source) {
   } };
 }
 
+// ── Landing (a benchmark bar opened this page) ─────────────────────────────────────────────────────────────────
+// The stage is put back exactly where it was on screen before the click, and the same view (Value, Latency…) is
+// open. It holds that spot while the page above it settles (photos, fonts), until the reader scrolls.
+function land(root, p, setMode) {
+  let at = null; try { at = JSON.parse(sessionStorage.getItem('pw-land') || 'null'); sessionStorage.removeItem('pw-land'); } catch {}
+  const fresh = at && Date.now() - at.at < 15000;
+  if (fresh && at.kind === p.kind && at.mode && at.mode !== MODES(p)[0][0]) setMode(at.mode);
+  // (no element carries id="power", so the browser's own jump to #power never fights this one)
+  const y = fresh ? Math.max(-innerHeight, Math.min(at.y, innerHeight * .6)) : Math.min(96, innerHeight * .1);
+  history.replaceState(history.state, '', location.pathname + location.search);   // a later option pick re-renders without jumping
+  // a native jump (smooth scroll follows native scrolls when it is idle); its cached page height is refreshed first,
+  // or it would clamp the jump to the page as it was before this product rendered
+  let live = true;
+  const put = () => {
+    if (!live || !document.contains(root)) return;
+    const to = Math.max(0, root.getBoundingClientRect().top + scrollY - y);
+    if (Math.abs(scrollY - to) >= 1) { window.__lenis?.resize?.(); scrollTo(0, to); }
+    requestAnimationFrame(put);
+  };
+  const stop = () => { live = false; ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(ev => removeEventListener(ev, stop)); };
+  ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(ev => addEventListener(ev, stop, { passive: true }));
+  put(); setTimeout(stop, 2500);
+}
+
 // ── Mount ───────────────────────────────────────────────────────────────────────────────────────────────────────
 let active = null;
 export async function mountPower(p, { spec } = {}) {
@@ -314,12 +456,18 @@ export async function mountPower(p, { spec } = {}) {
     });
   }, { threshold: .25 });
   io.observe(root);
+  const setMode = k => {
+    const m = $(`[data-pw-mode="${k}"]`, root); if (!m) return;
+    $$('[data-pw-mode]', root).forEach(b => b.setAttribute('aria-selected', b === m));
+    const bars = $('[data-pw-bars]', root); bars.innerHTML = rowsHTML(rowsFor(p, k)); $('[data-pw-note]', root).textContent = noteFor(p, k);
+    void bars.offsetWidth; if (root.classList.contains('in')) paint(!reduceMotion);
+  };
   root.addEventListener('click', e => {
     const m = e.target.closest('[data-pw-mode]');
-    if (m) {
-      $$('[data-pw-mode]', root).forEach(b => b.setAttribute('aria-selected', b === m));
-      const bars = $('[data-pw-bars]', root); bars.innerHTML = rowsHTML(rowsFor(p, m.dataset.pwMode)); $('[data-pw-note]', root).textContent = noteFor(p, m.dataset.pwMode);
-      void bars.offsetWidth; if (root.classList.contains('in')) paint(!reduceMotion);
+    if (m) return setMode(m.dataset.pwMode);
+    if (e.target.closest('[data-pw-go]')) {   // the next page opens on this stage, at the same height, in the same view
+      const mode = $('[data-pw-mode][aria-selected="true"]', root)?.dataset.pwMode;
+      try { sessionStorage.setItem('pw-land', JSON.stringify({ y: Math.round(root.getBoundingClientRect().top), mode, kind: p.kind, at: Date.now() })); } catch {}
       return;
     }
     if (e.target.closest('[data-pw-all]')) {
@@ -327,13 +475,17 @@ export async function mountPower(p, { spec } = {}) {
       d.open = true; d.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
     }
   });
-  // what turns on the stage
+  if (location.hash === '#power') land(root, p, setMode);
+  // what turns on the stage: graphics cards their real photo as a solid (or tilting), memory and drives their real
+  // photo tilting, processors (and anything without a photo) the 3D model
   let source;
   if (p.kind === 'gpu') {
     const s = (await spinData())[p.id];
     const thick = (p.attrs?.slots || 2.5) * 20.32 / (p.attrs?.length || 300);
     source = s ? { mode: 'spin', spin: s, thick } : p.gallery?.[0] ? { mode: 'tilt', src: p.gallery[0] } : spec ? { mode: 'model', spec } : null;
-  } else if (spec) source = { mode: 'model', spec };
+  } else if (KINDS[p.kind] && p.gallery?.[0]) source = { mode: 'tilt', src: p.gallery[0] };
+  else if (spec) source = { mode: 'model', spec };
+  else if (p.media?.kind === 'img' && !p.media.placeholder) source = { mode: 'tilt', src: p.media.src };
   if (!source || !document.contains(root)) return;
   if (source.mode === 'tilt') { const h = $('[data-pw-hint]', root); if (h) h.textContent = t('pw.tilt', 'Drag to tilt'); }
   try { active = stage(root, source); } catch (e) { console.warn('power stage unavailable', e); $('[data-pw-stage]', root)?.classList.add('failed'); }

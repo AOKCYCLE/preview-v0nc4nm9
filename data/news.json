@@ -1,6 +1,268 @@
 {
- "updated": "2026-11-27T09:15:08+00:00",
+ "updated": "2026-11-27T20:19:29+00:00",
  "items": [
+  {
+   "title": "Intel Names \"Raptor Lake-S NEXT\" Alongside Bartlett Lake-S in New Driver Update",
+   "url": "https://www.techpowerup.com/355276/intel-names-raptor-lake-s-next-alongside-bartlett-lake-s-in-new-driver-update",
+   "source": "TechPowerUp",
+   "date": "2026-11-27T19:47:57+00:00",
+   "blurb": "It has been reported for a while that Intel is changing its strategy and launching two distinct CPU lineups for its next launch cycle. The rumored \"Raptor Lake Next\"…",
+   "tags": [
+    "hardware"
+   ],
+   "brands": [
+    "Intel"
+   ]
+  },
+  {
+   "title": "We Got GTA 6 Online Before GTA 6 Online",
+   "url": "https://www.techpowerup.com/355274/we-got-gta-6-online-before-gta-6-online",
+   "source": "TechPowerUp",
+   "date": "2026-11-27T18:38:27+00:00",
+   "blurb": "Progress on GTA 6 PC ports is being made at an astonishing pace, mainly thanks to AI models doing most of the grunt work. However, it can't be denied that, even though…",
+   "tags": [
+    "gaming",
+    "ai"
+   ],
+   "brands": []
+  },
+  {
+   "title": "Get 38% off an RTX 5070-powered HP Omen 35L gaming desktop sporting an Intel Core Ultra 7 CPU and 32GB of DDR5",
+   "url": "https://www.tomshardware.com/desktops/gaming-pcs/get-a-staggering-usd1-400-off-an-rtx-5070-powered-hp-omen-35l-gaming-desktop-sporting-an-intel-core-ultra-7-cpu-and-32gb-of-ddr5-at-38-percent-discount-this-performant-mid-tower-prebuilt-pc-packs-a-punch",
+   "source": "Tom's Hardware",
+   "date": "2026-11-27T18:20:00+00:00",
+   "blurb": "TKTK",
+   "tags": [
+    "gaming",
+    "hardware"
+   ],
+   "brands": [
+    "Intel",
+    "HP",
+    "NVIDIA"
+   ]
+  },
+  {
+   "title": "Intel \"Razor Lake-AX\" Split Into MoP and MoB Lines, iGPU Tipped at RTX 5070 Ti Laptop Level",
+   "url": "https://www.techpowerup.com/355272/intel-razor-lake-ax-split-into-mop-and-mob-lines-igpu-tipped-at-rtx-5070-ti-laptop-level",
+   "source": "TechPowerUp",
+   "date": "2026-11-27T17:54:09+00:00",
+   "blurb": "More details have surfaced regarding Intel's next-next CPU lineup known as \"Razor Lake.\" Specifically, the Intel Razor Lake-AX chip, which will reportedly come in two…",
+   "tags": [
+    "hardware"
+   ],
+   "brands": [
+    "Intel",
+    "NVIDIA"
+   ]
+  },
+  {
+   "title": "The PC specs for Mass Effect-like RPG Exodus are basically bearable for a blockbuster space opera in 2026",
+   "url": "https://www.rockpapershotgun.com/the-pc-specs-for-mass-effect-like-rpg-exodus-are-basically-bearable-for-a-blockbuster-space-opera-in-2026",
+   "source": "Rock Paper Shotgun",
+   "date": "2026-11-27T17:30:00+00:00",
+   "blurb": "Between Matthew McConaughey , the flesh cathedrals , the space bears , FemJun and the tragedy of Biggs \"The Bolt\" Keil , the pre-release reveals for Mass Effect -like…",
+   "tags": [
+    "gaming"
+   ],
+   "brands": []
+  },
+  {
+   "title": "China’s AI hardware push is moving beyond GPUs to the PCBs underneath them — Beijing races to corner the market on copper foil and…",
+   "url": "https://www.tomshardware.com/tech-industry/manufacturing/chinas-ai-hardware-push-is-moving-beyond-gpus-to-the-pcbs-underneath-them-beijing-races-to-corner-the-market-on-copper-foil-and-micro-drill-bits-as-board-complexity-explodes",
+   "source": "Tom's Hardware",
+   "date": "2026-11-27T17:00:00+00:00",
+   "blurb": "AI hardware bottlenecks are expanding beyond GPUs to the PCBs underneath them. As AI servers like Rubin Ultra push PCB layers toward 78 layers using denser laminates,…",
+   "tags": [
+    "ai"
+   ],
+   "brands": []
+  },
+  {
+   "title": "Rumoured Simpsons: Hit & Run remake could be dead in the water, as New Radical Games devs suggest their unannounced game's been cancelled",
+   "url": "https://www.rockpapershotgun.com/rumoured-simpsons-hit-run-remake-could-be-dead-in-the-water-as-new-radical-games-devs-suggest-their-unannounced-games-been-cancelled",
+   "source": "Rock Paper Shotgun",
+   "date": "2026-11-27T17:00:00+00:00",
+   "blurb": "Earlier this year, New Radical Games rocked up on the scene . A successor to Simpsons: Hit & Run and Prototype studio Radical Entertainment, with original Radical…",
+   "tags": [
+    "gaming"
+   ],
+   "brands": []
+  },
+  {
+   "title": "Go fishing and fire Hornet out of a cannon in Silksong's December-bound Sea of Sorrow expansion, which Team Cherry say is \"unlike anything…",
+   "url": "https://www.rockpapershotgun.com/go-fishing-and-fire-hornet-out-of-a-cannon-in-silksongs-december-bound-sea-of-sorrow-expansion-which-team-cherry-say-is-unlike-anything-weve-done-before",
+   "source": "Rock Paper Shotgun",
+   "date": "2026-11-27T15:58:10+00:00",
+   "blurb": "Honest to goodness news for Hollow Knight: Silksong expansion Sea of Sorrow ? That I didn’t invent in a dream ? Scarcely believable, yet entirely true. The watery DLC is…",
+   "tags": [
+    "gaming"
+   ],
+   "brands": []
+  },
+  {
+   "title": "This clever $11 external PC power switch lets you boot your rig without reaching under your desk",
+   "url": "https://www.tomshardware.com/pc-components/this-clever-usd11-external-pc-power-switch-lets-you-boot-your-rig-without-reaching-under-your-desk-this-must-buy-upgrade-for-your-desk-has-rgb-mechanical-keys-and-a-two-meter-cable-a-perfect-gift-for-a-techie",
+   "source": "Tom's Hardware",
+   "date": "2026-11-27T15:43:07+00:00",
+   "blurb": "This $11 desk gadget means you don't have to bend down to turn your PC on or off. It's a must-buy option for anyone with a gaming PC under their desk.",
+   "tags": [
+    "gaming"
+   ],
+   "brands": []
+  },
+  {
+   "title": "Keep the lighthouse on and the villagers obedient in Glagstone, an eerie island city-builder with Macintosh-style graphics",
+   "url": "https://www.rockpapershotgun.com/keep-the-lighthouse-on-and-the-villagers-obedient-in-glagstone-an-eerie-island-city-builder-with-macintosh-style-graphics",
+   "source": "Rock Paper Shotgun",
+   "date": "2026-11-27T15:22:50+00:00",
+   "blurb": "Glagstone's \"1-bit\" aesthetic is a homage to Macintosh games of the late 1980s, cut with elements of art deco, Expressionism and film noir, but it looks like that mainly…",
+   "tags": [
+    "gaming"
+   ],
+   "brands": []
+  },
+  {
+   "title": "Beijing’s AI ambitions are under threat as models may fall behind by up to nine months versus competitors — Chinese AI labs are under heavy…",
+   "url": "https://www.tomshardware.com/tech-industry/artificial-intelligence/beijings-ai-ambitions-are-under-threat-as-models-may-fall-behind-by-up-to-nine-months-versus-competitors-chinese-ai-labs-are-under-heavy-fire-from-export-controls-maturing-chip-stacks-and-a-distillation-crackdown",
+   "source": "Tom's Hardware",
+   "date": "2026-11-27T15:00:00+00:00",
+   "blurb": "This week, several reports have detailed how closing GPU rental loopholes across Asia may have had an impact on the development of Chinese AI models.",
+   "tags": [
+    "hardware",
+    "ai"
+   ],
+   "brands": []
+  },
+  {
+   "title": "TSMC gives a sneap peak at AI Design Kit: Agentic AI with foundry expertise",
+   "url": "https://www.tomshardware.com/tech-industry/semiconductors/tsmc-gives-a-sneap-peak-at-ai-design-kit-agentic-ai-with-foundry-expertise",
+   "source": "Tom's Hardware",
+   "date": "2026-11-27T13:00:00+00:00",
+   "blurb": "TSMC brings agentic AI to chip design as A14 design rule count hits 3.6X that of N5 while customers demand 33% shorter development cycle.",
+   "tags": [
+    "ai"
+   ],
+   "brands": []
+  },
+  {
+   "title": "(PR) QNAP Introduces TS-hx65U Rackmount ZFS NAS: E1.S SSD Hybrid Storage",
+   "url": "https://www.techpowerup.com/355267/qnap-introduces-ts-hx65u-rackmount-zfs-nas-e1-s-ssd-hybrid-storage",
+   "source": "TechPowerUp",
+   "date": "2026-11-27T12:37:26+00:00",
+   "blurb": "QNAP Systems, Inc., a leading innovator in storage, networking, and data protection solutions, today unveiled the new TS-hx65U series rackmount ZFS NAS, comprising the…",
+   "tags": [
+    "hardware"
+   ],
+   "brands": []
+  },
+  {
+   "title": "AMD and Winbond vulnerabilities let attackers brute-force BitLocker PINs on millions of PCs",
+   "url": "https://www.tomshardware.com/tech-industry/cyber-security/amd-and-winbond-vulnerabilities-let-attackers-brute-force-bitlocker-pins-on-millions-of-pcs-cracking-a-six-digit-pin-drops-from-19-years-to-20-days",
+   "source": "Tom's Hardware",
+   "date": "2026-11-27T12:30:00+00:00",
+   "blurb": "AMD and Winbond vulnerabilities let hacks let malfeasants guess Bitlocker PINs on millions of machines — brute-forcing a six-digit PIN takes 20 days instead of 19 years,…",
+   "tags": [
+    "hardware"
+   ],
+   "brands": [
+    "AMD"
+   ]
+  },
+  {
+   "title": "Kioxia's 3rd-gen XL-Flash hits Optane-class 3-microsecond read latency with 70% higher density",
+   "url": "https://www.tomshardware.com/pc-components/ssds/kioxias-3rd-gen-xl-flash-hits-optane-class-3-microsecond-read-latency-with-70-percent-higher-density-samples-march-2027-ahead-of-18-million-iops-gp2-ssds",
+   "source": "Tom's Hardware",
+   "date": "2026-11-27T12:00:00+00:00",
+   "blurb": "Kioxia showed an XL-Flash Generation 3 prototype at KIOXIA Forum in Tokyo and named the upcoming GP2 SSD as its first product.",
+   "tags": [
+    "hardware"
+   ],
+   "brands": []
+  },
+  {
+   "title": "Drone Pilots have come to Cyber Knights: Flashpoint, the stealth tactics game's \"most complex\" class yet, alongside a pet system and the…",
+   "url": "https://www.rockpapershotgun.com/drone-pilots-have-come-to-cyber-knights-flashpoint-the-stealth-tactics-games-most-complex-class-yet-alongside-a-pet-system-and-the-promise-of-assassin-cats",
+   "source": "Rock Paper Shotgun",
+   "date": "2026-11-27T12:00:00+00:00",
+   "blurb": "How dare you accuse me of being a friendless loser! I have loads of friends! Their names are R2-D2 and Clippy and Arnold and Rosie the Maid. They all live in my…",
+   "tags": [
+    "gaming"
+   ],
+   "brands": []
+  },
+  {
+   "title": "(PR) ASRock Launches Taichi AQUA 360 LCD All-In-One Liquid Cooler",
+   "url": "https://www.techpowerup.com/355264/asrock-launches-taichi-aqua-360-lcd-all-in-one-liquid-cooler",
+   "source": "TechPowerUp",
+   "date": "2026-11-27T11:57:44+00:00",
+   "blurb": "ASRock, the global leading manufacturer of motherboards, graphics cards, mini PCs, gaming monitors, power supply units, and AIO liquid coolers, today announced the…",
+   "tags": [
+    "gaming",
+    "hardware"
+   ],
+   "brands": []
+  },
+  {
+   "title": "Supply Chain Source Confirms MSI Will Have Limited Inventory For RTX 50 Series Cards This Month",
+   "url": "https://wccftech.com/supply-chain-source-confirms-msi-will-have-limited-inventory-for-rtx-50-series-cards-this-month/",
+   "source": "Wccftech",
+   "date": "2026-11-27T11:39:46+00:00",
+   "blurb": "Another report suggests one of the major NVIDIA board partners will have limited RTX 50 inventory for this month, and this could further result in higher prices. MSI…",
+   "tags": [
+    "hardware"
+   ],
+   "brands": [
+    "MSI",
+    "NVIDIA"
+   ]
+  },
+  {
+   "title": "\"Does changing where games run cross a legal line?\" Microsoft-owned Github ask in now-deleted post celebrating GTA 6's effect on PC…",
+   "url": "https://www.rockpapershotgun.com/does-changing-where-games-run-cross-a-legal-line-microsoft-owned-github-ask-in-now-deleted-post-celebrating-gta-6s-effect-on-pc-port-focused-ps5-emulator",
+   "source": "Rock Paper Shotgun",
+   "date": "2026-11-27T11:27:40+00:00",
+   "blurb": "'Yay, GTA 6 is out on consoles and lots of people are playing it' is a fairly harmless thing to say. Unless you're, I dunno, a development platform mentioning that in a…",
+   "tags": [
+    "gaming"
+   ],
+   "brands": []
+  },
+  {
+   "title": "Texas lifts freeze on 1,800+ data center projects in Greg Abbott U-turn",
+   "url": "https://www.tomshardware.com/tech-industry/data-centers/texas-lifts-freeze-on-1-800-data-center-projects-in-greg-abbott-u-turn-companies-rush-for-permits-before-gina-hinojosas-january-arrival",
+   "source": "Tom's Hardware",
+   "date": "2026-11-27T11:00:00+00:00",
+   "blurb": "After pausing the approval of new data center building permits in August, Texas has now reversed the decision and has once again begun approving applications as builders…",
+   "tags": [
+    "ai"
+   ],
+   "brands": []
+  },
+  {
+   "title": "Xbox Game Pass Kicks Off December With Horror, Cozy Adventures, And More",
+   "url": "https://www.gamespot.com/articles/xbox-game-pass-kicks-off-december-with-horror-cozy-adventures-and-more/",
+   "source": "GameSpot",
+   "date": "2026-11-27T10:58:44+00:00",
+   "blurb": "One last month of 2026 brings two more waves of Xbox Game Pass titles to close out the year. Subscribers can once again look forward to some new arrivals in the Xbox…",
+   "tags": [
+    "gaming"
+   ],
+   "brands": []
+  },
+  {
+   "title": "AMD's RDNA 5 Set for Linux Kernel 7.5 Support",
+   "url": "https://www.techpowerup.com/355263/amds-rdna-5-set-for-linux-kernel-7-5-support",
+   "source": "TechPowerUp",
+   "date": "2026-11-27T10:35:35+00:00",
+   "blurb": "AMD's RDNA 5 is nearing full software support from the open-source Linux kernel maintainers, as the project prepares to officially include this support in Linux kernel…",
+   "tags": [
+    "hardware"
+   ],
+   "brands": [
+    "AMD"
+   ]
+  },
   {
    "title": "Witcher 3 Remastered patch has lighting fixes, sign nerfs, and gets rid of a nasty werewolf bug",
    "url": "https://www.pcgamer.com/games/the-witcher/witcher-3-remastered-patch-has-lighting-fixes-sign-nerfs-and-gets-rid-of-a-nasty-werewolf-bug/",
@@ -9,7 +271,8 @@
    "blurb": "Turns out they weren't meant to be that hard to kill after all.",
    "tags": [
     "gaming"
-   ]
+   ],
+   "brands": []
   },
   {
    "title": "Vermintide 2 mod tools get a public release, and the game's 90% off on Steam too",
@@ -19,7 +282,8 @@
    "blurb": "Holy Sigmar, bless this ravaged body.",
    "tags": [
     "gaming"
-   ]
+   ],
+   "brands": []
   },
   {
    "title": "Sony Patent Describes a Controller Button for Swapping Graphics Settings Mid-Game",
@@ -29,16 +293,9 @@
    "blurb": "Sony is known to patent some ambitious ideas every now and then, but this one might be more realistic. A Sony Interactive Entertainment patent application , published on…",
    "tags": [
     "gaming"
-   ]
-  },
-  {
-   "title": "Revopoint Launches MIRACO 2 on Kickstarter: Scan in One, Create with Agents",
-   "url": "https://www.techpowerup.com/354886/revopoint-launches-miraco-2-on-kickstarter-scan-in-one-create-with-agents",
-   "source": "TechPowerUp",
-   "date": "2026-11-27T00:06:43+00:00",
-   "blurb": "An all-in-one 3D scanner combining high-precision capture, powerful onboard computing, and AI-driven workflows—with Super Early Bird pricing starting at $1,425. The…",
-   "tags": [
-    "ai"
+   ],
+   "brands": [
+    "Sony"
    ]
   },
   {
@@ -49,7 +306,8 @@
    "blurb": "The race to get GTA 6 working on PC is well and truly on. While Rockstar still hasn't given a timeline for the official port, rumors point to a Q1 2027 window for the…",
    "tags": [
     "gaming"
-   ]
+   ],
+   "brands": []
   },
   {
    "title": "'Blizzard I'm looking at you': Path of Exile 2 boss criticizes 'truly terrible' game announcements that hold the juiciest details until the…",
@@ -59,17 +317,8 @@
    "blurb": "Grinding Gear Games' Jonathan Rogers urges devs to lead with their best stuff.",
    "tags": [
     "gaming"
-   ]
-  },
-  {
-   "title": "(PR) Kioxia and NVIDIA Collaborate to Expand Effective High-Bandwidth Memory Capacity with SSDs",
-   "url": "https://www.techpowerup.com/355250/kioxia-and-nvidia-collaborate-to-expand-effective-high-bandwidth-memory-capacity-with-ssds",
-   "source": "TechPowerUp",
-   "date": "2026-11-26T22:59:03+00:00",
-   "blurb": "KIOXIA America, Inc. today announced a collaboration with NVIDIA demonstrating the potential to extend effective GPU memory capacity to petabyte scale using NVIDIA SCADA…",
-   "tags": [
-    "hardware"
-   ]
+   ],
+   "brands": []
   },
   {
    "title": "Dark fantasy and sudoku fuse together in unholy matrimony in Dungoku, a dungeon crawling twist on the classic puzzle game",
@@ -79,18 +328,8 @@
    "blurb": "Maths is not my strong suit, I make no secret of this, so when I come face to face with something like sudoku I will admit to recoiling in fear at having to confront…",
    "tags": [
     "gaming"
-   ]
-  },
-  {
-   "title": "HKC Launches Shield 27Q420B Gaming Monitor with 420 Hz and Mini LED Backlight",
-   "url": "https://www.techpowerup.com/355248/hkc-launches-shield-27q420b-gaming-monitor-with-420-hz-and-mini-led-backlight",
-   "source": "TechPowerUp",
-   "date": "2026-11-26T22:42:21+00:00",
-   "blurb": "HKC has introduced the Shield 27Q420B 27-inch gaming monitor with a resolution of 2560 x 1440 pixels. The IPS panel has a native refresh rate of 360 Hz. However, the…",
-   "tags": [
-    "gaming",
-    "hardware"
-   ]
+   ],
+   "brands": []
   },
   {
    "title": "Microsoft's Github posts message celebrating efforts to port PlayStation 5 version of Grand Theft Auto 6 to PC, then quickly deletes it",
@@ -100,7 +339,8 @@
    "blurb": "Guess who just got yelled at?",
    "tags": [
     "gaming"
-   ]
+   ],
+   "brands": []
   },
   {
    "title": "WoW: Forever min-maxers are upset that its 40-player PvP mode now actually requires PvP to win",
@@ -110,17 +350,8 @@
    "blurb": "Blizzard's latest patch prevents Alterac Valley from being a glorified reputation farm.",
    "tags": [
     "gaming"
-   ]
-  },
-  {
-   "title": "NVIDIA GeForce 621.40 Stops the SSD Writes, but Now Users Report Black Screens",
-   "url": "https://www.techpowerup.com/355247/nvidia-geforce-621-40-stops-the-ssd-writes-but-now-users-report-black-screens",
-   "source": "TechPowerUp",
-   "date": "2026-11-26T22:00:35+00:00",
-   "blurb": "NVIDIA seems to be having a pretty hard time with this latest round of driver updates. The issue started with a bug that caused excessive writes to the SSD due to an…",
-   "tags": [
-    "hardware"
-   ]
+   ],
+   "brands": []
   },
   {
    "title": "Your mothership is a giant pinball machine and your ball is its defence system in Appulse, a top-down roguelite shooter that's out now",
@@ -130,26 +361,20 @@
    "blurb": "Pinball remains such an intoxicating game because it's one where you have to constantly be on your toes. As the tiny metal sphere bats about the place, it's down to you…",
    "tags": [
     "gaming"
-   ]
+   ],
+   "brands": []
   },
   {
-   "title": "GTA 6 Frame Rate Unlock Arrives on Jailbroken PS5 Consoles",
-   "url": "https://www.techpowerup.com/355245/gta-6-frame-rate-unlock-arrives-on-jailbroken-ps5-consoles",
-   "source": "TechPowerUp",
-   "date": "2026-11-26T20:29:06+00:00",
-   "blurb": "While Rockstar has officially capped GTA 6 at 30 FPS on all consoles, that hasn't stopped the modding community, by the looks of it. Reddit user a_Criminai posted about…",
+   "title": "How To Play Bloodborne On PC – Lantern Engine Setup & Optimization Guide",
+   "url": "https://wccftech.com/how-to/how-to-play-bloodborne-on-pc-lantern-engine-setup-optimization-guide/",
+   "source": "Wccftech",
+   "date": "2026-11-26T19:00:00+00:00",
+   "blurb": "More than eleven years after its PlayStation 4 debut, FromSoftware's Bloodborne remains one of gaming's most requested PC ports. Despite its enormous popularity, Sony…",
    "tags": [
     "gaming"
-   ]
-  },
-  {
-   "title": "HARK THE GHOUL is a Victorian gothic dungeon crawler RPG that features a trench-coat-wearing rat man who wants to sell you rats a la…",
-   "url": "https://www.rockpapershotgun.com/hark-the-ghoul-is-a-victorian-gothic-dungeon-crawler-rpg-that-features-a-trench-coat-wearing-rat-man-who-wants-to-sell-you-rats-a-la-counterfeit-watches",
-   "source": "Rock Paper Shotgun",
-   "date": "2026-11-26T18:53:30+00:00",
-   "blurb": "I'm a simple person. I see an anthropomorphic rat man who opens up his trench coat that is filled with regular rats in the same manner as one would with counterfeit…",
-   "tags": [
-    "gaming"
+   ],
+   "brands": [
+    "Sony"
    ]
   },
   {
@@ -160,16 +385,20 @@
    "blurb": "Aeternum Game Studios does have a question, though: \"Is it just us, or does the universe have it in for us?\"",
    "tags": [
     "gaming"
-   ]
+   ],
+   "brands": []
   },
   {
-   "title": "Two Californian Nvidia AI chip customers are really Chinese-owned",
-   "url": "https://www.tomshardware.com/tech-industry/big-tech/two-californian-nvidia-ai-chip-customers-are-really-chinese-owned-companies-used-as-workaround-for-government-export-controls",
-   "source": "Tom's Hardware",
-   "date": "2026-11-26T18:00:00+00:00",
-   "blurb": "Nvidia sells its advanced AI chips to two Californian companies with links to Chinese parent companies, including one that has already been blacklisted. Nvidia is only…",
+   "title": "Samsung Roadmap Reportedly Puts Unmanned Vehicles, Self-Driving Robots And Robotic Arms Inside Its Chip Fabs By 2028, Covering Equipment…",
+   "url": "https://wccftech.com/samsung-roadmap-reportedly-puts-unmanned-vehicles-self-driving-robots-and-robotic-arms-inside-its-chip-fabs-by-2028-covering-equipment-maintenance-and-production-line-work/",
+   "source": "Wccftech",
+   "date": "2026-11-26T18:08:38+00:00",
+   "blurb": "Korean technology giant Samsung is interested in using robots in its chip fabrication process, according to a report from the Korean media. Samsung has established a new…",
    "tags": [
-    "ai"
+    "hardware"
+   ],
+   "brands": [
+    "Samsung"
    ]
   },
   {
@@ -180,27 +409,8 @@
    "blurb": "Roughly 75% of Rockstar Games staff in the UK have voted against a formal recognition agreement with the Independent Workers' Union of Great Britain (IWGB). The news…",
    "tags": [
     "gaming"
-   ]
-  },
-  {
-   "title": "The Witcher 3 Remastered's latest patch takes aim at mods nicking all of Geralt's possessions, disappearing buildings and an outbreak of…",
-   "url": "https://www.rockpapershotgun.com/the-witcher-3-remastereds-latest-patch-takes-aim-at-mods-nicking-all-of-geralts-possessions-disappearing-buildings-and-an-outbreak-of-overly-bright-red-npc-leg-areas",
-   "source": "Rock Paper Shotgun",
-   "date": "2026-11-26T17:00:00+00:00",
-   "blurb": "The Witcher 3 Remastered continues to recieve tweaks ahead of the Songs of the Past expansion arriving next year to whisk Gerry from the River off on a fresh adventure.…",
-   "tags": [
-    "gaming"
-   ]
-  },
-  {
-   "title": "\"This isn't a sign to retreat\": Rockstar's historic union vote has failed, with 75% voting against, but the organisers are going to \"keep…",
-   "url": "https://www.rockpapershotgun.com/this-isnt-a-sign-to-retreat-rockstars-historic-union-vote-has-failed-with-75-voting-against-but-the-organisers-are-going-to-keep-fighting",
-   "source": "Rock Paper Shotgun",
-   "date": "2026-11-26T16:39:40+00:00",
-   "blurb": "The potentially historic vote at GTA 6 creators Rockstar Games on whether to seek formal union recognition has failed, the International Workers of Great Britain have…",
-   "tags": [
-    "gaming"
-   ]
+   ],
+   "brands": []
   },
   {
    "title": "Aspects of GTA 6 are inspired by Red Dead Redemption 2's honor system because its player agency 'was a hard thing to ignore and walk away…",
@@ -210,7 +420,8 @@
    "blurb": "\"As the resolution goes up, you want the sophistication of the experience to go up.\"",
    "tags": [
     "gaming"
-   ]
+   ],
+   "brands": []
   },
   {
    "title": "Where to find GTA 6's UFO and alien",
@@ -220,49 +431,8 @@
    "blurb": "Get down with the extraterrestrial.",
    "tags": [
     "gaming"
-   ]
-  },
-  {
-   "title": "Nvidia stops AI GPU shipments to Southeast Asia amid purported China cloud access ban, report claims",
-   "url": "https://www.tomshardware.com/tech-industry/policy/nvidia-stops-ai-gpu-shipments-to-southeast-asia-report-claims-data-centers-in-singapore-other-countries-in-trouble-as-commerce-department-requires-cloud-providers-to-obtain-export-license",
-   "source": "Tom's Hardware",
-   "date": "2026-11-26T16:00:00+00:00",
-   "blurb": "Data centers in Singapore, Malaysia, Thailand, and Indonesia are now required to obtain export licenses if they want to get their Nvidia AI GPUs delivered.",
-   "tags": [
-    "hardware",
-    "ai"
-   ]
-  },
-  {
-   "title": "Exploring the Indium phosphide supply chain — the material constraint tightening the optical interconnect bottleneck",
-   "url": "https://www.tomshardware.com/tech-industry/photonics/inside-the-indium-phosphide-squeeze-and-the-optical-boom-inp-remains-tightly-constrained-as-the-demand-from-ai-puts-the-entire-supply-chain-under-pressure",
-   "source": "Tom's Hardware",
-   "date": "2026-11-26T16:00:00+00:00",
-   "blurb": "The AI industry's shift to optical interconnects is overwhelming the concentrated InP supply chain behind lasers, transceivers, and co-packaged optics.",
-   "tags": [
-    "ai"
-   ]
-  },
-  {
-   "title": "New delidding tool helps you bake your CPU in the oven to remove heatspreader",
-   "url": "https://www.tomshardware.com/pc-components/cooling/new-delidding-tool-helps-you-bake-your-cpu-in-the-oven-to-remove-heatspreader-delid-heat-mate-complements-delid-die-mate-reducing-mechanical-stress-on-the-cpu",
-   "source": "Tom's Hardware",
-   "date": "2026-11-26T15:00:00+00:00",
-   "blurb": "Thermal Grizzly just released a CNC-machined CPU delidding tool designed to be placed in an oven after the IHS is loosened.",
-   "tags": [
-    "hardware"
-   ]
-  },
-  {
-   "title": "Ubisoft now require their devs to explain why they aren't using genAI in game pitches, claims report, though the Assassin's Creed…",
-   "url": "https://www.rockpapershotgun.com/ubisoft-now-require-their-devs-to-explain-why-they-arent-using-genai-in-game-pitches-claims-report-though-the-assassins-creed-publishers-deny-theyre-mandating-it",
-   "source": "Rock Paper Shotgun",
-   "date": "2026-11-26T14:57:30+00:00",
-   "blurb": "Ubisoft, they of the recently revealed generative AI-focused game studio Motherbrain , have denied they're forcing new games being pitched by their developers to…",
-   "tags": [
-    "gaming",
-    "ai"
-   ]
+   ],
+   "brands": []
   },
   {
    "title": "Come for the Games, Stay for the Community With GeForce NOW",
@@ -273,16 +443,23 @@
    "tags": [
     "gaming",
     "hardware"
+   ],
+   "brands": [
+    "NVIDIA"
    ]
   },
   {
-   "title": "Solo developer vibe codes a gallery hosting 36 classic GPU demos",
-   "url": "https://www.tomshardware.com/video-games/retro-gaming/solo-developer-vibe-codes-a-gallery-hosting-36-classic-gpu-demos-preservation-effort-includes-3dfx-voodoo-showcases-from-1997-nvidia-bubble-and-more",
-   "source": "Tom's Hardware",
-   "date": "2026-11-26T14:00:00+00:00",
-   "blurb": "A solo developer known as arkits has created an online gallery to view classic 3D graphics demos live in the browser.",
+   "title": "Undervolted RTX 5070 Running Melts The PSU-Side 8-Pin Connector, While The 16-Pin End On The GPU Stays Intact",
+   "url": "https://wccftech.com/undervolted-rtx-5070-setup-suffers-from-8-pin-connector-melting/",
+   "source": "Wccftech",
+   "date": "2026-11-26T13:31:32+00:00",
+   "blurb": "Interestingly, this is one of the rare cases where the 16-pin connector was safe, but the 8-pin connector got melted. MSI RTX 5070 Ti Shadow 2X Running at 180W Still…",
    "tags": [
     "hardware"
+   ],
+   "brands": [
+    "MSI",
+    "NVIDIA"
    ]
   },
   {
@@ -293,49 +470,8 @@
    "blurb": "No matter what you do in GTA 6 , it pales in comparison to being a Furry in that game. Anyone looking to externalize their inner animal spirit is in danger of being…",
    "tags": [
     "gaming"
-   ]
-  },
-  {
-   "title": "AI models on one vLLM server secretly talk through GPU rounding errors",
-   "url": "https://www.tomshardware.com/tech-industry/artificial-intelligence/sandboxed-ai-models-secretly-talk-via-gpu-rounding-errors-on-shared-vllm-servers-with-no-network-or-shared-files-colluding-watchdog-let-all-354-attacks-slip-through",
-   "source": "Tom's Hardware",
-   "date": "2026-11-26T12:30:00+00:00",
-   "blurb": "Two AI models on one vLLM inference server traded secret messages through GPU kernel rounding errors, with no network or shared files.",
-   "tags": [
-    "hardware",
-    "ai"
-   ]
-  },
-  {
-   "title": "AMD Ryzen 7 9800X3D plummets to an all-time low of $369 at Amazon",
-   "url": "https://www.tomshardware.com/pc-components/cpus/amds-dominant-ryzen-7-9800x3d-plummets-to-all-time-low-of-usd369-at-amazon-astonishing-gaming-performance-for-am5",
-   "source": "Tom's Hardware",
-   "date": "2026-11-26T12:00:47+00:00",
-   "blurb": "One of the very best gaming CPUs on the market is now cheaper than ever.",
-   "tags": [
-    "gaming",
-    "hardware"
-   ]
-  },
-  {
-   "title": "Take-Two wipes out 3,007 GTA 6 PC port repos from GitHub in massive DMCA crackdown",
-   "url": "https://www.tomshardware.com/video-games/pc-gaming/take-two-wipes-out-3-007-gta-6-pc-port-repos-from-github-in-massive-dmca-crackdown-as-ai-tools-fuel-wave-of-unofficial-builds",
-   "source": "Tom's Hardware",
-   "date": "2026-11-26T11:30:00+00:00",
-   "blurb": "Despite Take-Two's effort to shut down projects to port GTA VI, multiple projects have reported progress and could now run the game at lower frame rates on PCs.",
-   "tags": [
-    "gaming"
-   ]
-  },
-  {
-   "title": "(PR) Kioxia Announces GP2 Super High IOPS SSD Series",
-   "url": "https://www.techpowerup.com/355234/kioxia-announces-gp2-super-high-iops-ssd-series",
-   "source": "TechPowerUp",
-   "date": "2026-11-26T11:03:28+00:00",
-   "blurb": "Kioxia Corporation, a world leader in memory solutions, today announced the KIOXIA GP2 Series Super High IOPS SSD, the second product in its KIOXIA GP Series of SSDs…",
-   "tags": [
-    "hardware"
-   ]
+   ],
+   "brands": []
   },
   {
    "title": "Mario, Pikachu, And Other Gaming Icon Balloons Won’t Be Flying This Thanksgiving",
@@ -345,7 +481,8 @@
    "blurb": "New York City is no stranger to bad weather, be it blazing-hot summers, snow-packed winters, or fierce windstorms. Unfortunately for countless families who have made it…",
    "tags": [
     "gaming"
-   ]
+   ],
+   "brands": []
   },
   {
    "title": "Three Years After His Death, EA Is Using AI To Bring Back A Famed Commentator In FC 27",
@@ -355,7 +492,8 @@
    "blurb": "EA Sports FC 27 is adding an AI-generated commentator for the first time in the series' history, with famed British commentator John Motson having his voice synthesized…",
    "tags": [
     "ai"
-   ]
+   ],
+   "brands": []
   },
   {
    "title": "Another Live-Service Game Is Going Extinct, And This One Has Dinosaurs",
@@ -365,7 +503,8 @@
    "blurb": "Capcom has had a big year, but amid the hits comes news that its Overwatch-with-dinosaurs game, Exoprimal, will join the live-service graveyard next year. The game's…",
    "tags": [
     "gaming"
-   ]
+   ],
+   "brands": []
   },
   {
    "title": "Why GTA 6 Doesn’t Let You Replay Missions–It Felt “Alien And Disconnected”",
@@ -375,38 +514,893 @@
    "blurb": "One of the first things people noticed with Grand Theft Auto 6 is that you cannot replay missions , at least not in a simple, straightforward way. GTA 5 had a mission…",
    "tags": [
     "gaming"
+   ],
+   "brands": []
+  },
+  {
+   "title": "Zowie brings 8000Hz wireless and a display-equipped receiver to its esports mouse lineup",
+   "url": "https://www.kitguru.net/peripherals/mouse/joao-silva/zowie-brings-8000hz-wireless-and-a-display-equipped-receiver-to-its-esports-mouse-lineup/",
+   "source": "KitGuru",
+   "date": "2026-11-25T17:30:45+00:00",
+   "blurb": "Zowie has refreshed its wireless esports mouse lineup with a new range of EW Version models. While the company is sticking with its familiar competitive-focused shapes,…",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [
+    "ZOWIE"
    ]
   },
   {
-   "title": "Nvidia release new graphics card driver, hopefully finally fixing that SSD-hammering unnecessary write bug the previous hotfix couldn't…",
-   "url": "https://www.rockpapershotgun.com/nvidia-release-new-graphics-card-driver-hopefully-finally-fixing-that-ssd-hammering-unnecessary-write-bug-the-previous-hotfix-couldnt-seem-to-sort",
-   "source": "Rock Paper Shotgun",
-   "date": "2026-11-25T17:24:30+00:00",
-   "blurb": "Nvidia may have finally released a proper cure for their last graphics driver, 621.24, reportedly writing unneccesarily vast amounts of data to some users' SSDs. A…",
+   "title": "GIGABYTE’s GC-WF7LITE Wi-Fi 7 Cards Move To Realtek And MediaTek 160 MHz Modules With A Single Combined Antenna Adapter And No Onboard USB…",
+   "url": "https://wccftech.com/gigabytes-gc-wf7lite-wi-fi-7-cards-move-to-realtek-and-mediatek-160-mhz-modules-with-a-single-combined-antenna-adapter-and-no-onboard-usb-port/",
+   "source": "Wccftech",
+   "date": "2026-11-24T20:23:29+00:00",
+   "blurb": "According to GIGABYTE's manual, it's preparing a new WiFi 7 Lite series that cuts theoretical speeds to around 2.9 Gbps. GIGABYTE Starts Refining WiFi Expansion Cards…",
    "tags": [
     "hardware"
+   ],
+   "brands": [
+    "GIGABYTE"
    ]
   },
   {
-   "title": "GTA 6’s Mandy Actor Reacts To The Online “Weirdos”",
-   "url": "https://www.gamespot.com/articles/gta-6s-mandy-actor-reacts-to-the-online-weirdos/",
-   "source": "GameSpot",
-   "date": "2026-11-25T17:06:35+00:00",
-   "blurb": "One of the most talked-about characters in GTA 6 outside of Jason and Lucia has been Mandy , a woman who tries to seduce Jason early in the game. She may also be a…",
+   "title": "Fans have brought multiplayer to The Last of Us Part II Remastered on PC",
+   "url": "https://www.kitguru.net/gaming/joao-silva/fans-have-brought-multiplayer-to-the-last-of-us-part-ii-remastered-on-pc/",
+   "source": "KitGuru",
+   "date": "2026-11-23T17:30:57+00:00",
+   "blurb": "A new fan-made multiplayer mod for The Last of Us Part II Remastered has launched on PC just months after Sony shut down a similar community project. Known as Twelve…",
    "tags": [
-    "gaming"
+    "hardware"
+   ],
+   "brands": [
+    "Sony"
    ]
   },
   {
-   "title": "Paradox grand strategy Afterworld has a wasteland band mechanic that sounds worryingly like a continent-sized game of The Sims",
-   "url": "https://www.rockpapershotgun.com/paradox-grand-strategy-afterworld-has-a-wasteland-band-mechanic-that-sounds-worryingly-like-a-continent-sized-game-of-the-sims",
-   "source": "Rock Paper Shotgun",
-   "date": "2026-11-25T16:42:00+00:00",
-   "blurb": "Much like a huge dust cloud gradually resolving into an army of skull-painted bikers, Paradox's post-apocalyptic grand strategy game Afterworld continues to take shape…",
+   "title": "GIGABYTE Completes Its ARI-Themed AORUS Ecosystem With Co-Branded Corsair DDR5 Memory, APNX, And Montech Cases",
+   "url": "https://wccftech.com/gigabyte-completes-its-ari-themed-aorus-ecosystem-with-co-branded-corsair-ddr5-memory-apnx-and-montech-cases/",
+   "source": "Wccftech",
+   "date": "2026-11-20T13:40:00+00:00",
+   "blurb": "The AORUS ARI just expanded beyond motherboards and graphics cards, thanks to GIGABYTE's partnership with more brands. GIGABYTE Launches AORUS ARI-Themed DDR5 Memory,…",
+   "tags": [
+    "hardware"
+   ],
+   "brands": [
+    "GIGABYTE",
+    "CORSAIR"
+   ]
+  },
+  {
+   "title": "MSI overtakes Samsung in global OLED monitor shipments",
+   "url": "https://www.kitguru.net/peripherals/monitors/joao-silva/msi-overtakes-samsung-in-global-oled-monitor-shipments/",
+   "source": "KitGuru",
+   "date": "2026-11-19T15:30:23+00:00",
+   "blurb": "Global OLED monitor shipments doubled year-on-year and rose 13% quarter-on-quarter in Q3 2026, according to the latest figures from TrendForce. Asus retained its…",
+   "tags": [
+    "hardware"
+   ],
+   "brands": [
+    "ASUS",
+    "MSI",
+    "Samsung"
+   ]
+  },
+  {
+   "title": "GIGABYTE’s SuperSpeed IPS Gaming Monitor Gives You A 27-Inch, 210Hz Refresh Rate Panel and Impeccable 0.5ms Response Time at 30% Off for…",
+   "url": "https://wccftech.com/gigabyte-g27q20-27-inch-qhd-210hz-gaming-monitor/",
+   "source": "Wccftech",
+   "date": "2026-11-19T12:12:24+00:00",
+   "blurb": "For $149.99, it’s seemingly difficult to find a high-end 1440p gaming monitor that offers all the bells and whistles for gamers seeking a competitive edge. Fortunately,…",
+   "tags": [
+    "gaming",
+    "hardware"
+   ],
+   "brands": [
+    "GIGABYTE"
+   ]
+  },
+  {
+   "title": "ASUS Officially Launches NVIDIA RTX Spark-Powered ProArt GR1X In 64 GB And 128 GB Configurations, Delivering Up To 1 PetaFlop Of AI…",
+   "url": "https://wccftech.com/asus-officially-launches-nvidia-rtx-spark-powered-proart-gr1x/",
+   "source": "Wccftech",
+   "date": "2026-11-18T14:23:02+00:00",
+   "blurb": "ASUS has officially launched one of its most powerful mini PCs, bringing Blackwell-powered hardware and high memory capacity for high-performance computing, gaming, and…",
+   "tags": [
+    "gaming",
+    "hardware",
+    "ai"
+   ],
+   "brands": [
+    "ASUS",
+    "NVIDIA"
+   ]
+  },
+  {
+   "title": "Thermaltake’s new RGB fans feature synchronised 4-inch displays",
+   "url": "https://www.kitguru.net/components/cooling/joao-silva/thermaltakes-new-rgb-fans-feature-synchronised-4-inch-displays/",
+   "source": "KitGuru",
+   "date": "2026-11-18T13:30:38+00:00",
+   "blurb": "Thermaltake has unveiled one of the more unusual PC cooling products we've seen recently. The new Swafan Ultra 120 EX RGB combines standard 120mm case fans with 4-inch…",
+   "tags": [
+    "hardware"
+   ],
+   "brands": [
+    "Thermaltake"
+   ]
+  },
+  {
+   "title": "Asus and Valorant champion Demon1 team up for new ROG Harpe II Ace Mini",
+   "url": "https://www.kitguru.net/peripherals/mouse/joao-silva/asus-and-valorant-champion-demon1-team-up-for-new-rog-harpe-ii-ace-mini/",
+   "source": "KitGuru",
+   "date": "2026-11-17T11:00:42+00:00",
+   "blurb": "Asus has announced the ROG Harpe II Ace Mini, a compact wireless gaming mouse developed in collaboration with Valorant world champion Max \"Demon1\" Mazanov. Weighing just…",
    "tags": [
     "gaming"
+   ],
+   "brands": [
+    "ASUS"
+   ]
+  },
+  {
+   "title": "Radeon RX 9060 XT Owner Finds A Melted 8-Pin PCIe Connector Despite Using A $300 Corsair PSU And A Four-Year-Old Cable",
+   "url": "https://wccftech.com/radeon-rx-9060-xt-owner-finds-a-melted-8-pin-pcie-connector-despite-using-a-300-corsair-psu/",
+   "source": "Wccftech",
+   "date": "2026-11-16T19:40:35+00:00",
+   "blurb": "Two new connector melting cases surfaced on Reddit, both of which involved the 8-pin PCIe power connector. Two 60-Class GPU Owners Witness Melted 8-pin PCIe Power…",
+   "tags": [
+    "hardware"
+   ],
+   "brands": [
+    "CORSAIR",
+    "AMD"
+   ]
+  },
+  {
+   "title": "Corsair’s Unlisted 12V-2×6 Cable Packs Six Switches, One For Each 12V Pin, Letting Testers Kill Pins One By One On An RTX 5080",
+   "url": "https://wccftech.com/corsairs-special-12v-2x6-cable-with-six-switches-gets-tested/",
+   "source": "Wccftech",
+   "date": "2026-11-14T14:44:51+00:00",
+   "blurb": "Corsair has this special cable that is not available via retail channels, but demonstrates the working of its PinProtect technology. RTX 5080 Current Testing Via…",
+   "tags": [
+    "hardware"
+   ],
+   "brands": [
+    "CORSAIR",
+    "NVIDIA"
+   ]
+  },
+  {
+   "title": "Noctua introduces carbon nanotube thermal pad that never needs repasting",
+   "url": "https://www.kitguru.net/components/cooling/joao-silva/noctua-introduces-carbon-nanotube-thermal-pad-that-never-needs-repasting/",
+   "source": "KitGuru",
+   "date": "2026-11-13T15:20:44+00:00",
+   "blurb": "Noctua has introduced the NT-CP1 AM5/4, a new carbon nanotube thermal pad for AMD Ryzen processors. Unlike traditional thermal paste, the NT-CP1 is designed to provide…",
+   "tags": [
+    "hardware"
+   ],
+   "brands": [
+    "AMD",
+    "Noctua"
+   ]
+  },
+  {
+   "title": "Noctua’s NT-CP1 Thermal Pad Promises Years Of Stable CPU Cooling Without Reapplying Thermal Paste, But Costs $25",
+   "url": "https://wccftech.com/noctua-launches-nt-cp1-thermal-pad-at-24/",
+   "source": "Wccftech",
+   "date": "2026-11-12T11:59:11+00:00",
+   "blurb": "ASUS says the conventional thermal pastes lose their performance over time, while the NT-CP1 thermal pad can go on for several years. Noctua Launches NT-CP1 Thermal Pad…",
+   "tags": [
+    "hardware"
+   ],
+   "brands": [
+    "ASUS",
+    "Noctua"
+   ]
+  },
+  {
+   "title": "PNY RTX 5070 Owner Reports Severe Artifacts And Repeated Crashes, But Company Rejects RMA After 24-Hour Stress Test",
+   "url": "https://wccftech.com/pny-rtx-5070-owner-reports-severe-artifacts-and-repeated-crashes/",
+   "source": "Wccftech",
+   "date": "2026-11-11T11:18:40+00:00",
+   "blurb": "A user found out that his RTX 5070 was repeatedly crashing and produced severe artifacts, but PNY reportedly rejected his RMA as its own testing failed to reproduce the…",
+   "tags": [
+    "hardware"
+   ],
+   "brands": [
+    "PNY",
+    "NVIDIA"
+   ]
+  },
+  {
+   "title": "NZXT refreshes H7, H5 and Kraken lineup with curved glass and Asetek cooling",
+   "url": "https://www.kitguru.net/components/cases/matthew-wilson/nzxt-refreshes-h7-h5-and-kraken-lineup-with-curved-glass-and-asetek-cooling/",
+   "source": "KitGuru",
+   "date": "2026-11-10T16:00:11+00:00",
+   "blurb": "NZXT has refreshed some of its most popular PC hardware lines, introducing redesigned H7 and H5 cases alongside a new Kraken liquid cooling lineup. The launch brings…",
+   "tags": [
+    "hardware"
+   ],
+   "brands": [
+    "NZXT"
+   ]
+  },
+  {
+   "title": "Cougar DuoAir Review – Glass or Mesh?",
+   "url": "https://www.kitguru.net/tech-news/featured-tech-reviews/leo-waldock/cougar-duoair-review-glass-or-mesh/",
+   "source": "KitGuru",
+   "date": "2026-11-03T13:16:31+00:00",
+   "blurb": "It offers both mesh and glass front panel options right in the box - but is it worth buying? The post Cougar DuoAir Review – Glass or Mesh? first appeared on KitGuru .",
+   "tags": [
+    "hardware"
+   ],
+   "brands": [
+    "COUGAR"
+   ]
+  },
+  {
+   "title": "Dell Pro Max Tower T2 With An RTX PRO 6000 Costs $13,395 After Tax, Roughly $2,000 Less Than NVIDIA’s $16,000 Workstation GPU Alone",
+   "url": "https://wccftech.com/dell-pro-max-tower-t2-rtx-pro-6000-configuration-price/",
+   "source": "Wccftech",
+   "date": "2026-10-29T20:29:56+00:00",
+   "blurb": "NVIDIA’s RTX PRO 6000 will blow a hole through your wallet, and since we’re in the age of the DRAM shortage, you can only expect the GPU’s price to continue rising, with…",
+   "tags": [
+    "hardware"
+   ],
+   "brands": [
+    "Dell",
+    "NVIDIA"
+   ]
+  },
+  {
+   "title": "Cooler Master debuts Gold edition MasterFrame 400 Mesh and MasterLiquid Atmos II",
+   "url": "https://www.kitguru.net/components/cases/matthew-wilson/cooler-master-debuts-gold-edition-masterframe-400-mesh-and-masterliquid-atmos-ii/",
+   "source": "KitGuru",
+   "date": "2026-10-29T17:00:37+00:00",
+   "blurb": "Cooler Master has introduced two limited edition gold products, the MasterFrame 400 Mesh Gold and the MasterLiquid Atmos II Pro Gold. Both apply a gold finish to…",
+   "tags": [
+    "hardware"
+   ],
+   "brands": [
+    "Cooler Master"
+   ]
+  },
+  {
+   "title": "Thermaltake reveals dual-chamber Arcus 380 TG ARGB mid-tower",
+   "url": "https://www.kitguru.net/components/cases/joao-silva/thermaltake-reveals-dual-chamber-arcus-380-tg-argb-mid-tower/",
+   "source": "KitGuru",
+   "date": "2026-10-28T09:00:35+00:00",
+   "blurb": "Thermaltake has introduced the Arcus 380 TG ARGB, a curved‑glass mid‑tower built around a one‑piece tempered glass panel and a dual‑chamber layout. The case ships with…",
+   "tags": [
+    "hardware"
+   ],
+   "brands": [
+    "Thermaltake"
+   ]
+  },
+  {
+   "title": "Cooler Master reveals mirror-polished Qube 540 Stainless Steel case",
+   "url": "https://www.kitguru.net/components/cases/joao-silva/cooler-master-reveals-mirror-polished-qube-540-stainless-steel-case/",
+   "source": "KitGuru",
+   "date": "2026-10-25T10:30:13+00:00",
+   "blurb": "Cooler Master has introduced a special‑edition Qube 540 built from SUS304 stainless steel and finished with an 8K mirror polish — a No. 8‑grade stainless‑steel finish…",
+   "tags": [
+    "hardware"
+   ],
+   "brands": [
+    "Cooler Master"
+   ]
+  },
+  {
+   "title": "Thermaltake launches View 590 TG ARGB chassis with curved glass panel",
+   "url": "https://www.kitguru.net/components/cases/joao-silva/thermaltake-launches-view-590-tg-argb-chassis-with-curved-glass-panel/",
+   "source": "KitGuru",
+   "date": "2026-10-23T15:00:19+00:00",
+   "blurb": "Thermaltake has detailed the View 590 TG ARGB, a mid-tower chassis featuring a 4mm curved tempered glass panel wrapping around the front and left side. Available in…",
+   "tags": [
+    "hardware"
+   ],
+   "brands": [
+    "Thermaltake"
+   ]
+  },
+  {
+   "title": "Alienware Area 51 Pre-Built Owner Finds That Dell Locked The Ryzen 9 9950X3D To Work With The Motherboard Only, Preventing Him From…",
+   "url": "https://wccftech.com/alienware-area-51-ryzen-9-9950x3d-locked-dell-motherboard/",
+   "source": "Wccftech",
+   "date": "2026-10-22T08:27:51+00:00",
+   "blurb": "The Ryzen 9 9950X3D would have been the perfect addition to deliver a multi-core and gaming performance boost thanks to its 16 cores and AMD’s 3D V-Cache technology,…",
+   "tags": [
+    "gaming",
+    "hardware"
+   ],
+   "brands": [
+    "AMD",
+    "Dell",
+    "Alienware"
+   ]
+  },
+  {
+   "title": "Cooler Master reveals compact sub-30L Elite 450 PC case",
+   "url": "https://www.kitguru.net/components/cases/joao-silva/cooler-master-reveals-compact-sub-30l-elite-450-pc-case/",
+   "source": "KitGuru",
+   "date": "2026-10-19T06:18:59+00:00",
+   "blurb": "Cooler Master has introduced the Elite 450, a compact Micro-ATX chassis engineered around direct air cooling and a sub-30-litre footprint. Designed to house mainstream…",
+   "tags": [
+    "hardware"
+   ],
+   "brands": [
+    "Cooler Master"
+   ]
+  },
+  {
+   "title": "Dell Reportedly Plans To Increase Monitor Prices By 3-5%, With Premium Models Facing Bigger Hikes",
+   "url": "https://wccftech.com/dell-reportedly-plans-to-increase-monitor-prices-by-3-5/",
+   "source": "Wccftech",
+   "date": "2026-10-18T15:05:37+00:00",
+   "blurb": "Dell is reportedly raising the monitor shipping price this month, while some higher-end models could see larger increases. Internal Notification Reportedly Confirms…",
+   "tags": [
+    "hardware"
+   ],
+   "brands": [
+    "Dell"
+   ]
+  },
+  {
+   "title": "HP Crams A Full PC Inside A Keyboard, Featuring Ryzen AI Pro 400 And Support For Up To 64 GB RAM",
+   "url": "https://wccftech.com/hp-crams-a-full-pc-inside-a-keyboard-featuring-ryzen-ai-pro-400/",
+   "source": "Wccftech",
+   "date": "2026-10-13T19:25:44+00:00",
+   "blurb": "HP has started to deploy the latest Ryzen AI Pro 400 series into its EliteBoard series, but the price is gonna make you cry. HP EliteBoard Gets Ryzen AI Pro 400 Chips…",
+   "tags": [
+    "hardware",
+    "ai"
+   ],
+   "brands": [
+    "AMD",
+    "HP"
+   ]
+  },
+  {
+   "title": "Light Wings Pro IO expands be quiet!’s RGB fan lineup",
+   "url": "https://www.kitguru.net/components/cooling/matthew-wilson/light-wings-pro-io-expands-be-quiets-rgb-fan-lineup/",
+   "source": "KitGuru",
+   "date": "2026-10-13T15:30:41+00:00",
+   "blurb": "be quiet! is expanding its RGB lineup this month with Light Wings Pro IO, a new flagship fan series built around software‑controlled lighting, thicker 28mm frames and…",
+   "tags": [
+    "hardware"
+   ],
+   "brands": [
+    "be quiet!"
+   ]
+  },
+  {
+   "title": "Claude Narrowed Down Faulty G.SKILL RAM As The Culprit For Random BSODs Coming From A User’s PC, AI Also Aided In RMA Process, Resulting In…",
+   "url": "https://wccftech.com/claude-ai-identifies-faulty-gskill-ram-bsod-free-replacement/",
+   "source": "Wccftech",
+   "date": "2026-10-11T07:56:45+00:00",
+   "blurb": "A user’s PC, completing its 5-year birthday, started showing various BSODs with error codes 0x0A, 0x1E, 0x3B, and 0x1A. Using Claude, the individual identified that his…",
+   "tags": [
+    "ai"
+   ],
+   "brands": [
+    "G.SKILL"
+   ]
+  },
+  {
+   "title": "Turtle Beach Stealth Pro II Review – A Different Take on Multi-Platform Gaming",
+   "url": "https://wccftech.com/review/turtle-beach-stealth-pro-ii-review-a-different-take-on-multi-platform-gaming/",
+   "source": "Wccftech",
+   "date": "2026-10-06T10:04:53+00:00",
+   "blurb": "Back in 2023, I included the original Turtle Beach Stealth Pro in Wccftech's list of the best wireless gaming headsets available. At the time, it stood out thanks to its…",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [
+    "Turtle Beach"
+   ]
+  },
+  {
+   "title": "Lian Li unveils L-shaped Edge V2 power supply series with updated USB hubs",
+   "url": "https://www.kitguru.net/components/power-supplies/joao-silva/lian-li-unveils-l-shaped-edge-v2-power-supply-series-with-updated-usb-hubs/",
+   "source": "KitGuru",
+   "date": "2026-10-04T13:00:27+00:00",
+   "blurb": "Lian Li has announced its Edge Platinum V2 and Edge Gold V2 PSUs, along with the updated Edge Hub V2. Built specifically for dual-chamber chassis, the L-shaped PSUs…",
+   "tags": [
+    "hardware"
+   ],
+   "brands": [
+    "Lian Li"
+   ]
+  },
+  {
+   "title": "Turtle Beach launches Minecraft Dungeons-themed peripherals",
+   "url": "https://www.kitguru.net/peripherals/joao-silva/turtle-beach-launches-minecraft-dungeons-themed-peripherals/",
+   "source": "KitGuru",
+   "date": "2026-09-29T13:30:56+00:00",
+   "blurb": "Turtle Beach has announced a new lineup of officially licensed Minecraft and Minecraft Dungeons II peripherals, including controllers, a wired headset, and travel cases…",
+   "tags": [
+    "hardware"
+   ],
+   "brands": [
+    "Turtle Beach"
+   ]
+  },
+  {
+   "title": "PC User Says G.Skill Made Him A “Customer For Life” After Replacing A $150 Kit Now Worth $1,199",
+   "url": "https://wccftech.com/g-skill-replaces-customers-150-ddr5-ram-kit-that-costs-over-a-thousand-dollars-now/",
+   "source": "Wccftech",
+   "date": "2026-09-29T12:28:36+00:00",
+   "blurb": "These days, a successful RMA can make a user a customer for life, since not every vendor is honoring the warranty claim. User Says G.Skill Replaced his 64 GB DDR5 RAM…",
+   "tags": [
+    "hardware"
+   ],
+   "brands": [
+    "G.SKILL"
+   ]
+  },
+  {
+   "title": "Thermal Grizzly partners with Noctua for quieter WireView Pro II",
+   "url": "https://www.kitguru.net/components/cooling/joao-silva/thermal-grizzly-partners-with-noctua-for-quieter-wireview-pro-ii/",
+   "source": "KitGuru",
+   "date": "2026-09-28T13:00:39+00:00",
+   "blurb": "Thermal Grizzly has introduced a new version of its WireView Pro II GPU power‑monitoring device, this time built in collaboration with Noctua. The WireView Pro II Noctua…",
+   "tags": [
+    "hardware"
+   ],
+   "brands": [
+    "Noctua"
+   ]
+  },
+  {
+   "title": "Turtle Beach reveals Vulcan II XP Air wireless mechanical keyboard with gesture controls",
+   "url": "https://www.kitguru.net/peripherals/keyboards/joao-silva/turtle-beach-reveals-vulcan-ii-xp-air-wireless-mechanical-keyboard-with-gesture-controls/",
+   "source": "KitGuru",
+   "date": "2026-09-27T10:00:34+00:00",
+   "blurb": "Turtle Beach has announced the Vulcan II XP Air wireless mechanical gaming keyboard alongside the wired Vulcan II XP. These are both low-profile keyboards, with…",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [
+    "Turtle Beach"
+   ]
+  },
+  {
+   "title": "Lian Li debuts Edge Hub Adv featuring automatic 12V-2×6 GPU cable shutdown",
+   "url": "https://www.kitguru.net/components/power-supplies/joao-silva/lian-li-debuts-edge-hub-adv-featuring-automatic-12v-2x6-gpu-cable-shutdown/",
+   "source": "KitGuru",
+   "date": "2026-09-27T09:30:33+00:00",
+   "blurb": "Lian Li has introduced the Edge Hub Adv, an updated USB‑controlled fan and accessory hub that adds active thermal protection for 12V‑2×6 GPU power cables. Available in…",
+   "tags": [
+    "hardware"
+   ],
+   "brands": [
+    "Lian Li"
+   ]
+  },
+  {
+   "title": "PNY Denied Warranty To An RTX 5090 Owner Because Dead GPU Wasn’t Used With Company-Approved 12VHPWR Power Cable Or Adapter; Documentation…",
+   "url": "https://wccftech.com/pny-denies-rtx-5090-warranty-non-approved-12vhpwr-cable/",
+   "source": "Wccftech",
+   "date": "2026-09-24T19:01:46+00:00",
+   "blurb": "An RTX 5090 that suffered from a hardware failure while running at idle has been denied warranty by PNY for the melting of its 12VHPWR connector because the company…",
+   "tags": [
+    "hardware"
+   ],
+   "brands": [
+    "PNY",
+    "NVIDIA"
+   ]
+  },
+  {
+   "title": "NZXT launches new S5 RGB and S5 RGB Deluxe mid‑tower cases",
+   "url": "https://www.kitguru.net/components/cases/joao-silva/nzxt-launches-new-s5-rgb-and-s5-rgb-deluxe-mid%e2%80%91tower-cases/",
+   "source": "KitGuru",
+   "date": "2026-09-23T12:30:34+00:00",
+   "blurb": "NZXT is bringing back its S‑series with two new compact ATX mid‑towers, the S5 RGB and S5 RGB Deluxe. Both models share the same steel chassis and dual tempered‑glass…",
+   "tags": [
+    "hardware"
+   ],
+   "brands": [
+    "NZXT"
+   ]
+  },
+  {
+   "title": "Looking For A Sub-$600 Windows 11 Notebook That’s An Excellent MacBook Neo Alternative? HP’s Snapdragon X-Powered OmniBook 3 Is Going For…",
+   "url": "https://wccftech.com/hp-omnibook-3-snapdragon-x-amazon-deal-545/",
+   "source": "Wccftech",
+   "date": "2026-09-17T20:07:16+00:00",
+   "blurb": "It’s not every day that you’re getting a Windows 11 notebook equipped with a capable chipset, 16GB of LPDDR5X RAM, and a 256GB SSD, all for $545, but we do live in…",
+   "tags": [
+    "hardware"
+   ],
+   "brands": [
+    "HP"
+   ]
+  },
+  {
+   "title": "G.SKILL Rejects Customer’s RAM RMA Due To One Memory Stick’s PCB Sustaining A Harmless Nick Around The Edge, No Harm Caused To Critical…",
+   "url": "https://wccftech.com/gskill-rejects-ram-rma-minor-pcb-damage/",
+   "source": "Wccftech",
+   "date": "2026-09-09T22:42:45+00:00",
+   "blurb": "A warranty claim to be applicable on PC parts like memory would require the component to be free from any cosmetic damage, even if it’s on a non-critical part of the…",
+   "tags": [
+    "hardware"
+   ],
+   "brands": [
+    "G.SKILL"
+   ]
+  },
+  {
+   "title": "LG’s Gram Book AI 2026 Notebooks Feature Intel’s Wildcat Lake CPUs And Promise Almost Double The MacBook Neo’s Battery Life, Surpassing…",
+   "url": "https://wccftech.com/lg-gram-book-ai-2026-intel-wildcat-lake-battery-life-macbook-neo/",
+   "source": "Wccftech",
+   "date": "2026-09-06T11:30:17+00:00",
+   "blurb": "More laptop manufacturers have begun to adopt Intel’s Wildcat Lake processors, with the latest entrant being LG, with its Gram Book AI 2026 family not just being…",
+   "tags": [
+    "hardware",
+    "ai"
+   ],
+   "brands": [
+    "Intel",
+    "LG"
+   ]
+  },
+  {
+   "title": "BenQ introduces InftyLab brand with trio of Mac-focused accessories",
+   "url": "https://www.kitguru.net/lifestyle/mobile/mac/joao-silva/benq-introduces-inftylab-brand-with-trio-of-mac-focused-accessories/",
+   "source": "KitGuru",
+   "date": "2026-09-04T15:30:14+00:00",
+   "blurb": "BenQ has officially launched InftyLab, a new accessory brand tailored specifically for Apple's Mac ecosystem. The initial lineup includes the Studio Arm monitor arm, M…",
+   "tags": [
+    "hardware"
+   ],
+   "brands": [
+    "BenQ"
+   ]
+  },
+  {
+   "title": "Alienware Debuts 32″ AW3226K 4K Monitor With RGB Stripe Tandem OLED While Its 25″ AW2527HX Takes QD-OLED Refresh Rate To 560Hz",
+   "url": "https://wccftech.com/alienware-aw3226k-4k-monitor-rgb-stripe-tandem-oled-aw2527hx-qd-oled-560hz/",
+   "source": "Wccftech",
+   "date": "2026-09-02T23:50:25+00:00",
+   "blurb": "Alienware has introduced two new options within its QD-OLED Gaming lineup, the 32\" AW3226K and the 25\" AW2527HX monitors. Alienware Finally Brings RGB Stripe Tandem OLED…",
+   "tags": [
+    "gaming",
+    "hardware"
+   ],
+   "brands": [
+    "Alienware"
+   ]
+  },
+  {
+   "title": "LG Grambook AI 2026 Undercuts Samsung’s Galaxy Book6 On Weight, Yet Hides The Specs That Matter Most",
+   "url": "https://wccftech.com/lg-launches-grambook-ai-2026-featuring-wildcat-lake/",
+   "source": "Wccftech",
+   "date": "2026-09-01T17:28:58+00:00",
+   "blurb": "More manufacturers are coming up with their newer, affordable laptops, featuring Intel's latest Core Series 3 processors. Intel Launches Grambook AI 2026, Cutting Weight…",
+   "tags": [
+    "hardware",
+    "ai"
+   ],
+   "brands": [
+    "Samsung",
+    "Intel",
+    "LG"
+   ]
+  },
+  {
+   "title": "Neverness To Everness Said To Be The Culprit For Two Alienware Gaming Laptops Failing, Both Machines Ended Up With Corrupted EC Chips That…",
+   "url": "https://wccftech.com/neverness-to-everness-corrupts-alienware-laptop-ec-chips/",
+   "source": "Wccftech",
+   "date": "2026-08-31T15:47:38+00:00",
+   "blurb": "The Alienware m17 R4 and the Alienware m15 R3 both suffered from a hardware failure a few days after their users began playing “Neverness To Everness” on them. Now, it…",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [
+    "Alienware"
+   ]
+  },
+  {
+   "title": "HYTE launches its most affordable case, the Y50 RGB",
+   "url": "https://www.kitguru.net/components/cases/joao-silva/hyte-launches-its-most-affordable-case-the-y50-rgb/",
+   "source": "KitGuru",
+   "date": "2026-08-27T14:30:27+00:00",
+   "blurb": "Hyte has officially launched the Y50 RGB Essential Aesthetic Case, bringing its Y-series chassis to a lower price point. Following its initial reveal at Computex, the…",
+   "tags": [
+    "hardware"
+   ],
+   "brands": [
+    "HYTE"
+   ]
+  },
+  {
+   "title": "be quiet! unveils Dark Power Pro 14 IO PSUs with Titanium efficiency",
+   "url": "https://www.kitguru.net/components/power-supplies/joao-silva/be-quiet-unveils-dark-power-pro-14-io-psus-with-titanium-efficiency/",
+   "source": "KitGuru",
+   "date": "2026-08-19T13:30:59+00:00",
+   "blurb": "be quiet! has announced the launch of its Dark Power Pro 14 IO power supply series, offered in 1600W and 1300W capacities. Designed for high-end systems, these ATX 3.1…",
+   "tags": [
+    "hardware"
+   ],
+   "brands": [
+    "be quiet!"
+   ]
+  },
+  {
+   "title": "be quiet! adds TKL option to its gaming keyboard line-up",
+   "url": "https://www.kitguru.net/gaming/matthew-wilson/be-quiet-adds-tkl-option-to-its-gaming-keyboard-line-up/",
+   "source": "KitGuru",
+   "date": "2026-08-11T14:00:09+00:00",
+   "blurb": "be quiet! is expanding its gaming peripheral lineup with the Light Mount TKL, a compact tenkeyless mechanical keyboard aimed at users who prefer a smaller layout,…",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [
+    "be quiet!"
+   ]
+  },
+  {
+   "title": "BenQ details Mobiuz EX271QMZ QD-OLED gaming monitor",
+   "url": "https://www.kitguru.net/peripherals/monitors/joao-silva/benq-details-mobiuz-ex271qmz-qd-oled-gaming-monitor/",
+   "source": "KitGuru",
+   "date": "2026-08-09T12:00:31+00:00",
+   "blurb": "Following its showcase at Computex 2026, BenQ is officially releasing the Mobiuz EX271QMZ gaming monitor to the market. The display features a 26.5-inch 3rd Gen QD-OLED…",
+   "tags": [
+    "gaming",
+    "hardware"
+   ],
+   "brands": [
+    "BenQ"
+   ]
+  },
+  {
+   "title": "Cougar unveils single-tower FRZ 412 ARGB CPU cooler series",
+   "url": "https://www.kitguru.net/components/cooling/joao-silva/cougar-unveils-single-tower-frz-412-argb-cpu-cooler-series/",
+   "source": "KitGuru",
+   "date": "2026-08-02T16:00:27+00:00",
+   "blurb": "Cougar has expanded its CPU cooling lineup with the introduction of the FRZ 412 ARGB and FRZ 412 Elite ARGB single-tower coolers. Both models offer a 240W TDP rating…",
+   "tags": [
+    "hardware"
+   ],
+   "brands": [
+    "COUGAR"
+   ]
+  },
+  {
+   "title": "Lian Li adds new UNI FAN FLEX models with dual‑sided infinity‑mirror lighting",
+   "url": "https://www.kitguru.net/components/cooling/matthew-wilson/lian-li-adds-new-uni-fan-flex-models-with-dual%e2%80%91sided-infinity%e2%80%91mirror-lighting/",
+   "source": "KitGuru",
+   "date": "2026-07-31T15:30:32+00:00",
+   "blurb": "Lian Li already makes some of the best‑looking ARGB fans on the market, but today the company is adding to the roster with the new UNI FAN FLEX series, introducing…",
+   "tags": [
+    "hardware"
+   ],
+   "brands": [
+    "Lian Li"
+   ]
+  },
+  {
+   "title": "Cougar details FRZ 612 ARGB CPU cooler rated for 260W TDP",
+   "url": "https://www.kitguru.net/components/cooling/joao-silva/cougar-details-frz-612-argb-cpu-cooler-rated-for-260w-tdp/",
+   "source": "KitGuru",
+   "date": "2026-07-30T07:00:53+00:00",
+   "blurb": "Cougar has announced the FRZ 612 ARGB, a dual-tower CPU cooler featuring a top-mounted dot-pixel display, carbon fiber-style accents, and a 260W TDP rating. Built around…",
+   "tags": [
+    "hardware"
+   ],
+   "brands": [
+    "COUGAR"
+   ]
+  },
+  {
+   "title": "DeepCool introduces CG590 Mesh 2F case with dual 160mm ARGB fans",
+   "url": "https://www.kitguru.net/components/cases/joao-silva/deepcool-introduces-cg590-mesh-2f-case-with-dual-160mm-argb-fans/",
+   "source": "KitGuru",
+   "date": "2026-07-21T07:00:17+00:00",
+   "blurb": "DeepCool has introduced the CG590 Mesh 2F, a new mid-tower chassis featuring a mesh front panel, a dual-chamber interior, and two pre-installed 160mm ARGB intake fans.…",
+   "tags": [
+    "hardware"
+   ],
+   "brands": [
+    "DeepCool"
+   ]
+  },
+  {
+   "title": "Zowie unveils XQ2566X and XQ2766X esports monitors with DyAc 3 technology",
+   "url": "https://www.kitguru.net/peripherals/monitors/joao-silva/zowie-unveils-xq2566x-and-xq2766x-esports-monitors-with-dyac-3-technology/",
+   "source": "KitGuru",
+   "date": "2026-07-05T11:00:34+00:00",
+   "blurb": "Zowie has introduced its new XQ esports monitor series, including the XQ2566X and XQ2766X. The lineup uses newly developed QHD Fast TN panels paired with a 360Hz refresh…",
+   "tags": [
+    "gaming",
+    "hardware"
+   ],
+   "brands": [
+    "ZOWIE"
+   ]
+  },
+  {
+   "title": "ASUS Picks LG Over BOE For World’s First 24.5″ OLED Monitor, Hitting A Blazing 540Hz At 1080p",
+   "url": "https://wccftech.com/asus-picks-lg-over-boe-for-worlds-first-24-5-oled-monitor-hitting-a-blazing-540hz-at-1080p/",
+   "source": "Wccftech",
+   "date": "2026-06-22T09:41:27+00:00",
+   "blurb": "The first-ever 24.5\" OLED gaming monitor to use an OLED panel from LG, which smashes previous expectations that the model will utilize a BOE OLED panel. ASUS ROG Strix…",
+   "tags": [
+    "gaming",
+    "hardware"
+   ],
+   "brands": [
+    "ASUS",
+    "LG"
+   ]
+  },
+  {
+   "title": "BenQ Zowie unveils FK1-DW and ZA12-DW gaming mice",
+   "url": "https://www.kitguru.net/peripherals/mouse/joao-silva/benq-zowie-unveils-fk1-dw-and-za12-dw-gaming-mice/",
+   "source": "KitGuru",
+   "date": "2026-06-14T13:00:23+00:00",
+   "blurb": "BenQ's gaming brand Zowie has announced the FK1-DW and ZA12-DW wireless gaming mice. Both symmetrical models weigh 55g and feature a 4K polling rate alongside an updated…",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [
+    "ZOWIE",
+    "BenQ"
+   ]
+  },
+  {
+   "title": "DeepCool Showcases Curved Screen AIO And Flagship Assassin V Vision Air Cooler With Dedicated Display",
+   "url": "https://wccftech.com/deepcool-showcases-curved-screen-aio-and-flagship-assassin-v-vision-air-cooler-with-dedicated-display/",
+   "source": "Wccftech",
+   "date": "2026-06-08T12:55:57+00:00",
+   "blurb": "DeepCool had some innovative CPU coolers at its booth, including low-profile, mid-range, and flagship offerings for enthusiasts. DeepCool Shows Off New Cooler Lineup at…",
+   "tags": [
+    "hardware"
+   ],
+   "brands": [
+    "DeepCool"
+   ]
+  },
+  {
+   "title": "Computex 2026: DeepCool reveals new Assassin 5, new vapor chamber coolers and more",
+   "url": "https://www.kitguru.net/tech-news/featured-announcement/matthew-wilson/computex-2026-deepcool-reveals-new-assassin-5-new-vapor-chamber-coolers-and-more/",
+   "source": "KitGuru",
+   "date": "2026-06-08T09:00:59+00:00",
+   "blurb": "Following on from our factory visit, Leo now takes an in-depth look at all of the new products they have brought to Computex, from a new AK700VC vapor chamber cooler and…",
+   "tags": [
+    "hardware"
+   ],
+   "brands": [
+    "DeepCool"
+   ]
+  },
+  {
+   "title": "NZXT reveals new H6 mid-tower",
+   "url": "https://www.kitguru.net/components/cases/joao-silva/nzxt-reveals-new-h6-mid-tower/",
+   "source": "KitGuru",
+   "date": "2026-06-03T16:30:44+00:00",
+   "blurb": "NZXT has announced the H6 series cases, featuring a dual-chamber design and support for back-connect motherboards. The new ATX chassis also features a one-piece curved…",
+   "tags": [
+    "hardware"
+   ],
+   "brands": [
+    "NZXT"
+   ]
+  },
+  {
+   "title": "Fractal launches new Dynamic 3 fans with Gen 2 ARGB lighting",
+   "url": "https://www.kitguru.net/components/cooling/joao-silva/fractal-launches-new-dynamic-3-fans-with-gen-2-argb-lighting/",
+   "source": "KitGuru",
+   "date": "2026-05-22T16:30:00+00:00",
+   "blurb": "Fractal has introduced the Dynamic 3 series fans, a new line of PWM cooling fans for mainstream and gaming desktop systems. Available in both 120mm and 140mm sizes, the…",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [
+    "Fractal Design"
+   ]
+  },
+  {
+   "title": "Seagate is hosting a webinar to teach you all about NAS",
+   "url": "https://www.kitguru.net/channel/generaltech/matthew-wilson/seagate-is-hosting-a-webinar-to-teach-you-all-about-nas/",
+   "source": "KitGuru",
+   "date": "2026-05-22T08:42:12+00:00",
+   "blurb": "We live in an age where we all need more storage than ever, especially if you like to back up your media libraries and other data locally. In an upcoming webinar,…",
+   "tags": [
+    "hardware"
+   ],
+   "brands": [
+    "Seagate"
+   ]
+  },
+  {
+   "title": "HyperX launches modular Clutch Talon Xbox controller and Stinger 3 headset",
+   "url": "https://www.kitguru.net/peripherals/joao-silva/hyperx-launches-modular-clutch-talon-xbox-controller-and-stinger-3-headset/",
+   "source": "KitGuru",
+   "date": "2026-05-01T14:00:52+00:00",
+   "blurb": "HyperX is expanding its gaming peripheral lineup with new wired headsets and a high-end controller. The headsets are the latest version of the well-known Stinger…",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [
+    "HyperX"
+   ]
+  },
+  {
+   "title": "Kingston Pushes Enterprise Storage Ceiling With 30.72 TB Gen 5.0 SSD Hitting 14 GB/s as AI Data Centers Scale",
+   "url": "https://wccftech.com/kingston-launches-dc3000me-30-72-tb-u-2-gen-5-0-ssd/",
+   "source": "Wccftech",
+   "date": "2026-04-27T16:17:30+00:00",
+   "blurb": "Kingston has launched a large capacity Gen 5.0 U.2 SSD for data centers, featuring up to 14 GB/s of sequential read speeds. Kingston Launches DC3000ME 30.72 TB Gen 5.0…",
+   "tags": [
+    "hardware",
+    "ai"
+   ],
+   "brands": [
+    "Kingston"
+   ]
+  },
+  {
+   "title": "Samsung and Kingston Hike SSD Prices By 10% Again, Pushing 1TB Drives Past $330 As NAND Shortage Deepens",
+   "url": "https://wccftech.com/samsung-and-kingston-hike-ssd-prices-by-10-again-pushing-1tb-drives-past-330-as-nand-shortage-deepens/",
+   "source": "Wccftech",
+   "date": "2026-04-23T18:35:35+00:00",
+   "blurb": "Another hike has been implemented, which makes buying SSDs even more difficult than ever. Samsung and Kingston Increase Price of All SSD Products by Around 10%, Marking…",
+   "tags": [
+    "hardware"
+   ],
+   "brands": [
+    "Kingston",
+    "Samsung"
+   ]
+  },
+  {
+   "title": "Hyte and hololive partner for Sakura Miko Y70 case, keycaps and mousepad",
+   "url": "https://www.kitguru.net/components/cases/joao-silva/hyte-and-hololive-partner-for-sakura-miko-y70-case-keycaps-and-mousepad/",
+   "source": "KitGuru",
+   "date": "2026-04-13T07:30:30+00:00",
+   "blurb": "Hyte has partnered with hololive and Cover Corporation to design a Sakura Miko collection, featuring a custom Y70 case and a bundle including a keycap set and desk pad.…",
+   "tags": [
+    "hardware"
+   ],
+   "brands": [
+    "HYTE"
    ]
   }
  ],
+ "brands": {
+  "ASUS": 5,
+  "Kingston": 2,
+  "GIGABYTE": 3,
+  "MSI": 3,
+  "be quiet!": 3,
+  "Seagate": 1,
+  "CORSAIR": 3,
+  "Samsung": 4,
+  "AMD": 6,
+  "Dell": 3,
+  "HyperX": 1,
+  "Lian Li": 3,
+  "Intel": 5,
+  "NZXT": 3,
+  "HP": 3,
+  "DeepCool": 3,
+  "Noctua": 3,
+  "Cooler Master": 3,
+  "Thermaltake": 3,
+  "COUGAR": 3,
+  "Turtle Beach": 3,
+  "PNY": 2,
+  "G.SKILL": 3,
+  "Alienware": 3,
+  "Fractal Design": 1,
+  "HYTE": 2,
+  "ZOWIE": 3,
+  "LG": 3,
+  "NVIDIA": 10,
+  "BenQ": 3,
+  "Sony": 3
+ },
  "errors": []
 }

@@ -1,9 +1,9 @@
 import { initPage, $, $$, t, L, Llist, esc, market, productCard, hydrateMedia, refreshPrices, mediaHTML, ICON, glyph, isAr } from './ui.js';
-import { PRODUCTS, CATEGORIES, GROUPS, SERIES, catsFor, cat, stressCatalog, seriesProducts, PC_FINDER, pcMatches, GAME_REQ } from './catalog.js';
+import { PRODUCTS, CATEGORIES, GROUPS, SERIES, catsFor, cat, stressCatalog, seriesProducts, PC_FINDER, pcMatches, pcBuilds, GAME_REQ } from './catalog.js';
 import { search } from './search.js';
 import { ACCENT_HEX } from './art.js';
 import { BRAND } from './config.js';
-import { facetsFor, valuesOf, facetLabel, valueLabel, sortValues, SWATCH } from './facets.js';
+import { facetsFor, valuesOf, facetLabel, valueLabel, sortValues, SWATCH, editionColour } from './facets.js';
 
 initPage();
 const q = new URLSearchParams(location.search);
@@ -116,22 +116,29 @@ function renderFilters(base) {
     CATEGORIES.filter(c => c.group === g).map(c => `<a class="f-cat sub${S.cat === c.id ? ' on' : ''}" href="${link({ cat: c.id, series: '' })}"><span>${L(c)}</span><em>${countIn(c.id)}</em></a>`).join('')).join('');
   const brands = [...base.reduce((m, p) => m.set(p.brand, (m.get(p.brand) || 0) + (passes(p, 'brand') ? 1 : 0)), new Map())].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
   const inCat = S.cat && !GROUPS[S.cat];
-  $('[data-filters]').innerHTML = inCat ? `
+  const brandList = brands.length > 1 ? `${brands.filter(([b, n]) => n || S.brands.has(b)).slice(0, showAllBrands ? 99 : 14).map(([b, n]) => `<label class="check${n || S.brands.has(b) ? '' : ' zero'}"><input type="checkbox" data-brand="${esc(b)}" ${S.brands.has(b) ? 'checked' : ''} ${n || S.brands.has(b) ? '' : 'disabled'}><span>${esc(b)}</span><em>${n}</em></label>`).join('')}${brands.length > 14 && !showAllBrands ? `<button class="f-more" data-all-brands>${t('shop.moreBrands', 'Show all {n} brands', { n: brands.length })}</button>` : ''}` : '';
+  const brandGroup = brandList ? fold('brand', t('shop.brand', 'Brand'), brandList, S.brands.size) : '';
+  const priceGroup = fold('price', `${t('shop.price', 'Price')} (${market().cur})`, `${priceHisto(base)}<div class="range-row"><input type="number" inputmode="numeric" min="0" placeholder="${t('shop.min', 'Min')}" data-min value="${S.min ?? ''}"><input type="number" inputmode="numeric" min="0" placeholder="${t('shop.max', 'Max')}" data-max value="${S.max ?? ''}"></div>`, (S.min != null) + (S.max != null));
+  const stockGroup = fold('stock', t('shop.avail', 'Availability'), `<label class="check"><input type="checkbox" data-stock ${S.stock ? 'checked' : ''}><span>${t('stock.in', 'In stock')}</span></label>`, +!!S.stock);
+  const catGroup = fold('category', t('shop.category', 'Category'), `<a class="f-cat${!S.cat && !S.series ? ' on' : ''}" href="${link({ cat: '', series: '' })}"><span>${t('shop.all', 'All products')}</span><em>${all.length}</em></a>${groups}`);
+  const seriesGroup = fold('series', t('shop.series', 'Series'), Object.entries(SERIES).map(([k, s]) => `<a class="f-cat${S.series === k ? ' on' : ''}" href="${link({ series: k, cat: '' })}"><span style="display:inline-flex;gap:8px;align-items:center;color:${ACCENT_HEX[s.accent]}">${glyph(s.glyph, { size: 14 })}<span style="color:var(--text)">${esc(L(s, 'name'))}</span></span><em>${seriesProducts(k).length}</em></a>`).join(''), +!!S.series);
+  $('[data-filters]').innerHTML = `
     <div class="f-head"><strong>${t('shop.filters', 'Filters')}</strong><button class="icon-btn" data-close-filters aria-label="Close">${ICON.close}</button></div>
-    ${brands.length > 1 ? `<div class="f-group"><h4>${t('shop.brand', 'Brand')}</h4>${brands.filter(([b, n]) => n || S.brands.has(b)).slice(0, showAllBrands ? 99 : 14).map(([b, n]) => `<label class="check${n || S.brands.has(b) ? '' : ' zero'}"><input type="checkbox" data-brand="${esc(b)}" ${S.brands.has(b) ? 'checked' : ''} ${n || S.brands.has(b) ? '' : 'disabled'}><span>${esc(b)}</span><em>${n}</em></label>`).join('')}${brands.length > 14 && !showAllBrands ? `<button class="f-more" data-all-brands>${t('shop.moreBrands', 'Show all {n} brands', { n: brands.length })}</button>` : ''}</div>` : ''}
-    ${attrFacets(base)}
-    <div class="f-group"><h4>${t('shop.price', 'Price')} (${market().cur})</h4>${priceHisto(base)}<div class="range-row"><input type="number" inputmode="numeric" min="0" placeholder="${t('shop.min', 'Min')}" data-min value="${S.min ?? ''}"><input type="number" inputmode="numeric" min="0" placeholder="${t('shop.max', 'Max')}" data-max value="${S.max ?? ''}"></div></div>
-    <div class="f-group"><h4>${t('shop.avail', 'Availability')}</h4><label class="check"><input type="checkbox" data-stock ${S.stock ? 'checked' : ''}><span>${t('stock.in', 'In stock')}</span></label></div>
-    <div class="f-group f-fold"><details><summary><h4>${t('shop.category', 'Category')}</h4><i class="f-chev" aria-hidden="true"></i></summary><a class="f-cat${!S.cat && !S.series ? ' on' : ''}" href="${link({ cat: '', series: '' })}"><span>${t('shop.all', 'All products')}</span><em>${all.length}</em></a>${groups}</details></div>
-    <div class="f-group f-fold"><details><summary><h4>${t('shop.series', 'Series')}</h4><i class="f-chev" aria-hidden="true"></i></summary>${Object.entries(SERIES).map(([k, s]) => `<a class="f-cat${S.series === k ? ' on' : ''}" href="${link({ series: k, cat: '' })}"><span style="display:inline-flex;gap:8px;align-items:center;color:${ACCENT_HEX[s.accent]}">${glyph(s.glyph, { size: 14 })}<span style="color:var(--text)">${esc(L(s, 'name'))}</span></span><em>${seriesProducts(k).length}</em></a>`).join('')}</details></div>` : `
-    <div class="f-head"><strong>${t('shop.filters', 'Filters')}</strong><button class="icon-btn" data-close-filters aria-label="Close">${ICON.close}</button></div>
-    <div class="f-group"><h4>${t('shop.category', 'Category')}</h4><a class="f-cat${!S.cat && !S.series ? ' on' : ''}" href="${link({ cat: '', series: '' })}"><span>${t('shop.all', 'All products')}</span><em>${all.length}</em></a>${groups}</div>
-    <div class="f-group"><h4>${t('shop.series', 'Series')}</h4>${Object.entries(SERIES).map(([k, s]) => `<a class="f-cat${S.series === k ? ' on' : ''}" href="${link({ series: k, cat: '' })}"><span style="display:inline-flex;gap:8px;align-items:center;color:${ACCENT_HEX[s.accent]}">${glyph(s.glyph, { size: 14 })}<span style="color:var(--text)">${esc(L(s, 'name'))}</span></span><em>${seriesProducts(k).length}</em></a>`).join('')}</div>
-    ${brands.length > 1 ? `<div class="f-group"><h4>${t('shop.brand', 'Brand')}</h4>${brands.filter(([b, n]) => n || S.brands.has(b)).slice(0, showAllBrands ? 99 : 14).map(([b, n]) => `<label class="check${n || S.brands.has(b) ? '' : ' zero'}"><input type="checkbox" data-brand="${esc(b)}" ${S.brands.has(b) ? 'checked' : ''} ${n || S.brands.has(b) ? '' : 'disabled'}><span>${esc(b)}</span><em>${n}</em></label>`).join('')}${brands.length > 14 && !showAllBrands ? `<button class="f-more" data-all-brands>${t('shop.moreBrands', 'Show all {n} brands', { n: brands.length })}</button>` : ''}</div>` : ''}
-    ${attrFacets(base)}
-    <div class="f-group"><h4>${t('shop.price', 'Price')} (${market().cur})</h4>${priceHisto(base)}<div class="range-row"><input type="number" inputmode="numeric" min="0" placeholder="${t('shop.min', 'Min')}" data-min value="${S.min ?? ''}"><input type="number" inputmode="numeric" min="0" placeholder="${t('shop.max', 'Max')}" data-max value="${S.max ?? ''}"></div></div>
-    <div class="f-group"><h4>${t('shop.avail', 'Availability')}</h4><label class="check"><input type="checkbox" data-stock ${S.stock ? 'checked' : ''}><span>${t('stock.in', 'In stock')}</span></label></div>`;
+    ${inCat ? `${brandGroup}${attrFacets(base)}${priceGroup}${stockGroup}${catGroup}${seriesGroup}` : `${catGroup}${seriesGroup}${brandGroup}${attrFacets(base)}${priceGroup}${stockGroup}`}`;
 }
+
+// Every filter group starts folded, like a clean list of headings (owner, 2026-11-28); the ones a customer opens stay
+// open while they filter (the panel is redrawn on every change). A folded group that is in use shows how many of its
+// options are ticked, so an active filter is never hidden.
+const openGroups = new Set();
+function fold(id, title, body, on = 0, extra = '') {
+  return `<div class="f-group f-fold${on ? ' is-on' : ''}" data-fold="${esc(id)}"><details${openGroups.has(id) ? ' open' : ''}>
+    <summary><h4>${title}</h4>${on ? `<b class="f-count">${on}</b>` : ''}${extra}<i class="f-chev" aria-hidden="true"></i></summary>${body}</details></div>`;
+}
+document.addEventListener('toggle', e => {
+  const g = e.target.closest?.('[data-filters] [data-fold]'); if (!g || e.target.tagName !== 'DETAILS') return;
+  e.target.open ? openGroups.add(g.dataset.fold) : openGroups.delete(g.dataset.fold);
+}, true);
 
 // Filter groups for the selected category (assets/js/facets.js): what a buyer of that hardware looks for. Counts are
 // live — each group counts with every other active filter applied — and options that would show nothing are dimmed.
@@ -161,8 +168,8 @@ function attrFacets(base) {
     const row = ([v, n], i) => `<label class="check${n || active?.has(v) ? '' : ' zero'}${many && !open && i >= SHOW ? ' f-hide' : ''}">
       <input type="checkbox" data-attr="${esc(d.id)}" value="${esc(v)}" ${active?.has(v) ? 'checked' : ''} ${n || active?.has(v) ? '' : 'disabled'}>
       ${d.swatch ? `<i class="sw" style="--sw:${SWATCH[v] || '#555'}"></i>` : ''}<span>${esc(valueLabel(v))}</span><em>${n}</em></label>`;
-    return `<div class="f-group f-facet${active?.size ? ' is-on' : ''}" data-facet="${esc(d.id)}"><details open>
-      <summary><h4>${esc(facetLabel(d))}</h4>${active?.size ? `<button class="f-clear" data-clear-facet="${esc(d.id)}">${t('shop.clearOne', 'Clear')}</button>` : ''}<i class="f-chev" aria-hidden="true"></i></summary>
+    return `<div class="f-group f-facet f-fold${active?.size ? ' is-on' : ''}" data-facet="${esc(d.id)}" data-fold="f:${esc(d.id)}"><details${openGroups.has('f:' + d.id) ? ' open' : ''}>
+      <summary><h4>${esc(facetLabel(d))}</h4>${active?.size ? `<b class="f-count">${active.size}</b><button class="f-clear" data-clear-facet="${esc(d.id)}">${t('shop.clearOne', 'Clear')}</button>` : ''}<i class="f-chev" aria-hidden="true"></i></summary>
       <div class="f-opts${d.swatch ? ' f-swatches' : ''}">${opts.map(row).join('')}</div>
       ${many ? `<button class="f-more" data-more-facet="${esc(d.id)}">${open ? t('shop.less', 'Show less') : t('shop.moreN', 'Show {n} more', { n: opts.length - SHOW })}</button>` : ''}</details></div>`;
   }).join('');
@@ -180,11 +187,25 @@ function priceHisto(base) {
 }
 
 let sentinelIO;
+// PC finder: each PC is shown in the tier that matches what was picked — choose "RTX 5060" and the card is priced
+// for the 5060 build and opens on it (not on a 5070 tier of the same family).
+// A colour filter opens a model card on that colour (a white filter shows the white edition, not the black one).
+function finderCard(p) {
+  const want = S.f.Colour, keys = Object.entries(S.pc).filter(([k, v]) => v && PC_FINDER[k]?.[v]);
+  const pick = want && (p.cv?.find(v => want.has(editionColour(p, v)))?.id || p.family?.colors?.find(c => want.has(c[0].toUpperCase() + c.slice(1))));
+  if (!keys.length || !p.family) return productCard(p, { pick });
+  const builds = pcBuilds(p), i = builds.findIndex(b => keys.every(([k, v]) => PC_FINDER[k][v][1](b, p)));
+  const v = p.family.variants[i]; if (!v) return productCard(p, { pick });
+  const gpu = builds[i].gpu, id = encodeURIComponent(p.id);
+  // the card keeps this tier when another colour is picked on it (pickTier)
+  return productCard({ ...p, pickTier: v.tier, price: v.price, fromPrice: false, short: [gpu && `GeForce ${gpu}`, ...String(p.short || '').split(' · ').filter(x => !/RTX|Radeon/i.test(x))].filter(Boolean).join(' · ') }, { pick: pick || v.color })
+    .replaceAll(`product.html?id=${id}"`, `product.html?id=${id}&amp;tier=${encodeURIComponent(v.tier)}&amp;color=${encodeURIComponent(v.color)}"`);
+}
 function renderResults(reset = true) {
   const base = scope(), list = sorted(facet(base)), grid = $('[data-grid]');
   if (reset) { shown = PER; renderFilters(base); }
   const from = reset ? 0 : grid.children.length;
-  const html = list.slice(from, shown).map((p, i) => productCard(p).replace('style="--ca', `style="--i:${i};--ca`)).join('');
+  const html = list.slice(from, shown).map((p, i) => finderCard(p).replace('style="--ca', `style="--i:${i};--ca`)).join('');
   if (reset) grid.innerHTML = html; else grid.insertAdjacentHTML('beforeend', html);
   hydrateMedia(grid);
   $('[data-count]').textContent = t('shop.count', '{n} products', { n: list.length.toLocaleString() });

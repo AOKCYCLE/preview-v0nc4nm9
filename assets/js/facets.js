@@ -3,6 +3,7 @@
 // manufacturer's spec sheet (Icecat). A group appears only when it has at least two values to choose from.
 //   { id, label, get(p) -> value | [values], order?: [...] | 'num' | 'desc', swatch?: true, kinds?: [...] }
 import { t } from './ui.js';
+import { PRODUCTS } from './catalog.js';
 
 const ic = (p, ...names) => { for (const g of p.icecat?.specs || []) for (const [k, v] of g.rows || []) if (names.includes(k)) return String(v); return null; };
 const num = s => { const m = String(s ?? '').replace(/,/g, '').match(/-?\d+(\.\d+)?/); return m ? +m[0] : null; };
@@ -18,13 +19,31 @@ const colourOf = p => {
   const first = c.split(/[,/]/)[0].trim();
   return first ? first[0].toUpperCase() + first.slice(1).toLowerCase() : null;
 };
-const COLOUR = { id: 'Colour', label: 'Colour', get: colourOf, swatch: true };
+// a model shown as one card with colour swatches (p.cv) counts under every colour it comes in
+export const editionColour = (p, v) => colourOf({ ...p, ...v, attrs: { ...(v.attrs || p.attrs), color: v.color } });
+const COLOUR = { id: 'Colour', label: 'Colour', get: p => (p.cv ? [...new Set(p.cv.map(v => editionColour(p, v)))] : colourOf(p)), swatch: true };
 export const SWATCH = { Black: '#0E0F11', White: '#F2F0EA', Grey: '#8A8F96', Gray: '#8A8F96', Graphite: '#4A4F56', Silver: '#C9CBCE', Red: '#C8333A', Blue: '#2F6FD6',
   Pink: '#E8A0B4', Green: '#4CAF6A', Orange: '#E8833A', Purple: '#8A5CD6', Yellow: '#E8C547', Brown: '#7A5538', Gold: '#C5A46D', Turquoise: '#3FC1C9', Beige: '#D8C8A8' };
 
 // ── per-kind building blocks ──────────────────────────────────────────────────────────────────────────────────────
 const gpuSeries = c => { const m = String(c || ''); return /RTX\s?50/.test(m) ? 'GeForce RTX 50 Series' : /RTX\s?40/.test(m) ? 'GeForce RTX 40 Series' : /RTX\s?30/.test(m) ? 'GeForce RTX 30 Series'
   : /RX\s?90/.test(m) ? 'Radeon RX 9000 Series' : /RX\s?7\d/.test(m) ? 'Radeon RX 7000 Series' : /RX\s?6\d/.test(m) ? 'Radeon RX 6000 Series' : /ARC/i.test(m) ? 'Intel Arc' : /PRO|ADA/i.test(m) ? 'Professional' : null; };
+// "RTX 5060 / Ti": one choice for a GPU and every version of it (Ti, SUPER, XT, XTX, GRE) — pick it and you see each 5060
+// and 5060 Ti, never a 5070. The versions listed come from what the catalogue actually sells.
+const gpuBase = c => String(c || '').replace(/\s+(Ti SUPER|Ti|SUPER|XTX|XT|GRE)$/i, '');
+let GPU_FAMS = null;
+const gpuFamily = c => {
+  if (!c) return null;
+  if (!GPU_FAMS) {
+    const m = new Map();
+    for (const x of PRODUCTS) { const ch = x.kind === 'gpu' && x.attrs?.chip; if (!ch) continue; const b = gpuBase(ch), sfx = ch.slice(b.length).trim(); (m.get(b) || m.set(b, new Set()).get(b)).add(sfx); }
+    const order = ['', 'SUPER', 'Ti', 'Ti SUPER', 'XT', 'XTX', 'GRE'];
+    GPU_FAMS = new Map([...m].map(([b, set]) => [b, [b, ...[...set].filter(Boolean).sort((x, y) => order.indexOf(x) - order.indexOf(y))].join(' / ')]));
+  }
+  return GPU_FAMS.get(gpuBase(c)) || c;
+};
+// newest and fastest gaming GPUs first; workstation cards (RTX PRO / Ada) after them
+const GAMING_FIRST = (a, b) => (/PRO|Ada/.test(a) - /PRO|Ada/.test(b)) || (GPU_RANK(b) - GPU_RANK(a));
 const GPU_RANK = c => { const m = String(c || ''); const n = num(m.replace(/^\D+/, '')) || 0; return (/PRO|Ada/i.test(m) ? 9e4 : 0) + (/RTX|RX/.test(m) ? n : 0) + (/Ti|XT/.test(m) ? 5 : 0) + (/SUPER|XTX/.test(m) ? 3 : 0); };
 const RES_NAME = { '1920 x 1080': 'Full HD 1920 × 1080', '1920 x 1200': 'WUXGA 1920 × 1200', '2560 x 1440': 'QHD 2560 × 1440', '2560 x 1600': 'WQXGA 2560 × 1600', '3440 x 1440': 'UWQHD 3440 × 1440',
   '3840 x 2160': '4K UHD 3840 × 2160', '5120 x 1440': 'DQHD 5120 × 1440', '5120 x 2160': '5K2K 5120 × 2160', '5120 x 2880': '5K 5120 × 2880', '7680 x 2160': '8K2K 7680 × 2160', '2560 x 1080': 'UW-FHD 2560 × 1080' };
@@ -66,8 +85,9 @@ const DEFS = {
   ],
   'graphics-cards': [
     { id: 'GPU maker', label: 'GPU maker', get: p => p.attrs?.vendor },
-    { id: 'Series', label: 'Series', get: p => gpuSeries(p.attrs?.chip) },
-    { id: 'Graphics chip', label: 'Graphics chip', order: (a, b) => GPU_RANK(b) - GPU_RANK(a), get: p => p.attrs?.chip },
+    { id: 'GPU model', label: 'GPU model', order: GAMING_FIRST, get: p => gpuFamily(p.attrs?.chip) },
+    { id: 'Graphics chip', label: 'Exact chip', order: GAMING_FIRST, get: p => p.attrs?.chip },
+    { id: 'Generation', label: 'Generation', get: p => gpuSeries(p.attrs?.chip) },
     { id: 'Video memory', label: 'Video memory', order: 'num', get: p => (p.attrs?.vram ? `${p.attrs.vram} GB` : null) },
     { id: 'Memory type', label: 'Memory type', get: p => ic(p, 'Graphics card memory type') },
     { id: 'Card length', label: 'Card length', order: ['Up to 250 mm', '250 – 300 mm', '300 – 340 mm', 'Over 340 mm'],

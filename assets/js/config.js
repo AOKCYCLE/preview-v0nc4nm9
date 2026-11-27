@@ -6,7 +6,20 @@
 // Official chip-maker badges for the PC spec tiles. They need partner-program approval (NVIDIA Partner Network,
 // AMD Arena, Intel Partner Alliance). Save each as assets/img/brands/<name>.svg and add its name here, e.g.
 // ['nvidia', 'amd', 'intel']; until then the tiles use original icons in the maker's colour.
-export const BADGES = [];
+export const BADGES = ['nvidia', 'amd', 'intel'];   // the makers' marks on the PC spec tiles (owner, 2026-11-28)
+
+// "Our partners" — shown once, on the home page (finder.js). Marks come from Simple Icons, pinned to one version so they
+// never change under the site. To use a partner's own logo file, save it as assets/img/brands/<icon>.svg and add
+// `src: 'assets/img/brands/<icon>.svg'` to its entry. Only list brands you hold a partner or authorised-reseller
+// agreement with: a logo here tells customers you do.
+export const PARTNER_ICONS = 'https://cdn.jsdelivr.net/npm/simple-icons@16.38.1/icons/';
+// `wide`: the mark is a wordmark (letters), shown wider than a symbol so both read at the same weight.
+export const PARTNERS = [
+  { name: 'NVIDIA', icon: 'nvidia' }, { name: 'AMD', icon: 'amd', wide: true }, { name: 'Intel', icon: 'intel', wide: true },
+  { name: 'Microsoft', icon: 'microsoft', src: 'assets/img/brands/microsoft.svg' }, { name: 'ASUS', icon: 'asus', wide: true },
+  { name: 'MSI', icon: 'msi' }, { name: 'Samsung', icon: 'samsung', wide: true }, { name: 'Kingston', icon: 'kingstontechnology' },
+  { name: 'CORSAIR', icon: 'corsair' }, { name: 'Seagate', icon: 'seagate' },
+];
 
 export const BRAND = {
   name: 'SEKHEM',            // working name (Ancient Egyptian "power / might"). Rename here only.
@@ -97,6 +110,29 @@ export const COUNTRY_CURRENCY = {
 };
 
 // Trust points shown site-wide (confirm each one is true for the business before launch).
+// ── Home hero banner: four slides (home.js → mountHero) ──────────────────────────────────────────────────────────────
+// Slide 1 is the live graphics card. The other three are banner slots: to use your own banner, save the picture as
+// media/banners/<file> (about 1600 × 800, product on the right half) and set `image: 'media/banners/<file>'`; until then
+// the slot shows one of our product renders (`product`). Text uses {n} for a live product count of `count`'s category.
+export const HERO_BANNERS = [
+  { key: 'gpu', live: 'gpu', count: 'graphics-cards', href: 'shop.html?cat=graphics-cards',
+    eyebrow: ['hb.gpu.eyebrow', 'Graphics cards'], title: ['hb.gpu.title', 'GeForce RTX 50. <em class="gold-ink">In every class.</em>'],
+    text: ['hb.gpu.text', '{n} graphics cards from ASUS, MSI, GIGABYTE and more, from RTX 5060 to RTX 5090, ready to ship or fitted in your build.'],
+    cta: ['hb.gpu.cta', 'Shop graphics cards'], tab: ['hb.gpu.tab', 'Graphics cards'] },
+  { key: 'pcs', product: 'amun-3', count: 'gaming-pcs', href: 'shop.html?cat=gaming-pcs', image: null,
+    eyebrow: ['hb.pcs.eyebrow', 'Gaming PCs'], title: ['hb.pcs.title', 'Hand-built gaming PCs. <em class="gold-ink">Yours to the last screw.</em>'],
+    text: ['hb.pcs.text', 'Four series, black or white, 360 mm liquid cooling as standard. Assembled by one technician and burn-in tested.'],
+    cta: ['hb.pcs.cta', 'Shop gaming PCs'], tab: ['hb.pcs.tab', 'Gaming PCs'] },
+  { key: 'work', product: 'thoth-pro', count: 'workstations', href: 'shop.html?cat=workstations', image: null,
+    eyebrow: ['hb.work.eyebrow', 'Workstations & servers'], title: ['hb.work.title', 'Built for 3D, video, CAD <em class="gold-ink">and AI.</em>'],
+    text: ['hb.work.text', 'Workstations up to RTX PRO 6000 and GPU servers with up to eight cards, configured with our engineers.'],
+    cta: ['hb.work.cta', 'Explore workstations'], tab: ['hb.work.tab', 'Workstations'] },
+  { key: 'parts', media: { kind: 'ram', sticks: 2 }, count: 'components', href: 'shop.html?cat=components', image: null,
+    eyebrow: ['hb.parts.eyebrow', 'Components & accessories'], title: ['hb.parts.title', 'Every part. <em class="gold-ink">Every brand we trust.</em>'],
+    text: ['hb.parts.text', 'Processors, memory, storage, cooling, cases, monitors, chairs and more, from the makers we partner with.'],
+    cta: ['hb.parts.cta', 'Browse the catalogue'], tab: ['hb.parts.tab', 'Components'] },
+];
+
 export const TRUST = [
   { key: 'trust.assembly', en: 'Hand-assembled & burn-in tested' },
   { key: 'trust.warranty', en: '1-year warranty, extendable to 3' },

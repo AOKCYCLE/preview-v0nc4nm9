@@ -1,7 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Product illustration placeholder">
 <defs><radialGradient id="g" cx=".5" cy=".42" r=".6"><stop offset="0" stop-color="#e3b65a" stop-opacity=".16"/><stop offset="1" stop-color="#e3b65a" stop-opacity="0"/></radialGradient></defs>
-<rect width="400" height="300" fill="#0d0d11"/><rect width="400" height="300" fill="url(#g)"/>
+
 <g fill="none" stroke="#e3b65a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity=".9"><rect x="60" y="100" width="280" height="90" rx="12"/><circle cx="130" cy="145" r="32"/><circle cx="270" cy="145" r="32"/><circle cx="130" cy="145" r="6"/><circle cx="270" cy="145" r="6"/><path d="M90 190v22h120v-22"/></g>
-<text x="200" y="288" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="12" letter-spacing="2" fill="#8d8995">PHOTO COMING SOON</text>
 <!-- placeholder:graphics-cards — replace this file, or add media/products/SKU.webp for one product -->
 </svg>

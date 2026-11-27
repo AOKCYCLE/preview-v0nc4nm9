@@ -8,17 +8,27 @@ import { ASSEMBLY_FEE, WARRANTY_YEARS, BRAND } from './config.js';
 const WTY_TXT = WARRANTY_YEARS === 1 ? '1 year' : `${WARRANTY_YEARS} years`;
 import { LINEUP, TIERS, variantOf } from './lineup.js';
 import LUX from './partner-phones.js';
+import PC_RANGE from './pc-range-data.js';
 export { TIERS, variantOf };
 // Sample/lineup parts that duplicate an imported product are folded into it before anything is listed.
 export const ALIASES = foldDuplicates();
 // Real manufacturer photos cut out of their white studio background (tools/catalog/cutouts.py).
 export const CUT = await fetch(new URL('../../data/catalog/assembly.json', import.meta.url)).then(r => (r.ok ? r.json() : {})).then(j => j.products || {}).catch(() => ({}));
+// Real case photos for the house PCs, workstations and servers (tools/catalog/house_photos.py). Cards show the photo;
+// product pages keep the 3D model, live 3D and films, with the photo as one more view. A colour with no photo keeps 3D.
+const HOUSE = await fetch(new URL('../../data/catalog/house-photos.json', import.meta.url)).then(r => (r.ok ? r.json() : {})).then(j => j.pcs || {}).catch(() => ({}));
+const housePhoto = (id, colour) => {
+  const h = HOUSE[id], c = h?.photos?.[/white/i.test(colour || '') ? 'White' : 'Black'];
+  return c ? { kind: 'img', src: c.src, alt: h.case, cut: true, w: c.w, h: c.h, edge: c.edge, dark: c.lum != null && c.lum < 58, caseName: h.case, exactCase: h.exact } : null;
+};
 
 export const CATEGORIES = [
   { id: 'gaming-pcs',     en: 'Gaming PCs',        ar: 'أجهزة الألعاب',        group: 'systems',     hs: '8471.41', media: { kind: 'pc', accent: 'gold', glyph: 'ankh' } },
   { id: 'workstations',   en: 'Workstations',      ar: 'محطات العمل',          group: 'systems',     hs: '8471.41', media: { kind: 'pc', finish: 'alabaster', accent: 'lapis', glyph: 'moon' } },
   { id: 'servers',        en: 'Servers & AI',      ar: 'الخوادم والذكاء الاصطناعي', group: 'systems', hs: '8471.50', media: { kind: 'server', u: 4 } },
-  { id: 'laptops',        en: 'Laptops',           ar: 'الحواسيب المحمولة',    group: 'devices',     hs: '8471.30', media: { kind: 'svg', art: 'laptop' } },
+  // Laptops removed from the shop (owner, 2026-11-28). Their rows stay in data/catalog (hidden: a product whose category
+  // is not listed here never reaches the site); put this line back to bring them back:
+  // { id: 'laptops', en: 'Laptops', ar: 'الحواسيب المحمولة', group: 'devices', hs: '8471.30', media: { kind: 'svg', art: 'laptop' } },
   { id: 'luxury-phones',  en: 'Luxury phones',     ar: 'هواتف فاخرة',          group: 'devices',     hs: '8517.13', media: { kind: 'phone', c1: '#f1d9a0', c2: '#7a5a26', lux: 'eye' } },
   { id: 'graphics-cards', en: 'Graphics cards',    ar: 'كروت الشاشة',          group: 'components',  hs: '8473.30', media: { kind: 'gpu' } },
   { id: 'processors',     en: 'Processors',        ar: 'المعالجات',            group: 'components',  hs: '8542.31', media: { kind: 'cpu' } },
@@ -142,6 +152,7 @@ const pcProducts = PC_BUILDS.map(([id, s, name, build, stock, tags]) => {
       Cooling: fullName(P('cooling')), Motherboard: fullName(P('mobo')), Power: fullName(P('psu')),
       Chassis: P('case').brand === 'house' ? P('case').name : fullName(P('case')), 'Operating system': P('os').name },
     media: { kind: 'pc', ...buildTo3D(build), accent: S.accent, glyph: S.glyph },
+    photo: housePhoto(id, buildTo3D(build).finish === 'alabaster' ? 'white' : 'black'),
     // Seamless 360° film rendered from turntable.html (see README → Product videos).
     assembly: buildFilm(id),
     video: FILMS.has(id) ? { src: `media/video/${id}-1080.mp4`, poster: `media/video/${id}.jpg`, master: `media/video/${id}-4k.mp4` } : null,
@@ -154,13 +165,13 @@ const familyMedia = (f, v) => ({ kind: 'pc', ...buildTo3D(v.build), accent: SERI
 const filmFor = (id, color) => ({ src: `media/video/${id}-${color}-1080.mp4`, poster: `media/video/${id}-${color}.jpg`, master: `media/video/${id}-${color}-4k.mp4` });
 const familyProducts = LINEUP.map(f => {
   const v = f.default, P = k => part(k, v.build[k]);
-  f.variants.forEach(x => { x.media = familyMedia(f, x); });
+  f.variants.forEach(x => { x.media = familyMedia(f, x); x.photo = housePhoto(f.id, x.color); });
   return {
     id: f.id, family: f, sku: v.sku, cat: SERIES[f.series].cat, series: f.series, brand: BRAND.name, name: f.name,
     price: Math.min(...f.variants.map(x => x.price)), fromPrice: f.variants.length > 1, stock: 'made', tags: FAMILY_TAGS[f.id] || [],
     build: v.build, tier: v.tier, color: v.color, hs: '8471.41', warranty: `${WTY_TXT} parts & labour, extendable to 3 years`,
     short: `${P('gpu').chip} · ${shortCpu(P('cpu')).replace(/\(F\)/, 'F')} · ${P('ram').capacity} GB`,
-    specs: v.specs, media: v.media,
+    specs: v.specs, media: v.media, photo: v.photo,
     assembly: buildFilm(`${f.id}-${v.color}`),
     video: { ...filmFor(f.id, v.color), colors: Object.fromEntries(f.colors.map(c => [c, filmFor(f.id, c)])) },
   };
@@ -180,10 +191,10 @@ const luxProducts = LUX.items.map(x => ({
 const serverProducts = [
   { id: 'ptah-r2', sku: 'SKH-PTAH-R2', cat: 'servers', series: 'ptah', brand: BRAND.name, name: 'Ptah R2 · 2U dual-GPU node', price: null, stock: 'quote', tags: [],
     short: '2U · up to 2 GPUs · EPYC 9005', hs: '8471.50', weight: '28 kg', dims: '2U · 870 mm deep', warranty: WTY_TXT,
-    specs: { Processor: 'AMD EPYC 9005 series', Graphics: 'Up to 2 × RTX PRO 6000 Blackwell', Memory: 'Up to 1.5 TB DDR5 ECC', 'Form factor': '2U rack' }, media: { kind: 'server', u: 2 } },
+    specs: { Processor: 'AMD EPYC 9005 series', Graphics: 'Up to 2 × RTX PRO 6000 Blackwell', Memory: 'Up to 1.5 TB DDR5 ECC', 'Form factor': '2U rack' }, media: { kind: 'server', u: 2 }, photo: housePhoto('ptah-r2') },
   { id: 'ptah-r4', sku: 'SKH-PTAH-R4', cat: 'servers', series: 'ptah', brand: BRAND.name, name: 'Ptah R4 · 4U 8-GPU AI server', price: null, stock: 'quote', tags: ['new'],
     short: '4U · up to 8 GPUs · dual socket', hs: '8471.50', weight: '52 kg', dims: '4U · 900 mm deep', warranty: WTY_TXT,
-    specs: { Processor: 'Dual AMD EPYC 9005 or Intel Xeon 6', Graphics: 'Up to 8 × RTX PRO 6000 Blackwell', Memory: 'Up to 3 TB DDR5 ECC', 'Form factor': '4U rack' }, media: { kind: 'server', u: 4 } },
+    specs: { Processor: 'Dual AMD EPYC 9005 or Intel Xeon 6', Graphics: 'Up to 8 × RTX PRO 6000 Blackwell', Memory: 'Up to 3 TB DDR5 ECC', 'Form factor': '4U rack' }, media: { kind: 'server', u: 4 }, photo: housePhoto('ptah-r4') },
 ];
 
 // Components come straight from the configurator part database — one source of truth.
@@ -225,8 +236,15 @@ export const COLOUR_HEX = { Black: ['#2a2a30', '#0b0b0d'], White: ['#f4f3f0', '#
 const finishOf = c => (/white/i.test(c || '') ? 'alabaster' : 'obsidian');
 function importedMedia(p) {
   const a = p.attrs || {};
-  if (!p.image?.placeholder) { const c = CUT[p.id], k = c?.card || c;
-    return { kind: 'img', src: k?.src || p.image.src, alt: p.name, cut: !!c, w: k?.w, h: k?.h, edge: k && k.src === c.src ? c.edge : null }; }
+  // a maker shot that is a whole scene (a desk, a coloured wall) would be the one boxed card in a row: show the
+  // product's illustration instead, so every card is a product standing on the same stage (card_quality.py → "scene")
+  if (!p.image?.placeholder && !CUT[p.id]?.scene) { const c = CUT[p.id], k = c?.card || c;
+    return { kind: 'img', src: k?.src || p.image.src, alt: p.name, cut: !!c, w: k?.w, h: k?.h, edge: k && k.src === c.src ? c.edge : null,
+      dark: c?.lum != null && c.lum < 58 }; }
+  if (CUT[p.id]?.scene) {                        // the product's own 3D render, else the category's drawing
+    const b = baseMedia(p, a); if (b.kind !== 'img') return withFinish(b, finishOf(p.color || a.color));
+    const cm = cat(catOf(p))?.media; if (cm) return { ...cm, alt: p.name };
+  }
   const fin = finishOf(p.color || a.color);
   return withFinish(baseMedia(p, a), fin);
 }
@@ -255,28 +273,100 @@ const importedAll = CATALOG.products.filter(p => cat(catOf(p))).map(p => {   // 
     part: inCfg ? { cat: step, id: p.id } : null, short: inCfg ? partSpec(step, part(step, p.id)) : Object.values(p.specs).slice(0, 2).join(' · '),
     hs: cat(p.cat)?.hs, warranty: WTY_TXT, description: p.description, image: p.image, source: p.source,
     specs: { Brand: p.brand, ...(p.mpn ? { 'Model number': p.mpn } : {}), SKU: p.sku, ...p.specs },
-    filters: p.filters || {}, media: importedMedia(p), illustration: !!p.image?.placeholder,
+    filters: p.filters || {}, media: importedMedia(p), illustration: !!p.image?.placeholder || !!CUT[p.id]?.scene,
     familyKey: p.family, color: p.color || p.attrs?.color || null, attrs: p.attrs || {},
     gallery: CUT[p.id]?.gallery || p.gallery || [], icecat: p.icecat?.status === 'ok' ? p.icecat : null,
   };
 });
+// ── The SEKHEM gaming PC range (owner, 2026-11-28 · tools/catalog/pc_range.py → pc-range-data.js) ────────────────────────────────
+// Each model stands in its own real case and is shown with that case maker's licensed photo; no case is used twice.
+// Black / white are the case's colour editions (swatches on ONE card); AMD / Intel are the "Processor" options on the
+// product page. Only each model's first processor is listed in the shop, the others open from its page.
+const PC_LINE = new Map();   // model id → every edition (processor × colour), for the finder filters
+(() => {
+  const cases = new Map(importedAll.filter(p => p.kind === 'case').map(p => [p.id, p]));
+  const sl = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const tb = n => (n >= 1 ? `${+n.toFixed(1)} TB` : `${Math.round(n * 1000)} GB`);
+  const PLAY = { 6: '4K at ultra settings', 5: '4K at high settings', 4: '1440p at ultra settings', 3: '1440p at high settings', 2: '1080p at ultra settings', 1: '1080p at high settings' };
+  const socket = cpu => (/AMD/.test(cpu) ? 'AM5' : /Ultra/.test(cpu) ? 'LGA1851' : 'LGA1700');
+  for (const m of PC_RANGE) {
+    const storage = `${m.tbs.map(tb).join(' + ')} NVMe SSD, PCIe ${m.gen}.0`, cooling = m.cooler || 'CPU cooler matched to the processor';
+    m.options.forEach((o, oi) => {
+      for (const [colour, caseId] of Object.entries(m.case.editions)) {
+        const cs = cases.get(caseId); if (!cs) continue;
+        const psu = o.psu || m.psu, caseName = `${m.case.brand} ${m.case.name}`;
+        const item = {
+          id: `pc-${m.id}-${sl(o.cpu)}-${colour.toLowerCase()}`, sku: `SKH-${m.id.toUpperCase()}-${sl(o.cpu).replace(/^(amd|intel)-/, '').toUpperCase()}-${colour[0]}`,
+          mpn: null, cat: 'gaming-pcs', sub: 'Gaming PCs', kind: 'pc', brand: BRAND.name, name: m.name, price: o.price, priceStatus: 'set', stock: 'ask',
+          tags: [], imported: true, review: [], part: null, hs: cat('gaming-pcs')?.hs, warranty: WTY_TXT, source: 'SEKHEM gaming PC range',
+          short: [m.gpu.replace(/ \d+ GB$/, ''), o.cpu.replace(/^(AMD|Intel) /, ''), `${m.ram} GB`].join(' · '),
+          description: `${m.name} pairs the ${o.cpu}${o.cores ? ` (${o.cores} cores, ${o.threads} threads)` : ''} with a ${m.gpu} graphics card, ${m.ram} GB of DDR5${m.speed ? `-${m.speed}` : ''} memory and ${storage}, cooled by a ${cooling.toLowerCase()}. It is made for ${PLAY[m.rank] || 'high-refresh gaming'}. One technician builds it in the ${caseName} (${colour.toLowerCase()}), routes every cable by hand and runs a burn-in test before it ships${m.os ? ', with Windows 11 Pro installed and updated' : ''}.`,
+          specs: { Processor: `${o.cpu}${o.cores ? ` · ${o.cores} cores / ${o.threads} threads` : ''}`, Graphics: m.gpu, Memory: `${m.ram} GB DDR5${m.speed ? `-${m.speed}` : ''}`, Storage: storage,
+            Cooling: cooling, 'Power supply': psu ? `${psu} W${m.psuGrade ? ` 80 PLUS ${m.psuGrade}` : ''}` : 'Sized to the build', Case: `${caseName} · ${colour}`,
+            ...(m.wifi ? { Wireless: 'Wi-Fi + Bluetooth' } : {}), ...(m.os ? { 'Operating system': 'Windows 11 Pro' } : {}),
+            Assembly: 'Hand-built, cable-managed and burn-in tested', Warranty: WTY_TXT },
+          filters: {}, media: cs.media, illustration: false, image: cs.image, gallery: cs.gallery, icecat: null,
+          familyKey: `range:${m.id}:${sl(o.cpu)}`, color: colour, unlisted: oi > 0,
+          attrs: { line: m.id, cpu: o.cpu, chip: o.cpu, socket: socket(o.cpu), color: colour, gpuChip: m.chip, cpuBrand: o.brand, cores: o.cores, cooler: cooling, form: m.case.atx ? 'ATX' : 'mATX' },
+        };
+        importedAll.push(item);
+        (PC_LINE.get(m.id) || PC_LINE.set(m.id, []).get(m.id)).push(item);
+      }
+    });
+  }
+})();
 // Colour editions of the same model become ONE product with colour swatches (cv = colour variants).
-// The shop lists the family once; every edition keeps its own SKU, price, stock and builder entry.
+// Two ways to find them: the importer's family key, and colour twins — same maker, same name and the same core specs
+// once the colour words are taken out ("GIGABYTE … EAGLE OC ICE" = the white "… EAGLE OC"; ASUS "WHT"; Kingston
+// "Renegade Silver / White"). The shop lists the model once and the card's swatches switch it in place (ui.js);
+// every edition keeps its own SKU, price, stock and builder entry. One swatch per colour: a second product in a colour
+// the model already shows stays a card of its own.
 const VARIANT_HOME = new Map();
+const SWITCH_WORDS = /\b(\w+)[\s-]+(switch(?:es)?|linear|tactile|clicky)\b/gi;   // "Red switch" names a keyboard switch, not a colour
+const TWIN_WORDS = /\b(black|white|snow|chalk|matte|charcoal|ice|wht|blk|silver|grey|gray|pink|jade|graphite|titanium|edition)\b/gi;
+const NAME_COLOUR = /\b(white|ice|snow|wht|silver|pink|grey|gray|jade|graphite|titanium)\b/i;
+const TWIN_CORE = ['chip', 'vram', 'capacity', 'speed', 'cl', 'sticks', 'type', 'rgb', 'watt', 'efficiency', 'rad', 'size', 'qty', 'socket', 'chipset', 'connect', 'switches', 'layout', 'interface', 'gen'];
+// words some editions carry and their twin doesn't ("A21 CASE/BLK Mini Tower Black" = "A21 CASE/WHT White"; ROG Astral GAMING = WHITE)
+const TWIN_FILLER = /\b((mini|micro|midi?|full|super)[\s-]?tower|tower|case|chassis|gaming|computer|pc)\b/gi;
+const twinKey = p => [p.kind, p.brand, String(p.name).replace(TWIN_FILLER, ' ').replace(SWITCH_WORDS, 'sw-$1').replace(TWIN_WORDS, ' ').replace(/[(),/+|"-]/g, ' ').replace(/\s+/g, ' ').trim().toUpperCase(),
+  ...TWIN_CORE.map(k => p.attrs?.[k] ?? '')].join('|');
+// the colour a buyer sees: the name says it when the feed doesn't ("Renegade Silver" is filed as Black)
+const swatchColour = p => {
+  const m = String(p.name).replace(SWITCH_WORDS, ' ').match(NAME_COLOUR), named = m && ({ ice: 'White', wht: 'White', snow: 'White', gray: 'Grey' }[m[1].toLowerCase()] || m[1][0].toUpperCase() + m[1].slice(1).toLowerCase());
+  return named && !new RegExp(named, 'i').test(p.color || '') ? named : p.color || named || 'Black';
+};
+const HEX_RULES = [[/white|snow|chalk|ivory|frost|porcelain/i, ['#f4f3f0', '#c9c7c1']], [/silver|alumin|titanium|platinum/i, ['#e6e8eb', '#9b9fa6']],
+  [/grey|gray|graphite|gunmetal|space/i, ['#8e9096', '#4f5157']], [/pink|rose/i, ['#f4c6d4', '#c97c93']], [/red|crimson|scarlet/i, ['#e0545a', '#8f1f26']],
+  [/navy|blue|cobalt/i, ['#5a86d6', '#1f3a78']], [/jade|green|sage|mint|olive/i, ['#9fbfae', '#4d6f5e']], [/purple|lavender|violet|lilac/i, ['#b49ad8', '#5d3f8c']],
+  [/gold|champagne/i, ['#ead29a', '#a4803f']], [/bronze|copper/i, ['#d39a6a', '#7c4a25']], [/brown|walnut|wood|oak|mocha/i, ['#a77b58', '#4f3421']],
+  [/beige|sand|cream|tan/i, ['#eadfc8', '#b9a888']], [/orange/i, ['#f2a35c', '#b25a1c']], [/yellow/i, ['#f5dc6b', '#b29621']], [/multi/i, ['#b7f34a', '#5a86d6']]];
+export const colourHex = c => COLOUR_HEX[c] || HEX_RULES.find(([rx]) => rx.test(c || ''))?.[1] || COLOUR_HEX.Black;
 const importedProducts = (() => {
-  const fams = new Map();
-  for (const p of importedAll) { const k = p.familyKey || p.id; if (!fams.has(k)) fams.set(k, []); fams.get(k).push(p); }
-  const order = c => (/^black|charcoal/i.test(c || '') ? 0 : 1);
-  return [...fams.values()].map(list => {
-    list.sort((a, b) => order(a.color) - order(b.color));
+  const parent = new Map(importedAll.map(p => [p.id, p.id])), seen = new Map();
+  const find = id => { while (parent.get(id) !== id) id = parent.get(id); return id; };
+  for (const p of importedAll) for (const k of [p.familyKey && `f:${p.familyKey}`, `t:${twinKey(p)}`]) {
+    if (!k) continue; if (seen.has(k)) parent.set(find(p.id), find(seen.get(k))); else seen.set(k, p.id);
+  }
+  const groups = new Map();
+  for (const p of importedAll) { const r = find(p.id); (groups.get(r) || groups.set(r, []).get(r)).push(p); }
+  const order = c => (/^black|charcoal/i.test(c || '') ? 0 : /white|snow|chalk/i.test(c || '') ? 1 : 2);
+  const out = [];
+  for (const all of groups.values()) {
+    const list = [], byColour = new Map();
+    // one edition per colour: the one with a price, then the lower price
+    for (const v of [...all].sort((a, b) => (a.price == null) - (b.price == null) || (a.price ?? 0) - (b.price ?? 0))) {
+      const c = swatchColour(v); if (byColour.has(c)) { out.push(v); continue; } byColour.set(c, v); list.push(v);
+    }
+    list.sort((a, b) => order(swatchColour(a)) - order(swatchColour(b)) || swatchColour(a).localeCompare(swatchColour(b)));
     const head = list[0];
-    if (list.length === 1) return head;
-    const fam = { ...head, cv: list.map(v => ({ id: v.id, sku: v.sku, mpn: v.mpn, color: v.color, hex: COLOUR_HEX[v.color] || COLOUR_HEX.Black, price: v.price,
-      priceStatus: v.priceStatus, stock: v.stock, part: v.part, specs: v.specs, media: v.media, image: v.image, review: v.review, name: v.name, gallery: CUT[v.id]?.gallery || v.gallery, icecat: v.icecat })),
-      price: Math.min(...list.map(v => v.price ?? Infinity)), fromPrice: new Set(list.map(v => v.price)).size > 1 };
+    if (list.length === 1) { out.push(head); continue; }
+    const lo = Math.min(...list.map(v => v.price ?? Infinity));
+    const fam = { ...head, color: swatchColour(head), cv: list.map(v => ({ ...v, color: swatchColour(v), hex: colourHex(swatchColour(v)), gallery: CUT[v.id]?.gallery || v.gallery })),
+      price: lo === Infinity ? null : lo, fromPrice: new Set(list.map(v => v.price)).size > 1 };
     list.forEach(v => VARIANT_HOME.set(v.id, fam));
-    return fam;
-  });
+    out.push(fam);
+  }
+  return out;
 })();
 
 // ── Model families with spec options ────────────────────────────────────────────────────────────────────
@@ -315,6 +405,7 @@ const LINE = {
 };
 function lineOf(p) {
   const a = p.attrs || {};
+  if (p.kind === 'pc') return a.line || null;                              // a range model: its processors and colours
   if (p.kind === 'cpu') return a.socket || null;                          // Intel LGA1700 · Intel LGA1851 · AMD AM5 …
   const rule = LINE[p.kind]; if (!rule) return null;
   let s = String(p.name || '').replace(new RegExp(`^${p.brand.replace(/[.*+?^${}()|[\]\\!]/g, '\\$&')}\\s+(technology\\s+)?`, 'i'), '');
@@ -354,17 +445,26 @@ const OPT_DIMS = {
   keyboard: [['connect', 'Connection', p => p.attrs.connect], ['form', 'Form factor', p => p.attrs.form], ['switches', 'Switches', p => p.attrs.switches], ['colour', 'Colour', colourOf]],
   combo: [['connect', 'Connection', p => p.attrs.connect], ['colour', 'Colour', colourOf]],
   chair: [['colour', 'Colour', colourOf]],
+  pc: [['cpu', 'Processor', p => p.attrs.cpu], ['colour', 'Colour', colourOf]],
   headset: [['connect', 'Connection', p => p.attrs.connect], ['colour', 'Colour', colourOf]],
   monitor: [['size', 'Size', p => (p.attrs.size ? `${p.attrs.size}"` : null)], ['res', 'Resolution', p => p.attrs.resolution], ['hz', 'Refresh', p => (p.attrs.refresh ? `${p.attrs.refresh} Hz` : null)], ['panel', 'Panel', p => p.attrs.panel]],
   laptop: [['gpu', 'Graphics', p => p.attrs.gpu], ['cpu', 'Processor', p => p.attrs.cpu], ['ram', 'Memory', p => (p.attrs.ram ? `${p.attrs.ram} GB` : null)],
     ['ssd', 'Storage', p => capLabel(p.attrs.ssd)], ['screen', 'Screen', p => (p.attrs.screen ? `${p.attrs.screen}"` : null)]],
 };
+// The options only ever offer versions of the SAME model (owner, 2026-11-27): on an RTX 4060 Ti page "Select GPU" shows
+// 4060 Ti cards only, never a 5060 Ti; a Ryzen 7 9800X3D offers its Box / Tray, a B850 board other B850 boards, DDR5
+// memory other DDR5 kits. These dimensions name the model itself, so they split a line into separate families.
+// Other chips of the same line are one click away in the benchmark (power.js), which opens them through LINE_OF.
+const IDENTITY = { gpu: ['chip'], cpu: ['series', 'model', 'suffix'], mobo: ['socket', 'chipset'], ram: ['type'] };
 const OPT_FAMILY = new Map();   // edition id → { dims: [{ key, label, values }], members: [{ id, vals, price, media, color }] }
+const LINE_OF = new Map();      // edition id → "kind|brand|line": the maker's model line across chips, speeds and sizes
 (() => {
   const groups = new Map();
   for (const p of importedAll) {
     const line = OPT_DIMS[p.kind] && lineOf(p); if (!line) continue;
-    const k = `${p.kind}|${p.brand}|${line}`; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(p);
+    LINE_OF.set(p.id, `${p.kind}|${p.brand}|${line}`);
+    const ident = (IDENTITY[p.kind] || []).map(key => OPT_DIMS[p.kind].find(d => d[0] === key)?.[2](p) ?? '').join('|');
+    const k = `${p.kind}|${p.brand}|${line}|${ident}`; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(p);
   }
   for (const list of groups.values()) {
     if (list.length < 2) continue;
@@ -393,6 +493,7 @@ const OPT_FAMILY = new Map();   // edition id → { dims: [{ key, label, values 
   }
 })();
 export const optionsFor = id => OPT_FAMILY.get(id) || null;
+export const lineOfId = id => LINE_OF.get(id) || null;
 // best product for "dimension = value", keeping as many of the current choices as possible (exact when it exists)
 export function optionPick(fam, currentId, key, value) {
   const cur = fam.members.find(m => m.id === currentId); if (!cur) return null;
@@ -452,10 +553,12 @@ const phoneProducts = [
   phone('rog-phone-9-pro', 'ASUS', 'ROG Phone 9 Pro', 4299, [['Phantom Black', '#1d1d20', '#060607']], [['512 GB', 0], ['1 TB', 800]], { Display: '6.78" 185 Hz AMOLED', Chip: 'Snapdragon 8 Elite', Feature: 'AirTrigger shoulder buttons' }),
 ];
 
-export const PRODUCTS = [...familyProducts, ...pcProducts, ...serverProducts, ...luxProducts, ...importedProducts, ...componentProducts, ...otherProducts];
+export const PRODUCTS = [...familyProducts, ...pcProducts, ...serverProducts, ...luxProducts, ...importedProducts.filter(p => !p.unlisted), ...componentProducts, ...otherProducts];
+// a range model's other processors are not listed on their own, but their pages and links still open
+const UNLISTED = importedProducts.filter(p => p.unlisted);
 // Old links to a sample component that was folded into an imported product (e.g. cpu-r7-9800x3d) still resolve.
 const PART_PREFIX = { cpu: 'cpu', mobo: 'mobo', ram: 'ram', gpu: 'gpu', storage: 'storage', cooling: 'cooling', psu: 'psu', case: 'case' };
-export const byId = id => PRODUCTS.find(p => p.id === id) || VARIANT_HOME.get(id) || (() => {
+export const byId = id => PRODUCTS.find(p => p.id === id) || VARIANT_HOME.get(id) || UNLISTED.find(p => p.id === id) || (() => {
   const k = Object.keys(PART_PREFIX).find(k => id?.startsWith(k + '-')); const to = k && ALIASES[k]?.[id.slice(k.length + 1)];
   return to ? PRODUCTS.find(p => p.id === to) : undefined;
 })();
@@ -480,6 +583,9 @@ export function stressCatalog(n = 8000) {
 const GPU_RANK = c => { const s = String(c || ''); if (/PRO|Ada/.test(s)) return 7; if (/5090/.test(s)) return 6; if (/5080/.test(s)) return 5;
   if (/5070 Ti|9070 XT/.test(s)) return 4; if (/5070|9070/.test(s)) return 3; if (/5060 Ti|9060 XT/.test(s)) return 2; return 1; };
 export function pcBuilds(p) {
+  if (p.kind === 'pc')   // a range model counts every processor and colour it comes in (the finder filters match on any)
+    return (PC_LINE.get(p.attrs?.line) || [p]).map(x => ({ price: x.price, color: String(x.color).toLowerCase(), gpu: x.attrs.gpuChip, rank: GPU_RANK(x.attrs.gpuChip),
+      cpuBrand: x.attrs.cpuBrand, cores: x.attrs.cores || 0, form: x.attrs.form, liquid: /liquid|loop/i.test(x.attrs.cooler) }));
   const list = p.family ? p.family.variants.map(v => ({ build: v.build, price: v.price, color: v.color })) : p.build ? [{ build: p.build, price: p.price, color: /alabaster/.test(p.media?.finish) ? 'white' : 'black' }] : [];
   return list.map(({ build, price, color }) => {
     const cpu = part('cpu', build.cpu), gpu = part('gpu', build.gpu), mobo = part('mobo', build.mobo), cool = part('cooling', build.cooling);
@@ -493,11 +599,19 @@ export const PC_FINDER = {
   game: { cs2: ['Counter-Strike 2', b => b.rank >= 1], dota2: ['DOTA 2', b => b.rank >= 1], pubg: ['PUBG', b => b.rank >= 2], gta5: ['GTA V', b => b.rank >= 2],
     cyberpunk: ['Cyberpunk 2077', b => b.rank >= 4], warzone: ['Call of Duty: Warzone', b => b.rank >= 3] },
   gpu: { 5060: ['GeForce RTX 5060 / Ti', b => /RTX 5060/.test(b.gpu)], 5070: ['GeForce RTX 5070 / Ti', b => /RTX 5070/.test(b.gpu)],
-    5080: ['GeForce RTX 5080', b => /RTX 5080/.test(b.gpu)], 5090: ['GeForce RTX 5090', b => /RTX 5090/.test(b.gpu)] },
+    5080: ['GeForce RTX 5080', b => /RTX 5080/.test(b.gpu)], 5090: ['GeForce RTX 5090', b => /RTX 5090/.test(b.gpu)],
+    9060: ['Radeon RX 9060 XT', b => /RX 9060/.test(b.gpu)], 9070: ['Radeon RX 9070 / XT', b => /RX 9070/.test(b.gpu)] },
   cpu: { intel: ['Intel Core', b => b.cpuBrand === 'Intel'], amd: ['AMD Ryzen', b => b.cpuBrand === 'AMD'] },
   feature: { compact: ['Compact PC', b => b.form === 'mATX' || b.form === 'ITX'], white: ['White edition', b => b.color === 'white'],
     liquid: ['Liquid cooled', b => b.liquid], asus: ['Powered by ASUS', (b, p) => p.family?.src === 'powered-by-asus'] },
   under: Object.fromEntries([10000, 15000, 20000, 25000, 30000, 60000].map(v => [v, [`Up to AED ${v.toLocaleString('en')}`, b => b.price <= v]])),
+  // workstations (header menu → Workstations): what each kind of work needs from the build
+  use: { '3d': ['3D modelling & rendering', b => b.rank >= 5 && b.cores >= 16], design: ['Graphic design', b => b.rank >= 4 && b.cores >= 8],
+    video: ['Video production', b => b.rank >= 4 && b.cores >= 16], dev: ['Software development', b => b.cores >= 16], cad: ['CAD & engineering', b => b.rank >= 4 && b.cores >= 8],
+    ml: ['Machine learning & AI', b => /RTX (PRO|5090)|Ada/.test(b.gpu)] },
+  app: { '3dsmax': ['Autodesk 3ds Max', b => b.rank >= 5 && b.cores >= 16], blender: ['Blender', b => b.rank >= 5], autocad: ['Autodesk AutoCAD', b => b.cores >= 8 && b.rank >= 4],
+    premiere: ['Adobe Premiere Pro', b => b.rank >= 4 && b.cores >= 16], resolve: ['DaVinci Resolve', b => b.rank >= 5], unreal: ['Unreal Engine', b => b.rank >= 5 && b.cores >= 16] },
+  wgpu: { geforce: ['GeForce RTX', b => /RTX \d{4}\b/.test(b.gpu) && !/PRO|Ada/.test(b.gpu)], pro: ['NVIDIA RTX PRO', b => /PRO|Ada/.test(b.gpu)] },
 };
 export const GAME_REQ = { cs2: 'Any RTX 50 build: 1080p high refresh', dota2: 'Any RTX 50 build', pubg: 'RTX 5060 Ti or higher', gta5: 'RTX 5060 Ti or higher', cyberpunk: 'RTX 5070 Ti or higher', warzone: 'RTX 5070 or higher' };
 export function pcMatches(p, sel) {
