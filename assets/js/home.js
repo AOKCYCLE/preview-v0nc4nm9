@@ -1,4 +1,4 @@
-import { initPage, filmHTML, $, $$, t, isAr, L, esc, money, taxNote, refreshPrices, mediaHTML, hydrateMedia, productCard, reduceMotion, finePointer, glyph, animateNumber, market, ICON } from './ui.js';
+import { initPage, filmHTML, $, $$, t, tr, Llist, isAr, L, esc, money, taxNote, refreshPrices, mediaHTML, hydrateMedia, productCard, reduceMotion, finePointer, glyph, animateNumber, market, ICON } from './ui.js';
 import { SERIES, CATEGORIES, PRODUCTS, byTag, seriesProducts, fromPrice, catCount, skuCount } from './catalog.js';
 import { MARKETS, TRUST, ASSEMBLY_FEE, BRAND } from './config.js';
 import { mountFinder } from './finder.js';
@@ -82,7 +82,7 @@ function showSeries(k, instant = false) {
   const body = `<p class="eyebrow">${esc(L(s, 'epithet'))}</p>
     <h3 class="pan-name">${esc(L(s, 'name'))}</h3>
     <p class="lead">${esc(L(s, 'desc'))}</p>
-    <ul class="pan-hl">${(isAr() ? s.highlightsAr : s.highlights).map((h, i) => `<li style="--i:${i}">${ICON.check}<span>${esc(h)}</span></li>`).join('')}</ul>
+    <ul class="pan-hl">${Llist(s.highlights, s.highlightsAr).map((h, i) => `<li style="--i:${i}">${ICON.check}<span>${esc(h)}</span></li>`).join('')}</ul>
     <div class="pan-models">${items.map(p => `<a href="product.html?id=${p.id}" class="pan-model"><span>${esc(p.name)}</span><small>${esc(p.short)}</small><b data-price="${p.price}">${money(p.price)}</b></a>`).join('')}</div>
     <div class="pan-price"><span class="muted">${t('pan.from', 'From')}</span><strong data-price="${from}">${money(from)}</strong><small data-tax-note>${taxNote()}</small></div>
     ${market().tabby ? `<p class="tabby">${t('pan.tabby', 'or 4 interest-free payments of {x} with Tabby', { x: `<span data-quarter="${from}">${money(from / 4)}</span>` })}</p>` : ''}
@@ -110,7 +110,7 @@ document.addEventListener('market:change', () => showSeries(cur, true));
 setTimeout(() => import('./studio.js').then(s => PAN.filter(k => !heroOf(k).video).forEach(k => s.shot(heroOf(k).media, 960))), 2500);
 
 // ── Category bento ──────────────────────────────────────────────────────────
-const BENTO = [['gaming-pcs', 'xl'], ['luxury-phones', 'tall'], ['workstations', ''], ['graphics-cards', ''], ['monitors', 'wide'], ['laptops', ''], ['processors', ''], ['input-audio', 'wide'], ['servers', 'wide']];
+const BENTO = [['gaming-pcs', 'xl'], ['luxury-phones', 'tall'], ['workstations', ''], ['graphics-cards', ''], ['monitors', 'wide'], ['laptops', ''], ['processors', ''], ['headsets', 'wide'], ['servers', 'wide']];
 $('[data-bento]').innerHTML = BENTO.map(([id, size]) => {
   const c = CATEGORIES.find(x => x.id === id);
   return `<a class="tile tile-${size || 'one'} tilt" href="shop.html?cat=${id}" style="--ca:${ACCENT_HEX[c.media.accent] || ACCENT_HEX.gold}">
@@ -190,7 +190,7 @@ const LOOKS = [
 const track = $('[data-atelier]');
 track.innerHTML = LOOKS.map((x, i) => `<article class="look tilt" style="--ca:${ACCENT_HEX[x.accent]}">
   <div class="look-media">${mediaHTML({ kind: 'pc', finish: x.finish, accent: x.accent, glyph: x.glyph, angle: i % 2 ? 'front' : '34' }, { size: 900, alt: x.n })}</div>
-  <div class="look-text"><span class="look-num">${String(i + 1).padStart(2, '0')}</span><h3>${esc(isAr() ? x.ar : x.n)}</h3><p>${esc(isAr() ? x.dar : x.d)}</p>
+  <div class="look-text"><span class="look-num">${String(i + 1).padStart(2, '0')}</span><h3>${esc(tr(x.n, x.ar))}</h3><p>${esc(tr(x.d, x.dar))}</p>
   <a class="link-arrow" href="configure.html?finish=${x.finish}&accent=${x.accent}&glyph=${x.glyph}">${t('at.build', 'Build this look')} ${ICON.arrow}</a></div></article>`).join('');
 hydrateMedia(track);
 
@@ -221,20 +221,20 @@ const SVC = [
 $('[data-services]').innerHTML = SVC.map(([g, h, p]) => `<article class="svc tilt"><span class="svc-glyph">${glyph(g, { size: 34 })}</span><h3>${h}</h3><p>${p}</p></article>`).join('');
 
 // ── Markets ─────────────────────────────────────────────────────────────────
-$('[data-mk-row]').innerHTML = Object.entries(MARKETS).filter(([, m]) => !m.restricted).map(([code, m]) => `<button class="mk-card" data-market="${code}">
-  <b>${code}</b><span>${esc(L(m, 'name'))}</span><em>${m.cur} · ${m.incl ? (m.vat ? `${Math.round(m.vat * 100)}% ${m.tax}` : t('mk.novat', 'no VAT')) : t('mk.excl', 'tax at checkout')}</em><small>${m.eta} ${t('mk.days', 'working days')}</small></button>`).join('');
+$('[data-mk-row]') && ($('[data-mk-row]').innerHTML = Object.entries(MARKETS).filter(([, m]) => !m.restricted).map(([code, m]) => `<button class="mk-card" data-market="${code}">
+  <b>${code}</b><span>${esc(L(m, 'name'))}</span><em>${m.cur} · ${m.incl ? (m.vat ? `${Math.round(m.vat * 100)}% ${m.tax}` : t('mk.novat', 'no VAT')) : t('mk.excl', 'tax at checkout')}</em><small>${m.eta} ${t('mk.days', 'working days')}</small></button>`).join(''));
 
 // ── FAQ ─────────────────────────────────────────────────────────────────────
 const FAQ = [
-  ['Which countries do you deliver to?', 'إلى أي الدول توصلون؟', 'All of the GCC — the UAE, Saudi Arabia, Kuwait, Qatar, Bahrain and Oman — plus Egypt, the United Kingdom, the United States, Canada, Australia and the rest of the world. Choose your market and every price, tax line and delivery estimate updates.', 'كل دول الخليج — الإمارات والسعودية والكويت وقطر والبحرين وعُمان — إضافةً إلى مصر والمملكة المتحدة والولايات المتحدة وكندا وأستراليا وباقي دول العالم. اختر سوقك وستتحدّث جميع الأسعار والضرائب ومواعيد التوصيل.'],
+  ['Which countries do you deliver to?', 'إلى أي الدول توصلون؟', 'Almost every country in the world — the full list of exceptions is on our shipping page. Choose where we deliver in the bar at the top and every price, tax line and delivery estimate updates.', 'إلى معظم دول العالم — والقائمة الكاملة للاستثناءات في صفحة الشحن. اختر بلد التوصيل من الشريط أعلى الصفحة وستتحدّث جميع الأسعار والضرائب ومواعيد التوصيل.'],
   ['How can I pay?', 'كيف يمكنني الدفع؟', 'By credit or debit card, bank transfer, crypto, Apple Pay or Google Pay. Card and wallet payments are confirmed by your bank or device; bank transfers and crypto payments are confirmed before your build starts.', 'بالبطاقة الائتمانية أو بطاقة الخصم، أو بالتحويل البنكي، أو بالعملات الرقمية، أو عبر Apple Pay أو Google Pay. تُؤكَّد مدفوعات البطاقات والمحافظ من بنكك أو جهازك، أما التحويل البنكي والعملات الرقمية فتُؤكَّد قبل بدء تجميع جهازك.'],
-  ['How long does delivery take?', 'كم يستغرق التوصيل؟', 'Every order is delivered in 5–7 working days, door to door, tracked and insured — built, burn-in tested and shipped inside that window. Outside the GCC, customs clearance can occasionally add a day or two.', 'يصلك كل طلب خلال 5–7 أيام عمل، من الباب إلى الباب، مع التتبّع والتأمين — يُجمَّع ويُختبر ويُشحن ضمن هذه المدة. خارج دول الخليج قد يضيف التخليص الجمركي يوماً أو يومين أحياناً.'],
-  ['What warranty do I get?', 'ما الضمان الذي أحصل عليه؟', 'Everything we sell comes with a 1-year warranty from us, handled by our Dubai service centre. On any electronic product over AED 500 you can add our extended warranty when you order: 2 years for 6% of the price, or 3 years for 12%. Gaming chairs and PC cases are not included in the extension.', 'كل ما نبيعه يأتي بضمان لمدة سنة منّا، عبر مركز الخدمة في دبي. ويمكنك إضافة ضماننا الممدَّد عند الطلب على أي منتج إلكتروني يزيد سعره على 500 درهم: سنتان مقابل 6% من السعر، أو 3 سنوات مقابل 12%. كراسي الألعاب وهياكل الأجهزة غير مشمولة بالتمديد.'],
+  ['How long does delivery take?', 'كم يستغرق التوصيل؟', 'Every order takes 3–7 working days to prepare, depending on the build: parts are checked and packed, and PCs are assembled and burn-in tested. In the UAE it reaches you within that time; across the GCC add 2–4 days and anywhere else 2–6 days by express, tracked and insured.', 'يستغرق تجهيز كل طلب 3–7 أيام عمل حسب التجميعة: نفحص القطع ونغلّفها، ونجمّع الأجهزة ونختبرها تحت الضغط. داخل الإمارات يصلك خلال هذه المدة، وفي دول الخليج أضف 2–4 أيام، وفي باقي العالم 2–6 أيام بالشحن السريع، مع التتبّع والتأمين.'],
+  ['What warranty do I get?', 'ما الضمان الذي أحصل عليه؟', 'Everything we sell comes with a 1-year warranty from us, handled by our Dubai service centre. On any electronic product over AED 500 you can extend it to 2 or 3 years when you order. Gaming chairs and PC cases are not included in the extension.', 'كل ما نبيعه يأتي بضمان لمدة سنة منّا، عبر مركز الخدمة في دبي. ويمكنك تمديده إلى سنتين أو 3 سنوات عند الطلب على أي منتج إلكتروني يزيد سعره على 500 درهم. كراسي الألعاب وهياكل الأجهزة غير مشمولة بالتمديد.'],
   ['Are prices shown with VAT?', 'هل الأسعار شاملة ضريبة القيمة المضافة؟', 'Where your market expects it — for example 5% in the UAE, 15% in Saudi Arabia and 20% in the UK. In the US and Canada, sales tax is calculated at checkout.', 'حسب ما يتوقعه سوقك — مثلاً 5% في الإمارات و15% في السعودية و20% في المملكة المتحدة. في الولايات المتحدة وكندا تُحسب ضريبة المبيعات عند الدفع.'],
   ['Can I upgrade later?', 'هل يمكنني الترقية لاحقاً؟', 'Any time. The upgrade centre fits next-generation parts, re-tunes the system and offers trade-in credit for what comes out.', 'في أي وقت. يركّب مركز الترقية قطع الجيل التالي ويعيد ضبط الجهاز ويقدّم رصيد استبدال للقطع القديمة.'],
 ];
 $('[data-faq]').innerHTML = FAQ.map(([q, qa, a, aa], i) => `<div class="acc">
-  <button class="acc-btn" data-acc aria-expanded="${i === 0}" aria-controls="faq-${i}"><span>${esc(isAr() ? qa : q)}</span><i class="acc-plus"></i></button>
-  <div class="acc-panel" id="faq-${i}"><div><p>${esc(isAr() ? aa : a)}</p></div></div></div>`).join('');
+  <button class="acc-btn" data-acc aria-expanded="${i === 0}" aria-controls="faq-${i}"><span>${esc(tr(q, qa))}</span><i class="acc-plus"></i></button>
+  <div class="acc-panel" id="faq-${i}"><div><p>${esc(tr(a, aa))}</p></div></div></div>`).join('');
 
 hydrateMedia(); refreshPrices();

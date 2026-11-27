@@ -1,0 +1,15 @@
+/* Motion layer (assets/js/motion.js): GSAP + ScrollTrigger + Lenis, with ports of React Bits BlurText, LightRays,
+   StarBorder and CountUp. Presentation only — no text or colour changes. */
+
+/* LightRays over the 3D stage: light only (screen blend), under the reading shade and the text */
+.rays-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; mix-blend-mode: screen; transition: opacity .3s linear; }
+
+/* BlurText: GSAP drives the words, so the CSS word transitions step aside */
+.gsap-text .w { transition: none !important; will-change: transform, filter, opacity; }
+
+/* StarBorder: a light that travels the primary button's edge, drawn just outside it */
+.star-border { position: relative; overflow: visible !important; isolation: isolate; }
+.star-border > .star-light { position: absolute; top: -48px; left: -48px; width: calc(100% + 96px); height: calc(100% + 96px); max-width: none; max-height: none; z-index: -1; pointer-events: none; }
+
+/* CountUp: digits keep their width while they count */
+.count-up { font-variant-numeric: tabular-nums; }

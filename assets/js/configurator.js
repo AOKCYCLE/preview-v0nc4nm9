@@ -1,9 +1,9 @@
 // PC builder — three columns: section menu (left), part sections (centre), live summary with 3D (right).
 // Same engine as before: presets/tiers, compatibility with one-click fixes, extras, share links, saved builds.
-import { initPage, $, $$, t, isAr, L, esc, money, taxNote, market, totals, cart, toast, flyToCart, animateNumber, ICON, glyph, refreshPrices, stockLabel, mediaHTML, hydrateMedia, reduceMotion } from './ui.js';
+import { initPage, $, $$, t, tr, isAr, L, esc, money, taxNote, market, totals, cart, toast, flyToCart, animateNumber, ICON, glyph, refreshPrices, stockLabel, mediaHTML, hydrateMedia, reduceMotion } from './ui.js';
 import { STEPS, PARTS, part, partSpec, checkBuild, optionIssue, buildPrice, buildTo3D, canonical, canonicalBuild, fullName, needsVerify, EXTRA_KINDS } from './parts.js';
 import { PRODUCTS, byId, SERIES, TIERS, variantOf, PC_FINDER } from './catalog.js';
-import { BRAND } from './config.js';
+import { BRAND, OS_LOGOS } from './config.js';
 import { kaSVG, setMood, trackEyes, KA_NAME } from './ka.js';
 import { WTY_BASE, wtyFee, yearsTxt, wtyGroupHTML, renderWty, wtyCartLine } from './warranty.js';
 import { ACCENT_HEX, GLYPHS } from './art.js';
@@ -32,7 +32,7 @@ if (GLYPHS[q.get('glyph')]) look.glyph = q.get('glyph');
 // ── Names / helpers ─────────────────────────────────────────────────────────
 const brandName = p => (p.brand === 'house' ? BRAND.name : p.brand === '—' ? '' : p.brand);
 const nameOf = p => (!p ? '' : p.brand === 'house' ? `${BRAND.name} ${p.name}` : fullName(p));
-const stepName = id => { const s = STEPS.find(x => x.id === id); return s ? (isAr() ? s.ar : s.en) : id; };
+const stepName = id => { const s = STEPS.find(x => x.id === id); return s ? tr(s.en, s.ar) : id; };
 const modified = () => JSON.stringify(build) !== JSON.stringify(presetBuild());
 const presetName = () => `${byId(presetId).name}${presetVar && presetVar.tier !== 'std' ? ' ' + TIERS[presetVar.tier] : ''}${presetVar?.color === 'white' ? ' · ' + t('pdp.white', 'White') : ''}`;
 const buildName = () => `${presetName()}${modified() ? ' · ' + t('cfg.custom', 'custom') : ''}`;
@@ -47,6 +47,24 @@ const shareQuery = () => `b=${STEPS.map(s => `${s.id}:${build[s.id]}`).join(',')
 // The real product (3D render, page link) behind a part: imported parts share their id, others are "<step>-<id>".
 const productOf = (k, p) => byId(p.id) || byId(`${k}-${p.id}`);
 const mediaOf = (k, p) => productOf(k, p)?.media || null;
+// Operating-system marks: an official logo file when config.js lists one, otherwise an original tile in the brand's colours
+const OS_STYLE = {
+  'win11-home': { c: ['#3A9BEF', '#0063C7'], big: '11', small: 'HOME' },
+  'win11-pro':  { c: ['#1C6FE0', '#06327F'], big: '11', small: 'PRO' },
+  ubuntu:       { c: ['#F47A45', '#C9400F'], big: '24.04', small: 'LTS' },
+};
+let osUid = 0;
+function osMark(id, size = 56) {
+  if (OS_LOGOS[id]) return `<img class="os-mark os-logo" src="${esc(OS_LOGOS[id])}" width="${size}" height="${size}" alt="">`;
+  const s = OS_STYLE[id], g = `os${++osUid}`;
+  if (!s) return `<svg class="os-mark" viewBox="0 0 64 64" width="${size}" height="${size}" aria-hidden="true"><rect x="3" y="3" width="58" height="58" rx="16" fill="#15191E" stroke="rgba(242,240,234,.32)" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <g fill="none" stroke="rgba(242,240,234,.55)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="18" y="20" width="28" height="19" rx="2.5"/><path d="M27 45h10M32 39v6M20 44l24-26"/></g></svg>`;
+  return `<svg class="os-mark" viewBox="0 0 64 64" width="${size}" height="${size}" aria-hidden="true"><defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${s.c[0]}"/><stop offset="1" stop-color="${s.c[1]}"/></linearGradient></defs>
+    <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#${g})"/><path d="M2 18Q2 2 18 2h28q16 0 16 16v5Q32 33 2 23z" fill="#fff" opacity=".12"/>
+    <rect x="2.5" y="2.5" width="59" height="59" rx="15.5" fill="none" stroke="#fff" stroke-opacity=".18"/>
+    <text x="32" y="${s.big.length > 2 ? 36 : 39}" text-anchor="middle" font-family="Archivo, Manrope, system-ui, sans-serif" font-weight="700" font-size="${s.big.length > 2 ? 15 : 25}" fill="#fff" letter-spacing="-.5">${s.big}</text>
+    <text x="32" y="52" text-anchor="middle" font-family="IBM Plex Mono, ui-monospace, monospace" font-weight="600" font-size="7.5" fill="#fff" fill-opacity=".86" letter-spacing="1.6">${s.small}</text></svg>`;
+}
 
 // ── Sections, icons, filter tabs ────────────────────────────────────────────
 const ICONS = {
@@ -84,7 +102,7 @@ const TABS = {
 };
 const PAGE = 8;
 const UI = {};
-const ui = k => (UI[k] ||= { tab: 'all', q: '', compat: false, view: 'list', shown: PAGE });
+const ui = k => (UI[k] ||= { tab: 'all', q: '', compat: true, view: 'list', shown: PAGE });   // only compatible parts by default (untick to see all)
 const xui = { group: '', q: '', shown: PAGE };
 
 // ── 3D preview in the summary ───────────────────────────────────────────────
@@ -142,7 +160,7 @@ function partSection(k, res) {
 function heroHTML(k, p) {
   if (!p) return '';
   const m = mediaOf(k, p), prod = productOf(k, p);
-  return `<div class="cx-hero-media">${m ? mediaHTML(m, { size: 420, alt: nameOf(p) }) : ''}</div><p class="cx-hero-name">${esc(nameOf(p))}</p><p class="cx-hero-spec">${esc(partSpec(k, p))}</p>
+  return `<div class="cx-hero-media${k === 'os' ? ' cx-hero-os' : ''}">${k === 'os' ? osMark(p.id, 120) : m ? mediaHTML(m, { size: 420, alt: nameOf(p) }) : ''}</div><p class="cx-hero-name">${esc(nameOf(p))}</p><p class="cx-hero-spec">${esc(partSpec(k, p))}</p>
     ${prod ? `<a class="cx-hero-link" href="product.html?id=${encodeURIComponent(prod.id)}" target="_blank" rel="noopener">${t('cx.details', 'Full details')} ↗</a>` : ''}`;
 }
 function rowHTML(k, p, res, sel) {
@@ -150,7 +168,7 @@ function rowHTML(k, p, res, sel) {
   const d = p.price - (sel?.price || 0), prod = productOf(k, p);
   return `<div class="cx-opt${on ? ' on' : ''}${issue ? ' dim' : ''}" role="radio" aria-checked="${on}" tabindex="0" data-step="${k}" data-id="${esc(p.id)}">
     <span class="cx-radio" aria-hidden="true"></span>
-    <span class="cx-thumb">${ui(k).view === 'grid' && mediaOf(k, p) ? mediaHTML(mediaOf(k, p), { size: 260, alt: '' }) : ''}</span>
+    <span class="cx-thumb${k === 'os' ? ' cx-thumb-os' : ''}">${k === 'os' ? osMark(p.id, 40) : ui(k).view === 'grid' && mediaOf(k, p) ? mediaHTML(mediaOf(k, p), { size: 260, alt: '' }) : ''}</span>
     <span class="cx-opt-main"><b>${esc(nameOf(p))}</b><small>${esc(partSpec(k, p))}${needsVerify(p) ? ` · <em class="cx-verify">${t('cfg.verifyBadge', 'Specs to verify')}</em>` : ''}${p.src === 'catalog' ? ` · ${stockLabel(p.stock || 'ask')}` : ''}</small>
       ${issue ? `<small class="cx-warn">⚠ ${esc(issueText(issue))}</small>` : ''}</span>
     ${prod ? `<a class="cx-info" href="product.html?id=${encodeURIComponent(prod.id)}" target="_blank" rel="noopener" aria-label="${t('cx.info', 'Product details')}" data-stop>i</a>` : '<span></span>'}
@@ -391,7 +409,7 @@ function renderPick(res) {
     <div class="st-cards">${list.map(p => {
       const on = p.id === build[k], d = p.price - (sel?.price || 0), m = mediaOf(k, p);
       return `<button class="st-card${on ? ' on' : ''}" data-pick="${k}:${esc(p.id)}" aria-pressed="${on}">${p.id === rec ? `<span class="st-rec">${t('st.rec', 'Recommended')}</span>` : ''}
-        <span class="st-card-m">${m ? mediaHTML(m, { size: 260, alt: '' }) : svg(ICONS[k], 34)}</span>
+        <span class="st-card-m">${k === 'os' ? osMark(p.id, 58) : m ? mediaHTML(m, { size: 260, alt: '' }) : svg(ICONS[k], 34)}</span>
         <b>${esc(nameOf(p))}</b><small>${esc(partSpec(k, p))}</small>
         <em>${on ? t('st.sel', 'Selected') : `${d >= 0 ? '+' : '−'}<span data-price="${Math.abs(d)}">${money(Math.abs(d))}</span>`}</em></button>`; }).join('')}
       ${more > 0 ? `<a class="st-card st-card-more" href="#cx-${k}" data-st-all="${k}"><b>+${more}</b><small>${t('st.more', 'more options')}</small></a>` : ''}</div>`;

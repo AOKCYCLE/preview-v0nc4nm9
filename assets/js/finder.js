@@ -7,7 +7,7 @@ import { WARRANTY_YEARS, WARRANTY_EXTEND, WARRANTY_MIN_PRICE, PAYMENTS, PAY_MARK
 import { ACCENT_HEX } from './art.js';
 
 // Business numbers shown on the page — edit to match your operations.
-export const PROMISE = { deliveryDays: '5–7' };   // working days, order to door, every market
+export const PROMISE = { deliveryDays: '3–7' };   // working days to prepare an order (depends on the build), then transit
 
 const FAMS = PRODUCTS.filter(p => p.family);
 const rankOf = chip => { const c = String(chip || ''); return /PRO|Ada/.test(c) ? 7 : /5090/.test(c) ? 6 : /5080/.test(c) ? 5 : /5070 Ti|9070 XT/.test(c) ? 4 : /5070|9070/.test(c) ? 3 : /5060 Ti|9060/.test(c) ? 2 : 1; };
@@ -155,16 +155,16 @@ function whyHTML() {
         <span class="why-ic">${ico(icon)}</span><b>${n}</b><span class="why-l">${label}</span><small>${sub}</small>${plus}</button>
       ${more('why-' + k, body)}</article>`;
   const why = [
-    card('ship', 'truck', PROMISE.deliveryDays, t('why.days2', 'working days to your door'), t('why.daysS', 'Built, tested and delivered'),
+    card('ship', 'truck', PROMISE.deliveryDays, t('why.daysR', 'working days to get it ready'), t('why.daysB', 'Depends on the build'),
       list([t('why.d1', 'Hand-assembled, cable-managed and burn-in tested before it leaves Dubai'), t('why.d2', 'Tracked and insured door to door, with a live tracking link'),
         t('why.d3', 'Need it sooner? Ask our team about a priority build')])),
     card('wty', 'shield', WARRANTY_YEARS, t('why.warranty2', 'year warranty, extendable'), t('why.warrantyS', 'Parts and labour, serviced locally'),
-      `<div class="why-plan">${[{ years: WARRANTY_YEARS }, ...WARRANTY_EXTEND].map((o, i) => `<span class="${i ? '' : 'on'}"><b>${yrs(o.years)}</b><small>${i ? `+${Math.round(o.rate * 100)}% ${t('why.wtyOf', 'of the price')}` : t('why.wtyFree', 'Free')}</small></span>`).join('')}</div>
+      `<div class="why-plan">${[{ years: WARRANTY_YEARS }, ...WARRANTY_EXTEND].map((o, i) => `<span class="${i ? '' : 'on'}"><b>${yrs(o.years)}</b><small>${i ? t('why.wtyAdd', 'Add when you order') : t('why.wtyFree', 'Free')}</small></span>`).join('')}</div>
       ${list([t('why.w1', 'Every part inside is covered, labour included'), t('why.w2', 'We handle manufacturer claims for you'), t('why.w3b', 'Choose it on any electronic product over {x}, when you order', { x: t('why.aed', 'AED {n}', { n: WARRANTY_MIN_PRICE }) })])}`),
     card('reach', 'globe', 'GCC', t('why.reach', '+ worldwide delivery'), t('why.reachS', 'Priced in your currency'),
       `<p class="xp-h">${t('why.gcc', 'All six GCC countries')}</p><div class="why-chips">${mk.filter(([c]) => GCC.includes(c)).map(chip).join('')}</div>
       <p class="xp-h">${t('why.world', 'And beyond')}</p><div class="why-chips">${mk.filter(([c]) => !GCC.includes(c)).map(chip).join('')}</div>
-      <p class="xp-note">${t('why.reachN', 'Same 5–7 working days. Outside the GCC, customs can add a day or two; duties are shown at checkout.')}</p>`),
+      <p class="xp-note">${t('why.reachT', 'Ready in 3–7 working days, then 2–4 days across the GCC or 2–6 days worldwide by express. Duties are shown at checkout.')}</p>`),
     card('pay', 'card', PAYMENTS.length, t('why.payments2', 'ways to pay'), t('why.payS', 'Card, bank, crypto and wallets'),
       `<div class="why-paylist">${PAYMENTS.map(p => `<a href="#pay-${p.key}" data-open-pay="${p.key}">${t('pay.' + p.key, p.en)}<span aria-hidden="true">→</span></a>`).join('')}</div>`),
   ].join('');

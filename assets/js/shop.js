@@ -1,15 +1,16 @@
-import { initPage, $, $$, t, L, esc, market, productCard, hydrateMedia, refreshPrices, mediaHTML, ICON, glyph, isAr } from './ui.js';
+import { initPage, $, $$, t, L, Llist, esc, market, productCard, hydrateMedia, refreshPrices, mediaHTML, ICON, glyph, isAr } from './ui.js';
 import { PRODUCTS, CATEGORIES, GROUPS, SERIES, catsFor, cat, stressCatalog, seriesProducts, PC_FINDER, pcMatches, GAME_REQ } from './catalog.js';
 import { search } from './search.js';
 import { ACCENT_HEX } from './art.js';
 import { BRAND } from './config.js';
+import { facetsFor, valuesOf, facetLabel, valueLabel, sortValues, SWATCH } from './facets.js';
 
 initPage();
 const q = new URLSearchParams(location.search);
 const stress = Math.min(20000, +q.get('stress') || 0);
 const SOURCE = stress ? stressCatalog(stress) : PRODUCTS;
 const S = {
-  cat: q.get('cat') || '', series: q.get('series') || '', q: q.get('q') || '',
+  cat: q.get('cat') === 'input-audio' ? 'peripherals' : q.get('cat') || '', series: q.get('series') || '', q: q.get('q') || '',
   brands: new Set((q.get('brand') || '').split(',').filter(Boolean)),
   min: q.get('min') ? +q.get('min') : null, max: q.get('max') ? +q.get('max') : null,
   stock: q.get('stock') === '1', sort: q.get('sort') || 'featured',
@@ -30,9 +31,13 @@ function scope() {
   if (S.q) list = search(S.q, list);
   return list;
 }
-const attrOk = p => Object.entries(S.f).every(([k, set]) => !set.size || set.has(String(p.filters?.[k] ?? p.specs?.[k] ?? '')));
-const facet = list => list.filter(p => (!S.brands.size || S.brands.has(p.brand)) && attrOk(p) && (!S.stock || p.stock === 'in' || p.stock === 'low')
-  && (S.min == null || (local(p) ?? -1) >= S.min) && (S.max == null || (local(p) ?? Infinity) <= S.max));
+const defOf = k => facetsFor(S.cat).find(d => d.id === k);
+const valsFor = (p, k) => { const d = defOf(k); return d ? valuesOf(p, d) : [String(p.filters?.[k] ?? p.specs?.[k] ?? '')]; };
+const attrOk = (p, skip) => Object.entries(S.f).every(([k, set]) => k === skip || !set.size || valsFor(p, k).some(v => set.has(v)));
+// skip = one filter group to leave out: that is how each group counts "what you would get if you ticked this too"
+const passes = (p, skip) => (skip === 'brand' || !S.brands.size || S.brands.has(p.brand)) && attrOk(p, skip) && (!S.stock || p.stock === 'in' || p.stock === 'low')
+  && (skip === 'price' || ((S.min == null || (local(p) ?? -1) >= S.min) && (S.max == null || (local(p) ?? Infinity) <= S.max)));
+const facet = list => list.filter(p => passes(p));
 const RANK = p => (p.series ? 4 : 0) + (p.tags?.includes('best') ? 2 : 0) + (p.tags?.includes('new') ? 1 : 0);
 function sorted(list) {
   const l = [...list];
@@ -89,7 +94,7 @@ function renderHead() {
   if (s) {
     const hero = seriesProducts(S.series).find(p => p.tags?.includes('best')) || seriesProducts(S.series).at(-1);
     banner.innerHTML = `<div class="series-banner" style="--ca:${ACCENT_HEX[s.accent]}"><div style="display:grid;gap:16px">
-      <p class="eyebrow">${glyph(s.glyph, { size: 18 })}${esc(L(s, 'name'))}</p><ul class="pan-hl" style="--sa:${ACCENT_HEX[s.accent]}">${(isAr() ? s.highlightsAr : s.highlights).map(h => `<li>${ICON.check}<span>${esc(h)}</span></li>`).join('')}</ul>
+      <p class="eyebrow">${glyph(s.glyph, { size: 18 })}${esc(L(s, 'name'))}</p><ul class="pan-hl" style="--sa:${ACCENT_HEX[s.accent]}">${Llist(s.highlights, s.highlightsAr).map(h => `<li>${ICON.check}<span>${esc(h)}</span></li>`).join('')}</ul>
       ${hero?.price ? `<div><a class="btn btn-gold" href="configure.html?preset=${hero.id}">${t('cta.customize', 'Customise')} ${ICON.arrow}</a></div>` : ''}</div>
       ${hero ? mediaHTML(hero.media, { size: 820, alt: hero.name }) : ''}</div>`;
     hydrateMedia(banner);
@@ -109,29 +114,69 @@ function renderFilters(base) {
   const groups = Object.entries(GROUPS).map(([g, G]) =>
     `<a class="f-cat${S.cat === g ? ' on' : ''}" href="${link({ cat: g, series: '' })}"><span>${L(G)}</span><em>${countIn(g)}</em></a>` +
     CATEGORIES.filter(c => c.group === g).map(c => `<a class="f-cat sub${S.cat === c.id ? ' on' : ''}" href="${link({ cat: c.id, series: '' })}"><span>${L(c)}</span><em>${countIn(c.id)}</em></a>`).join('')).join('');
-  const brands = [...base.reduce((m, p) => m.set(p.brand, (m.get(p.brand) || 0) + 1), new Map())].sort((a, b) => b[1] - a[1]);
-  $('[data-filters]').innerHTML = `
+  const brands = [...base.reduce((m, p) => m.set(p.brand, (m.get(p.brand) || 0) + (passes(p, 'brand') ? 1 : 0)), new Map())].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  const inCat = S.cat && !GROUPS[S.cat];
+  $('[data-filters]').innerHTML = inCat ? `
+    <div class="f-head"><strong>${t('shop.filters', 'Filters')}</strong><button class="icon-btn" data-close-filters aria-label="Close">${ICON.close}</button></div>
+    ${brands.length > 1 ? `<div class="f-group"><h4>${t('shop.brand', 'Brand')}</h4>${brands.filter(([b, n]) => n || S.brands.has(b)).slice(0, showAllBrands ? 99 : 14).map(([b, n]) => `<label class="check${n || S.brands.has(b) ? '' : ' zero'}"><input type="checkbox" data-brand="${esc(b)}" ${S.brands.has(b) ? 'checked' : ''} ${n || S.brands.has(b) ? '' : 'disabled'}><span>${esc(b)}</span><em>${n}</em></label>`).join('')}${brands.length > 14 && !showAllBrands ? `<button class="f-more" data-all-brands>${t('shop.moreBrands', 'Show all {n} brands', { n: brands.length })}</button>` : ''}</div>` : ''}
+    ${attrFacets(base)}
+    <div class="f-group"><h4>${t('shop.price', 'Price')} (${market().cur})</h4>${priceHisto(base)}<div class="range-row"><input type="number" inputmode="numeric" min="0" placeholder="${t('shop.min', 'Min')}" data-min value="${S.min ?? ''}"><input type="number" inputmode="numeric" min="0" placeholder="${t('shop.max', 'Max')}" data-max value="${S.max ?? ''}"></div></div>
+    <div class="f-group"><h4>${t('shop.avail', 'Availability')}</h4><label class="check"><input type="checkbox" data-stock ${S.stock ? 'checked' : ''}><span>${t('stock.in', 'In stock')}</span></label></div>
+    <div class="f-group f-fold"><details><summary><h4>${t('shop.category', 'Category')}</h4><i class="f-chev" aria-hidden="true"></i></summary><a class="f-cat${!S.cat && !S.series ? ' on' : ''}" href="${link({ cat: '', series: '' })}"><span>${t('shop.all', 'All products')}</span><em>${all.length}</em></a>${groups}</details></div>
+    <div class="f-group f-fold"><details><summary><h4>${t('shop.series', 'Series')}</h4><i class="f-chev" aria-hidden="true"></i></summary>${Object.entries(SERIES).map(([k, s]) => `<a class="f-cat${S.series === k ? ' on' : ''}" href="${link({ series: k, cat: '' })}"><span style="display:inline-flex;gap:8px;align-items:center;color:${ACCENT_HEX[s.accent]}">${glyph(s.glyph, { size: 14 })}<span style="color:var(--text)">${esc(L(s, 'name'))}</span></span><em>${seriesProducts(k).length}</em></a>`).join('')}</details></div>` : `
     <div class="f-head"><strong>${t('shop.filters', 'Filters')}</strong><button class="icon-btn" data-close-filters aria-label="Close">${ICON.close}</button></div>
     <div class="f-group"><h4>${t('shop.category', 'Category')}</h4><a class="f-cat${!S.cat && !S.series ? ' on' : ''}" href="${link({ cat: '', series: '' })}"><span>${t('shop.all', 'All products')}</span><em>${all.length}</em></a>${groups}</div>
     <div class="f-group"><h4>${t('shop.series', 'Series')}</h4>${Object.entries(SERIES).map(([k, s]) => `<a class="f-cat${S.series === k ? ' on' : ''}" href="${link({ series: k, cat: '' })}"><span style="display:inline-flex;gap:8px;align-items:center;color:${ACCENT_HEX[s.accent]}">${glyph(s.glyph, { size: 14 })}<span style="color:var(--text)">${esc(L(s, 'name'))}</span></span><em>${seriesProducts(k).length}</em></a>`).join('')}</div>
-    ${brands.length > 1 ? `<div class="f-group"><h4>${t('shop.brand', 'Brand')}</h4>${brands.slice(0, showAllBrands ? 99 : 14).map(([b, n]) => `<label class="check"><input type="checkbox" data-brand="${esc(b)}" ${S.brands.has(b) ? 'checked' : ''}><span>${esc(b)}</span><em>${n}</em></label>`).join('')}${brands.length > 14 && !showAllBrands ? `<button class="f-more" data-all-brands>${t('shop.moreBrands', 'Show all {n} brands', { n: brands.length })}</button>` : ''}</div>` : ''}
+    ${brands.length > 1 ? `<div class="f-group"><h4>${t('shop.brand', 'Brand')}</h4>${brands.filter(([b, n]) => n || S.brands.has(b)).slice(0, showAllBrands ? 99 : 14).map(([b, n]) => `<label class="check${n || S.brands.has(b) ? '' : ' zero'}"><input type="checkbox" data-brand="${esc(b)}" ${S.brands.has(b) ? 'checked' : ''} ${n || S.brands.has(b) ? '' : 'disabled'}><span>${esc(b)}</span><em>${n}</em></label>`).join('')}${brands.length > 14 && !showAllBrands ? `<button class="f-more" data-all-brands>${t('shop.moreBrands', 'Show all {n} brands', { n: brands.length })}</button>` : ''}</div>` : ''}
     ${attrFacets(base)}
-    <div class="f-group"><h4>${t('shop.price', 'Price')} (${market().cur})</h4><div class="range-row"><input type="number" inputmode="numeric" min="0" placeholder="${t('shop.min', 'Min')}" data-min value="${S.min ?? ''}"><input type="number" inputmode="numeric" min="0" placeholder="${t('shop.max', 'Max')}" data-max value="${S.max ?? ''}"></div></div>
+    <div class="f-group"><h4>${t('shop.price', 'Price')} (${market().cur})</h4>${priceHisto(base)}<div class="range-row"><input type="number" inputmode="numeric" min="0" placeholder="${t('shop.min', 'Min')}" data-min value="${S.min ?? ''}"><input type="number" inputmode="numeric" min="0" placeholder="${t('shop.max', 'Max')}" data-max value="${S.max ?? ''}"></div></div>
     <div class="f-group"><h4>${t('shop.avail', 'Availability')}</h4><label class="check"><input type="checkbox" data-stock ${S.stock ? 'checked' : ''}><span>${t('stock.in', 'In stock')}</span></label></div>`;
 }
 
-// Facet groups appear when one component category is selected (values come from product.filters).
+// Filter groups for the selected category (assets/js/facets.js): what a buyer of that hardware looks for. Counts are
+// live — each group counts with every other active filter applied — and options that would show nothing are dimmed.
 let showAllBrands = false;
-const FACET_ORDER = ['Socket', 'CPU generation', 'Cores', 'Chipset', 'Form factor', 'Memory', 'Capacity', 'Speed', 'GPU chipset', 'VRAM', 'Chipset maker',
-  'Interface', 'Cooling type', 'Radiator', 'Wattage', 'Efficiency', 'Max radiator', 'Fan size', 'RGB', 'Colour', 'Type'];
-const natural = (a, b) => a.localeCompare(b, undefined, { numeric: true });
+const openMore = new Set();
+const SHOW = 6;
 function attrFacets(base) {
   if (!S.cat || GROUPS[S.cat]) return '';
-  const keys = new Map();
-  for (const p of base) for (const [k, v] of Object.entries(p.filters || {})) { const m = keys.get(k) || new Map(); m.set(String(v), (m.get(String(v)) || 0) + 1); keys.set(k, m); }
-  return [...keys].filter(([, m]) => m.size > 1 || S.f[[...m.keys()][0]]).sort((a, b) => (FACET_ORDER.indexOf(a[0]) + 99) % 99 - (FACET_ORDER.indexOf(b[0]) + 99) % 99)
-    .map(([k, m]) => `<div class="f-group" data-facet="${esc(k)}"><details ${S.f[k]?.size || m.size <= 8 ? 'open' : ''}><summary><h4>${esc(t('facet.' + k, k))}</h4><em class="muted small">${m.size}</em></summary>${[...m].sort((a, b) => natural(a[0], b[0])).map(([v, n]) =>
-      `<label class="check"><input type="checkbox" data-attr="${esc(k)}" value="${esc(v)}" ${S.f[k]?.has(v) ? 'checked' : ''}><span>${esc(v)}</span><em>${n}</em></label>`).join('')}</details></div>`).join('');
+  const defs = facetsFor(S.cat);
+  if (!defs.length) return '';
+  // kind-specific groups (headset, mouse, keyboard …) appear once the list is down to those kinds
+  const typed = S.f.Type?.size ? base.filter(p => valsFor(p, 'Type').some(v => S.f.Type.has(v))) : base;
+  const kinds = new Set(typed.map(p => p.kind).filter(Boolean));   // house items carry no kind: they never hide a group
+  return defs.filter(d => (!d.kinds || [...kinds].every(k => d.kinds.includes(k))) && !(d.notKinds && [...kinds].every(k => d.notKinds.includes(k)))).map(d => {
+    const all = new Map(), live = new Map();
+    for (const p of base) {
+      const vs = valuesOf(p, d); if (!vs.length) continue;
+      const ok = passes(p, d.id);
+      for (const v of vs) { all.set(v, 1); if (ok) live.set(v, (live.get(v) || 0) + 1); }
+    }
+    const active = S.f[d.id];
+    if (all.size < 2 && !active?.size) return '';
+    // options with nothing behind them (given the other filters) step out of the way; a ticked one always stays
+    const opts = sortValues(d, [...all.keys()].map(v => [v, live.get(v) || 0]).filter(([v, n]) => n || active?.has(v)));
+    if (opts.length < 2 && !active?.size) return '';
+    const many = opts.length > SHOW + 1, open = openMore.has(d.id) || active?.size && opts.slice(SHOW).some(([v]) => active.has(v));
+    const row = ([v, n], i) => `<label class="check${n || active?.has(v) ? '' : ' zero'}${many && !open && i >= SHOW ? ' f-hide' : ''}">
+      <input type="checkbox" data-attr="${esc(d.id)}" value="${esc(v)}" ${active?.has(v) ? 'checked' : ''} ${n || active?.has(v) ? '' : 'disabled'}>
+      ${d.swatch ? `<i class="sw" style="--sw:${SWATCH[v] || '#555'}"></i>` : ''}<span>${esc(valueLabel(v))}</span><em>${n}</em></label>`;
+    return `<div class="f-group f-facet${active?.size ? ' is-on' : ''}" data-facet="${esc(d.id)}"><details open>
+      <summary><h4>${esc(facetLabel(d))}</h4>${active?.size ? `<button class="f-clear" data-clear-facet="${esc(d.id)}">${t('shop.clearOne', 'Clear')}</button>` : ''}<i class="f-chev" aria-hidden="true"></i></summary>
+      <div class="f-opts${d.swatch ? ' f-swatches' : ''}">${opts.map(row).join('')}</div>
+      ${many ? `<button class="f-more" data-more-facet="${esc(d.id)}">${open ? t('shop.less', 'Show less') : t('shop.moreN', 'Show {n} more', { n: opts.length - SHOW })}</button>` : ''}</details></div>`;
+  }).join('');
+}
+// Price: a slider over a small histogram of what is in the list (other filters applied)
+function priceHisto(base) {
+  const prices = base.filter(p => passes(p, 'price')).map(local).filter(v => v != null);
+  if (prices.length < 3) return '';
+  const lo = Math.floor(Math.min(...prices) / 50) * 50, hi = Math.ceil(Math.max(...prices) / 50) * 50; if (hi <= lo) return '';
+  const N = 28, bins = Array(N).fill(0); for (const v of prices) bins[Math.min(N - 1, Math.floor((v - lo) / (hi - lo) * N))]++;
+  const peak = Math.max(...bins), a = S.min ?? lo, b = S.max ?? hi;
+  return `<div class="ph" data-ph data-lo="${lo}" data-hi="${hi}"><div class="ph-bars">${bins.map((n, i) => { const x0 = lo + (hi - lo) * i / N, x1 = lo + (hi - lo) * (i + 1) / N;
+      return `<i style="--h:${n ? Math.max(.08, n / peak) : 0}" class="${x1 >= a && x0 <= b ? 'in' : ''}"></i>`; }).join('')}</div>
+    <div class="ph-range"><input type="range" min="${lo}" max="${hi}" step="10" value="${Math.max(lo, a)}" data-pmin aria-label="${t('shop.min', 'Min')}"><input type="range" min="${lo}" max="${hi}" step="10" value="${Math.min(hi, b)}" data-pmax aria-label="${t('shop.max', 'Max')}"></div></div>`;
 }
 
 let sentinelIO;
@@ -150,18 +195,27 @@ function renderResults(reset = true) {
   sentinelIO?.disconnect();
   const sen = $('[data-sentinel]');
   if (sen) { sentinelIO = new IntersectionObserver(([e]) => { if (e.isIntersecting) { shown += PER; renderResults(false); } }, { rootMargin: '600px' }); sentinelIO.observe(sen); }
-  const chips = [...Object.entries(S.pc).filter(([, v]) => v).map(([k, v]) => [`pc:${k}`, PC_FINDER[k][v][0]]), ...[...S.brands].map(b => [`brand:${b}`, b]), ...Object.entries(S.f).flatMap(([k, set]) => [...set].map(v => [`attr:${k}~${v}`, `${k}: ${v}`])), S.min != null && ['min', `≥ ${S.min}`], S.max != null && ['max', `≤ ${S.max}`], S.stock && ['stock', t('stock.in', 'In stock')]].filter(Boolean);
+  const chips = [...Object.entries(S.pc).filter(([, v]) => v).map(([k, v]) => [`pc:${k}`, PC_FINDER[k][v][0]]), ...[...S.brands].map(b => [`brand:${b}`, b]), ...Object.entries(S.f).flatMap(([k, set]) => [...set].map(v => [`attr:${k}~${v}`, `${defOf(k) ? facetLabel(defOf(k)) : k}: ${valueLabel(v)}`])), S.min != null && ['min', `≥ ${S.min}`], S.max != null && ['max', `≤ ${S.max}`], S.stock && ['stock', t('stock.in', 'In stock')]].filter(Boolean);
   $('[data-active]').innerHTML = chips.map(([k, l]) => `<button class="chip on" data-rm-filter="${esc(k)}">${esc(l)} ${ICON.close}</button>`).join('');
   syncURL(); refreshPrices(grid);
 }
 const all = () => { renderHead(); renderResults(); };
 
+document.addEventListener('input', e => {
+  const el = e.target; if (!el.matches('[data-pmin],[data-pmax]')) return;
+  const ph = el.closest('[data-ph]'), mn = +ph.querySelector('[data-pmin]').value, mx = +ph.querySelector('[data-pmax]').value, lo = Math.min(mn, mx), hi = Math.max(mn, mx);
+  const bmin = $('[data-min]'), bmax = $('[data-max]'); if (bmin) bmin.value = lo; if (bmax) bmax.value = hi;
+  const L0 = +ph.dataset.lo, H0 = +ph.dataset.hi, bars = ph.querySelectorAll('.ph-bars i');
+  bars.forEach((b, i) => { const x0 = L0 + (H0 - L0) * i / bars.length, x1 = L0 + (H0 - L0) * (i + 1) / bars.length; b.classList.toggle('in', x1 >= lo && x0 <= hi); });
+});
 document.addEventListener('change', e => {
   const el = e.target;
   if (el.matches('[data-brand]')) { el.checked ? S.brands.add(el.dataset.brand) : S.brands.delete(el.dataset.brand); renderResults(); }
   else if (el.matches('[data-help]')) { S.pc[el.dataset.help] = el.value; renderResults(); const n = $('[data-help-count]'); if (n) n.textContent = $('[data-count]').textContent; }
   else if (el.matches('[data-attr]')) { const k = el.dataset.attr, set = (S.f[k] ||= new Set()); el.checked ? set.add(el.value) : set.delete(el.value); if (!set.size) delete S.f[k]; renderResults(); }
   else if (el.matches('[data-min]')) { S.min = el.value === '' ? null : +el.value; renderResults(); }
+  else if (el.matches('[data-pmin],[data-pmax]')) { const ph = el.closest('[data-ph]'), lo = +ph.dataset.lo, hi = +ph.dataset.hi, mn = +ph.querySelector('[data-pmin]').value, mx = +ph.querySelector('[data-pmax]').value;
+    S.min = Math.min(mn, mx) <= lo ? null : Math.min(mn, mx); S.max = Math.max(mn, mx) >= hi ? null : Math.max(mn, mx); renderResults(); }
   else if (el.matches('[data-max]')) { S.max = el.value === '' ? null : +el.value; renderResults(); }
   else if (el.matches('[data-stock]')) { S.stock = el.checked; renderResults(); }
   else if (el.matches('[data-sort]')) { S.sort = el.value; renderResults(); }
@@ -171,7 +225,9 @@ $('[data-shop-q]').value = S.q;
 $('[data-shop-q]').addEventListener('input', e => { clearTimeout(deb); deb = setTimeout(() => { S.q = e.target.value.trim(); all(); }, 160); });
 $('[data-sort]').value = S.sort;
 document.addEventListener('click', e => {
-  const el = e.target.closest('[data-rm-filter],[data-more-btn],[data-open-filters],[data-close-filters],[data-all-brands]'); if (!el) return;
+  const el = e.target.closest('[data-rm-filter],[data-more-btn],[data-open-filters],[data-close-filters],[data-all-brands],[data-clear-facet],[data-more-facet]'); if (!el) return;
+  if (el.matches('[data-clear-facet]')) { e.preventDefault(); delete S.f[el.dataset.clearFacet]; renderResults(); return; }
+  if (el.matches('[data-more-facet]')) { const k = el.dataset.moreFacet; openMore.has(k) ? openMore.delete(k) : openMore.add(k); renderResults(); return; }
   if (el.matches('[data-all-brands]')) { showAllBrands = true; renderResults(); return; }
   if (el.matches('[data-more-btn]')) { shown += PER; renderResults(false); }
   else if (el.matches('[data-open-filters]')) $('[data-filters]').classList.add('open');

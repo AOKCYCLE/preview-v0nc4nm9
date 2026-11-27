@@ -28,11 +28,13 @@
 <link rel="stylesheet" href="assets/css/assembly.css">
 <link rel="stylesheet" href="assets/css/temple.css">
 <link rel="stylesheet" href="assets/css/obsidian.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.29/dist/lenis.css">
+<link rel="stylesheet" href="assets/css/motion.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" crossorigin>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.29/dist/lenis.min.js" defer></script>
 <script type="module" src="assets/js/home.js"></script>
 </head>
 <body class="page-home">
@@ -274,7 +276,7 @@
         <h2 class="h-1 ink" data-split data-i18n="mk.h">Priced for <em class="gold-ink">your market.</em></h2>
         <p class="lead" data-rise data-i18n="mk.lead">Local currency, local tax rules and insured delivery — choose your country and every price on the site updates.</p>
       </header>
-      <div class="mk-row" data-mk-row data-stagger></div>
+      <div class="mk-cta" data-rise><a class="btn btn-ghost" href="shipping.html"><span data-i18n="mk.all">See delivery to every country</span><svg class="arr" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
     </div>
   </section>
 
@@ -290,7 +292,7 @@
     </div>
   </section>
   <!-- ░░ NEWS: gaming · hardware · AI (data/news.json) ░░ -->
-  <section class="section news" data-news></section>
+  <section class="section news" id="news" data-news></section>
 </main>
 
 <footer id="site-footer" class="footer"></footer>

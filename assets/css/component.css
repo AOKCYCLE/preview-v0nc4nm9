@@ -63,6 +63,7 @@
 .cp-numbers div { background: var(--surface, #0E0E10); padding: 22px; display: grid; gap: 4px; }
 .cp-numbers b { font: 700 clamp(28px, 3.4vw, 44px) var(--font-display); color: var(--gold); font-variant-numeric: tabular-nums; }
 .cp-numbers span { font-size: 13px; color: var(--muted); }
+.cp-numbers b.long { font-size: clamp(18px, 1.8vw, 24px); line-height: 1.25; overflow-wrap: anywhere; }   /* text values: "2560 x 1440", "Wireless", "Full-size" */
 .cp-drawing { border: 1px solid var(--line); border-radius: 18px; padding: clamp(16px, 3vw, 32px); overflow-x: auto;
   background: repeating-linear-gradient(0deg, transparent 0 23px, rgba(255,255,255,.03) 23px 24px), repeating-linear-gradient(90deg, transparent 0 23px, rgba(255,255,255,.03) 23px 24px); }
 .cp-drawing svg { width: 100%; max-width: 760px; height: auto; color: var(--gold); font: 500 14px var(--font-body); }

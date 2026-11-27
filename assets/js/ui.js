@@ -1,7 +1,7 @@
 // Shared site chrome + motion system: header/mega menu, footer, market & currency, cart,
 // search, page transitions, word reveals, tilt cards, lazy 3D product media.
-import { BRAND, MARKETS, DEFAULT_MARKET, TRUST, PAYMENTS, TABBY } from './config.js';
-import { t, getLang, setLang, applyI18n } from './i18n.js';
+import { BRAND, MARKETS, DEFAULT_MARKET, PAYMENTS, TABBY, NO_SHIP, CURRENCIES, COUNTRY_CURRENCY } from './config.js';
+import { t, tr, tx, getLang, setLang, applyI18n, numLocale, langInfo, LANGS } from './i18n.js';
 import { CATEGORIES, GROUPS, SERIES, PRODUCTS, byId, seriesProducts, fromPrice, cat, catCount, PC_FINDER, pcMatches } from './catalog.js';
 import { glyph, LOGO, productSVG, phoneArt, ACCENT_HEX } from './art.js';
 import { search } from './search.js';
@@ -13,7 +13,9 @@ export const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matc
 export const isAr = () => getLang() === 'ar';
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Localised field: L(cat) → en/ar, L(series,'epithet') → epithet/epithetAr
-export const L = (o, f = 'en') => (isAr() ? o[f === 'en' || f === 'name' ? 'ar' : f + 'Ar'] : null) ?? o[f];
+export const L = (o, f = 'en') => (isAr() ? o[f === 'en' || f === 'name' ? 'ar' : f + 'Ar'] : tx(o[f])) ?? o[f];
+// a list written in English with an Arabic twin (series highlights): each line in the reading language
+export const Llist = (en = [], ar = []) => en.map((x, i) => tr(x, ar?.[i] ?? x));
 
 export const ICON = {
   search: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>',
@@ -26,56 +28,119 @@ export const ICON = {
   check: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   chev: '<svg class="chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
   globe: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.6 5.4 3.6 8.5s-1.1 5.9-3.6 8.5c-2.5-2.6-3.6-5.4-3.6-8.5S9.5 6.1 12 3.5z"/></svg>',
+  pin: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M12 21s-6.5-5.7-6.5-11.2a6.5 6.5 0 0113 0C18.5 15.3 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.3"/></svg>',
   trash: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 7h14M10 11v6M14 11v6M7 7l1 12h8l1-12M9.5 7V5h5v2"/></svg>',
 };
 
-// ── Market, currency, tax ───────────────────────────────────────────────────
-function guessMarket() {
+// ── Where it goes, what it costs, what you read ─────────────────────────────
+// Country = where we deliver (sets tax, delivery and duties), currency = how prices are shown (any country can pick
+// any currency), language = the text. All three live in the top bar and in one dialog.
+// Every ISO country we can deliver to (uninhabited territories left out); names come from the browser, in the reader's language.
+const ISO = ('AD AE AF AG AI AL AM AO AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BW BY BZ CA CC CD CF CG CH CI CK CL '
+  + 'CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GT GU GW GY HK HN '
+  + 'HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML '
+  + 'MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA '
+  + 'SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA VC VE VG VI VN VU WF '
+  + 'WS XK YE YT ZA ZM ZW').split(' ');
+const GCC = ['AE', 'SA', 'KW', 'QA', 'BH', 'OM'];
+let regionNames = null;
+export function countryName(code) {
+  if (code === 'XK') return 'Kosovo';
+  try { regionNames ||= new Intl.DisplayNames([getLang(), 'en'], { type: 'region' }); return regionNames.of(code) || code; } catch { return MARKETS[code]?.name || code; }
+}
+let curNames = null;
+export const currencyName = c => { try { curNames ||= new Intl.DisplayNames([getLang(), 'en'], { type: 'currency' }); return curNames.of(c) || c; } catch { return c; } };
+export const canShip = c => ISO.includes(c) && !NO_SHIP.includes(c) && !MARKETS[c]?.restricted;
+// The list for the picker: the GCC first, then the world A–Z in the reader's language; places we can't deliver to
+// are listed separately so nobody wonders.
+export function countries() {
+  const coll = new Intl.Collator(getLang()), all = ISO.map(c => ({ code: c, name: countryName(c), ok: canShip(c) }));
+  return { gcc: GCC.map(c => all.find(x => x.code === c)), world: all.filter(x => x.ok && !GCC.includes(x.code)).sort((a, b) => coll.compare(a.name, b.name)),
+    blocked: all.filter(x => !x.ok).sort((a, b) => coll.compare(a.name, b.name)) };
+}
+function guessCountry() {
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
   const map = { 'Asia/Dubai': 'AE', 'Asia/Riyadh': 'SA', 'Asia/Kuwait': 'KW', 'Asia/Qatar': 'QA', 'Asia/Bahrain': 'BH', 'Asia/Muscat': 'OM', 'Africa/Cairo': 'EG', 'Europe/London': 'GB' };
   if (map[tz]) return map[tz];
+  const reg = (navigator.language || '').split('-')[1]?.toUpperCase();   // en-IN → IN
+  if (reg && canShip(reg)) return reg;
   if (tz.startsWith('Australia/')) return 'AU';
   if (/^America\/(Toronto|Vancouver|Edmonton|Winnipeg|Halifax|St_Johns|Regina|Montreal)/.test(tz)) return 'CA';
   if (tz.startsWith('America/')) return 'US';
-  return tz ? 'WW' : DEFAULT_MARKET;   // anywhere else: worldwide delivery, priced in USD
+  return DEFAULT_MARKET;
 }
-let marketCode = localStorage.getItem('market') || guessMarket();
-if (!MARKETS[marketCode] || MARKETS[marketCode].restricted) marketCode = DEFAULT_MARKET;
-export const market = () => ({ code: marketCode, ...MARKETS[marketCode], tabby: TABBY && !!MARKETS[marketCode].tabby });
-export function setMarket(code) {
-  if (!MARKETS[code] || MARKETS[code].restricted) return;
-  marketCode = code; localStorage.setItem('market', code);
-  $$('[data-market-label]').forEach(el => (el.textContent = `${code} · ${MARKETS[code].cur}`));
-  refreshPrices(); renderCart();
+const marketOf = c => (MARKETS[c] && !MARKETS[c].restricted ? c : 'WW');
+let countryCode = localStorage.getItem('country') || (MARKETS[localStorage.getItem('market')] && localStorage.getItem('market') !== 'WW' ? localStorage.getItem('market') : guessCountry());
+if (!canShip(countryCode)) countryCode = DEFAULT_MARKET;
+let marketCode = marketOf(countryCode);
+const defaultCur = c => (CURRENCIES[COUNTRY_CURRENCY[c]] ? COUNTRY_CURRENCY[c] : MARKETS[c] && CURRENCIES[MARKETS[c].cur] ? MARKETS[c].cur : 'USD');
+let curCode = CURRENCIES[localStorage.getItem('cur')] ? localStorage.getItem('cur') : defaultCur(countryCode);
+export const market = () => ({ ...MARKETS[marketCode], code: marketCode, country: countryCode, countryName: countryName(countryCode),
+  cur: curCode, rate: CURRENCIES[curCode], tabby: TABBY && !!MARKETS[marketCode].tabby && curCode === MARKETS[marketCode].cur });
+function localeChanged() {
+  paintLocale(); refreshPrices(); renderCart();
   document.dispatchEvent(new CustomEvent('market:change'));
+}
+// Delivery country: tax and delivery follow it; the currency follows too unless the reader picked one themselves.
+export function setCountry(code) {
+  if (!canShip(code)) return;
+  countryCode = code; marketCode = marketOf(code); localStorage.setItem('country', code); localStorage.setItem('market', marketCode);
+  if (!localStorage.getItem('curPinned')) { curCode = defaultCur(code); localStorage.setItem('cur', curCode); }
+  localeChanged();
+}
+export function setCurrency(c) {
+  if (!CURRENCIES[c]) return;
+  curCode = c; localStorage.setItem('cur', c); localStorage.setItem('curPinned', '1');
+  localeChanged();
+}
+export const setMarket = code => setCountry(code);   // older call sites (a market code is a country code)
+function paintLocale() {
+  $$('[data-country-label]').forEach(el => { el.textContent = countryName(countryCode); });
+  $$('[data-country-code]').forEach(el => { el.textContent = countryCode; });
+  $$('[data-cur-label]').forEach(el => { el.textContent = curCode; });
+  $$('[data-market-label]').forEach(el => { el.textContent = `${countryCode} · ${curCode}`; });
+  $$('[data-loc-country]').forEach(b => b.setAttribute('aria-checked', b.dataset.locCountry === countryCode));
+  $$('[data-loc-cur]').forEach(b => b.setAttribute('aria-checked', b.dataset.locCur === curCode));
 }
 const NF = new Map();
 export function money(net, { tax = true, m = market() } = {}) {
   if (net == null) return t('price.quote', 'Price on request');
   const v = net * m.rate * (tax && m.incl ? 1 + m.vat : 1);
   const k = m.cur + getLang();
-  if (!NF.has(k)) NF.set(k, new Intl.NumberFormat(isAr() ? 'ar-AE-u-nu-latn' : 'en-US', { style: 'currency', currency: m.cur, minimumFractionDigits: 0, maximumFractionDigits: 0 }));
+  if (!NF.has(k)) NF.set(k, new Intl.NumberFormat(numLocale(), { style: 'currency', currency: m.cur, minimumFractionDigits: 0, maximumFractionDigits: 0 }));
   return NF.get(k).format(v);
 }
 export function taxNote(m = market()) {
   if (!m.incl) return t('tax.excl', '{tax} calculated at checkout', { tax: m.tax });
-  if (!m.vat) return t('tax.none', 'No VAT in {country}', { country: L(m, 'name') });
+  if (!m.vat) return t('tax.none', 'No VAT in {country}', { country: m.countryName || L(m, 'name') });
   return t('tax.incl', 'Incl. {rate}% {tax}', { rate: Math.round(m.vat * 100), tax: m.tax });
 }
 export function refreshPrices(root = document) {
   $$('[data-price]', root).forEach(el => (el.textContent = money(+el.dataset.price)));
   $$('[data-quarter]', root).forEach(el => (el.textContent = money(+el.dataset.quarter / 4)));
   $$('[data-tax-note]', root).forEach(el => (el.textContent = taxNote()));
-  $$('[data-eta]', root).forEach(el => (el.textContent = t('ship.eta', 'Delivery to {country}: {eta} working days', { country: L(market(), 'name'), eta: market().eta })));
+  $$('[data-eta]', root).forEach(el => (el.textContent = t('ship.eta', 'Delivery to {country}: {eta} working days', { country: market().countryName, eta: market().eta })));
 }
 
 // ── Media (3D renders are hydrated lazily from studio.js) ──────────────────
+// Product cut-outs are trimmed to the product, so without this a mouse would fill its card as much as a full tower.
+// Each one gets the same visual area (by its shape), small photos are shown a little smaller to stay sharp, and a
+// side where the maker's shot is cropped fades into the card instead of ending in a hard cut.
+function fitStyle({ w, h, edge }) {
+  const ar = w / h, AREA = .40;
+  let fw = Math.sqrt(AREA * ar), fh = Math.sqrt(AREA / ar);
+  if (fw > .84) { fw = .84; fh = fw / ar; } if (fh > .80) { fh = .80; fw = fh * ar; }
+  const cut = (edge || []).map(v => v > .06), k = (cut.some(Boolean) ? .9 : 1) * (Math.max(w, h) < 450 ? .88 : 1);
+  const dirs = ['to top', 'to left', 'to bottom', 'to right'];   // fade toward the cropped side: top, right, bottom, left
+  const mask = cut.map((c, i) => c && `linear-gradient(${dirs[i]}, #000 72%, transparent 100%)`).filter(Boolean);
+  return `--fw:${(fw * k * 100).toFixed(1)}%;--fh:${(fh * k * 100).toFixed(1)}%${mask.length ? `;--mask:${mask.join(',')}` : ''}`;
+}
 export function mediaHTML(media, { size = 640, alt = '', cls = '' } = {}) {
   if (!media) return '';
   if (media.kind === 'svg') return `<div class="media media-svg ${cls}">${productSVG(media.art, media.accent)}</div>`;
   if (media.kind === 'phone') return `<div class="media media-phone ${cls}">${phoneArt(media)}</div>`;
   // Real product photo, or a replaceable placeholder file (assets/img/placeholders/<category>.svg).
-  if (media.kind === 'img') return `<div class="media media-img ${media.placeholder ? 'is-placeholder' : ''} ${cls}"><img src="${esc(media.src)}" alt="${esc(alt || media.alt || '')}" loading="lazy" decoding="async"></div>`;
+  if (media.kind === 'img') return `<div class="media media-img ${media.placeholder ? 'is-placeholder' : ''} ${cls}"><img src="${esc(media.src)}" alt="${esc(alt || media.alt || '')}" loading="lazy" decoding="async"${media.cut && media.w ? ` style="${fitStyle(media)}"` : ''}></div>`;
   const spec = JSON.stringify({ ...media, size }).replace(/'/g, '&#39;');
   return `<div class="media media-3d ${cls}" data-shot='${spec}' role="img" aria-label="${esc(alt)}"><i class="skel"></i></div>`;
 }
@@ -109,6 +174,43 @@ const STUDIO = {
   monitors: ['#4A2BB0', '#8F74FF'], laptops: ['#7A1F7A', '#E16BE1'], 'gaming-pcs': ['#5B3FD6', '#C25BFF'], workstations: ['#14506E', '#4CC3F0'], servers: ['#24272E', '#6E7480'],
 };
 const studioOf = c => STUDIO[c] || ['#2A2D34', '#7D828E'];
+// Card titles follow one pattern — brand + model (+ colour edition) — so every card carries the same amount of detail;
+// the spec line underneath holds cores, clocks, capacities and the rest. Full names stay on the product page.
+const TYPE_WORDS = /\s+(?:(?:E-ATX|ATX|Micro-ATX|Mini-ITX|mATX|ITX|Dual-Chamber|Mid-Tower|Full-Tower|Mini-Tower|Super-Tower|Compact|Internal|External|Portable|High-Performance)\s+)*(?:Desktop Processor|Processor|Graphics Card|Video Card|Gaming Laptop|Creator Laptop|Laptop|Notebook|Motherboard|(?:PC |Computer )?Case|Chassis|All-in-One CPU Liquid Cooler|All-in-One Liquid Cooler|CPU Liquid Cooler|Liquid Cooler|CPU Air Cooler|CPU Cooler|Air Cooler|Power Supply|PSU|Solid State Drive|SSD|Hard Drive|Gaming Monitor|Monitor|Gaming Mouse|Wireless Mouse|Mouse|Gaming Keyboard|Mechanical Keyboard|Keyboard|Gaming Headset|Wireless Headset|Headset|Gaming Chair|Case Fans?|Fan Pack|Thermal Paste|Thermal Compound|Memory Kit|Desktop Memory|Memory|RAM)\b.*$/i;
+const COLOURS = /^(black|white|snow|silver|grey|gray|pink|red|blue|green|purple|gold|brown|orange|yellow|turquoise|graphite|navy|beige|midnight|ice|frost)(\s*\/\s*\w+)?$/i;
+const TRAIL = /\s+(?:Multiplatform|Multi-Platform|Wireless|Wired|Bluetooth|Active Noise-?Cancell?ing|Noise-?Cancell?ing|ANC|PlayStation|Xbox|PC|for|and|with|Professional|GDDR\dX?|ECC|80\s?PLUS(?:\s(?:Bronze|Silver|Gold|Platinum|Titanium|Standard))?|ATX\s?3\.\d|Fully Modular|Semi-Modular|Modular|Intel LGA\d+|AMD AM\d|LGA\d+|AM\d|sTR5|Edition\sGaming)$/i;
+// two products of one category must never share a card title: colour, then pack size, tell them apart
+let DUP = null;
+export function cardName(p) {
+  if (!p.imported) return p.name;
+  if (!DUP) { DUP = new Map(); for (const x of PRODUCTS) if (x.imported) { const k = x.cat + '|' + baseName(x); DUP.set(k, (DUP.get(k) || 0) + 1); } }
+  let s = baseName(p);
+  if (DUP.get(p.cat + '|' + s) > 1) {
+    const col = p.attrs?.color && String(p.attrs.color).split(/[,/]/)[0].trim();
+    if (col && !new RegExp(`\\b${col}\\b`, 'i').test(s)) s +=` · ${col[0].toUpperCase()}${col.slice(1).toLowerCase()}`;
+    if (p.attrs?.qty > 1 && !/pack/i.test(s)) s += ` · ${p.attrs.qty}-pack`;
+    const lay = String(p.name).match(/\s-\s(?:KM\d+\s-\s)?([A-Z][\w-]+(?:\s\w+)?)\s*(?:\(|$)/)?.[1] || p.attrs?.layout;
+    if (/^(keyboard|combo)$/.test(p.kind) && lay && !s.includes(lay)) s += ` · ${lay}`;
+  }
+  return s;
+}
+function baseName(p) {
+  const a = p.attrs || {};
+  const segs = String(p.name).split(/,\s+/), colour = segs.length > 1 && COLOURS.test(segs.at(-1).trim()) ? segs.at(-1).trim() : '';
+  let s = segs[0].split(/\s+[-–|]\s+|\s+\((?=\d|[A-Z]{2})/)[0];
+  if (p.kind === 'gpu' && /GeForce|Radeon|Arc/i.test(s))   // 'ASUS Dual RTX3050-O6G NVIDIA GeForce RTX 3050 6 GB' -> 'ASUS Dual GeForce RTX 3050 6 GB'
+    s = s.replace(/\s(?=[A-Z0-9]*\d)(?=[A-Z0-9]*[A-Z])[A-Z0-9]+-[A-Z0-9-]+(?=\s)/g, '').replace(/\b(NVIDIA|AMD)\s+(?=GeForce|Radeon)/g, '');
+  if (p.kind === 'ram') s = s.replace(/\s+(?:Desktop\s+)?(?:RAM|Memory(?: Kit)?)\b/i, '');   // keep the capacity: it is the product
+  else if (p.kind === 'monitor') { const m = s.match(/^(.*?\d{2}(?:\.\d)?(?:"|”|-inch|\sinch))/i); s = m ? m[1] : s.replace(TYPE_WORDS, ''); }
+  else s = s.replace(TYPE_WORDS, '');
+  for (let k = 0; k < 6 && TRAIL.test(s); k++) s = s.replace(TRAIL, '');
+  s = s.replace(/\s{2,}/g, ' ').replace(/[\s,;:/]+$/, '').trim();
+  if (s.length < 6) s = segs[0];
+  if (p.kind === 'storage' && a.capacity && !/\d\s?(TB|GB)\b/i.test(s)) s += ` · ${a.capacity < 1 ? Math.round(a.capacity * 1000) + ' GB' : a.capacity + ' TB'}`;
+  if (p.kind === 'laptop' && a.gpu) s += ` · ${String(a.gpu).replace(/\s*Laptop.*$/i, '').replace(/^(NVIDIA\s+)?(GeForce\s+)?/i, '')}`;
+  const c = colour && !new RegExp(`\\b${colour.split(/\s|\//)[0]}\\b`, 'i').test(s) ? ` · ${colour[0].toUpperCase()}${colour.slice(1)}` : '';
+  return s + c;
+}
 export function productCard(p, { size = 560 } = {}) {
   const accent = ACCENT_HEX[p.media?.accent] || '#C8A96E', [s1, s2] = studioOf(p.cat);
   const tags = (p.tags || []).map(x => TAG[x] && `<span class="tag tag-${x}">${t(...TAG[x])}</span>`).join('');
@@ -117,8 +219,8 @@ export function productCard(p, { size = 560 } = {}) {
     <div class="card-tags">${tags}</div>
     <div class="card-body">
       <div class="card-meta"><span>${esc(p.brand)}</span><span class="stock stock-${p.stock}">${stockLabel(p.stock)}</span></div>
-      <h3 class="card-title"><a href="product.html?id=${encodeURIComponent(p.id)}">${esc(p.name)}</a></h3>
-      <p class="card-short">${esc(p.short || '')}</p>
+      <h3 class="card-title" title="${esc(p.name)}"><a href="product.html?id=${encodeURIComponent(p.id)}">${esc(cardName(p))}</a></h3>
+      <p class="card-short">${esc(String(p.short || '').split(' · ').filter(x => x && !/^(TBC|to be confirmed|n\/a)$/i.test(x.trim())).join(' · '))}</p>
       ${p.cv ? `<div class="card-colors" aria-label="${t('pdp.colors', 'Colours')}">${p.cv.map(v => `<i title="${esc(v.color)}" style="--c1:${v.hex[0]};--c2:${v.hex[1]}"></i>`).join('')}<span>${p.cv.length} ${t('pdp.colorsN', 'colours')}</span></div>` : ''}
       <div class="card-foot">
         <div class="price">${p.price == null ? `<span class="quote">${t('price.quote', 'Price on request')}</span>` : `${p.fromPrice ? `<small class="from">${t('pan.from', 'From')}</small>` : ''}<span data-price="${p.price}">${money(p.price)}</span>${p.was ? `<s data-price="${p.was}">${money(p.was)}</s>` : ''}`}</div>
@@ -187,9 +289,13 @@ function renderHeader() {
   const m = market();
   h.innerHTML = `
   <div class="topbar"><div class="container topbar-in">
-    <button class="tb-btn" data-open-market>${ICON.globe}<span data-market-label>${m.code} · ${m.cur}</span></button>
-    <div class="tb-ticker" aria-hidden="true"><div class="tb-track">${[...TRUST, ...TRUST].map(x => `<span>${t(x.key, x.en)}</span>`).join('<i>◆</i>')}</div></div>
-    <button class="tb-btn" data-lang-toggle lang="${isAr() ? 'en' : 'ar'}">${isAr() ? 'English' : 'العربية'}</button>
+    <button class="tb-btn tb-loc" data-open-locale="country" aria-haspopup="dialog">${ICON.pin}<span class="tb-k">${t('tb.deliver', 'Deliver to')}</span><b class="tb-country" data-country-label>${esc(m.countryName)}</b><b class="tb-code" data-country-code>${m.country}</b></button>
+    <div class="tb-end">
+      <nav class="tb-help" aria-label="${t('tb.help', 'Help')}"><a href="shipping.html">${t('tb.ship', 'Shipping')}</a><a href="page.html?id=warranty">${t('foot.warrantyOnly', 'Warranty')}</a><a href="page.html?id=returns">${t('tb.returns', 'Returns')}</a></nav>
+      <span class="tb-sep" aria-hidden="true"></span>
+      <button class="tb-btn tb-loc" data-open-locale="currency" aria-haspopup="dialog"><span class="tb-k">${t('tb.currency', 'Currency')}</span><b data-cur-label>${m.cur}</b>${ICON.chev}</button>
+      <button class="tb-btn tb-loc" data-open-locale="language" aria-haspopup="dialog">${ICON.globe}<b>${esc(langInfo().name)}</b>${ICON.chev}</button>
+    </div>
   </div></div>
   <nav class="nav" aria-label="Main"><div class="container nav-in">
     <a class="brand" href="index.html" aria-label="${BRAND.name}">${LOGO}<span>${BRAND.name}</span></a>
@@ -223,33 +329,91 @@ function renderHeader() {
   });
 }
 
+// Popular searches — shown in the search panel and the footer; only searches that find products are listed
+const POPULAR = ['RTX 5090', 'RTX 5080', 'RTX 5070 Ti', 'RX 9070 XT', 'Gaming laptop', '9800X3D', 'Core Ultra 9', 'OLED monitor', '240Hz', 'Wireless headset',
+  'Gaming mouse', 'DDR5 32GB', '2TB SSD', '360 liquid cooler', 'IronWolf', 'iPhone 17 Pro', 'Osiris'];
+let popularCache = null;
+export const popularSearches = () => (popularCache ||= POPULAR.filter(q => search(q, PRODUCTS).length > 0));
+
+// Footer: the whole store in five columns (grouped like a flagship store's sitemap), then popular searches,
+// payment methods and the bottom bar. Every link goes to a real page.
 function renderFooter() {
   const f = $('#site-footer'); if (!f) return;
-  const col = (title, links) => `<div class="foot-col"><h4>${title}</h4><ul>${links.map(([href, label]) => `<li><a href="${href}">${label}</a></li>`).join('')}</ul></div>`;
+  const group = (title, links) => `<div class="foot-group"><h4>${title}</h4><ul>${links.map(([href, label]) => `<li><a href="${href}">${label}</a></li>`).join('')}</ul></div>`;
+  const catLink = id => [`shop.html?cat=${id}`, esc(L(cat(id) || { en: id }) || id)];   // names (and Arabic) from the catalogue
+  const cols = [
+    [group(t('nav.gaming', 'Gaming PCs'), [['shop.html?cat=gaming-pcs', t('foot.allModels', 'All models')], ['index.html#pantheon', t('foot.series', 'Compare the series')],
+        ['configure.html', t('foot.configurator', 'Configurator')], ['shop.html?cat=gaming-pcs&help=1', t('mc.help', 'Help me choose')], ['configure.html?mode=guided', t('foot.ka', 'Build with Ka')]]),
+     group(t('nav.work', 'Workstations'), [['shop.html?cat=workstations', t('foot.allModels', 'All models')], ['configure.html', t('foot.configurator', 'Configurator')],
+        ['page.html?id=business#studios', t('foot.studios', 'For studios & engineering')]])],
+    [group(t('nav.servers', 'Servers & AI'), [['shop.html?cat=servers', t('foot.allServers', 'All servers')], ['server.html', t('foot.serverCfg', 'Server configurator')]]),
+     group(t('nav.components', 'Components'), [catLink('graphics-cards'), catLink('processors'),
+        catLink('motherboards'), catLink('memory'), catLink('storage'),
+        catLink('hdd'), catLink('power-supplies'), catLink('cases'), catLink('cooling')])],
+    [group(t('foot.peripherals', 'Peripherals'), [catLink('monitors'), catLink('keyboards'), catLink('mice'),
+        catLink('headsets'), catLink('keyboard-mouse-sets'), catLink('gaming-chairs')]),
+     group(t('foot.devices', 'Devices'), [catLink('laptops'), catLink('luxury-phones')])],
+    [group(t('foot.services', 'Services'), [['page.html?id=services', t('foot.allServices', 'All services')], ['page.html?id=services#upgrades', t('sv.1t', 'Upgrades')],
+        ['page.html?id=services#maintenance', t('sv.2t', 'Maintenance')], ['page.html?id=services#trade-in', t('sv.4t', 'Trade-in')], ['page.html?id=services#customisation', t('sv.3t', 'Customisation')]]),
+     group(t('foot.buyers', 'For buyers'), [['shipping.html', t('foot.payDelivery', 'Payment & delivery')], ['page.html?id=warranty', t('foot.warrantyOnly', 'Warranty')],
+        ['page.html?id=returns', t('foot.returns', 'Returns & exchange')], ['index.html#faq', t('foot.faq', 'FAQ')]])],
+    [group(t('foot.company', 'Company'), [['page.html?id=about', t('foot.aboutUs', 'About us')], ['page.html?id=about#contact', t('foot.contact', 'Contact')],
+        ['index.html#atelier', t('foot.atelier', 'Custom atelier')], ['index.html#news', t('foot.news', 'News')]]),
+     group(t('foot.business', 'For business'), [['page.html?id=business', t('foot.corporate', 'Corporate orders')], ['page.html?id=business#esports', t('foot.clubs', 'Game clubs & esports')],
+        ['page.html?id=business#servers', t('nav.servers', 'Servers & AI')]])],
+  ];
   f.innerHTML = `<div class="container">
     <div class="foot-top">
       <div class="foot-brand">
         <a class="brand" href="index.html">${LOGO}<span>${BRAND.name}</span></a>
-        <p>${isAr() ? BRAND.taglineAr : BRAND.tagline} ${t('foot.about', 'Hand-built PCs, workstations and servers from Dubai — plus the components, phones and gear around them.')}</p>
+        <p>${tr(BRAND.tagline, BRAND.taglineAr)} ${t('foot.about', 'Hand-built PCs, workstations and servers from Dubai — plus the components, phones and gear around them.')}</p>
         <form class="news" data-newsletter><label class="sr-only" for="nl">${t('foot.email', 'Email address')}</label>
           <input id="nl" type="email" required placeholder="${t('foot.email', 'Email address')}"><button class="btn btn-sm btn-gold">${t('foot.subscribe', 'Subscribe')}</button></form>
       </div>
-      ${col(t('foot.shop', 'Shop'), [['shop.html?cat=gaming-pcs', t('nav.gaming', 'Gaming PCs')], ['shop.html?cat=workstations', t('nav.work', 'Workstations')], ['shop.html?cat=components', t('nav.components', 'Components')], ['shop.html?cat=luxury-phones', t('nav.lux', 'Luxury phones')], ['configure.html', t('nav.configure', 'Configure')]])}
-      ${col(t('foot.support', 'Support'), [['index.html#faq', t('foot.faq', 'FAQ')], ['index.html#process', t('foot.delivery', 'Delivery & returns')], ['index.html#services', t('foot.warranty', 'Warranty & service')], ['index.html#services', t('foot.tradein', 'Trade-in')]])}
-      ${col(t('foot.company', 'Company'), [['index.html#atelier', t('foot.atelier', 'Custom atelier')], ['shop.html?cat=servers', t('foot.business', 'For business')], ['index.html#markets', t('foot.ship', 'Where we ship')], [`mailto:${BRAND.email}`, t('foot.contact', 'Contact')]])}
+      <nav class="foot-map" aria-label="${t('foot.sitemap', 'Site map')}">${cols.map(c => `<div class="foot-col">${c.join('')}</div>`).join('')}</nav>
     </div>
+    <div class="foot-popular"><h4>${t('search.popular', 'Popular searches')}</h4><div class="foot-chips">${popularSearches().map(q => `<a class="chip" href="shop.html?q=${encodeURIComponent(q)}">${esc(q)}</a>`).join('')}</div></div>
     <div class="foot-pay">${PAYMENTS.map(p => `<span class="pill">${t('pay.' + p.key, p.en)}</span>`).join('')}</div>
     <div class="foot-bottom">
       <span>© ${new Date().getFullYear()} ${BRAND.name}. ${t('foot.rights', 'Prototype — product data and prices are samples.')}</span>
-      <div class="foot-ctrl"><button class="tb-btn" data-open-market>${ICON.globe}<span data-market-label>${market().code} · ${market().cur}</span></button>
-      <button class="tb-btn" data-lang-toggle>${isAr() ? 'English' : 'العربية'}</button></div>
+      <span class="foot-credit">${t('foot.data', 'Product data and images: Icecat')}</span>
+      <div class="foot-ctrl"><button class="tb-btn" data-open-locale="country">${ICON.pin}<span data-market-label>${market().country} · ${market().cur}</span></button><button class="tb-btn" data-open-locale="language">${ICON.globe}<span>${esc(langInfo().name)}</span></button></div>
     </div></div>`;
 }
 
 function renderOverlays() {
   const wrap = document.createElement('div');
-  const markets = Object.entries(MARKETS).map(([code, m]) => `<button class="mk${code === marketCode ? ' on' : ''}" data-market="${code}" ${m.restricted ? 'disabled' : ''}>
-      <b>${code}</b><span>${esc(L(m, 'name'))}</span><em>${m.restricted ? t('mk.paused', 'Paused — compliance review') : `${m.cur} · ${m.incl ? (m.vat ? `${Math.round(m.vat * 100)}% ${m.tax}` : t('mk.novat', 'no VAT')) : t('mk.excl', 'tax at checkout')}`}</em></button>`).join('');
+  const cs = countries(), m = market();
+  const cBtn = x => `<button type="button" class="loc-opt" role="radio" aria-checked="${x.code === m.country}" data-loc-country="${x.code}" data-name="${esc(x.name.toLowerCase())}"><b>${x.code}</b><span>${esc(x.name)}</span></button>`;
+  const curBtn = c => `<button type="button" class="loc-opt" role="radio" aria-checked="${c === m.cur}" data-loc-cur="${c}" data-name="${esc(currencyName(c).toLowerCase())}"><b>${c}</b><span>${esc(currencyName(c))}</span></button>`;
+  const langBtn = l => `<button type="button" class="loc-opt loc-lang" role="radio" aria-checked="${l.code === getLang()}" data-loc-lang="${l.code}"><span lang="${l.code}" dir="${l.dir || 'ltr'}">${esc(l.name)}</span><small>${esc(langLabel(l.code))}</small></button>`;
+  const locDialog = `
+  <dialog class="modal loc-modal" id="locale-modal" aria-labelledby="loc-h">
+    <header><h3 id="loc-h">${t('loc.title', 'Delivery, currency & language')}</h3><button class="icon-btn" data-close-modal aria-label="${t('a11y.close', 'Close')}">${ICON.close}</button></header>
+    <div class="loc-tabs" role="tablist">
+      <button type="button" role="tab" data-loc-tab="country" aria-selected="true">${ICON.pin}<span>${t('tb.deliver', 'Deliver to')}</span><small data-country-label>${esc(m.countryName)}</small></button>
+      <button type="button" role="tab" data-loc-tab="currency" aria-selected="false"><span class="loc-cur-ic" aria-hidden="true">¤</span><span>${t('tb.currency', 'Currency')}</span><small data-cur-label>${m.cur}</small></button>
+      <button type="button" role="tab" data-loc-tab="language" aria-selected="false">${ICON.globe}<span>${t('loc.lang', 'Language')}</span><small>${esc(langInfo().name)}</small></button>
+    </div>
+    <div class="loc-body">
+      <section class="loc-pane" data-loc-pane="country">
+        <label class="loc-search">${ICON.search}<input type="search" data-loc-filter="country" autocomplete="off" placeholder="${t('loc.findCountry', 'Search 200+ countries')}"></label>
+        <p class="loc-h">${t('loc.gcc', 'Gulf')}</p><div class="loc-grid" role="radiogroup">${cs.gcc.map(cBtn).join('')}</div>
+        <p class="loc-h">${t('loc.world', 'Worldwide')}</p><div class="loc-grid" role="radiogroup">${cs.world.map(cBtn).join('')}</div>
+        <p class="loc-none" data-loc-empty hidden>${t('loc.noMatch', 'No country by that name.')}</p>
+        <p class="loc-note">${t('loc.noShip', 'We can’t deliver to {list}.', { list: cs.blocked.map(x => esc(x.name)).join(', ') })} <a href="shipping.html#where">${t('loc.why', 'Why')}</a></p>
+      </section>
+      <section class="loc-pane" data-loc-pane="currency" hidden>
+        <label class="loc-search">${ICON.search}<input type="search" data-loc-filter="currency" autocomplete="off" placeholder="${t('loc.findCur', 'Search currencies')}"></label>
+        <div class="loc-grid" role="radiogroup">${Object.keys(CURRENCIES).map(curBtn).join('')}</div>
+        <p class="loc-note">${t('loc.curNote', 'Tax, delivery and duties follow the country you deliver to. Exchange rates are illustrative in this prototype.')}</p>
+      </section>
+      <section class="loc-pane" data-loc-pane="language" hidden>
+        <div class="loc-grid loc-langs" role="radiogroup">${LANGS.map(langBtn).join('')}</div>
+        <p class="loc-note">${t('loc.langNote', 'Product names and the makers’ own spec sheets stay as the brand writes them.')}</p>
+      </section>
+    </div>
+  </dialog>`;
   const mobileLinks = [
     ['shop.html?cat=gaming-pcs', t('nav.gaming', 'Gaming PCs')], ['shop.html?cat=workstations', t('nav.work', 'Workstations')], ['shop.html?cat=servers', t('nav.servers', 'Servers')],
     ['shop.html?cat=components', t('nav.components', 'Components')], ['shop.html?cat=laptops', t('nav.laptops', 'Laptops')], ['shop.html?cat=luxury-phones', t('nav.lux', 'Luxury phones')],
@@ -263,7 +427,7 @@ function renderOverlays() {
   <div class="search" id="search" aria-hidden="true"><div class="scrim" data-close></div>
     <div class="search-panel" role="dialog" aria-modal="true" aria-label="${t('a11y.search', 'Search')}">
       <div class="search-bar">${ICON.search}<input type="search" autocomplete="off" data-search-input placeholder="${t('search.ph', 'Search PCs, parts, phones…')}"><button class="icon-btn" data-close aria-label="Close">${ICON.close}</button></div>
-      <div class="search-hints">${['RTX 5090', 'iPhone 17 Pro', '9800X3D', 'OLED 240 Hz', 'Osiris', 'DDR5 64'].map(x => `<button class="chip" data-q="${x}">${x}</button>`).join('')}</div>
+      <div class="search-hints"><h4>${t('search.popular', 'Popular searches')}</h4><div>${popularSearches().map(x => `<button class="chip" data-q="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>
       <div class="search-results" data-search-results></div>
     </div></div>
   <div class="mmenu" id="mmenu" aria-hidden="true"><div class="scrim" data-close></div>
@@ -271,15 +435,26 @@ function renderOverlays() {
       <div class="mmenu-head"><a class="brand" href="index.html">${LOGO}<span>${BRAND.name}</span></a><button class="icon-btn" data-close aria-label="Close">${ICON.close}</button></div>
       <nav class="mmenu-links">${mobileLinks.map(([h, l], i) => `<a href="${h}" style="--i:${i}">${l}${ICON.arrow}</a>`).join('')}</nav>
       <div class="mmenu-series">${MEGA_SERIES.map(k => `<a href="shop.html?series=${k}">${glyph(SERIES[k].glyph, { size: 22 })}<span>${L(SERIES[k], 'name')}</span></a>`).join('')}</div>
-      <div class="mmenu-foot"><button class="tb-btn" data-open-market>${ICON.globe}<span data-market-label>${market().code} · ${market().cur}</span></button><button class="tb-btn" data-lang-toggle>${isAr() ? 'English' : 'العربية'}</button></div>
+      <div class="mmenu-foot"><button class="tb-btn" data-open-locale="country">${ICON.pin}<span data-market-label>${market().country} · ${market().cur}</span></button><button class="tb-btn" data-open-locale="language">${ICON.globe}<span>${esc(langInfo().name)}</span></button></div>
     </div></div>
-  <dialog class="modal" id="market-modal" aria-label="${t('mk.title', 'Choose your market')}">
-    <header><h3>${t('mk.title', 'Choose your market')}</h3><button class="icon-btn" data-close-modal aria-label="Close">${ICON.close}</button></header>
-    <p class="muted">${t('mk.text', 'Prices, tax and delivery update instantly. Exchange rates are illustrative in this prototype.')}</p>
-    <div class="mk-grid">${markets}</div>
-  </dialog>
+  ${locDialog}
   <div class="toasts" aria-live="polite"></div>`;
   document.body.append(...wrap.children);
+}
+
+// ── Delivery / currency / language dialog ────────────────────────────────────
+const fold = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+let langNames = null;
+const langLabel = c => { try { langNames ||= new Intl.DisplayNames([getLang(), 'en'], { type: 'language' }); return langNames.of(c === 'zh' ? 'zh-Hans' : c) || c; } catch { return c; } };
+function locTab(k) {
+  $$('[data-loc-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.locTab === k));
+  $$('[data-loc-pane]').forEach(p => { p.hidden = p.dataset.locPane !== k; });
+}
+function openLocale(k = 'country') {
+  const d = $('#locale-modal'); if (!d) return;
+  locTab(k); d.showModal();
+  const sel = $(`[data-loc-pane="${k}"] [aria-checked="true"]`, d); sel?.scrollIntoView({ block: 'center' });
+  if (finePointer) $(`[data-loc-pane="${k}"] [data-loc-filter]`, d)?.focus();
 }
 
 // ── Overlays open/close ─────────────────────────────────────────────────────
@@ -489,14 +664,21 @@ export function animateNumber(el, to, fmt) {
 function bindGlobal() {
   let st;
   document.addEventListener('click', e => {
-    const el = e.target.closest('[data-open-search],[data-open-cart],[data-open-menu],[data-open-market],[data-close-modal],[data-lang-toggle],[data-close],[data-add],[data-toast],[data-acc],[data-qty],[data-rm],[data-market],[data-q]');
+    const el = e.target.closest('[data-open-search],[data-open-cart],[data-open-menu],[data-open-market],[data-open-locale],[data-loc-tab],[data-loc-country],[data-loc-cur],[data-loc-lang],[data-close-modal],[data-lang-toggle],[data-close],[data-add],[data-toast],[data-acc],[data-qty],[data-rm],[data-market],[data-q]');
     if (!el) return;
     if (el.matches('[data-open-search]')) { openLayer('search'); }
     else if (el.matches('[data-open-cart]')) { renderCart(); openLayer('cart'); }
     else if (el.matches('[data-open-menu]')) openLayer('mmenu');
-    else if (el.matches('[data-open-market]')) { closeLayers(); $('#market-modal')?.showModal(); }
+    else if (el.matches('[data-open-market],[data-open-locale]')) { closeLayers(); openLocale(el.dataset.openLocale || 'country'); }
+    else if (el.matches('[data-loc-tab]')) locTab(el.dataset.locTab);
+    else if (el.matches('[data-loc-country]')) {
+      setCountry(el.dataset.locCountry); el.closest('dialog')?.close();
+      toast(t('toast.country', 'Delivering to {country} · prices in {cur}', { country: market().countryName, cur: market().cur }));
+    }
+    else if (el.matches('[data-loc-cur]')) { setCurrency(el.dataset.locCur); el.closest('dialog')?.close(); toast(t('toast.cur', 'Prices now in {cur}', { cur: `${currencyName(market().cur)} (${market().cur})` })); }
+    else if (el.matches('[data-loc-lang]')) { if (el.dataset.locLang === getLang()) { el.closest('dialog')?.close(); return; } setLang(el.dataset.locLang); sessionStorage.setItem('veil', '1'); location.reload(); }
     else if (el.matches('[data-close-modal]')) el.closest('dialog')?.close();
-    else if (el.matches('[data-market]')) { setMarket(el.dataset.market); $$('[data-market]').forEach(b => b.classList.toggle('on', b.dataset.market === el.dataset.market)); el.closest('dialog')?.close(); toast(t('toast.market', 'Prices now in {cur} for {country}', { cur: market().cur, country: L(market(), 'name') })); }
+    else if (el.matches('[data-market]')) { setMarket(el.dataset.market); $$('[data-market]').forEach(b => b.classList.toggle('on', b.dataset.market === el.dataset.market)); el.closest('dialog')?.close(); toast(t('toast.country', 'Delivering to {country} · prices in {cur}', { country: market().countryName, cur: market().cur })); }
     else if (el.matches('[data-lang-toggle]')) { setLang(isAr() ? 'en' : 'ar'); sessionStorage.setItem('veil', '1'); location.reload(); }
     else if (el.matches('[data-close]')) closeLayers();
     else if (el.matches('[data-add]')) {
@@ -510,7 +692,14 @@ function bindGlobal() {
     else if (el.matches('[data-rm]')) cart.remove(el.dataset.rm);
     else if (el.matches('[data-q]')) { const inp = $('[data-search-input]'); inp.value = el.dataset.q; runSearch(inp.value); inp.focus(); }
   });
-  $('#market-modal')?.addEventListener('click', e => { if (e.target.id === 'market-modal') e.target.close(); });
+  $('#locale-modal')?.addEventListener('click', e => { if (e.target.id === 'locale-modal') e.target.close(); });
+  document.addEventListener('input', e => {   // live filter for countries and currencies (name or code, any accents)
+    const f = e.target.closest('[data-loc-filter]'); if (!f) return;
+    const q = fold(f.value), pane = f.closest('.loc-pane'); let shown = 0;
+    $$('.loc-opt', pane).forEach(b => { const hit = !q || fold(b.dataset.name || '').includes(q) || (b.dataset.locCountry || b.dataset.locCur || '').toLowerCase() === q; b.hidden = !hit; shown += hit; });
+    $$('.loc-h', pane).forEach(h => { h.hidden = !!q; });
+    const empty = $('[data-loc-empty]', pane); if (empty) empty.hidden = shown > 0;
+  });
   document.addEventListener('input', e => { if (e.target.matches('[data-search-input]')) { clearTimeout(st); st = setTimeout(() => runSearch(e.target.value), 70); } });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') closeLayers();
@@ -529,6 +718,8 @@ export function initPage() {
   document.title = document.title.split('SEKHEM').join(BRAND.name); $$('[data-brand]').forEach(el => (el.textContent = BRAND.name));
   initScroll(); initVeil(); initReveals(); initTilt(); bindGlobal();
   renderCart(); refreshPrices(); hydrateMedia();
+  // motion layer (GSAP + ScrollTrigger + Lenis, React Bits ports) starts once the page script has rendered its content
+  if (window.gsap) import('./motion.js').then(m => setTimeout(m.initMotion, 0)).catch(e => console.warn('motion', e));
 }
 
-export { t, L as loc, glyph, CATEGORIES, SERIES, PRODUCTS, byId, fromPrice };
+export { t, tr, L as loc, glyph, CATEGORIES, SERIES, PRODUCTS, byId, fromPrice };

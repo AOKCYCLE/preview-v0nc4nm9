@@ -3814,6 +3814,308 @@
    "dur": 35.0,
    "ok": true,
    "poster": "media/video/posters/e3d6576ee0b991.jpg"
+  },
+  "https://objects.icecat.biz/objects/133016465_65781541.mp4": {
+   "w": 360,
+   "h": 640,
+   "dur": 17.6,
+   "ok": false
+  },
+  "https://objects.icecat.biz/objects/117691596_74682634.mp4": {
+   "w": 1280,
+   "h": 720,
+   "dur": 35.0,
+   "ok": false
+  },
+  "https://objects.icecat.biz/objects/133016465_75048876.mp4": {
+   "w": 1280,
+   "h": 720,
+   "dur": 90.7,
+   "ok": false
+  },
+  "https://objects.icecat.biz/objects/120367917_71799486.mp4": {
+   "w": 1920,
+   "h": 1080,
+   "dur": 42.6,
+   "ok": true,
+   "poster": "media/video/posters/900c3f0d3675b3.jpg"
+  },
+  "https://objects.icecat.biz/objects/113486518_74782390.mp4": {
+   "w": 1280,
+   "h": 720,
+   "dur": 58.9,
+   "ok": false
+  },
+  "https://objects.icecat.biz/objects/113452915_26784707.mp4": {
+   "w": 1280,
+   "h": 720,
+   "dur": 117.9,
+   "ok": false
+  },
+  "https://objects.icecat.biz/objects/120885461_71817728.mp4": {
+   "w": 3840,
+   "h": 2160,
+   "dur": 50.7,
+   "ok": true,
+   "poster": "media/video/posters/08dc6157cb1419.jpg"
+  },
+  "https://objects.icecat.biz/objects/114469137_74782415.mp4": {
+   "w": 1920,
+   "h": 1080,
+   "dur": 58.9,
+   "ok": true,
+   "poster": "media/video/posters/944e413981d5cb.jpg"
+  },
+  "https://objects.icecat.biz/objects/120885461_74715838.mp4": {
+   "w": 1280,
+   "h": 720,
+   "dur": 50.8,
+   "ok": false
+  },
+  "https://objects.icecat.biz/objects/132108503_75096288.mp4": {
+   "w": 1280,
+   "h": 720,
+   "dur": 29.6,
+   "ok": false
+  },
+  "https://objects.icecat.biz/objects/120230615_67220300.mp4": {
+   "w": 1920,
+   "h": 1080,
+   "dur": 55.2,
+   "ok": true,
+   "poster": "media/video/posters/84f6c9e7718780.jpg"
+  },
+  "https://objects.icecat.biz/objects/123726494_74782184.mp4": {
+   "w": 1280,
+   "h": 720,
+   "dur": 46.2,
+   "ok": false
+  },
+  "https://objects.icecat.biz/objects/131242054_73444574.mp4": {
+   "w": 1920,
+   "h": 1080,
+   "dur": 64.5,
+   "ok": true,
+   "poster": "media/video/posters/459e03dd683362.jpg"
+  },
+  "https://objects.icecat.biz/objects/131242054_74715817.mp4": {
+   "w": 1280,
+   "h": 720,
+   "dur": 64.5,
+   "ok": false
+  },
+  "https://objects.icecat.biz/objects/113452915_26784698.mp4": {
+   "w": 1280,
+   "h": 720,
+   "dur": 82.5,
+   "ok": false
+  },
+  "https://objects.icecat.biz/objects/134694085_74782216.mp4": {
+   "w": 1280,
+   "h": 720,
+   "dur": 60.1,
+   "ok": false
+  },
+  "https://objects.icecat.biz/objects/129227507_74782199.mp4": {
+   "w": 1280,
+   "h": 720,
+   "dur": 60.1,
+   "ok": false
+  },
+  "https://objects.icecat.biz/objects/120912233_74770778.mp4": {
+   "w": 1280,
+   "h": 720,
+   "dur": 53.5,
+   "ok": false
+  },
+  "https://objects.icecat.biz/objects/139350716_75096343.mp4": {
+   "w": 1280,
+   "h": 720,
+   "dur": 29.6,
+   "ok": false
+  },
+  "https://objects.icecat.biz/objects/122262121_71644707.mp4": {
+   "w": 1920,
+   "h": 1080,
+   "dur": 48.2,
+   "ok": true,
+   "poster": "media/video/posters/9276d80c8e3202.jpg"
+  },
+  "https://objects.icecat.biz/objects/114469137_71762421.mp4": {
+   "w": 1920,
+   "h": 1080,
+   "dur": 43.3,
+   "ok": true,
+   "poster": "media/video/posters/2fd7c0eb8a2563.jpg"
+  },
+  "https://objects.icecat.biz/objects/125262861_74775919.mp4": {
+   "w": 1920,
+   "h": 1080,
+   "dur": 45.7,
+   "ok": true,
+   "poster": "media/video/posters/ec7540c0c8acf9.jpg"
+  },
+  "https://objects.icecat.biz/objects/120229268_65406405.mp4": {
+   "w": 3840,
+   "h": 2160,
+   "dur": 55.1,
+   "ok": true,
+   "poster": "media/video/posters/675a4a7e09c28f.jpg"
+  },
+  "https://objects.icecat.biz/objects/124780080_73943004.mp4": {
+   "w": 3840,
+   "h": 2160,
+   "dur": 41.9,
+   "ok": true,
+   "poster": "media/video/posters/97db5a082453cd.jpg"
+  },
+  "https://objects.icecat.biz/objects/80159053_18703349.mp4": {
+   "w": 1920,
+   "h": 1080,
+   "dur": 58.6,
+   "ok": true,
+   "poster": "media/video/posters/7bfde5c7dcff70.jpg"
+  },
+  "https://objects.icecat.biz/objects/132124077_75210861.mp4": {
+   "w": 1280,
+   "h": 720,
+   "dur": 42.0,
+   "ok": false
+  },
+  "https://objects.icecat.biz/objects/125262861_74715832.mp4": {
+   "w": 1280,
+   "h": 720,
+   "dur": 45.6,
+   "ok": false
+  },
+  "https://objects.icecat.biz/objects/120912234_74770775.mp4": {
+   "w": 1280,
+   "h": 720,
+   "dur": 53.5,
+   "ok": false
+  },
+  "https://objects.icecat.biz/objects/114060239_74782397.mp4": {
+   "w": 1920,
+   "h": 1080,
+   "dur": 58.9,
+   "ok": true,
+   "poster": "media/video/posters/9196f94c805651.jpg"
+  },
+  "https://objects.icecat.biz/objects/99183381_21309807.mp4": {
+   "w": 1920,
+   "h": 1080,
+   "dur": 58.4,
+   "ok": true,
+   "poster": "media/video/posters/18f338b9d0a2ce.jpg"
+  },
+  "https://objects.icecat.biz/objects/125262862_72729069.mp4": {
+   "w": 1920,
+   "h": 1080,
+   "dur": 41.5,
+   "ok": true,
+   "poster": "media/video/posters/cfb3f4dd4d7d0e.jpg"
+  },
+  "https://objects.icecat.biz/objects/131097793_64413163.mp4": {
+   "w": 1080,
+   "h": 1080,
+   "dur": 15.0,
+   "ok": true,
+   "poster": "media/video/posters/93fdbc33749267.jpg"
+  },
+  "https://objects.icecat.biz/objects/139334072_73407122.mp4": {
+   "w": 1728,
+   "h": 1080,
+   "dur": 61.3,
+   "ok": true,
+   "poster": "media/video/posters/f1c0dda9825fa3.jpg"
+  },
+  "https://objects.icecat.biz/objects/100861068_21893712.mp4": {
+   "w": 1920,
+   "h": 1080,
+   "dur": 56.7,
+   "ok": true,
+   "poster": "media/video/posters/806c3c7698ce9d.jpg"
+  },
+  "https://objects.icecat.biz/objects/130795998_64236214.mp4": {
+   "w": 1920,
+   "h": 1080,
+   "dur": 81.8,
+   "ok": true,
+   "poster": "media/video/posters/f97bfb656e9c2e.jpg"
+  },
+  "https://objects.icecat.biz/objects/111112566_27573387.mp4": {
+   "w": 1920,
+   "h": 1080,
+   "dur": 60.1,
+   "ok": true,
+   "poster": "media/video/posters/cfd44479f2b4f3.jpg"
+  },
+  "https://objects.icecat.biz/objects/150843970_79258989.mp4": {
+   "w": 1280,
+   "h": 720,
+   "dur": 37.5,
+   "ok": false
+  },
+  "https://objects.icecat.biz/objects/95552526_20294418.mp4": {
+   "w": 1920,
+   "h": 1080,
+   "dur": 59.6,
+   "ok": true,
+   "poster": "media/video/posters/87f44ee7e3bef9.jpg"
+  },
+  "https://objects.icecat.biz/objects/137240994_70587166.mp4": {
+   "w": 1080,
+   "h": 1080,
+   "dur": 15.0,
+   "ok": true,
+   "poster": "media/video/posters/f8329ded4a6382.jpg"
+  },
+  "https://objects.icecat.biz/objects/134233858_76245801.mp4": {
+   "w": 1920,
+   "h": 1080,
+   "dur": 37.9,
+   "ok": true,
+   "poster": "media/video/posters/6aa2456042a07f.jpg"
+  },
+  "https://objects.icecat.biz/objects/130901992_79011191.mp4": {
+   "w": 1920,
+   "h": 1080,
+   "dur": 15.7,
+   "ok": true,
+   "poster": "media/video/posters/8ee3b046dea777.jpg"
+  },
+  "https://objects.icecat.biz/objects/130539312_64301586.mp4": {
+   "w": 1024,
+   "h": 1024,
+   "dur": 15.0,
+   "ok": false
+  },
+  "https://objects.icecat.biz/objects/144704163_75334243.mp4": {
+   "w": 1728,
+   "h": 1080,
+   "dur": 61.3,
+   "ok": true,
+   "poster": "media/video/posters/61c2021dc5eec7.jpg"
+  },
+  "https://objects.icecat.biz/objects/144623971_74792633.mp4": {
+   "w": 1920,
+   "h": 1080,
+   "dur": 33.6,
+   "ok": true,
+   "poster": "media/video/posters/f54b3e6541a3ec.jpg"
+  },
+  "https://objects.icecat.biz/objects/131026339_74336796.mp4": {
+   "w": 576,
+   "h": 360,
+   "dur": 65.6,
+   "ok": false
+  },
+  "https://objects.icecat.biz/objects/142050984_78358076.mp4": {
+   "w": 1920,
+   "h": 1080,
+   "dur": 15.7,
+   "ok": true,
+   "poster": "media/video/posters/fb85599f744b4b.jpg"
   }
  },
  "youtube": {
@@ -3975,8 +4277,38 @@
   },
   "d-0XzAHfwjA": {
    "hd": true
+  },
+  "pMgmXGuux7Y": {
+   "hd": true
+  },
+  "K2Aa-9rnyVI": {
+   "hd": true
+  },
+  "WZAs8GEQwsE": {
+   "hd": true
+  },
+  "r5HD-bbkq8o": {
+   "hd": true
+  },
+  "asm7yrIuVxc": {
+   "hd": true
+  },
+  "fZoDlfDZocc": {
+   "hd": true
+  },
+  "AB-2Q5V2pEI": {
+   "hd": true
+  },
+  "kZv79C0626Q": {
+   "hd": true
+  },
+  "Pijxdu7BKF8": {
+   "hd": false
+  },
+  "ZRfqFGoicdU": {
+   "hd": true
   }
  },
- "generated": "2026-11-26 23:25",
+ "generated": "2026-11-27 17:26",
  "rules": "MP4 >= 1080p and >= 5s with a real cover frame; YouTube with an HD (maxres) cover"
 }

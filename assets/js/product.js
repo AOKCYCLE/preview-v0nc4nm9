@@ -75,7 +75,7 @@ const gpuRankNow = () => GPU_CLASS(part('gpu', (variant?.build || p.build)?.gpu)
 const ADDON_SETS = isBuild ? [
   ['mon', t('pdp.addMon', 'Monitors'), () => { const want = gpuRankNow() >= 5 ? 3 : gpuRankNow() >= 3 ? 2 : 1;
     return PRODUCTS.filter(x => x.cat === 'monitors' && x.price).sort((a, b) => (resOf(b) === want) - (resOf(a) === want) || a.price - b.price).slice(0, 8); }],
-  ['per', t('pdp.addPer', 'Keyboards, mice & audio'), () => PRODUCTS.filter(x => x.cat === 'input-audio' && x.price).slice(0, 8)],
+  ['per', t('pdp.addPer', 'Keyboards, mice & audio'), () => ['mice', 'keyboards', 'headsets'].flatMap(c => PRODUCTS.filter(x => x.cat === c && x.price).slice(0, 3)).slice(0, 9)],
   ['acc', t('pdp.addAcc', 'Desk & accessories'), () => PRODUCTS.filter(x => x.cat === 'accessories' && x.price).slice(0, 8)],
 ] : [];
 const addons = new Set();
@@ -109,7 +109,7 @@ $('[data-pdp]').innerHTML = `
   <div class="buy">
     <p class="eyebrow">${s ? `${glyph(s.glyph, { size: 16 })}${esc(L(s, 'name'))} · ${esc(L(s, 'epithet'))}` : esc(p.brand)}</p>
     <h1>${esc(p.name)} <span class="tier-name" data-tier-name></span></h1>
-    <div class="buy-meta"><span>SKU <b data-sku>${esc(variant?.sku || p.sku)}</b></span><span class="stock stock-${p.stock}">${stockLabel(p.stock)}</span>${p.limited ? `<span>${t('pdp.limited', 'Limited to {n} pieces', { n: p.limited })}</span>` : ''}</div>
+    <div class="buy-meta"><span>${t('cp.modelNo', 'Model')}: <a href="shop.html?q=${encodeURIComponent(p.name)}">${esc(p.name)}</a></span><span>SKU: <b data-sku>${esc(variant?.sku || p.sku)}</b></span><span class="stock stock-${p.stock}">${stockLabel(p.stock)}</span>${p.limited ? `<span>${t('pdp.limited', 'Limited to {n} pieces', { n: p.limited })}</span>` : ''}</div>
     ${fam ? '' : `<p class="lead">${esc(p.short)}</p>`}
     ${isBuild ? priceHTML : ''}
     ${famBlock()}

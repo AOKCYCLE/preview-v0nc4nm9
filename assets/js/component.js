@@ -11,6 +11,7 @@ import { initPage, $, $$, t, esc, money, taxNote, mediaHTML, hydrateMedia, produ
 import { PRODUCTS, byId, cat, GROUPS, optionsFor, optionPick, COLOUR_HEX } from './catalog.js';
 import { BRAND } from './config.js';
 import { WTY_BASE, wtyEligible, wtyFee, yearsTxt, wtyGroupHTML, renderWty, wtyCartLine } from './warranty.js';
+import { hasPower, powerHTML, mountPower } from './power.js';
 
 initPage();
 const q = new URLSearchParams(location.search);
@@ -104,6 +105,14 @@ function box(p) {
     case 'case': return ['Case', 'Accessory box (screws, cable ties)', 'Pre-installed fans (model dependent)'];
     case 'fan': return [`${a.qty} × ${a.size} mm fan${a.qty > 1 ? 's' : ''}`, ...(/controller|hub|starter/i.test(n) ? ['Controller / hub'] : []), 'Screws'];
     case 'paste': return [`${a.grams} g thermal compound`, ...(/wipes/i.test(n) ? ['Cleaning wipes'] : []), ...(/tools/i.test(n) ? ['Application tools'] : [])];
+    case 'monitor': return ['Monitor', 'Stand', 'Power cable or adapter', 'Video cable (DisplayPort or HDMI)', 'Quick start guide'];
+    case 'laptop': return ['Laptop', 'Power adapter', 'Quick start guide'];
+    case 'mouse': return ['Mouse', ...(a.connect === 'Wireless' ? ['USB receiver (model dependent)', 'USB charging cable'] : []), 'Quick start guide'];
+    case 'keyboard': return ['Keyboard', a.connect === 'Wireless' ? 'USB receiver / charging cable (model dependent)' : 'USB cable', 'Quick start guide'];
+    case 'combo': return ['Keyboard', 'Mouse', ...(a.connect === 'Wireless' ? ['USB receiver'] : []), 'Quick start guide'];
+    case 'headset': return ['Headset', ...(a.connect === 'Wireless' ? ['Wireless USB transmitter (model dependent)', 'USB charging cable'] : ['Cable']),
+      ...(a.mic ? [`${a.mic} microphone (detachable on most models)`] : []), 'Quick start guide'];
+    case 'chair': return ['Chair (some assembly required)', 'Assembly tools and fixings', ...(a.lumbar ? ['Lumbar pillow'] : [])];
     default: return [a.part || 'Product'];
   }
 }
@@ -121,6 +130,13 @@ function keyNumbers(p) {
     psu: [[a.watt, 'watts'], [a.efficiency, '80 PLUS'], [a.atx3 ? `ATX ${a.atx3}` : null, 'standard']],
     case: [[a.maxGpu, 'mm GPU clearance'], [a.maxCooler, 'mm cooler clearance'], [a.rads?.length ? Math.max(...a.rads) : null, 'mm radiator']],
     fan: [[a.qty, 'fans'], [a.size, 'mm'], [a.rgb ? 'RGB' : 'Silent', 'lighting']],
+    monitor: [[a.size, 'inch'], [a.refresh, 'Hz'], [a.resolution, 'resolution'], [a.panel, 'panel']],
+    laptop: [[a.screen, 'inch screen'], [a.ram, 'GB memory'], [a.ssd, 'TB SSD'], [a.vram, 'GB graphics memory']],
+    mouse: [[a.dpi ? a.dpi.toLocaleString('en-US') : null, 'DPI'], [a.weight, 'g'], [a.buttons, 'buttons'], [a.connect, 'connection']],
+    keyboard: [[a.form, 'form factor'], [a.connect, 'connection'], [a.switches, 'switches']],
+    combo: [[a.connect, 'connection'], [a.layout, 'layout']],
+    headset: [[a.driver, 'mm drivers'], [a.connect === 'Wireless' ? a.battery : null, 'h battery'], [a.weight, 'g'], [a.connect, 'connection']],
+    chair: [[a.maxWeight, 'kg max load'], [a.recline, '° recline'], [a.material, 'upholstery']],
   }[p.kind] || [];
   return map.filter(([v]) => v != null && v !== '');
 }
@@ -278,16 +294,15 @@ function render() {
           ${is3D ? (photos.length ? `<button role="tab" aria-selected="false" data-angle="34" title="3D" class="cp-thumb-parts"><span>3D</span><small>${t('cp.rotate', 'Rotate')}</small></button>`
             : ANGLES.map(([k, l, y, pi], i) => `<button role="tab" aria-selected="${i === 0}" data-angle="${k}" title="${esc(l)}">${mediaHTML({ ...specOf(), yaw: y, pitch: pi }, { size: 200, alt: l })}</button>`).join(''))
           + `<button role="tab" aria-selected="false" data-angle="parts" title="${t('cp.parts', 'Parts')}" class="cp-thumb-parts"><span>${ICON.plus}</span><small>${t('cp.parts', 'Parts')}</small></button>` : ''}</div>` : ''}
-        ${ic ? `<p class="cp-credit">${t('cp.icecat', 'Official photos, specifications and description:')} <a href="${esc(ic.url || 'https://icecat.biz')}" target="_blank" rel="noopener">Icecat</a> · ${esc(p.brand)}</p>` : ''}
       </div>
       <div class="cp-buy">
         <p class="cp-brand">${esc(p.brand)}</p>
         <h1 class="cp-model">${esc(model)}</h1>
         <p class="cp-sub">${esc(sub)}</p>
+        <p class="cp-ids">${p.mpn ? `<span>${t('cp.modelNo', 'Model')}: <a href="shop.html?q=${encodeURIComponent(p.mpn)}" title="${t('cp.findModel', 'Find everything with this model number')}">${esc(p.mpn)}</a></span>` : ''}<span>SKU: <b>${esc(p.sku)}</b></span></p>
         <div class="cp-rule"></div>
         ${optionsHTML(p)}
         ${P.cv && !optionsFor(p.id)?.dims.some(dm => dm.key === 'colour') ? `<div class="cp-row"><span>${t('pdp.color', 'Colour')}</span><div class="cp-pills" role="radiogroup">${P.cv.map(v => `<button class="cp-pill" role="radio" aria-checked="${v.id === p.id}" data-cv="${esc(v.id)}"><i style="--c1:${v.hex[0]};--c2:${v.hex[1]}"></i>${esc(v.color)}</button>`).join('')}</div></div>` : ''}
-        <div class="cp-row"><span>SKU</span><b class="cp-sku">${esc(p.sku)}${p.mpn ? ` · ${esc(p.mpn)}` : ''}</b></div>
         ${wtyOn(p) ? wtyGroupHTML('cp-wty') : ''}
         <div class="cp-price">${p.price != null ? `<strong data-cp-total data-price="${p.price + wtyNow(p)}">${money(p.price + wtyNow(p))}</strong>` : `<strong>${t('price.quote', 'Price on request')}</strong>`}<small>${taxNote()}</small><small class="cp-wty-note" data-cp-wty-note hidden></small></div>
         <button class="cp-cta" data-cp-add ${p.price == null ? 'disabled' : ''}>${t('a11y.add', 'Add to cart')} ${ICON.arrow}</button>
@@ -295,14 +310,16 @@ function render() {
         <p class="cp-note">${stockLabel(p.stock)}${p.priceStatus === 'estimate' ? ` · ${t('pdp.notePrice', 'Price is an estimate and will be confirmed at order.')}` : ''}</p>
         <div class="cp-acc">
           ${acc('specs', t('cp.keySpecs', 'Key Specs'), `<dl class="cp-dl">${Object.entries(p.specs).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`, true)}
-          ${ic?.specs?.length ? acc('full', t('cp.fullSpecs', 'Full manufacturer specifications'), ic.specs.map(g => `<h4 class="cp-spec-h">${esc(g.group)}</h4><dl class="cp-dl">${g.rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`).join('') + `<p class="cp-small">${t('cp.viaIcecat', 'Source: Icecat (manufacturer data).')}</p>`) : ''}
+          ${ic?.specs?.length ? acc('full', t('cp.fullSpecs', 'Full manufacturer specifications'), ic.specs.map(g => `<h4 class="cp-spec-h">${esc(g.group)}</h4><dl class="cp-dl">${g.rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`).join('')) : ''}
           ${acc('dims', t('cp.dims', 'Dimensions'), d.length ? `<dl class="cp-dl">${d.map(x => `<dt>${esc(x.label)}</dt><dd>${esc(x.value)}<small>${esc(x.note)}</small></dd>`).join('')}</dl>` : `<p>${t('cp.dimsNone', 'See the manufacturer spec sheet.')}</p>`)}
           ${acc('box', t('cp.box', 'Inside the Box'), `<ul class="cp-list">${contents.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="cp-small">${t('cp.boxNote', 'Typical contents — confirm on the manufacturer’s page.')}</p>`)}
-          ${acc('warranty', t('cp.warranty', 'Warranty & Return Policy'), `<p>${t('cp.wty1', 'Every item comes with a 1-year warranty from us, serviced in Dubai.')} ${t('cp.returns', 'Unopened items can be returned within 14 days; we handle warranty claims with the maker for you.')}</p>${wtyOn(p) ? `<p>${t('cp.wtyExt', 'Extend it when you order: 2 years for 6% of the price, or 3 years for 12%.')}</p>` : ''}`)}
+          ${acc('warranty', t('cp.warranty', 'Warranty & Return Policy'), `<p>${t('cp.wty1', 'Every item comes with a 1-year warranty from us, serviced in Dubai.')} ${t('cp.returns', 'Unopened items can be returned within 14 days; we handle warranty claims with the maker for you.')}</p>${wtyOn(p) ? `<p>${t('cp.wtyExt2', 'Extend it to 2 or 3 years when you order.')}</p>` : ''}`)}
           ${acc('resources', t('cp.resources', 'Resources'), `<ul class="cp-res">${res.map(([l, h, s]) => `<li><a href="${esc(h)}" ${h.startsWith('http') ? 'target="_blank" rel="noopener"' : ''}><span>${esc(l)}</span><small>${esc(s)}</small>${ICON.arrow}</a></li>`).join('')}</ul>`)}
         </div>
       </div>
     </section>
+
+    ${hasPower(p) ? powerHTML(p, model) : ''}
 
     ${videoSection(p, model)}
 
@@ -318,9 +335,9 @@ function render() {
     <section class="cp-overview">
       <p class="eyebrow">${t('cp.overview', 'Overview')}</p>
       <h2 class="h-2 ink">${esc(p.description?.split('. ')[0] || model)}.</h2>
-      ${kn.length ? `<div class="cp-numbers">${kn.map(([v, l]) => `<div><b data-count="${esc(v)}">${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}</div>` : ''}
+      ${kn.length ? `<div class="cp-numbers">${kn.map(([v, l]) => `<div><b data-count="${esc(v)}"${String(v).length > 6 ? ' class="long"' : ''}>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}</div>` : ''}
       <p class="pdp-desc">${esc(p.description || '')}</p>
-      ${ic?.description ? `<div class="cp-official"><p class="eyebrow">${t('cp.fromMaker', 'From {brand}', { brand: esc(p.brand) })}</p>${ic.description.split('\n').map(l => l.startsWith('• ') ? `<p class="cp-bullet">${esc(l.slice(2))}</p>` : `<p>${esc(l)}</p>`).join('')}<p class="cp-small">${t('cp.viaIcecat', 'Source: Icecat (manufacturer data).')}</p></div>` : ''}
+      ${ic?.description ? `<div class="cp-official"><p class="eyebrow">${t('cp.fromMaker', 'From {brand}', { brand: esc(p.brand) })}</p>${ic.description.split('\n').map(l => l.startsWith('• ') ? `<p class="cp-bullet">${esc(l.slice(2))}</p>` : `<p>${esc(l)}</p>`).join('')}</div>` : ''}
       ${d.length ? `<div class="cp-drawing">${drawing(p, d)}</div>` : ''}
     </section>
 
@@ -334,6 +351,7 @@ function render() {
   </div>`;
   hydrateMedia($('#main')); refreshPrices($('#main'));
   mount3D();
+  mountPower(p, { spec: specOf() });
   if (wtyOn(p)) { renderWty($('.cp-buy'), p.price, wtyYears); paintPrice(p); }
 }
 const acc = (k, title, body, open = false) => `<details class="cp-item" data-acc="${k}" ${open ? 'open' : ''}><summary><span>${title}</span><i aria-hidden="true">+</i></summary><div class="cp-body">${body}</div></details>`;

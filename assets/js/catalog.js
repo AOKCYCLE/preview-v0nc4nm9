@@ -34,7 +34,11 @@ export const CATEGORIES = [
   { id: 'cases',          en: 'Cases',             ar: 'الهياكل',              group: 'components',  hs: '8473.30', media: { kind: 'case' } },
   { id: 'pc-accessories', en: 'PC accessories',    ar: 'ملحقات الكمبيوتر',     group: 'components',  hs: '8473.30', media: { kind: 'img', src: 'assets/img/placeholders/pc-accessories.svg', placeholder: true } },
   { id: 'monitors',       en: 'Monitors',          ar: 'الشاشات',              group: 'peripherals', hs: '8528.52', media: { kind: 'svg', art: 'monitor' } },
-  { id: 'input-audio',    en: 'Keyboards, mice & audio', ar: 'لوحات المفاتيح والفأرات والصوت', group: 'peripherals', hs: '8471.60', media: { kind: 'svg', art: 'keyboard' } },
+  // mice, keyboards, headsets and sets each have their own page and filters (owner, 2026-11-27)
+  { id: 'mice',           en: 'Mice',              ar: 'الفأرات',               group: 'peripherals', hs: '8471.60', media: { kind: 'svg', art: 'mouse' } },
+  { id: 'keyboards',      en: 'Keyboards',         ar: 'لوحات المفاتيح',        group: 'peripherals', hs: '8471.60', media: { kind: 'svg', art: 'keyboard' } },
+  { id: 'headsets',       en: 'Headsets',          ar: 'سماعات الرأس',          group: 'peripherals', hs: '8518.30', media: { kind: 'svg', art: 'headset' } },
+  { id: 'keyboard-mouse-sets', en: 'Keyboard & mouse sets', ar: 'أطقم لوحة المفاتيح والفأرة', group: 'peripherals', hs: '8471.60', media: { kind: 'svg', art: 'keyboard' } },
   { id: 'gaming-chairs',  en: 'Gaming chairs',     ar: 'كراسي الألعاب',         group: 'peripherals', hs: '9401.31', media: { kind: 'svg', art: 'mat' } },
   { id: 'accessories',    en: 'Accessories',       ar: 'الإكسسوارات',          group: 'peripherals', hs: '3926.90', media: { kind: 'svg', art: 'mat' } },
 ];
@@ -47,7 +51,11 @@ export const GROUPS = {
 };
 
 export const cat = id => CATEGORIES.find(c => c.id === id);
-export const catsFor = param => GROUPS[param] ? CATEGORIES.filter(c => c.group === param).map(c => c.id) : [param];
+const CAT_ALIAS = { 'input-audio': ['mice', 'keyboards', 'headsets', 'keyboard-mouse-sets'] };   // the old combined page
+export const catsFor = param => GROUPS[param] ? CATEGORIES.filter(c => c.group === param).map(c => c.id) : CAT_ALIAS[param] || [param];
+// imported peripherals arrive as one 'input-audio' feed; each kind gets its own category
+const PERIPH_CAT = { mouse: 'mice', keyboard: 'keyboards', headset: 'headsets', combo: 'keyboard-mouse-sets' };
+const catOf = p => (p.cat === 'input-audio' || PERIPH_CAT[p.kind] ? PERIPH_CAT[p.kind] || (/headset|headphone/i.test(p.name) ? 'headsets' : /keyboard/i.test(p.name) ? 'keyboards' : 'mice') : p.cat);
 
 // Pre-configured lines. Names are Egyptian deities not used by other PC brands we checked (CLX uses Set/Scarab/Horus/Ra).
 export const SERIES = {
@@ -217,7 +225,8 @@ export const COLOUR_HEX = { Black: ['#2a2a30', '#0b0b0d'], White: ['#f4f3f0', '#
 const finishOf = c => (/white/i.test(c || '') ? 'alabaster' : 'obsidian');
 function importedMedia(p) {
   const a = p.attrs || {};
-  if (!p.image?.placeholder) return { kind: 'img', src: CUT[p.id]?.src || p.image.src, alt: p.name, cut: !!CUT[p.id] };
+  if (!p.image?.placeholder) { const c = CUT[p.id], k = c?.card || c;
+    return { kind: 'img', src: k?.src || p.image.src, alt: p.name, cut: !!c, w: k?.w, h: k?.h, edge: k && k.src === c.src ? c.edge : null }; }
   const fin = finishOf(p.color || a.color);
   return withFinish(baseMedia(p, a), fin);
 }
@@ -238,10 +247,10 @@ function baseMedia(p, a) {
     default: return { kind: 'img', src: p.image.src, placeholder: true };
   }
 }
-const importedAll = CATALOG.products.filter(p => cat(p.cat)).map(p => {   // unrecognised ("unsorted") rows stay off the site
+const importedAll = CATALOG.products.filter(p => cat(catOf(p))).map(p => {   // unrecognised ("unsorted") rows stay off the site
   const step = STEP_OF_KIND[p.kind], inCfg = p.configurator && p.price != null && step && part(step, p.id);
   return {
-    id: p.id, sku: p.sku, mpn: p.mpn, cat: p.cat, sub: p.sub, kind: p.kind, brand: p.brand, name: p.name, price: p.price,
+    id: p.id, sku: p.sku, mpn: p.mpn, cat: catOf(p), sub: p.sub, kind: p.kind, brand: p.brand, name: p.name, price: p.price,
     priceStatus: p.price_status, stock: p.stock || 'ask', tags: [], imported: true, review: p.review || [],
     part: inCfg ? { cat: step, id: p.id } : null, short: inCfg ? partSpec(step, part(step, p.id)) : Object.values(p.specs).slice(0, 2).join(' · '),
     hs: cat(p.cat)?.hs, warranty: WTY_TXT, description: p.description, image: p.image, source: p.source,
@@ -288,6 +297,7 @@ const LINE = {
   gpu: { stop: /^(geforce|radeon|nvidia|amd|rtx|gtx|rx|arc|ti|super|xt|xtx|gre|oc|graphics|card|gddr\w*|gb|g|pci|express|gen|lhr|with|and|v\d)$/i, num: () => false },
   mobo: { stop: /^(amd|intel|socket|lga|atx|micro|matx|mini|itx|e|eatx|extended|motherboard|wifi\w*|wi|fi|ax|bt|bluetooth|ddr\w*|d4|d5|csm|a|i|m|p)$/i, num: () => false },
   ram: { stop: /^(memory|module|modules|kit|ddr\w*|gb|x|mt|s|mhz|rgb|argb|expo|xmp|cl\w*|desktop|dimm|udimm|so|technology|intel|amd|cas|latency|black|white)$/i, num: () => false },
+  hdd: { pre: [/\b\d+(\.\d+)?\s?(TB|GB)\b/gi], stop: /^(hard|drive|disk|hdd|nas|enterprise|surveillance|gaming|internal|sata)$/i, num: () => true },
   storage: { pre: [/\b\d+(\.\d+)?\s?(TB|GB)\b/gi, /\bPCI\s?Express\s?\d\.\d\b/gi, /\bPCIe\s?\d(\.\d)?\b/gi, /\bM\.2\b/gi, /\b2\.5"?/g, /\b\d\.\d\b/g],
     stop: /^(ssd|internal|nvme|pci|pcie|express|v|nand|mlc|tlc|qlc|3d|sata|iii|serial|ata|solid|state|drive|heatsink|with|2280|m)$/i, num: () => true },
   psu: { pre: [/\b\d{3,4}\s?W\b/gi, /\b20\+4\s?pin\b/gi, /\b80\s?PLUS\b/gi, /\bATX\s?3\.\d\b/gi],
@@ -300,6 +310,7 @@ const LINE = {
   keyboard: { stop: /^(keyboard|gaming|mechanical|wireless|wired|bluetooth|rf|usb|qwerty|us|uk|international|english|arabic|rgb|led|tkl|full|size|switch|switches|red|brown|blue|linear|tactile|black|white|pbt)$/i, num: () => false },
   combo: { stop: /^(keyboard|mouse|combo|set|desktop|included|wireless|wired|bluetooth|rf|usb|qwerty|us|uk|international|english|arabic|black|white)$/i, num: () => false },
   chair: { stop: /^(gaming|chair|video|game|office|computer|seat|padded|black|white|orange|grey|gray|blue|red|pink|green)$/i, num: () => false },
+  headset: { stop: /^(gaming|headset|headphones|wireless|wired|bluetooth|usb|surround|sound|with|mic|microphone|black|white|for|pc|ps5|xbox|switch|and)$/i, num: () => false },
   laptop: { stop: /^(gaming|laptop|notebook|rtx|geforce|intel|amd|core|ultra|ryzen|ai|gb|tb|ssd|oled|hz|with|and|edition)$/i, num: () => false },
 };
 function lineOf(p) {
@@ -319,7 +330,7 @@ const CPU_SERIES = /Core Ultra [3579]|Core i[3579]|Ryzen Threadripper(?: PRO)?|T
 const cpuParts = p => { const m = String(p.name).match(/(Core Ultra [3579]|Core i[3579]|Ryzen Threadripper(?: PRO)?|Threadripper(?: PRO)?|Ryzen [3579])[\s-]+(\d{3,5})([A-Z0-9]*)/i);
   return m ? { series: m[1].replace(/^Ryzen Threadripper/i, 'Threadripper'), model: m[2], suffix: m[3] || 'Standard' } : {}; };
 // a product with no recorded colour is named for it when it isn't black ("… White", "ICE")
-const colourOf = p => (p.color && !/^multi/i.test(p.color) ? p.color : /white|ice|wht/i.test(p.name) ? 'White' : p.color ? 'Multi-colour' : 'Black');
+const colourOf = p => (p.color && !/^multi/i.test(p.color) ? p.color : /\bwhite\b|\bice\b|\bwht\b/i.test(p.name) ? 'White' : p.color ? 'Multi-colour' : 'Black');
 const OPT_DIMS = {
   cpu: [['series', 'Series', p => cpuParts(p).series], ['model', 'Generation', p => cpuParts(p).model], ['suffix', 'Suffix', p => cpuParts(p).suffix],
     ['pack', 'Variant', p => (/^BX|WOF$|BOX$/i.test(p.mpn || '') ? 'Box' : /^CM|MPK$|TRAY/i.test(p.mpn || '') ? 'Tray' : null)]],
@@ -330,6 +341,7 @@ const OPT_DIMS = {
   ram: [['type', 'Type', p => p.attrs.type], ['cap', 'Capacity', p => (p.attrs.capacity ? `${p.attrs.capacity} GB${p.attrs.sticks > 1 ? ` (${p.attrs.sticks} × ${p.attrs.capacity / p.attrs.sticks})` : ''}` : null)],
     ['speed', 'Speed', p => (p.attrs.speed ? `${p.attrs.speed} MT/s` : null)], ['cl', 'Latency', p => (p.attrs.cl ? `CL${p.attrs.cl}` : null)],
     ['profile', 'Profile', ramProfile], ['rgb', 'Lighting', p => (p.attrs.rgb ? 'RGB' : 'No RGB')], ['colour', 'Colour', colourOf]],
+  hdd: [['cap', 'Capacity', p => (p.attrs.capacity ? `${p.attrs.capacity} TB` : null)]],
   storage: [['cap', 'Capacity', p => capLabel(p.attrs.capacity)], ['hs', 'Heatsink', p => (/heatsink/i.test(p.name) ? 'With heatsink' : 'Standard')],
     ['iface', 'Interface', p => p.attrs.interface]],
   psu: [['watt', 'Wattage', p => (p.attrs.watt ? `${p.attrs.watt} W` : null)], ['eff', 'Efficiency', p => p.attrs.efficiency], ['colour', 'Colour', colourOf]],
@@ -342,6 +354,7 @@ const OPT_DIMS = {
   keyboard: [['connect', 'Connection', p => p.attrs.connect], ['form', 'Form factor', p => p.attrs.form], ['switches', 'Switches', p => p.attrs.switches], ['colour', 'Colour', colourOf]],
   combo: [['connect', 'Connection', p => p.attrs.connect], ['colour', 'Colour', colourOf]],
   chair: [['colour', 'Colour', colourOf]],
+  headset: [['connect', 'Connection', p => p.attrs.connect], ['colour', 'Colour', colourOf]],
   monitor: [['size', 'Size', p => (p.attrs.size ? `${p.attrs.size}"` : null)], ['res', 'Resolution', p => p.attrs.resolution], ['hz', 'Refresh', p => (p.attrs.refresh ? `${p.attrs.refresh} Hz` : null)], ['panel', 'Panel', p => p.attrs.panel]],
   laptop: [['gpu', 'Graphics', p => p.attrs.gpu], ['cpu', 'Processor', p => p.attrs.cpu], ['ram', 'Memory', p => (p.attrs.ram ? `${p.attrs.ram} GB` : null)],
     ['ssd', 'Storage', p => capLabel(p.attrs.ssd)], ['screen', 'Screen', p => (p.attrs.screen ? `${p.attrs.screen}"` : null)]],
@@ -364,7 +377,8 @@ const OPT_FAMILY = new Map();   // edition id → { dims: [{ key, label, values 
     // that are identical even then show their model number, so a family never turns into a wall of part codes
     const sig = m => dims.map(d => m.vals[d.key]).join('|');
     const clashes = () => { const c = new Map(); members.forEach(m => c.set(sig(m), (c.get(sig(m)) || 0) + 1)); return c; };
-    if ([...clashes().values()].some(n => n > 1)) {
+    // graphics cards never show it (owner, 2026-11-27): options that tie land on the best-priced card instead
+    if (kind !== 'gpu' && [...clashes().values()].some(n => n > 1)) {
       const sets = members.map(m => new Set(String(m.name).toUpperCase().replace(/[(),/+|"-]/g, ' ').split(/\s+/).filter(w => VERSION_WORD.test(w))));
       const common = [...sets[0]].filter(w => sets.every(s => s.has(w)));
       members.forEach((m, i) => (m.vals.ver = [...sets[i]].filter(w => !common.includes(w)).sort().join(' ') || 'Standard'));
@@ -401,12 +415,12 @@ const simple = (id, c, brand, name, price, specs, media, extra = {}) => ({
 const otherProducts = [
 
 
-  simple('wooting-80he', 'input-audio', 'Wooting', '80HE Hall-effect keyboard', 899, { Type: 'Keyboard', Switches: 'Hall-effect, analog', Layout: '75%' }, svg('keyboard', 'gold'), { tags: ['best'] }),
-  simple('bw-v4-pro-75', 'input-audio', 'Razer', 'BlackWidow V4 Pro 75%', 1099, { Type: 'Keyboard', Switches: 'Orange tactile', Connectivity: 'Wireless / USB-C' }, svg('keyboard', 'emerald')),
-  simple('superlight-2', 'input-audio', 'Logitech', 'PRO X SUPERLIGHT 2 Wireless', 599, { Type: 'Mouse', Weight: '60 g', Sensor: 'HERO 2' }, svg('mouse', 'ivory'), { tags: ['best'] }),
-  simple('viper-v3-pro', 'input-audio', 'Razer', 'Viper V3 Pro Wireless', 649, { Type: 'Mouse', Weight: '54 g', Sensor: 'Focus Pro 35K' }, svg('mouse', 'teal'), { tags: ['new'] }),
-  simple('nova-pro', 'input-audio', 'SteelSeries', 'Arctis Nova Pro Wireless', 1349, { Type: 'Headset', Connectivity: '2.4 GHz + Bluetooth', Feature: 'Active noise cancelling' }, svg('headset', 'gold')),
-  simple('pro-x2', 'input-audio', 'Logitech', 'PRO X 2 LIGHTSPEED Headset', 899, { Type: 'Headset', Drivers: '50 mm graphene', Connectivity: 'LIGHTSPEED / Bluetooth' }, svg('headset', 'lapis'), { was: 999, tags: ['offer'] }),
+  simple('wooting-80he', 'keyboards', 'Wooting', '80HE Hall-effect keyboard', 899, { Type: 'Keyboard', Switches: 'Hall-effect, analog', Layout: '75%' }, svg('keyboard', 'gold'), { tags: ['best'] }),
+  simple('bw-v4-pro-75', 'keyboards', 'Razer', 'BlackWidow V4 Pro 75%', 1099, { Type: 'Keyboard', Switches: 'Orange tactile', Connectivity: 'Wireless / USB-C' }, svg('keyboard', 'emerald')),
+  simple('superlight-2', 'mice', 'Logitech', 'PRO X SUPERLIGHT 2 Wireless', 599, { Type: 'Mouse', Weight: '60 g', Sensor: 'HERO 2' }, svg('mouse', 'ivory'), { tags: ['best'] }),
+  simple('viper-v3-pro', 'mice', 'Razer', 'Viper V3 Pro Wireless', 649, { Type: 'Mouse', Weight: '54 g', Sensor: 'Focus Pro 35K' }, svg('mouse', 'teal'), { tags: ['new'] }),
+  simple('nova-pro', 'headsets', 'SteelSeries', 'Arctis Nova Pro Wireless', 1349, { Type: 'Headset', Connectivity: '2.4 GHz + Bluetooth', Feature: 'Active noise cancelling' }, svg('headset', 'gold')),
+  simple('pro-x2', 'headsets', 'Logitech', 'PRO X 2 LIGHTSPEED Headset', 899, { Type: 'Headset', Drivers: '50 mm graphene', Connectivity: 'LIGHTSPEED / Bluetooth' }, svg('headset', 'lapis'), { was: 999, tags: ['offer'] }),
 
   simple('desk-mat-xl', 'accessories', BRAND.name, 'Hieroglyph Desk Mat XL', 149, { Size: '900 × 400 mm', Surface: 'Micro-woven, stitched edges' }, svg('mat', 'gold'), { tags: ['new'], warranty: WTY_TXT }),
   simple('glyph-plate', 'accessories', BRAND.name, 'Engraved Glyph Pump Plate', 199, { Material: 'Anodised aluminium', Fits: 'House AIO pumps', Service: 'Custom engraving' }, svg('glyph', 'gold'), { warranty: WTY_TXT }),

@@ -1,5 +1,7 @@
-// English lives in the markup / call sites (t(key, english)). Arabic overrides live here.
-// Add a language by adding a dictionary + direction. Production: move to a TMS (e.g. Lokalise) with review by native editors.
+// English lives in the markup / call sites (t(key, english)). Arabic overrides live here, keyed by the message key.
+// Every other language is a file in data/i18n/<code>.json, keyed by a short hash of the ENGLISH text (fnv below), so
+// one translation serves every place the same sentence appears. tools/i18n/extract.py lists the English text,
+// tools/i18n/coverage.py shows what each language still misses. Production: a TMS with native-speaker review.
 const AR = {
   'a11y.skip': 'تخطَّ إلى المحتوى', 'a11y.search': 'بحث', 'a11y.account': 'الحساب', 'a11y.cart': 'السلة', 'a11y.menu': 'القائمة', 'a11y.add': 'أضف إلى السلة', 'a11y.quote': 'اطلب عرض سعر',
   'price.quote': 'السعر عند الطلب', 'tax.excl': 'تُحسب الضريبة عند الدفع', 'tax.none': 'لا توجد ضريبة قيمة مضافة في {country}', 'tax.incl': 'شامل ضريبة {rate}%',
@@ -20,7 +22,7 @@ const AR = {
   'toast.checkout': 'الدفع يُربط مع البطاقات والتحويل البنكي والعملات الرقمية وApple Pay وGoogle Pay في النسخة النهائية.', 'cart.checkout': 'إتمام الشراء بأمان',
   'search.all': 'عرض جميع النتائج ({n})', 'search.none': 'لا توجد نتائج. جرّب رقم طراز مثل «5080» أو اسم علامة تجارية.',
   'toast.market': 'الأسعار الآن بعملة {cur} — {country}', 'toast.added': 'أُضيف إلى السلة: {name}', 'toast.news': 'شكراً — تم تسجيلك في القائمة.',
-  'trust.assembly': 'تجميع يدوي واختبار تحمّل', 'trust.warranty': 'ضمان سنة قابل للتمديد حتى 3 سنوات', 'trust.tabby': 'قسّمها على 4 مع تابي', 'trust.pay': 'بطاقة أو تحويل بنكي أو عملات رقمية أو Apple Pay وGoogle Pay', 'trust.ship': 'التوصيل خلال 5–7 أيام عمل · الخليج والعالم',
+  'trust.assembly': 'تجميع يدوي واختبار تحمّل', 'trust.warranty': 'ضمان سنة قابل للتمديد حتى 3 سنوات', 'trust.tabby': 'قسّمها على 4 مع تابي', 'trust.pay': 'بطاقة أو تحويل بنكي أو عملات رقمية أو Apple Pay وGoogle Pay', 'trust.ship': 'جاهز خلال 3–7 أيام عمل · توصيل إلى كل العالم',
 
   'hero.eyebrow': 'مشغل مخصص · دبي', 'hero.title': 'أجهزة تليق <em class="gold-ink">بالآلهة.</em>',
   'hero.lead': 'أجهزة ألعاب ومحطات عمل وخوادم تُجمَّع يدوياً — مُهيّأة حتى آخر برغي، وتصل إلى الخليج والعالم.', 'cta.shopPcs': 'تسوّق أجهزة الألعاب',
@@ -242,19 +244,287 @@ const AR = {
   'ka.why.burnin': 'مجمّع يدوياً ومختبر تحت الضغط في دبي',
   'ga.checked': 'تم التحقق من توافق كل القطع. أضفه إلى السلة، أو انتقل إلى «مخصص» لتغيير أي قطعة.',
   'ka.why.under': 'أقوى جهاز ضمن ميزانيتك. للحصول على {res} كاملة، ميزانية أعلى تتيح كرت شاشة أقوى.',
+  'cp.wtyExt2': 'مدِّده إلى سنتين أو 3 سنوات عند الطلب.',
+  'mk.all': 'التوصيل إلى كل الدول', 'sh.delivery': 'التوصيل', 'sh.pay': 'طرق الدفع',
+  // shop filters (assets/js/facets.js): group names and common values
+  'fc.Graphics': 'كرت الشاشة', 'fc.Processor brand': 'نوع المعالج', 'fc.Memory size': 'الذاكرة', 'fc.Storage size': 'التخزين', 'fc.Cooling': 'التبريد', 'fc.Colour': 'اللون', 'fc.Model': 'الطراز', 'fc.Collection': 'المجموعة', 'fc.Edition': 'الإصدار', 'fc.Laptop type': 'نوع الحاسوب', 'fc.Screen size': 'حجم الشاشة', 'fc.Processor': 'المعالج', 'fc.Refresh rate': 'معدل التحديث', 'fc.Resolution': 'الدقة', 'fc.Panel type': 'نوع اللوحة', 'fc.GPU maker': 'الشركة المصنعة للرسوميات', 'fc.Series': 'السلسلة', 'fc.Graphics chip': 'شريحة الرسوميات', 'fc.Video memory': 'ذاكرة الفيديو', 'fc.Memory type': 'نوع الذاكرة', 'fc.Card length': 'طول الكرت', 'fc.Slot width': 'عرض الفتحات', 'fc.Recommended PSU': 'مزود الطاقة الموصى به', 'fc.Power connector': 'موصل الطاقة', 'fc.Socket': 'المقبس', 'fc.Cores': 'الأنوية', 'fc.Gaming cache': 'ذاكرة الألعاب المؤقتة', 'fc.Integrated graphics': 'رسوميات مدمجة', 'fc.Unlocked': 'كسر السرعة', 'fc.Cooler': 'المبرد في العلبة', 'fc.Platform': 'المنصة', 'fc.Chipset': 'الشريحة', 'fc.Form factor': 'الحجم', 'fc.Wi-Fi': 'واي فاي', 'fc.M.2 slots': 'فتحات M.2', 'fc.PCIe 5.0': 'PCIe 5.0', 'fc.Memory slots': 'فتحات الذاكرة', 'fc.Kit capacity': 'سعة الطقم', 'fc.Modules': 'عدد الشرائح', 'fc.Speed': 'السرعة', 'fc.CAS latency': 'زمن الاستجابة CAS', 'fc.Profile': 'ملف كسر السرعة', 'fc.Lighting': 'الإضاءة', 'fc.Capacity': 'السعة', 'fc.Interface': 'الواجهة', 'fc.PCIe generation': 'جيل PCIe', 'fc.Read speed': 'سرعة القراءة', 'fc.Heatsink': 'المشتت الحراري', 'fc.Use': 'الاستخدام', 'fc.Wattage': 'القدرة', 'fc.80 PLUS': 'تصنيف 80 PLUS', 'fc.Modular': 'الكابلات', 'fc.ATX 3.1': 'المعيار', 'fc.Case size': 'حجم الهيكل', 'fc.Motherboard support': 'اللوحات الأم المدعومة', 'fc.Graphics card clearance': 'مساحة كرت الشاشة', 'fc.Radiator support': 'دعم المبرد المائي', 'fc.Glass': 'اللوح الجانبي', 'fc.Cooler type': 'نوع المبرد', 'fc.Radiator': 'حجم المبرد', 'fc.Display': 'شاشة المضخة', 'fc.Cooler height': 'ارتفاع المبرد', 'fc.Fan size': 'حجم المروحة', 'fc.Pack': 'العبوة', 'fc.PWM': 'التحكم بالسرعة', 'fc.Reverse': 'الشفرات', 'fc.Response time': 'زمن الاستجابة', 'fc.Adaptive sync': 'المزامنة التكيفية', 'fc.HDR': 'HDR', 'fc.Aspect ratio': 'نسبة العرض', 'fc.Curved': 'الانحناء', 'fc.Upholstery': 'التنجيد', 'fc.Max user weight': 'أقصى وزن للمستخدم', 'fc.Armrests': 'مساند الذراعين', 'fc.Lumbar': 'دعم أسفل الظهر', 'fc.Connection': 'الاتصال', 'fc.Headphone type': 'نوع السماعة', 'fc.Connectivity': 'الاتصال', 'fc.Noise cancellation': 'عزل الضوضاء', 'fc.Microphone': 'نوع الميكروفون', 'fc.Driver size': 'حجم السماعة الداخلية', 'fc.Battery life': 'عمر البطارية', 'fc.Weight': 'الوزن', 'fc.Sensor': 'دقة المستشعر', 'fc.Polling rate': 'معدل الاستجابة', 'fc.Buttons': 'الأزرار', 'fc.Switch type': 'نوع المفاتيح', 'fc.Backlight': 'الإضاءة الخلفية', 'fc.Layout': 'اللغة', 'fc.Wrist rest': 'مسند المعصم', 'fc.Type': 'النوع', 'fc.Amount': 'الكمية', 'fc.Designed for': 'مصمم لـ', 'fc.Spindle speed': 'سرعة الدوران', 'fc.Cache': 'الذاكرة المؤقتة',
+  'fv.Wireless': 'لاسلكي', 'fv.Wired': 'سلكي', 'fv.Liquid cooling': 'تبريد مائي', 'fv.Air cooling': 'تبريد هوائي', 'fv.Over-ear': 'فوق الأذن', 'fv.On-ear': 'على الأذن', 'fv.In-ear': 'داخل الأذن', 'fv.Passive isolation': 'عزل طبيعي', 'fv.Active noise cancelling (ANC)': 'إلغاء نشط للضوضاء (ANC)', 'fv.Boom microphone': 'ميكروفون ذراع', 'fv.Detachable boom': 'ميكروفون ذراع قابل للفصل', 'fv.Built-in microphone': 'ميكروفون مدمج', 'fv.Dual-mode (2.4 GHz + Bluetooth)': 'وضع مزدوج (2.4 غيغاهرتز + بلوتوث)', 'fv.2.4 GHz wireless': 'لاسلكي 2.4 غيغاهرتز', 'fv.Bluetooth': 'بلوتوث', 'fv.3.5 mm audio jack': 'منفذ صوت 3.5 مم', 'fv.Flat': 'مسطحة', 'fv.Curved': 'منحنية', 'fv.Standard': 'قياسي', 'fv.Factory overclocked (OC)': 'مسرَّع من المصنع (OC)', 'fv.Unlocked': 'غير مقفل', 'fv.Locked': 'مقفل', 'fv.Cooler included': 'يشمل مبرداً', 'fv.No cooler': 'بدون مبرد', 'fv.Yes': 'نعم', 'fv.No (needs a graphics card)': 'لا (يحتاج كرت شاشة)', 'fv.No lighting': 'بدون إضاءة', 'fv.Portable': 'محمول', 'fv.Internal': 'داخلي', 'fv.Fully modular': 'قابلة للفصل بالكامل', 'fv.Semi-modular': 'قابلة للفصل جزئياً', 'fv.Fixed cables': 'كابلات ثابتة', 'fv.Mid tower': 'برج متوسط', 'fv.Full tower': 'برج كامل', 'fv.Micro tower': 'برج صغير', 'fv.Mini / small form factor': 'صغير الحجم', 'fv.Tempered glass': 'زجاج مقسّى', 'fv.Panoramic glass': 'زجاج بانورامي', 'fv.Liquid (all-in-one)': 'مائي (متكامل)', 'fv.Air cooler': 'مبرد هوائي', 'fv.LCD screen': 'شاشة LCD', 'fv.Single fan': 'مروحة واحدة', 'fv.Reverse blade': 'شفرات معكوسة', 'fv.Mesh': 'شبكي', 'fv.Fabric': 'قماش', 'fv.PU leather': 'جلد صناعي', 'fv.Leather': 'جلد', 'fv.Lumbar pillow': 'وسادة أسفل الظهر', 'fv.Gaming': 'ألعاب', 'fv.Workstation': 'محطة عمل', 'fv.Black': 'أسود', 'fv.White': 'أبيض', 'fv.Grey': 'رمادي', 'fv.Silver': 'فضي', 'fv.Red': 'أحمر', 'fv.Blue': 'أزرق', 'fv.Pink': 'وردي', 'fv.Green': 'أخضر', 'fv.Gold': 'ذهبي', 'fv.Brown': 'بني', 'fv.Orange': 'برتقالي', 'fv.Purple': 'بنفسجي', 'fv.Desktop': 'سطح المكتب', 'fv.NAS': 'خوادم التخزين NAS', 'fv.Surveillance': 'المراقبة', 'fv.Enterprise': 'المؤسسات', 'fv.Ultralight (under 60 g)': 'خفيف جداً (أقل من 60 غ)', 'fv.Linear': 'خطي', 'fv.Tactile': 'لمسي', 'fv.Clicky': 'نقري', 'fv.Optical': 'بصري', 'fv.Magnetic (Hall effect)': 'مغناطيسي (تأثير هول)', 'fv.Low-profile': 'منخفض', 'fv.Single colour': 'لون واحد', 'fv.US English': 'إنجليزي أمريكي', 'fv.Arabic / English': 'عربي / إنجليزي', 'fv.Wrist rest included': 'يشمل مسند المعصم', 'fv.Numbered limited edition': 'إصدار محدود مرقّم', 'fv.Atelier edition': 'إصدار الأتيليه', 'fv.With heatsink (PS5-ready)': 'مع مشتت حراري (جاهز لـ PS5)', 'fv.PCIe 5.0 ready': 'جاهز لـ PCIe 5.0', 'fv.No Wi-Fi': 'بدون واي فاي', 'fv.Fully': 'بالكامل', 'fv.Mice': 'الفأرات', 'fv.Keyboards': 'لوحات المفاتيح', 'fv.Headsets': 'سماعات الرأس', 'fv.Keyboard & mouse sets': 'أطقم لوحة المفاتيح والفأرة',
+  'shop.clearOne': 'مسح', 'shop.less': 'عرض أقل', 'shop.moreN': 'عرض {n} إضافية',
+  'foot.allModels': 'كل الطرازات', 'foot.inStock': 'متوفر الآن', 'foot.configurator': 'مُجمِّع الأجهزة', 'foot.ka': 'صمّمه مع كا', 'foot.studios': 'للاستوديوهات والهندسة', 'foot.allServers': 'كل الخوادم', 'foot.serverCfg': 'مُجمِّع الخوادم', 'foot.peripherals': 'الملحقات', 'foot.devices': 'الأجهزة', 'foot.services': 'الخدمات', 'foot.allServices': 'كل الخدمات', 'foot.buyers': 'للمشترين', 'foot.payDelivery': 'الدفع والتوصيل', 'foot.warrantyOnly': 'الضمان', 'foot.returns': 'الإرجاع والاستبدال', 'foot.aboutUs': 'من نحن', 'foot.news': 'الأخبار', 'foot.corporate': 'طلبات الشركات', 'foot.clubs': 'صالات الألعاب والرياضات الإلكترونية', 'foot.sitemap': 'خريطة الموقع', 'search.popular': 'عمليات البحث الشائعة', 'foot.data': 'بيانات المنتجات وصورها: Icecat', 'cp.modelNo': 'الطراز', 'cp.findModel': 'ابحث عن كل ما يحمل رقم الطراز هذا',
+  'foot.series': 'قارن السلاسل',
+  'pw.eyebrow': 'مواصفات القوة', 'pw.title': '{name} بالأرقام.', 'pw.quick': 'مواصفات سريعة', 'pw.all': 'كل المواصفات', 'pw.bench': 'مقارنة الأداء', 'pw.perf': 'الأداء', 'pw.value': 'القيمة', 'pw.gaming': 'الألعاب', 'pw.multi': 'متعدد الأنوية', 'pw.this': 'هذا المنتج', 'pw.from': 'من', 'pw.best': 'أفضل قيمة', 'pw.noteValue': 'طول الشريط: الأداء مقابل السعر. البطاقات الأخرى تعرض أقل سعر لدينا.', 'pw.noteGpu': 'أداء الألعاب النسبي بدقة 1440p (RTX 5090 = 100).', 'pw.noteMulti': 'الأداء النسبي متعدد الأنوية للتصيير والبرمجة والترميز (Ryzen 9 9950X = 100).', 'pw.noteGame': 'أداء الألعاب النسبي مع كرت رسوميات من الفئة العليا (Ryzen 7 9800X3D = 100).', 'pw.est': 'تقدير من SEKHEM مبني على المراجعات المنشورة — تُنشر النتائج المقاسة بعد اختباراتنا الداخلية.', 'pw.cmpGpu': 'قارن كروت الرسوميات', 'pw.cmpCpu': 'قارن المعالجات', 'pw.aria': 'عرض 360°. اسحب أو استخدم الأسهم لتدويره.', 'pw.drag': 'اسحب للتدوير · 360°', 'pw.tilt': 'اسحب للإمالة', 'pw.cuda': 'أنوية CUDA', 'pw.stream': 'معالجات التدفق', 'pw.vram': 'ذاكرة الرسوميات', 'pw.boost': 'تردد التعزيز', 'pw.bus': 'ناقل الذاكرة', 'pw.bit': 'بت', 'pw.power': 'طاقة البطاقة', 'pw.psu': 'مزود الطاقة الموصى به', 'pw.length': 'الطول', 'pw.slots': 'عرض الفتحات', 'pw.slotU': 'فتحات', 'pw.cores': 'الأنوية', 'pw.threads': 'المسارات', 'pw.boostG': 'أقصى تردد', 'pw.tdp': 'أقصى طاقة', 'pw.socket': 'المقبس', 'pw.mem': 'الذاكرة',
+  'a11y.close': 'إغلاق',
+  'bf.eyebrow': 'يُجمَّع يدوياً في دبي',
+  'bf.replay': 'شاهد التجميع مجدداً',
+  'bf.text': 'هيكل فارغ، ثم اللوحة الأم والمبرد والذاكرة وكرت الرسوميات والمبرد السائل والمراوح — ثم يُغلق الزجاج ويضيء الجهاز.',
+  'bf.title': 'شاهده وهو يُجمَّع.',
+  'cfg.configuration': 'المواصفات',
+  'cfg.extraAdded': 'تمت الإضافة: {name}',
+  'cfg.extras': 'المراوح والإكسسوارات',
+  'cfg.fullSpec': 'المواصفات الكاملة',
+  'cfg.lessSpec': 'عرض أقل',
+  'cfg.noMatch': 'لا توجد خيارات مطابقة. امسح البحث أو عوامل التصفية.',
+  'cfg.remove': 'إزالة',
+  'cfg.selected': 'مُختار',
+  'cfg.verifyBadge': 'مواصفات قيد التحقق',
+  'cmp.best': 'الأفضل لـ',
+  'cmp.colours': 'الألوان',
+  'cmp.configure': 'خصّص',
+  'cmp.cpu': 'المعالج',
+  'cmp.eyebrow': 'قارن',
+  'cmp.gpu': 'الرسوميات',
+  'cmp.ram': 'الذاكرة',
+  'cmp.ssd': 'التخزين',
+  'cmp.title': 'أي {brand} يناسبك؟',
+  'cp.a34': 'ثلاثة أرباع',
+  'cp.back': 'الخلف',
+  'cp.board': 'مقاس اللوحة',
+  'cp.box': 'محتويات العلبة',
+  'cp.boxNote': 'محتويات معتادة — تأكد منها في صفحة الشركة المصنعة.',
+  'cp.byMaker': 'من {brand}',
+  'cp.dims': 'الأبعاد',
+  'cp.dimsNone': 'راجع ورقة المواصفات من الشركة المصنعة.',
+  'cp.drawNote': 'مخطط بمقياس الرسم من القياسات المدرجة. المقاسات غير المؤكدة مميزة بعبارة «قيد التأكيد».',
+  'cp.exCount': '{n} قطع',
+  'cp.exEyebrow': 'كل قطعة على حدة',
+  'cp.exText': 'مرّر لتنفصل القطع، واسحب لتدويره.',
+  'cp.exTitle': 'مفككاً قطعةً قطعة.',
+  'cp.ext': 'الأبعاد الخارجية',
+  'cp.fanStd': 'مقاس المروحة القياسي',
+  'cp.frame': 'الإطار',
+  'cp.fromMaker': 'من {brand}',
+  'cp.fullSpecs': 'المواصفات الكاملة من الشركة المصنعة',
+  'cp.height': 'الارتفاع',
+  'cp.join': 'أعد التجميع',
+  'cp.keySpecs': 'أهم المواصفات',
+  'cp.len': 'الطول',
+  'cp.maker': 'من الشركة المصنعة',
+  'cp.maxCooler': 'أقصى ارتفاع لمبرد المعالج',
+  'cp.maxGpu': 'أقصى طول لكرت الرسوميات',
+  'cp.maxRad': 'أكبر مبرد سائل',
+  'cp.mfr': 'مواصفات الشركة المصنعة',
+  'cp.module': 'طول الشريحة',
+  'cp.none': 'لا يوجد',
+  'cp.officialVideo': 'فيديو رسمي',
+  'cp.overview': 'نظرة عامة',
+  'cp.parts': 'القطع',
+  'cp.photo': 'صورة',
+  'cp.pkg': 'الحزمة',
+  'cp.play': 'تشغيل',
+  'cp.rad': 'المبرد السائل',
+  'cp.render': 'صورة ثلاثية الأبعاد · الصورة الحقيقية قريباً',
+  'cp.resCompare': 'قارن في مُجمِّع الأجهزة',
+  'cp.resManual': 'الأدلة والتعريفات والتنزيلات',
+  'cp.resOfficial': 'صفحة المنتج الرسمية',
+  'cp.resSupport': 'الدعم',
+  'cp.resources': 'المصادر',
+  'cp.returns': 'يمكن إرجاع المنتجات غير المفتوحة خلال 14 يوماً، ونتولى مطالبات الضمان مع الشركة المصنعة نيابةً عنك.',
+  'cp.rotate': 'تدوير',
+  'cp.size': 'المقاس',
+  'cp.slotCalc': 'من عرض الفتحات × 20.32 مم',
+  'cp.split': 'فكّ إلى قطع',
+  'cp.std': 'مقاس قياسي',
+  'cp.tbc': 'قيد التأكيد',
+  'cp.thick': 'السماكة',
+  'cp.top': 'الأعلى',
+  'cp.verify': 'راجع ورقة المواصفات',
+  'cp.warranty': 'الضمان وسياسة الإرجاع',
+  'cx.accessories': 'الإكسسوارات',
+  'cx.all': 'الكل',
+  'cx.buy': 'اشترِ',
+  'cx.compat': 'متوافق',
+  'cx.details': 'كل التفاصيل',
+  'cx.fix': 'يحتاج إلى انتباه',
+  'cx.grid': 'عرض الشبكة',
+  'cx.hardware': 'العتاد',
+  'cx.info': 'تفاصيل المنتج',
+  'cx.list': 'عرض القائمة',
+  'cx.loaded': 'تم التحميل: {name}',
+  'cx.noSaved': 'لا يوجد جهاز محفوظ بعد — اضغط «حفظ» أولاً.',
+  'cx.parts': '{a} من {b} قطع متوافقة',
+  'cx.personal': 'التخصيص',
+  'cx.ready': 'جاهز للتجميع',
+  'cx.reset': 'العودة إلى {name}',
+  'cx.search': 'بحث',
+  'cx.showMore': 'عرض {n} إضافية',
+  'cx.software': 'البرامج',
+  'hc.any': 'بلا تفضيل',
+  'hc.budget': 'ما ميزانيتك؟',
+  'hc.game': 'أي لعبة تهمك أكثر؟',
+  'hc.title': 'ثلاثة أسئلة، ثم الأجهزة التي تناسبك.',
+  'hc.use': 'لماذا ستستخدمه؟',
+  'img.illus': 'رسم توضيحي',
+  'loc.curNote': 'الضرائب والتوصيل والرسوم تتبع بلد التوصيل. أسعار الصرف تقديرية في هذا النموذج.',
+  'loc.findCountry': 'ابحث بين أكثر من 200 دولة',
+  'loc.findCur': 'ابحث عن عملة',
+  'loc.gcc': 'الخليج',
+  'loc.lang': 'اللغة',
+  'loc.langNote': 'أسماء المنتجات وأوراق مواصفات الشركات المصنعة تبقى كما تكتبها العلامة التجارية.',
+  'loc.noMatch': 'لا توجد دولة بهذا الاسم.',
+  'loc.noShip': 'لا يمكننا التوصيل إلى {list}.',
+  'loc.title': 'التوصيل والعملة واللغة',
+  'loc.why': 'لماذا',
+  'loc.world': 'حول العالم',
+  'mc.all': 'كل الطرازات',
+  'mc.allGames': 'كل الألعاب',
+  'mc.cfg': 'مُجمِّع الأجهزة',
+  'mc.cpu': 'اختر حسب المعالج',
+  'mc.feature': 'اختر حسب الميزة',
+  'mc.finder': 'أجهزة الألعاب',
+  'mc.game': 'اختر حسب اللعبة',
+  'mc.gameReq': 'مطابق لمتطلبات اللعبة: {r}.',
+  'mc.gpu': 'اختر حسب كرت الرسوميات',
+  'mc.help': 'ساعدني في الاختيار',
+  'mc.price': 'اختر حسب السعر',
+  'mc.range': 'مجموعة الطرازات',
+  'mc.server': 'مُجمِّع الخوادم',
+  'mc.stock': 'متوفر',
+  'mc.tasks': 'اختر حسب الاستخدام',
+  'nav.catalog': 'الكتالوج',
+  'nav.lux': 'هواتف فاخرة',
+  'pdp.colors': 'الألوان',
+  'pdp.colorsN': 'ألوان',
+  'pdp.desc': 'الوصف',
+  'pdp.noteImg': 'الصورة: رسم توضيحي — صورة المنتج قريباً.',
+  'pdp.notePrice': 'السعر تقديري ويُؤكَّد عند الطلب.',
+  'pdp.noteSpecs': 'بعض المواصفات ما زالت قيد التحقق مع الشركة المصنعة.',
+  'pdp.useBuilder': 'استخدمه في مُجمِّع الأجهزة',
+  'pg.toc': 'في هذه الصفحة',
+  'qz.cfg': 'خصّص {name}',
+  'qz.color': 'داكن أم فاتح؟',
+  'qz.comp': 'الألعاب التنافسية',
+  'qz.create': 'البث أو صناعة المحتوى',
+  'qz.eyebrow': 'اعثر على جهازك',
+  'qz.open': 'عوالم مفتوحة ضخمة',
+  'qz.screen': 'على أي شاشة تلعب؟',
+  'qz.title': 'ثلاثة أسئلة. جهاز مثالي واحد.',
+  'qz.use': 'ما الذي تفعله غالباً؟',
+  'qz.yours': 'الأنسب لك',
+  'shop.moreBrands': 'عرض كل العلامات ({n})',
+  'srv.budget': 'احتياطي',
+  'srv.configure': 'خصّص خادمك',
+  'srv.copy': 'انسخ المواصفات',
+  'srv.cores': 'أنوية المعالج',
+  'srv.cpuOnly': 'خادم بالمعالج فقط',
+  'srv.cpus': 'المعالجات',
+  'srv.drives': 'أقراص',
+  'srv.est': 'الإجمالي التقديري',
+  'srv.estNote': 'يُؤكَّد في عرض السعر',
+  'srv.eyebrow': 'بتاح — خوادم الرسوميات',
+  'srv.fCompany': 'الشركة',
+  'srv.fEmail': 'البريد الإلكتروني للعمل',
+  'srv.fName': 'الاسم',
+  'srv.fNotes': 'طبيعة العمل والملاحظات',
+  'srv.fNotesPh': 'مثلاً: ضبط نماذج 70B، استدلال على مدار الساعة، حدود طاقة الرف',
+  'srv.fQty': 'عدد الخوادم',
+  'srv.fix': 'عالج المشكلات أولاً',
+  'srv.getQuote': 'احصل على عرض السعر',
+  'srv.gpus': 'كروت الرسوميات',
+  'srv.hardware': 'الخادم',
+  'srv.lead': 'حلول تقنية متقدمة للأعمال.',
+  'srv.load': 'الحمل التقديري',
+  'srv.loaded': 'تم التحميل: {n}',
+  'srv.mail': 'افتح في تطبيق البريد',
+  'srv.mailNote': 'عنوان البريد الإلكتروني:',
+  'srv.mem': 'الذاكرة',
+  'srv.need': 'أضف اسمك وبريداً إلكترونياً صحيحاً.',
+  'srv.noData': 'أقراص الإقلاع فقط',
+  'srv.ok': 'متوافق وضمن حدود الطاقة.',
+  'srv.power': 'الطاقة',
+  'srv.q': 'خصّص واطلب عرض سعر',
+  'srv.qText': 'أرسل هذه المواصفات إلى مهندسينا، وسيؤكدون التوفر ومدة التجهيز والسعر النهائي.',
+  'srv.qTitle': 'احصل على عرض سعر خلال يوم عمل واحد.',
+  'srv.qty': 'الكمية',
+  'srv.quote': 'خصّص واطلب عرض سعر',
+  'srv.ready': 'جاهز لعرض السعر',
+  'srv.ready2': 'طلبك جاهز. أرسله إلى {e} أو انسخه:',
+  'srv.s1': 'الهيكل',
+  'srv.s2': 'المعالجات',
+  'srv.s3': 'الذاكرة',
+  'srv.s4': 'كروت الرسوميات',
+  'srv.s5': 'التخزين',
+  'srv.s6': 'الشبكات',
+  'srv.s7': 'الدعم',
+  'srv.send': 'جهّز طلب عرض السعر',
+  'srv.start': 'ابدأ من تجميعة مجرّبة',
+  'srv.text': 'تدريب الذكاء الاصطناعي والاستدلال والتصيير والمحاكاة والأجهزة الافتراضية. تُجمَّع في دبي وتُختبر تحت الضغط وتُركَّب بواسطة مهندسينا.',
+  'srv.title': 'خوادم الرسوميات',
+  'srv.vram': 'ذاكرة الرسوميات',
+  'srv.yours': 'خادمك',
+  'stock.ask': 'التوفر عند الطلب',
+  'tb.currency': 'العملة',
+  'tb.deliver': 'التوصيل إلى',
+  'tb.help': 'المساعدة',
+  'tb.returns': 'الإرجاع',
+  'tb.ship': 'الشحن',
+  'tc.cfg': 'خصّص واشترِ',
+  'tc.details': 'التفاصيل',
+  'tc.est': 'تقدير',
+  'tc.eyebrow': 'اختر الفئة',
+  'tc.perf': 'فئة الأداء',
+  'tc.perfNote': 'تقدير مبني على فئة كرت الرسوميات — ستُنشر أرقام الإطارات المقاسة بعد اختباراتنا الداخلية.',
+  'tc.tabby': 'أو 4 دفعات بقيمة {x} مع تابي',
+  'toast.country': 'التوصيل إلى {country} · الأسعار بعملة {cur}',
+  'toast.cur': 'الأسعار الآن بعملة {cur}',
+  'why.eyebrow': 'لماذا {brand}',
+  'why.title': 'صُنع بإتقان. ودعم محلي.',
+  'why.daysR': 'أيام عمل للتجهيز', 'why.daysB': 'حسب التجميعة', 'why.reachT': 'جاهز خلال 3–7 أيام عمل، ثم 2–4 أيام في دول الخليج أو 2–6 أيام إلى باقي العالم بالشحن السريع. تظهر الرسوم عند الدفع.',
 };
 
-let lang = localStorage.getItem('lang') === 'ar' ? 'ar' : 'en';
+// Languages in the picker. A language appears only when its dictionary exists (en and ar are built in).
+export const LANGS = [
+  { code: 'en', name: 'English', num: 'en-US' },
+  { code: 'ar', name: 'العربية', num: 'ar-AE-u-nu-latn', dir: 'rtl' },
+  { code: 'fr', name: 'Français', num: 'fr-FR' },
+  { code: 'es', name: 'Español', num: 'es-ES' },
+  // Next (translate tools/i18n/sheets/<code>.tsv, build with tools/i18n/build_lang.py, then add the line here):
+  // { code: 'de', name: 'Deutsch', num: 'de-DE' },
+  // { code: 'ru', name: 'Русский', num: 'ru-RU' },
+  // { code: 'zh', name: '中文（简体）', num: 'zh-CN', font: 'Noto+Sans+SC:wght@400;500;600;700' },
+  // { code: 'hi', name: 'हिन्दी', num: 'hi-IN-u-nu-latn', font: 'Noto+Sans+Devanagari:wght@400;500;600;700' },
+];
+const known = c => LANGS.some(x => x.code === c);
+let lang = known(localStorage.getItem('lang')) ? localStorage.getItem('lang') : 'en';
+let DICT = null;
+if (lang !== 'en' && lang !== 'ar') {
+  DICT = await fetch(new URL(`../../data/i18n/${lang}.json`, import.meta.url)).then(r => (r.ok ? r.json() : null)).catch(() => null);
+  if (!DICT) lang = 'en';   // no dictionary: stay readable in English
+}
 export const getLang = () => lang;
+export const langInfo = (c = lang) => LANGS.find(x => x.code === c) || LANGS[0];
+export const numLocale = () => langInfo().num;
+
+// FNV-1a (32-bit) over the UTF-8 bytes of the whitespace-normalised English text, base 36 — same as tools/i18n/extract.py
+const enc = new TextEncoder(), memo = new Map();
+export const norm = s => String(s).replace(/\s+/g, ' ').trim();
+export function fnv(s) { let h = 0x811c9dc5; for (const b of enc.encode(norm(s))) { h ^= b; h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(36); }
+// translate an English sentence into the reading language (null when there is no translation)
+export function tx(en) {
+  if (!DICT || en == null || en === '') return null;
+  if (!memo.has(en)) memo.set(en, DICT[fnv(en)] ?? null);
+  return memo.get(en);
+}
 export function t(key, en = key, params) {
-  let s = (lang === 'ar' && AR[key]) || en;
+  let s = lang === 'ar' ? (AR[key] || en) : DICT ? (tx(en) ?? en) : en;
   if (params) s = s.replace(/\{(\w+)\}/g, (_, k) => params[k] ?? '');
   return s;
 }
+// a sentence written in place in English and Arabic (policy pages): the Arabic, or the English translated
+export const tr = (en, ar) => (lang === 'ar' ? ar : DICT ? tx(en) ?? en : en);
 export function applyI18n(root = document) {
-  document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  const info = langInfo();
+  document.documentElement.lang = lang; document.documentElement.dir = info.dir || 'ltr';
+  if (info.font && !document.querySelector('link[data-lang-font]')) {   // scripts our brand fonts don't cover
+    const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.langFont = '1';
+    l.href = `https://fonts.googleapis.com/css2?family=${info.font}&display=swap`; document.head.append(l);
+  }
   if (lang === 'en') return;
-  root.querySelectorAll('[data-i18n]').forEach(el => { const s = AR[el.dataset.i18n]; if (s) el.innerHTML = s; });
-  root.querySelectorAll('[data-i18n-ph]').forEach(el => { const s = AR[el.dataset.i18nPh]; if (s) el.placeholder = s; });
+  if (lang === 'ar') {
+    root.querySelectorAll('[data-i18n]').forEach(el => { const s = AR[el.dataset.i18n]; if (s) el.innerHTML = s; });
+    root.querySelectorAll('[data-i18n-ph]').forEach(el => { const s = AR[el.dataset.i18nPh]; if (s) el.placeholder = s; });
+    return;
+  }
+  root.querySelectorAll('[data-i18n]').forEach(el => { const s = tx(el.innerHTML); if (s) el.innerHTML = s; });
+  root.querySelectorAll('[data-i18n-ph]').forEach(el => { const s = tx(el.placeholder); if (s) el.placeholder = s; });
 }
-export function setLang(l) { lang = l === 'ar' ? 'ar' : 'en'; localStorage.setItem('lang', lang); }
+export function setLang(l) { lang = known(l) ? l : 'en'; localStorage.setItem('lang', lang); }

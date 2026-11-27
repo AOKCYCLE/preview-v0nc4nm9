@@ -9,7 +9,6 @@ export const WTY_MAX = Math.max(...WTY_PLANS.map(x => x.years));
 export const wtyEligible = (catId, price) => price != null && price > WARRANTY_MIN_PRICE && !WARRANTY_SKIP.includes(catId);
 export const wtyFee = (price, years) => { const o = WTY_PLANS.find(x => x.years === years); return o?.rate ? Math.round(price * o.rate) : 0; };
 export const yearsTxt = n => (n === 1 ? t('pdp.wty1', '1 year') : n === 2 ? t('pdp.wty2', '2 years') : t('pdp.wtyN', '{n} years', { n }));
-export const pctTxt = rate => `${Math.round(rate * 100)}%`;
 
 // The choice: three buttons (radio group). Prices follow the product price and the visitor's market.
 export const wtyGroupHTML = (cls = 'opt-group') => `<div class="${cls} wty" data-wty-group><span>${t('pdp.wty', 'Warranty')}</span>
@@ -17,7 +16,7 @@ export const wtyGroupHTML = (cls = 'opt-group') => `<div class="${cls} wty" data
 export function renderWty(root, price, chosen) {
   const box = root?.querySelector('[data-wty]'); if (!box) return;
   box.innerHTML = WTY_PLANS.map(o => `<button class="wty-opt" type="button" role="radio" aria-checked="${o.years === chosen}" data-wty-y="${o.years}">
-    <b>${yearsTxt(o.years)}</b><small>${o.rate ? `+${money(wtyFee(price, o.years))} · ${pctTxt(o.rate)}` : t('why.wtyFree', 'Free')}</small></button>`).join('');
+    <b>${yearsTxt(o.years)}</b><small>${o.rate ? `+${money(wtyFee(price, o.years))}` : t('why.wtyFree', 'Free')}</small></button>`).join('');
 }
 // Its own cart line, next to the product it covers.
 export const wtyCartLine = ({ key, name, price, years, href }) => ({
