@@ -1,12 +1,13 @@
-import { initPage, filmHTML, $, $$, t, tr, Llist, isAr, L, esc, money, taxNote, refreshPrices, mediaHTML, hydrateMedia, productCard, reduceMotion, finePointer, glyph, animateNumber, market, ICON } from './ui.js?v=bc3cf25b72';
-import { stageHTML, mountStage } from './photostage.js?v=bc3cf25b72';
-import { SERIES, CATEGORIES, PRODUCTS, byTag, byId, seriesProducts, fromPrice, catCount, skuCount } from './catalog.js?v=bc3cf25b72';
-import { MARKETS, TRUST, ASSEMBLY_FEE, BRAND, HERO_BANNERS } from './config.js?v=bc3cf25b72';
-import { numLocale } from './i18n.js?v=bc3cf25b72';
-import { mountFinder } from './finder.js?v=bc3cf25b72';
-import { mountNews } from './news.js?v=bc3cf25b72';
-import { PARTS, part, buildTo3D } from './parts.js?v=bc3cf25b72';
-import { ACCENT_HEX } from './art.js?v=bc3cf25b72';
+import { initPage, filmHTML, $, $$, t, tr, Llist, isAr, L, esc, money, taxNote, refreshPrices, mediaHTML, hydrateMedia, productCard, reduceMotion, finePointer, glyph, animateNumber, market, ICON } from './ui.js?v=eb93d91f5e';
+import { stageHTML, mountStage } from './photostage.js?v=eb93d91f5e';
+import { kaSVG } from './ka.js?v=eb93d91f5e';
+import { SERIES, CATEGORIES, PRODUCTS, byTag, byId, seriesProducts, fromPrice, catCount, skuCount } from './catalog.js?v=eb93d91f5e';
+import { MARKETS, TRUST, ASSEMBLY_FEE, BRAND, HERO_BANNERS } from './config.js?v=eb93d91f5e';
+import { numLocale } from './i18n.js?v=eb93d91f5e';
+import { mountFinder } from './finder.js?v=eb93d91f5e';
+import { mountNews } from './news.js?v=eb93d91f5e';
+import { PARTS, part, buildTo3D } from './parts.js?v=eb93d91f5e';
+import { ACCENT_HEX } from './art.js?v=eb93d91f5e';
 
 initPage();
 const html = document.documentElement;
@@ -60,7 +61,7 @@ function hbStage(i) {
   const s = HERO_BANNERS[i]; if (!s?.stage) return null;
   if (!STAGES.has(s.key)) {
     const cv = $(`[data-hb-3d="${s.key}"]`, hb), p = byId(s.product), build = p?.build || p?.family?.default?.build;
-    STAGES.set(s.key, !cv || !build ? Promise.resolve(null) : import('./pc3d.js?v=bc3cf25b72').then(m => m.createStage(cv, {
+    STAGES.set(s.key, !cv || !build ? Promise.resolve(null) : import('./pc3d.js?v=eb93d91f5e').then(m => m.createStage(cv, {
       mode: 'config', transparent: true, bloom: false, accent: s.stage.accent, glyph: SERIES[p.series]?.glyph || 'ankh',
       config: { ...buildTo3D(build), finish: s.stage.finish, accent: s.stage.accent }, yaw: -.62 }))
       .then(st => { if (s.stage.open) setTimeout(() => st.focus?.('mobo'), 900); return st; })
@@ -114,7 +115,7 @@ hb.addEventListener('touchend', e => {
 const canvas = $('#gpu-canvas'), hbRpm = $('[data-rpm]', hb);
 const hbOnBoost = on => { hbHeld = on; canvas.closest('.hb-visual').classList.toggle('boost', on); };
 const hbOnRpm = v => { if (hbRpm.textContent !== String(v)) hbRpm.textContent = v; };
-const gpuReady = canvas ? import('./gpu3d.js?v=bc3cf25b72')
+const gpuReady = canvas ? import('./gpu3d.js?v=eb93d91f5e')
   .then(m => m.createGPUStage(canvas, { accent: 'ivory', reduceMotion, onBoost: hbOnBoost, onRpm: hbOnRpm }))
   .then(s => { gpu = s; target = 92; if (hbCur === 0 && heroInView) s.resume(); return s; })
   .catch(err => {   // no WebGL: a real graphics-card photo stands in for the live one
@@ -181,7 +182,7 @@ showSeries('anubis', true);
 document.addEventListener('market:change', () => showSeries(cur, true));
 // Warm the render cache for the other series so switching is instant.
 setTimeout(() => PAN.forEach(k => { const h = heroOf(k); if (h.photo) new Image().src = h.photo.angles?.[0]?.src || h.photo.src;
-  else if (!h.video) import('./studio.js?v=bc3cf25b72').then(s => s.shot(h.media, 960)); }), 2500);
+  else if (!h.video) import('./studio.js?v=eb93d91f5e').then(s => s.shot(h.media, 960)); }), 2500);
 
 // ── Featured tabs ───────────────────────────────────────────────────────────
 const featGrid = $('[data-feat-grid]');
@@ -301,3 +302,41 @@ $('[data-faq]').innerHTML = FAQ.map(([q, qa, a, aa], i) => `<div class="acc">
   <div class="acc-panel" id="faq-${i}"><div><p>${esc(tr(a, aa))}</p></div></div></div>`).join('');
 
 hydrateMedia(); refreshPrices();
+
+// ── How it works: Ka flies the four steps (owner, 2026-11-28: "one character, the more we scroll the more he flies and
+//    interacts"). Scrolling through the section carries him along the line; he banks into the turn, lands on each
+//    step with a hop and a line of his own, and the step he is on lights up. Reduced motion: he simply sits on step one.
+{
+  const pf = $('[data-pf]'), steps = $$('[data-steps] li'), sec = $('.process');
+  if (pf && steps.length) {
+    const SAY = [t('pf.1', 'Tell me what you play — I’ll help you pick.'), t('pf.2', 'One technician, every cable by hand.'),
+      t('pf.3', 'Now we push it to the limit. Hot!'), t('pf.4', 'Wrapped, insured and on its way to you!')];
+    const MOOD = ['talk', 'happy', 'wow', 'wave'];
+    pf.innerHTML = `<div class="pf-ka" data-pf-ka><i class="pf-trail"></i>${kaSVG(88)}<span class="pf-say" data-pf-say></span></div>`;
+    const ka = $('[data-pf-ka]', pf), say = $('[data-pf-say]', pf), svg = $('.ka', ka);
+    let at = -1, x = 0, vx = 0, raf = 0;
+    const land = i => {
+      if (i === at) return; at = i;
+      steps.forEach((li, k) => li.classList.toggle('pf-on', k <= i));
+      say.textContent = SAY[i] || ''; say.classList.remove('on'); void say.offsetWidth; say.classList.add('on');
+      svg.dataset.mood = MOOD[i] || 'happy'; ka.classList.remove('hop'); void ka.offsetWidth; ka.classList.add('hop');
+      clearTimeout(land.t); land.t = setTimeout(() => { svg.dataset.mood = 'idle'; }, 1800);
+    };
+    const frame = () => {
+      raf = 0;
+      const r = sec.getBoundingClientRect(), vh = innerHeight;
+      const p = Math.min(1, Math.max(0, (vh * .78 - r.top) / (r.height + vh * .2)));
+      const W = pf.clientWidth, w = ka.offsetWidth, rtl = document.documentElement.dir === 'rtl';
+      const tx = (W - w) * p, nx = x + (tx - x) * .14; vx = nx - x; x = nx;
+      const lift = Math.sin(p * Math.PI * 4) * -16 - Math.abs(vx) * .9;          // swoops between the steps
+      ka.style.transform = `translate3d(${rtl ? -x : x}px, ${lift.toFixed(1)}px, 0)`;
+      svg.style.rotate = `${Math.max(-14, Math.min(14, vx * (rtl ? -1.4 : 1.4))).toFixed(1)}deg`;   // he banks; his speech bubble stays level
+      ka.classList.toggle('flying', Math.abs(vx) > .4);
+      ka.classList.toggle('flip', p > .62);
+      land(Math.min(steps.length - 1, Math.floor(p * steps.length * .999)));
+      if (Math.abs(tx - x) > .5) raf = requestAnimationFrame(frame);
+    };
+    if (reduceMotion) land(0);
+    else { addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(frame); }, { passive: true }); addEventListener('resize', frame, { passive: true }); frame(); }
+  }
+}

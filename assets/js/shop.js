@@ -1,10 +1,10 @@
-import { initPage, $, $$, t, L, Llist, esc, market, productCard, hydrateMedia, refreshPrices, mediaHTML, ICON, glyph, isAr } from './ui.js?v=bc3cf25b72';
-import { PRODUCTS, CATEGORIES, GROUPS, SERIES, catsFor, cat, stressCatalog, seriesProducts, PC_FINDER, pcMatches, pcBuilds, pcEditions, byId, GAME_REQ } from './catalog.js?v=bc3cf25b72';
-import { part } from './parts.js?v=bc3cf25b72';
-import { search } from './search.js?v=bc3cf25b72';
-import { ACCENT_HEX } from './art.js?v=bc3cf25b72';
-import { BRAND } from './config.js?v=bc3cf25b72';
-import { facetsFor, valuesOf, facetLabel, valueLabel, sortValues, SWATCH, editionColour } from './facets.js?v=bc3cf25b72';
+import { initPage, $, $$, t, L, Llist, esc, market, productCard, hydrateMedia, refreshPrices, mediaHTML, ICON, glyph, isAr } from './ui.js?v=eb93d91f5e';
+import { PRODUCTS, CATEGORIES, GROUPS, SERIES, catsFor, cat, stressCatalog, seriesProducts, PC_FINDER, pcMatches, pcBuilds, pcEditions, byId, GAME_REQ } from './catalog.js?v=eb93d91f5e';
+import { part } from './parts.js?v=eb93d91f5e';
+import { search } from './search.js?v=eb93d91f5e';
+import { ACCENT_HEX } from './art.js?v=eb93d91f5e';
+import { BRAND } from './config.js?v=eb93d91f5e';
+import { facetsFor, valuesOf, facetLabel, valueLabel, sortValues, SWATCH, editionColour } from './facets.js?v=eb93d91f5e';
 
 initPage();
 const q = new URLSearchParams(location.search);
@@ -14,7 +14,7 @@ const S = {
   cat: q.get('cat') === 'input-audio' ? 'peripherals' : q.get('cat') || '', series: q.get('series') || '', q: q.get('q') || '',
   brands: new Set((q.get('brand') || '').split(',').filter(Boolean)),
   min: q.get('min') ? +q.get('min') : null, max: q.get('max') ? +q.get('max') : null,
-  stock: q.get('stock') === '1', sort: q.get('sort') || 'featured',
+  stock: q.get('stock') === '1', sort: q.get('sort') || 'featured', for: q.get('for') || '',
   // PC finder (Catalog menu): ?task=4k&game=pubg&gpu=5080&cpu=amd&feature=white&under=20000
   pc: Object.fromEntries(Object.keys(PC_FINDER).map(k => [k, PC_FINDER[k][q.get(k)] ? q.get(k) : ''])),
   help: q.get('help') === '1',
@@ -36,7 +36,7 @@ const defOf = k => facetsFor(S.cat).find(d => d.id === k);
 const valsFor = (p, k) => { const d = defOf(k); return d ? valuesOf(p, d) : [String(p.filters?.[k] ?? p.specs?.[k] ?? '')]; };
 const attrOk = (p, skip) => Object.entries(S.f).every(([k, set]) => k === skip || !set.size || valsFor(p, k).some(v => set.has(v)));
 // skip = one filter group to leave out: that is how each group counts "what you would get if you ticked this too"
-const passes = (p, skip) => (skip === 'brand' || !S.brands.size || S.brands.has(p.brand)) && attrOk(p, skip) && (!S.stock || p.stock === 'in' || p.stock === 'low')
+const passes = (p, skip) => (skip === 'brand' || !S.brands.size || S.brands.has(p.brand)) && attrOk(p, skip) && (!S.stock || p.stock === 'in' || p.stock === 'low') && (!S.for || (p.for || []).includes(S.for))
   && (skip === 'price' || ((S.min == null || (local(p) ?? -1) >= S.min) && (S.max == null || (local(p) ?? Infinity) <= S.max)));
 const facet = list => list.filter(p => passes(p));
 const RANK = p => (p.series ? 4 : 0) + (p.tags?.includes('best') ? 2 : 0) + (p.tags?.includes('new') ? 1 : 0);

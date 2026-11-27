@@ -536,6 +536,19 @@ const AR = {
   'svc.scS': "ورشة احترافية",
   'svc.md': "التعديل والتخصيص",
   'svc.mdS': "خصّص جهازك",
+  'ph.custom': "مخصص",
+  'ph.iphone': "آيفون مخصص",
+  'ph.samsung': "سامسونج مخصص",
+  'ph.otherH': "أخرى",
+  'ph.other': "هواتف أخرى عند الطلب",
+  'ph.choice': "اختيارات",
+  'ph.him': "له",
+  'ph.her': "لها",
+  'ph.personal': "تصميم شخصي",
+  'pf.1': "أخبرني ماذا تلعب وسأساعدك في الاختيار.",
+  'pf.2': "فنّي واحد، وكل كابل باليد.",
+  'pf.3': "الآن نختبره حتى أقصى حد. ساخن!",
+  'pf.4': "مغلّف ومؤمَّن وفي طريقه إليك!",
 };
 
 // Languages in the picker. A language appears only when its dictionary exists (en and ar are built in).
@@ -554,7 +567,7 @@ const known = c => LANGS.some(x => x.code === c);
 let lang = known(localStorage.getItem('lang')) ? localStorage.getItem('lang') : 'en';
 let DICT = null;
 if (lang !== 'en' && lang !== 'ar') {
-  DICT = await fetch(new URL(`../../data/i18n/${lang}.json?v=bc3cf25b72`, import.meta.url)).then(r => (r.ok ? r.json() : null)).catch(() => null);
+  DICT = await fetch(new URL(`../../data/i18n/${lang}.json?v=eb93d91f5e`, import.meta.url)).then(r => (r.ok ? r.json() : null)).catch(() => null);
   if (!DICT) lang = 'en';   // no dictionary: stay readable in English
 }
 export const getLang = () => lang;

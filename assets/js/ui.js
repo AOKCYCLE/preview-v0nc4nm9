@@ -1,10 +1,10 @@
 // Shared site chrome + motion system: header/mega menu, footer, market & currency, cart,
 // search, page transitions, word reveals, tilt cards, lazy 3D product media.
-import { BRAND, MARKETS, DEFAULT_MARKET, PAYMENTS, TABBY, NO_SHIP, CURRENCIES, COUNTRY_CURRENCY, PARTNER_ICONS } from './config.js?v=bc3cf25b72';
-import { t, tr, tx, getLang, setLang, applyI18n, numLocale, langInfo, LANGS } from './i18n.js?v=bc3cf25b72';
-import { CATEGORIES, GROUPS, SERIES, PRODUCTS, byId, seriesProducts, fromPrice, cat, catCount, PC_FINDER, pcMatches, TIERS } from './catalog.js?v=bc3cf25b72';
-import { glyph, LOGO, productSVG, phoneArt, ACCENT_HEX } from './art.js?v=bc3cf25b72';
-import { search } from './search.js?v=bc3cf25b72';
+import { BRAND, MARKETS, DEFAULT_MARKET, PAYMENTS, TABBY, NO_SHIP, CURRENCIES, COUNTRY_CURRENCY, PARTNER_ICONS } from './config.js?v=eb93d91f5e';
+import { t, tr, tx, getLang, setLang, applyI18n, numLocale, langInfo, LANGS } from './i18n.js?v=eb93d91f5e';
+import { CATEGORIES, GROUPS, SERIES, PRODUCTS, byId, seriesProducts, fromPrice, cat, catCount, PC_FINDER, pcMatches, TIERS } from './catalog.js?v=eb93d91f5e';
+import { glyph, LOGO, productSVG, phoneArt, ACCENT_HEX } from './art.js?v=eb93d91f5e';
+import { search } from './search.js?v=eb93d91f5e';
 
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -161,7 +161,7 @@ const mio = new IntersectionObserver(entries => entries.forEach(async e => {
   if (!e.isIntersecting) return; mio.unobserve(e.target);
   const el = e.target, { size, ...spec } = JSON.parse(el.dataset.shot);
   try {
-    studio ||= await import('./studio.js?v=bc3cf25b72');
+    studio ||= await import('./studio.js?v=eb93d91f5e');
     const url = await studio.shot(spec, size);
     const img = new Image(); img.alt = el.getAttribute('aria-label') || ''; img.src = url;
     await img.decode().catch(() => {});
@@ -285,7 +285,7 @@ function readyMedia(media, size, alt) {
   el.dataset.h = 1;
   const ready = (async () => {
     const { size: s, ...spec } = JSON.parse(el.dataset.shot);
-    studio ||= await import('./studio.js?v=bc3cf25b72');
+    studio ||= await import('./studio.js?v=eb93d91f5e');
     const img = new Image(); img.alt = alt || ''; img.src = await studio.shot(spec, s); await img.decode().catch(() => {});
     el.append(img); el.classList.add('loaded');
   })().catch(() => el.classList.add('failed'));
@@ -387,6 +387,25 @@ function megaCatalog() {
   </div></div>`;
 }
 
+// Smartphones (owner, 2026-11-28): Custom iPhone · Custom Samsung · Other · Choice — built from the editions we actually
+// sell (partner-phones.js), so the menu never lists a phone we don't have; Choice filters by who it's for.
+function megaPhones() {
+  const lux = PRODUCTS.filter(p => p.cat === 'luxury-phones');
+  const devices = re => [...new Set(lux.map(p => p.device).filter(d => re.test(d)))];
+  const grouped = list => { const out = new Map(); list.forEach(d => { const base = d.replace(/ (Pro Max|Pro)$/, ''); const k = /Pro/.test(d) ? `${base} Pro` : d;
+    out.set(k, out.has(k) && /Pro/.test(d) ? `${base} Pro / Pro Max` : out.get(k) || d); }); return [...out.entries()]; };
+  const link = (q, label) => `<li><a href="shop.html?cat=luxury-phones&q=${encodeURIComponent(q)}">${esc(label)}</a></li>`;
+  const col = (head, items) => `<div class="mc-stack"><div class="mc-col"><span class="mc-head">${head}</span><ul>${items}</ul></div></div>`;
+  const iphone = grouped(devices(/^iPhone/)).map(([q, label]) => link(q, `${t('ph.custom', 'Custom')} ${label}`)).join('');
+  const samsung = devices(/^Galaxy/).map(d => link(d, `Samsung ${d}`)).join('');
+  const other = devices(/^(?!iPhone|Galaxy)/).map(d => link(d, `${t('ph.custom', 'Custom')} ${d}`)).join('')
+    || `<li><a href="page.html?id=about#contact">${t('ph.other', 'Other phones, on request')}</a></li>`;
+  return `<div class="mega mega-catalog mega-phones" id="mega-phones"><div class="container mc-grid">
+    ${col(t('ph.iphone', 'Custom iPhone'), iphone)}${col(t('ph.samsung', 'Custom Samsung'), samsung)}${col(t('ph.otherH', 'Other'), other)}
+    ${col(t('ph.choice', 'Choice'), `<li><a href="shop.html?cat=luxury-phones&for=him">${t('ph.him', 'For him')}</a></li><li><a href="shop.html?cat=luxury-phones&for=her">${t('ph.her', 'For her')}</a></li><li><a href="page.html?id=about#contact">${t('ph.personal', 'Personal design')}</a></li>`)}
+  </div></div>`;
+}
+
 function renderHeader() {
   const h = $('#site-header'); if (!h) return;
   const m = market();
@@ -407,9 +426,9 @@ function renderHeader() {
       <li data-mega="work"><a href="shop.html?cat=workstations" aria-haspopup="true">${t('nav.work', 'Workstations')}${ICON.chev}</a></li>
       <li><a href="server.html">${t('nav.servers', 'Servers')}</a></li>
       <li data-mega="catalog"><a href="catalog.html" aria-haspopup="true">${t('nav.catalog', 'Catalog')}${ICON.chev}</a></li>
+      <li data-mega="phones"><a href="shop.html?cat=luxury-phones" aria-haspopup="true">${t('nav.phones', 'Smartphones')}${ICON.chev}</a></li>
       <li><a href="page.html?id=services">${t('nav.services', 'Services')}</a></li>
       <li><a href="page.html?id=service-center">${t('nav.support', 'Support')}</a></li>
-      <li><a href="shop.html?cat=luxury-phones">${t('nav.lux', 'Luxury phones')}</a></li>
     </ul>
     <div class="nav-actions">
       <a class="btn btn-sm btn-gold nav-cfg" href="configure.html">${t('nav.configure', 'Configure')}</a>
@@ -418,7 +437,7 @@ function renderHeader() {
       <button class="icon-btn cart-btn" data-open-cart aria-label="${t('a11y.cart', 'Cart')}">${ICON.bag}<span class="cart-count" data-cart-count>0</span></button>
       <button class="icon-btn burger" data-open-menu aria-label="${t('a11y.menu', 'Menu')}"><i></i><i></i></button>
     </div>
-  </div>${megaGaming()}${megaWork()}${megaCatalog()}</nav>`;
+  </div>${megaGaming()}${megaWork()}${megaCatalog()}${megaPhones()}</nav>`;
 
   // Mega menus: rest the pointer on a menu item for a moment and its panel drops down (a pass over the bar on the way
   // somewhere else opens nothing); once one is open, moving along the bar switches at once. Keyboard: focus opens it.
@@ -525,7 +544,7 @@ function renderOverlays() {
   </dialog>`;
   const mobileLinks = [
     ['shop.html?cat=gaming-pcs', t('nav.gaming', 'Gaming PCs')], ['shop.html?cat=workstations', t('nav.work', 'Workstations')], ['shop.html?cat=servers', t('nav.servers', 'Servers')],
-    ['catalog.html', t('nav.catalog', 'Catalog')], ['shop.html?cat=components', t('nav.components', 'Components')], ['shop.html?cat=luxury-phones', t('nav.lux', 'Luxury phones')],
+    ['catalog.html', t('nav.catalog', 'Catalog')], ['shop.html?cat=components', t('nav.components', 'Components')], ['shop.html?cat=luxury-phones', t('nav.phones', 'Smartphones')],
     ['shop.html?cat=peripherals', t('nav.peripherals', 'Peripherals')], ['configure.html', t('nav.configure', 'Configure')]];
   wrap.innerHTML = `
   <aside class="drawer" id="cart" aria-hidden="true"><div class="scrim" data-close></div>
@@ -872,9 +891,9 @@ export function initPage() {
   initScroll(); initVeil(); initReveals(); initTilt(); bindGlobal();
   renderCart(); refreshPrices(); hydrateMedia();
   // motion layer (GSAP + ScrollTrigger + Lenis, React Bits ports) starts once the page script has rendered its content
-  if (window.gsap) import('./motion.js?v=bc3cf25b72').then(m => setTimeout(m.initMotion, 0)).catch(e => console.warn('motion', e));
+  if (window.gsap) import('./motion.js?v=eb93d91f5e').then(m => setTimeout(m.initMotion, 0)).catch(e => console.warn('motion', e));
   // Ka, the offline chat assistant (kabot.js): every page but the catalogue and the PC builder, which have Ka built in
-  if (!document.body.matches('.page-catalog, .page-cfg')) setTimeout(() => import('./kabot.js?v=bc3cf25b72').then(m => m.mountKa()).catch(e => console.warn('Ka', e)), 1200);
+  if (!document.body.matches('.page-catalog, .page-cfg')) setTimeout(() => import('./kabot.js?v=eb93d91f5e').then(m => m.mountKa()).catch(e => console.warn('Ka', e)), 1200);
 }
 
 export { t, tr, L as loc, glyph, CATEGORIES, SERIES, PRODUCTS, byId, fromPrice };

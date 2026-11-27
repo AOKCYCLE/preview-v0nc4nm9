@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generated": "2026-11-28T01:44:10",
+ "generated": "2026-11-28T02:56:40",
  "feeds": [
   "displays-laptops.csv",
   "icecat-range.csv",
@@ -88265,12 +88265,12 @@
     "VRAM": "32 GB",
     "Chipset maker": "NVIDIA"
    },
-   "description": "ASUS builds this card around the GeForce RTX 5090, pairing it with 32 GB of video memory. Highlights include GeForce RTX 5090 graphics processor and 32 GB video memory.",
+   "description": "ASUS builds this card around the GeForce RTX 5090, pairing it with 32 GB of GDDR7 memory. Highlights include GeForce RTX 5090 graphics processor and 32 GB GDDR7 video memory.",
    "description_complete": true,
    "image": {
-    "src": "assets/img/placeholders/graphics-cards.svg",
-    "placeholder": true,
-    "license": "original illustration (SEKHEM)"
+    "src": "media/products/icecat/CMP-90YV0LY1-M0NA00-1.jpg",
+    "placeholder": false,
+    "license": "Icecat (manufacturer content, Open Icecat)"
    },
    "configurator": true,
    "source": "manufacturer product page (seed, verify)",
@@ -88279,16 +88279,264 @@
     "price is an estimate",
     "model number (MPN) not confirmed"
    ],
-   "title": "ASUS TUF Gaming GeForce RTX 5090 32 GB OC",
-   "overview": "ASUS builds this card around the GeForce RTX 5090, pairing it with 32 GB of video memory. Highlights include GeForce RTX 5090 graphics processor and 32 GB video memory.",
+   "gallery": [
+    "media/products/icecat/CMP-90YV0LY1-M0NA00-1.jpg",
+    "media/products/icecat/CMP-90YV0LY1-M0NA00-2.jpg"
+   ],
+   "icecat": {
+    "status": "ok",
+    "id": 125121700,
+    "title": "ASUS TUF Gaming TUF-RTX5090-32G-GAMING NVIDIA GeForce RTX 5090 32 GB GDDR7",
+    "url": "https://icecat.biz/p/125121700",
+    "summary": "ASUS TUF Gaming TUF-RTX5090-32G-GAMING. Graphics processor family: NVIDIA, Graphics processor: GeForce RTX 5090. Discrete graphics card memory: 32 GB, Graphics card memory type: GDDR7, Memory bus: 512 bit. Maximum resolution: 7680 x 4320 pixels. OpenGL version: 4.6. Interface type: PCI Express 5.0. Cooling type: Active, Number of fans: 3 fan(s), Illumination colour: Multi",
+    "description": "Game TUF. Built to Last.\nASUS TUF Gaming GeForce RTX™ 5090\nNVIDIA Blackwell architecture is elevated by enhanced cooling and power delivery, fortified with rugged reinforcements for exceptional durability. Lock, load, and dominate with the TUF Gaming GeForce RTX™ 5090, designed to withstand the harshest conditions and deliver unparalleled performance.\nMilitary-Grade Components\nTUF Chokes & MOSFETs\nCertified military-grade TUF chokes and MOSFETs deliver rock-solid power to the GPU, which can help improve system stability.\nTUF Capacitors\nTUF 5K black metallic capacitors provide 52% wider temperature tolerance and a 2.5X longer lifespan than standard capacitors.\nPhase-Change GPU Thermal Pad\nBy melting to effectively fill the gaps between the GPU and the thermal module, a premium phase-change GPU thermal pad provides superior thermal conductivity and enhanced heat dissipation, ensuring optimal performance and longevity for graphics cards under heavy loads.\nProtective PCB Coating\nA protective conformal coating envelops the circuit board to help protect against short-circuits caused by moisture, dust or debris.\nDual-ball Fan Bearings\nDual-ball bearings offer an extensive lifespan of up to 80,000 hours, double the longevity of sleeve bearings and surpassing fluid dynamic bearings. This helps ensure long-lasting, reliable and quiet cooling.",
+    "specs": [
+     {
+      "group": "Processor",
+      "rows": [
+       [
+        "CUDA",
+        "Yes"
+       ],
+       [
+        "CUDA cores",
+        "21760"
+       ],
+       [
+        "Graphics processor family",
+        "NVIDIA"
+       ],
+       [
+        "Graphics processor",
+        "GeForce RTX 5090"
+       ],
+       [
+        "Processor boost clock speed",
+        "2407 MHz"
+       ],
+       [
+        "Maximum resolution",
+        "7680 x 4320 pixels"
+       ],
+       [
+        "Parallel processing technology support",
+        "Not supported"
+       ],
+       [
+        "Maximum displays per videocard",
+        "4"
+       ]
+      ]
+     },
+     {
+      "group": "Memory",
+      "rows": [
+       [
+        "Discrete graphics card memory",
+        "32 GB"
+       ],
+       [
+        "Graphics card memory type",
+        "GDDR7"
+       ],
+       [
+        "Memory bus",
+        "512 bit"
+       ],
+       [
+        "Data transfer rate",
+        "28 Gbit/s"
+       ]
+      ]
+     },
+     {
+      "group": "Ports & interfaces",
+      "rows": [
+       [
+        "Interface type",
+        "PCI Express 5.0"
+       ],
+       [
+        "HDMI ports quantity",
+        "2"
+       ],
+       [
+        "HDMI version",
+        "2.1b"
+       ],
+       [
+        "DisplayPorts quantity",
+        "3"
+       ],
+       [
+        "DisplayPort version",
+        "2.1b"
+       ]
+      ]
+     },
+     {
+      "group": "Performance",
+      "rows": [
+       [
+        "TV tuner integrated",
+        "No"
+       ],
+       [
+        "OpenGL version",
+        "4.6"
+       ],
+       [
+        "HDCP",
+        "Yes"
+       ],
+       [
+        "HDCP version",
+        "2.3"
+       ],
+       [
+        "Dual Link DVI",
+        "No"
+       ],
+       [
+        "NVIDIA G-SYNC",
+        "Yes"
+       ],
+       [
+        "Overclocked (OC) edition",
+        "No"
+       ]
+      ]
+     },
+     {
+      "group": "Design",
+      "rows": [
+       [
+        "Cooling type",
+        "Active"
+       ],
+       [
+        "Cooling technology",
+        "ASUS Axial-tech"
+       ],
+       [
+        "Number of fans",
+        "3 fan(s)"
+       ],
+       [
+        "Form factor",
+        "Full-Height/Full-Length (FH/FL)"
+       ],
+       [
+        "Bracket height",
+        "Full-Height (FH)"
+       ],
+       [
+        "Number of slots",
+        "3.6"
+       ],
+       [
+        "Illumination",
+        "Yes"
+       ],
+       [
+        "Illumination colour",
+        "Multi"
+       ],
+       [
+        "SFF ready",
+        "No"
+       ],
+       [
+        "Product colour",
+        "Black, Grey"
+       ]
+      ]
+     },
+     {
+      "group": "Power",
+      "rows": [
+       [
+        "Minimum system power supply",
+        "1000 W"
+       ],
+       [
+        "Supplementary power connectors",
+        "1x 16-pin"
+       ]
+      ]
+     },
+     {
+      "group": "Weight & dimensions",
+      "rows": [
+       [
+        "Weight",
+        "2.37 kg"
+       ],
+       [
+        "Length",
+        "348 mm"
+       ],
+       [
+        "Depth",
+        "72 mm"
+       ],
+       [
+        "Height",
+        "146 mm"
+       ]
+      ]
+     },
+     {
+      "group": "Packaging data",
+      "rows": [
+       [
+        "Package width",
+        "425.9 mm"
+       ],
+       [
+        "Package depth",
+        "266 mm"
+       ],
+       [
+        "Package height",
+        "99 mm"
+       ],
+       [
+        "Package weight",
+        "3.43 kg"
+       ],
+       [
+        "Package type",
+        "Box"
+       ]
+      ]
+     },
+     {
+      "group": "Packaging content",
+      "rows": [
+       [
+        "Manual",
+        "Yes"
+       ]
+      ]
+     }
+    ],
+    "videos": []
+   },
+   "title": "ASUS TUF Gaming GeForce RTX 5090 32 GB GDDR7 OC",
+   "overview": "ASUS builds this card around the GeForce RTX 5090, pairing it with 32 GB of GDDR7 memory. Highlights include GeForce RTX 5090 graphics processor and 32 GB GDDR7 video memory.",
    "copy": {
-    "intro": "ASUS builds this card around the GeForce RTX 5090, pairing it with 32 GB of video memory.",
+    "intro": "ASUS builds this card around the GeForce RTX 5090, pairing it with 32 GB of GDDR7 memory.",
     "features": [
      "GeForce RTX 5090 graphics processor",
-     "32 GB video memory",
-     "Factory-overclocked (OC) edition"
+     "32 GB GDDR7 video memory",
+     "512 bit memory bus",
+     "21760 CUDA cores",
+     "Boost clock up to 2407 MHz",
+     "Factory-overclocked (OC) edition",
+     "Active cooling with 3 fans"
     ],
-    "performance": "Expect 4K gaming at the highest settings. It is about 3.6 slots thick and 348.2 mm long, so check your case clearance. Typical board power is 575 W; size your power supply with headroom.",
+    "performance": "Expect 4K gaming at the highest settings. It is about 3.6 slots thick and 348 mm long, so check your case clearance. Typical board power is 575 W; the maker recommends a 1000 W power supply.",
     "ideal": "4K gaming at the highest settings, 3D rendering, AI and video work"
    }
   },
@@ -96702,7 +96950,11 @@
    ],
    "gallery": [
     "media/products/icecat/CMP-GV-R76GAMING-OC-8GD-1.jpg",
-    "media/products/icecat/CMP-GV-R76GAMING-OC-8GD-2.jpg"
+    "media/products/icecat/CMP-GV-R76GAMING-OC-8GD-2.jpg",
+    "media/products/icecat/CMP-GV-R76GAMING-OC-8GD-3.jpg",
+    "media/products/icecat/CMP-GV-R76GAMING-OC-8GD-4.jpg",
+    "media/products/icecat/CMP-GV-R76GAMING-OC-8GD-5.jpg",
+    "media/products/icecat/CMP-GV-R76GAMING-OC-8GD-6.jpg"
    ],
    "icecat": {
     "status": "ok",
@@ -97294,7 +97546,11 @@
    ],
    "gallery": [
     "media/products/icecat/CMP-GV-R77XTGAMING-OC-12GD-1.jpg",
-    "media/products/icecat/CMP-GV-R77XTGAMING-OC-12GD-2.jpg"
+    "media/products/icecat/CMP-GV-R77XTGAMING-OC-12GD-2.jpg",
+    "media/products/icecat/CMP-GV-R77XTGAMING-OC-12GD-3.jpg",
+    "media/products/icecat/CMP-GV-R77XTGAMING-OC-12GD-4.jpg",
+    "media/products/icecat/CMP-GV-R77XTGAMING-OC-12GD-5.jpg",
+    "media/products/icecat/CMP-GV-R77XTGAMING-OC-12GD-6.jpg"
    ],
    "icecat": {
     "status": "ok",
@@ -118328,12 +118584,12 @@
     "VRAM": "16 GB",
     "Chipset maker": "NVIDIA"
    },
-   "description": "The MSI GAMING TRIO GeForce RTX 5060 Ti 16 GB OC is a graphics card built on the GeForce RTX 5060 Ti GPU with 16 GB of video memory. Highlights include GeForce RTX 5060 Ti graphics processor and 16 GB video memory.",
+   "description": "The MSI GAMING TRIO GeForce RTX 5060 Ti 16 GB GDDR7 OC is a graphics card built on the GeForce RTX 5060 Ti GPU with 16 GB of GDDR7 memory. Highlights include GeForce RTX 5060 Ti graphics processor and 16 GB GDDR7 video memory.",
    "description_complete": false,
    "image": {
-    "src": "assets/img/placeholders/graphics-cards.svg",
-    "placeholder": true,
-    "license": "original illustration (SEKHEM)"
+    "src": "media/products/icecat/CMP-GEFORCE-RTX-5060-TI-16G-GAMING-TRIO-1.jpg",
+    "placeholder": false,
+    "license": "Icecat (manufacturer content, Open Icecat)"
    },
    "configurator": true,
    "source": "manufacturer product page (seed, verify)",
@@ -118343,16 +118599,246 @@
     "model number (MPN) not confirmed",
     "specs to verify: length"
    ],
-   "title": "MSI GAMING TRIO GeForce RTX 5060 Ti 16 GB OC",
-   "overview": "The MSI GAMING TRIO GeForce RTX 5060 Ti 16 GB OC is a graphics card built on the GeForce RTX 5060 Ti GPU with 16 GB of video memory. Highlights include GeForce RTX 5060 Ti graphics processor and 16 GB video memory.",
+   "gallery": [
+    "media/products/icecat/CMP-GEFORCE-RTX-5060-TI-16G-GAMING-TRIO-1.jpg",
+    "media/products/icecat/CMP-GEFORCE-RTX-5060-TI-16G-GAMING-TRIO-2.jpg"
+   ],
+   "icecat": {
+    "status": "ok",
+    "id": 130872714,
+    "title": "MSI GeForce RTX 5060 TI 16G GAMING TRIO NVIDIA 16 GB GDDR7",
+    "url": "https://icecat.biz/p/130872714",
+    "summary": "MSI GeForce RTX 5060 TI 16G GAMING TRIO. Graphics processor family: NVIDIA, Graphics processor: GeForce RTX 5060 Ti. Discrete graphics card memory: 16 GB, Graphics card memory type: GDDR7, Memory bus: 128 bit. Maximum resolution: 7680 x 4320 pixels. DirectX version: 12 Ultimate, OpenGL version: 4.6. Interface type: PCI Express x16 5.0. Cooling type: Active, Number of fans: 3 fan(s), Illumination colour: Multi",
+    "description": "Fearless and bold, GAMING TRIO delivers strong performance to both gaming and content creation. It blends a fierce look with advanced cooling technologies, making it an unwavering ally on the gaming battlefield. GAMING TRIO is the ideal choice for gamers who strive to give their all.\nStrength and Artistry\nBuilding on MSI's heritage, GAMING TRIO embodies the passion of gamers with a sleek exterior that erupts with vibrant lights amidst bold lines and sharp edges. LED lighting is diffused through a frosted cover and a dragon totem that radiate energy.\nTRI FROZR 4 THERMAL DESIGN\nUpgraded fans, improved airflow control, and advanced thermal innovations delivering superior\ncooling and quieter operation that elevate the graphics card's overall performance.\nMSI CENTER\nBRINGING IT ALL TOGETHER\nMSI's exclusive MSI Center software empowers you to maximize your MSI products. Monitor, tweak, and optimize in real-time with just a few clicks. One of its standout features, AI Tuning, intelligently adjusts your system to meet AI-oriented requirements.\nAFTERBURNER\nPRECISION CONTROLS,\nUNLIMITED POWER\nMSI Afterburner is the world's leading graphics card overclocking software, offering complete control and real-time system monitoring. It’s free and compatible with most graphics cards.\nMSI APP PLAYER\nSEAMLESS GAMING EXPERIENCE\nDeveloped under an exclusive partnership with BlueStacks, the MSI APP Player provides a seamless gaming experience between mobile gaming and the PC.",
+    "specs": [
+     {
+      "group": "Processor",
+      "rows": [
+       [
+        "CUDA",
+        "Yes"
+       ],
+       [
+        "CUDA cores",
+        "4608"
+       ],
+       [
+        "Graphics processor family",
+        "NVIDIA"
+       ],
+       [
+        "Graphics processor",
+        "GeForce RTX 5060 Ti"
+       ],
+       [
+        "Processor boost clock speed",
+        "2572 MHz"
+       ],
+       [
+        "Maximum resolution",
+        "7680 x 4320 pixels"
+       ],
+       [
+        "Maximum displays per videocard",
+        "4"
+       ]
+      ]
+     },
+     {
+      "group": "Memory",
+      "rows": [
+       [
+        "Discrete graphics card memory",
+        "16 GB"
+       ],
+       [
+        "Graphics card memory type",
+        "GDDR7"
+       ],
+       [
+        "Memory bus",
+        "128 bit"
+       ],
+       [
+        "Data transfer rate",
+        "28 Gbit/s"
+       ]
+      ]
+     },
+     {
+      "group": "Ports & interfaces",
+      "rows": [
+       [
+        "Interface type",
+        "PCI Express x16 5.0"
+       ],
+       [
+        "HDMI ports quantity",
+        "1"
+       ],
+       [
+        "HDMI version",
+        "2.1b"
+       ],
+       [
+        "DisplayPorts quantity",
+        "3"
+       ],
+       [
+        "DisplayPort version",
+        "2.1b"
+       ]
+      ]
+     },
+     {
+      "group": "Performance",
+      "rows": [
+       [
+        "TV tuner integrated",
+        "No"
+       ],
+       [
+        "DirectX version",
+        "12 Ultimate"
+       ],
+       [
+        "OpenGL version",
+        "4.6"
+       ],
+       [
+        "Dual Link DVI",
+        "No"
+       ],
+       [
+        "NVIDIA G-SYNC",
+        "Yes"
+       ]
+      ]
+     },
+     {
+      "group": "Design",
+      "rows": [
+       [
+        "Cooling type",
+        "Active"
+       ],
+       [
+        "Cooling technology",
+        "MSI TRI FROZR 4"
+       ],
+       [
+        "Number of fans",
+        "3 fan(s)"
+       ],
+       [
+        "Form factor",
+        "Full-Height/Full-Length (FH/FL)"
+       ],
+       [
+        "Illumination",
+        "Yes"
+       ],
+       [
+        "Illumination colour",
+        "Multi"
+       ],
+       [
+        "Product colour",
+        "Black"
+       ]
+      ]
+     },
+     {
+      "group": "Power",
+      "rows": [
+       [
+        "Minimum system power supply",
+        "600 W"
+       ],
+       [
+        "Power consumption (typical)",
+        "180 W"
+       ],
+       [
+        "Supplementary power connectors",
+        "1x 16-pin"
+       ]
+      ]
+     },
+     {
+      "group": "Weight & dimensions",
+      "rows": [
+       [
+        "Weight",
+        "844 g"
+       ],
+       [
+        "Length",
+        "300 mm"
+       ],
+       [
+        "Depth",
+        "44 mm"
+       ],
+       [
+        "Height",
+        "125 mm"
+       ]
+      ]
+     },
+     {
+      "group": "Packaging data",
+      "rows": [
+       [
+        "Package weight",
+        "1.38 kg"
+       ],
+       [
+        "Package type",
+        "Box"
+       ]
+      ]
+     },
+     {
+      "group": "Technical details",
+      "rows": [
+       [
+        "Legal guarantee",
+        "3 year(s)"
+       ]
+      ]
+     },
+     {
+      "group": "Logistics data",
+      "rows": [
+       [
+        "Products per shipping (inner) case",
+        "1 pc(s)"
+       ]
+      ]
+     }
+    ],
+    "videos": [
+     {
+      "url": "https://objects.icecat.biz/objects/130872714_68222236.mp4",
+      "title": "MSI Mystic Light_RGB Lighting"
+     }
+    ]
+   },
+   "title": "MSI GAMING TRIO GeForce RTX 5060 Ti 16 GB GDDR7 OC",
+   "overview": "The MSI GAMING TRIO GeForce RTX 5060 Ti 16 GB GDDR7 OC is a graphics card built on the GeForce RTX 5060 Ti GPU with 16 GB of GDDR7 memory. Highlights include GeForce RTX 5060 Ti graphics processor and 16 GB GDDR7 video memory.",
    "copy": {
-    "intro": "The MSI GAMING TRIO GeForce RTX 5060 Ti 16 GB OC is a graphics card built on the GeForce RTX 5060 Ti GPU with 16 GB of video memory.",
+    "intro": "The MSI GAMING TRIO GeForce RTX 5060 Ti 16 GB GDDR7 OC is a graphics card built on the GeForce RTX 5060 Ti GPU with 16 GB of GDDR7 memory.",
     "features": [
      "GeForce RTX 5060 Ti graphics processor",
-     "16 GB video memory",
-     "Factory-overclocked (OC) edition"
+     "16 GB GDDR7 video memory",
+     "128 bit memory bus",
+     "4608 CUDA cores",
+     "Boost clock up to 2572 MHz",
+     "Factory-overclocked (OC) edition",
+     "Active cooling with 3 fans"
     ],
-    "performance": "Expect high-refresh 1080p and entry 1440p gaming. Typical board power is 180 W; size your power supply with headroom.",
+    "performance": "Expect high-refresh 1080p and entry 1440p gaming. It is about 2.5 slots thick and 300 mm long, so check your case clearance. Typical board power is 180 W; the maker recommends a 600 W power supply.",
     "ideal": "high-refresh 1080p and entry 1440p gaming"
    }
   },
@@ -119578,12 +120064,12 @@
     "VRAM": "12 GB",
     "Chipset maker": "NVIDIA"
    },
-   "description": "The MSI GAMING TRIO GeForce RTX 5070 12 GB OC is a graphics card built on the GeForce RTX 5070 GPU with 12 GB of video memory. Key strengths: GeForce RTX 5070 graphics processor and 12 GB video memory.",
+   "description": "The MSI GAMING TRIO GeForce RTX 5070 12 GB GDDR7 OC is a graphics card built on the GeForce RTX 5070 GPU with 12 GB of GDDR7 memory. Key strengths: GeForce RTX 5070 graphics processor and 12 GB GDDR7 video memory.",
    "description_complete": true,
    "image": {
-    "src": "assets/img/placeholders/graphics-cards.svg",
-    "placeholder": true,
-    "license": "original illustration (SEKHEM)"
+    "src": "media/products/icecat/CMP-GEFORCE-RTX-5070-12G-GAMING-TRIO-OC-1.jpg",
+    "placeholder": false,
+    "license": "Icecat (manufacturer content, Open Icecat)"
    },
    "configurator": true,
    "source": "manufacturer product page (seed, verify)",
@@ -119592,16 +120078,237 @@
     "price is an estimate",
     "model number (MPN) not confirmed"
    ],
-   "title": "MSI GAMING TRIO GeForce RTX 5070 12 GB OC",
-   "overview": "The MSI GAMING TRIO GeForce RTX 5070 12 GB OC is a graphics card built on the GeForce RTX 5070 GPU with 12 GB of video memory. Key strengths: GeForce RTX 5070 graphics processor and 12 GB video memory.",
+   "gallery": [
+    "media/products/icecat/CMP-GEFORCE-RTX-5070-12G-GAMING-TRIO-OC-1.jpg",
+    "media/products/icecat/CMP-GEFORCE-RTX-5070-12G-GAMING-TRIO-OC-2.jpg"
+   ],
+   "icecat": {
+    "status": "ok",
+    "id": 128777443,
+    "title": "MSI GAMING GeForce RTX 5070 12G TRIO OC NVIDIA 12 GB GDDR7",
+    "url": "https://icecat.biz/p/128777443",
+    "summary": "MSI GAMING GeForce RTX 5070 12G TRIO OC. Graphics processor family: NVIDIA, Graphics processor: GeForce RTX 5070. Discrete graphics card memory: 12 GB, Graphics card memory type: GDDR7, Memory bus: 192 bit. Maximum resolution: 7680 x 4320 pixels. DirectX version: 12 Ultimate, OpenGL version: 4.6. Interface type: PCI Express 5.0. Cooling type: Active, Number of fans: 3 fan(s)",
+    "description": "Fearless and bold, GAMING TRIO delivers strong performance to both gaming and content creation. It blends a fierce look with advanced cooling technologies, making it an unwavering ally on the gaming battlefield. GAMING TRIO is the ideal choice for gamers who strive to give their all.\nStrength and Artistry\nBuilding on MSI's heritage, GAMING TRIO embodies the passion of gamers with a sleek exterior that erupts with vibrant lights amidst bold lines and sharp edges. LED lighting is diffused through a frosted cover and a dragon totem that radiate energy.\nTRI FROZR 4 THERMAL DESIGN\nUpgraded fans, improved airflow control, and advanced thermal innovations delivering superior\ncooling and quieter operation that elevate the graphics card's overall performance.\nHARDENING EVERY DETAIL\n*All images and descriptions are for illustrative purposes only. Visual representation of the products may not be perfectly accurate.\nMSI CENTER\nBRINGING IT ALL TOGETHER\nMSI's exclusive MSI Center software empowers you to maximize your MSI products. Monitor, tweak, and optimize in real-time with just a few clicks. One of its standout features, AI Tuning, intelligently adjusts your system to meet AI-oriented requirements.\nAFTERBURNER\nPRECISION CONTROLS,\nUNLIMITED POWER\nMSI Afterburner is the world's leading graphics card overclocking software, offering complete control and real-time system monitoring. It’s free and compatible with most graphics cards.\nMSI APP PLAYER\nSEAMLESS GAMING EXPERIENCE\nDeveloped under an exclusive partnership with BlueStacks, the MSI APP Player provides a seamless gaming experience between mobile gaming and the PC.",
+    "specs": [
+     {
+      "group": "Processor",
+      "rows": [
+       [
+        "CUDA",
+        "Yes"
+       ],
+       [
+        "CUDA cores",
+        "6144"
+       ],
+       [
+        "Graphics processor family",
+        "NVIDIA"
+       ],
+       [
+        "Graphics processor",
+        "GeForce RTX 5070"
+       ],
+       [
+        "Processor boost clock speed",
+        "2610 MHz"
+       ],
+       [
+        "Maximum resolution",
+        "7680 x 4320 pixels"
+       ],
+       [
+        "Maximum displays per videocard",
+        "4"
+       ]
+      ]
+     },
+     {
+      "group": "Memory",
+      "rows": [
+       [
+        "Discrete graphics card memory",
+        "12 GB"
+       ],
+       [
+        "Graphics card memory type",
+        "GDDR7"
+       ],
+       [
+        "Memory bus",
+        "192 bit"
+       ],
+       [
+        "Data transfer rate",
+        "28 Gbit/s"
+       ]
+      ]
+     },
+     {
+      "group": "Ports & interfaces",
+      "rows": [
+       [
+        "Interface type",
+        "PCI Express 5.0"
+       ],
+       [
+        "HDMI ports quantity",
+        "1"
+       ],
+       [
+        "HDMI version",
+        "2.1b"
+       ],
+       [
+        "DisplayPorts quantity",
+        "3"
+       ],
+       [
+        "DisplayPort version",
+        "2.1b"
+       ]
+      ]
+     },
+     {
+      "group": "Performance",
+      "rows": [
+       [
+        "TV tuner integrated",
+        "No"
+       ],
+       [
+        "DirectX version",
+        "12 Ultimate"
+       ],
+       [
+        "OpenGL version",
+        "4.6"
+       ],
+       [
+        "HDCP",
+        "Yes"
+       ],
+       [
+        "Dual Link DVI",
+        "No"
+       ],
+       [
+        "NVIDIA G-SYNC",
+        "Yes"
+       ],
+       [
+        "Overclocked (OC) edition",
+        "Yes"
+       ]
+      ]
+     },
+     {
+      "group": "Design",
+      "rows": [
+       [
+        "Cooling type",
+        "Active"
+       ],
+       [
+        "Number of fans",
+        "3 fan(s)"
+       ],
+       [
+        "Form factor",
+        "Full-Height/Full-Length (FH/FL)"
+       ],
+       [
+        "Number of slots",
+        "2"
+       ],
+       [
+        "Product colour",
+        "Black"
+       ]
+      ]
+     },
+     {
+      "group": "Power",
+      "rows": [
+       [
+        "Minimum system power supply",
+        "650 W"
+       ],
+       [
+        "Power consumption (typical)",
+        "250 W"
+       ],
+       [
+        "Supplementary power connectors",
+        "1x 16-pin"
+       ]
+      ]
+     },
+     {
+      "group": "Weight & dimensions",
+      "rows": [
+       [
+        "Weight",
+        "1.19 kg"
+       ],
+       [
+        "Length",
+        "338 mm"
+       ],
+       [
+        "Depth",
+        "50 mm"
+       ],
+       [
+        "Height",
+        "140 mm"
+       ]
+      ]
+     },
+     {
+      "group": "Packaging data",
+      "rows": [
+       [
+        "Package weight",
+        "1.71 kg"
+       ],
+       [
+        "Package type",
+        "Box"
+       ]
+      ]
+     },
+     {
+      "group": "Technical details",
+      "rows": [
+       [
+        "Legal guarantee",
+        "3 year(s)"
+       ]
+      ]
+     }
+    ],
+    "videos": [
+     {
+      "url": "https://objects.icecat.biz/objects/128777443_62936033.mp4",
+      "title": "MSI Mystic Light_RGB Lighting"
+     }
+    ]
+   },
+   "title": "MSI GAMING TRIO GeForce RTX 5070 12 GB GDDR7 OC",
+   "overview": "The MSI GAMING TRIO GeForce RTX 5070 12 GB GDDR7 OC is a graphics card built on the GeForce RTX 5070 GPU with 12 GB of GDDR7 memory. Key strengths: GeForce RTX 5070 graphics processor and 12 GB GDDR7 video memory.",
    "copy": {
-    "intro": "The MSI GAMING TRIO GeForce RTX 5070 12 GB OC is a graphics card built on the GeForce RTX 5070 GPU with 12 GB of video memory.",
+    "intro": "The MSI GAMING TRIO GeForce RTX 5070 12 GB GDDR7 OC is a graphics card built on the GeForce RTX 5070 GPU with 12 GB of GDDR7 memory.",
     "features": [
      "GeForce RTX 5070 graphics processor",
-     "12 GB video memory",
-     "Factory-overclocked (OC) edition"
+     "12 GB GDDR7 video memory",
+     "192 bit memory bus",
+     "6144 CUDA cores",
+     "Boost clock up to 2610 MHz",
+     "Factory-overclocked (OC) edition",
+     "Active cooling with 3 fans"
     ],
-    "performance": "Expect 1440p and high-refresh 1080p gaming. It is about 3 slots thick and 338 mm long, so check your case clearance. Typical board power is 250 W; size your power supply with headroom.",
+    "performance": "Expect 1440p and high-refresh 1080p gaming. It is about 3 slots thick and 338 mm long, so check your case clearance. Typical board power is 250 W; the maker recommends a 650 W power supply.",
     "ideal": "1440p and high-refresh 1080p gaming"
    }
   },
@@ -120819,12 +121526,12 @@
     "VRAM": "16 GB",
     "Chipset maker": "NVIDIA"
    },
-   "description": "The MSI GAMING TRIO GeForce RTX 5070 Ti 16 GB OC is a graphics card built on the GeForce RTX 5070 Ti GPU with 16 GB of video memory. Highlights include GeForce RTX 5070 Ti graphics processor and 16 GB video memory.",
+   "description": "The MSI GAMING TRIO GeForce RTX 5070 Ti 16 GB GDDR7 OC is a graphics card built on the GeForce RTX 5070 Ti GPU with 16 GB of GDDR7 memory. Highlights include GeForce RTX 5070 Ti graphics processor and 16 GB GDDR7 video memory.",
    "description_complete": true,
    "image": {
-    "src": "assets/img/placeholders/graphics-cards.svg",
-    "placeholder": true,
-    "license": "original illustration (SEKHEM)"
+    "src": "media/products/icecat/CMP-GEFORCE-RTX-5070-TI-16G-GAMING-TRIO-OC-1.jpg",
+    "placeholder": false,
+    "license": "Icecat (manufacturer content, Open Icecat)"
    },
    "configurator": true,
    "source": "manufacturer product page (seed, verify)",
@@ -120833,16 +121540,241 @@
     "price is an estimate",
     "model number (MPN) not confirmed"
    ],
-   "title": "MSI GAMING TRIO GeForce RTX 5070 Ti 16 GB OC",
-   "overview": "The MSI GAMING TRIO GeForce RTX 5070 Ti 16 GB OC is a graphics card built on the GeForce RTX 5070 Ti GPU with 16 GB of video memory. Highlights include GeForce RTX 5070 Ti graphics processor and 16 GB video memory.",
+   "gallery": [
+    "media/products/icecat/CMP-GEFORCE-RTX-5070-TI-16G-GAMING-TRIO-OC-1.jpg",
+    "media/products/icecat/CMP-GEFORCE-RTX-5070-TI-16G-GAMING-TRIO-OC-2.jpg"
+   ],
+   "icecat": {
+    "status": "ok",
+    "id": 129722618,
+    "title": "MSI GAMING GeForce RTX 5070 Ti 16G TRIO OC NVIDIA 16 GB GDDR7",
+    "url": "https://icecat.biz/p/129722618",
+    "summary": "MSI GAMING GeForce RTX 5070 Ti 16G TRIO OC. Graphics processor family: NVIDIA, Graphics processor: GeForce RTX 5070 Ti. Discrete graphics card memory: 16 GB, Graphics card memory type: GDDR7, Memory bus: 256 bit. Maximum resolution: 7680 x 4320 pixels. DirectX version: 12 Ultimate, OpenGL version: 4.6. Interface type: PCI Express 5.0. Cooling type: Active, Number of fans: 3 fan(s), Illumination colour: Multi",
+    "description": "Fearless and bold, GAMING TRIO delivers strong performance to both gaming and content creation. It blends a fierce look with advanced cooling technologies, making it an unwavering ally on the gaming battlefield. GAMING TRIO is the ideal choice for gamers who strive to give their all.\nStrength and Artistry\nBuilding on MSI's heritage, GAMING TRIO embodies the passion of gamers with a sleek exterior that erupts with vibrant lights amidst bold lines and sharp edges. LED lighting is diffused through a frosted cover and a dragon totem that radiate energy.\nTRI FROZR 4 THERMAL DESIGN\nUpgraded fans, improved airflow control, and advanced thermal innovations delivering superior\ncooling and quieter operation that elevate the graphics card's overall performance.\nHARDENING EVERY DETAIL\n*All images and descriptions are for illustrative purposes only. Visual representation of the products may not be perfectly accurate.\nMSI CENTER\nBRINGING IT ALL TOGETHER\nMSI's exclusive MSI Center software empowers you to maximize your MSI products. Monitor, tweak, and optimize in real-time with just a few clicks. One of its standout features, AI Tuning, intelligently adjusts your system to meet AI-oriented requirements.\nAFTERBURNER\nPRECISION CONTROLS,\nUNLIMITED POWER\nMSI Afterburner is the world's leading graphics card overclocking software, offering complete control and real-time system monitoring. It’s free and compatible with most graphics cards.\nMSI APP PLAYER\nSEAMLESS GAMING EXPERIENCE\nDeveloped under an exclusive partnership with BlueStacks, the MSI APP Player provides a seamless gaming experience between mobile gaming and the PC.",
+    "specs": [
+     {
+      "group": "Processor",
+      "rows": [
+       [
+        "CUDA",
+        "Yes"
+       ],
+       [
+        "CUDA cores",
+        "8960"
+       ],
+       [
+        "Graphics processor family",
+        "NVIDIA"
+       ],
+       [
+        "Graphics processor",
+        "GeForce RTX 5070 Ti"
+       ],
+       [
+        "Processor boost clock speed",
+        "2572 MHz"
+       ],
+       [
+        "Maximum resolution",
+        "7680 x 4320 pixels"
+       ],
+       [
+        "Maximum displays per videocard",
+        "4"
+       ]
+      ]
+     },
+     {
+      "group": "Memory",
+      "rows": [
+       [
+        "Discrete graphics card memory",
+        "16 GB"
+       ],
+       [
+        "Graphics card memory type",
+        "GDDR7"
+       ],
+       [
+        "Memory bus",
+        "256 bit"
+       ],
+       [
+        "Data transfer rate",
+        "28 Gbit/s"
+       ]
+      ]
+     },
+     {
+      "group": "Ports & interfaces",
+      "rows": [
+       [
+        "Interface type",
+        "PCI Express 5.0"
+       ],
+       [
+        "HDMI ports quantity",
+        "1"
+       ],
+       [
+        "HDMI version",
+        "2.1b"
+       ],
+       [
+        "DisplayPorts quantity",
+        "3"
+       ],
+       [
+        "DisplayPort version",
+        "2.1b"
+       ]
+      ]
+     },
+     {
+      "group": "Performance",
+      "rows": [
+       [
+        "TV tuner integrated",
+        "No"
+       ],
+       [
+        "DirectX version",
+        "12 Ultimate"
+       ],
+       [
+        "OpenGL version",
+        "4.6"
+       ],
+       [
+        "HDCP",
+        "Yes"
+       ],
+       [
+        "Dual Link DVI",
+        "No"
+       ],
+       [
+        "NVIDIA G-SYNC",
+        "Yes"
+       ],
+       [
+        "Overclocked (OC) edition",
+        "Yes"
+       ]
+      ]
+     },
+     {
+      "group": "Design",
+      "rows": [
+       [
+        "Cooling type",
+        "Active"
+       ],
+       [
+        "Number of fans",
+        "3 fan(s)"
+       ],
+       [
+        "Form factor",
+        "Full-Height/Full-Length (FH/FL)"
+       ],
+       [
+        "Illumination",
+        "Yes"
+       ],
+       [
+        "Illumination colour",
+        "Multi"
+       ],
+       [
+        "Product colour",
+        "Black"
+       ]
+      ]
+     },
+     {
+      "group": "Power",
+      "rows": [
+       [
+        "Minimum system power supply",
+        "750 W"
+       ],
+       [
+        "Power consumption (typical)",
+        "300 W"
+       ],
+       [
+        "Supplementary power connectors",
+        "1x 16-pin"
+       ]
+      ]
+     },
+     {
+      "group": "Weight & dimensions",
+      "rows": [
+       [
+        "Weight",
+        "1.3 kg"
+       ],
+       [
+        "Length",
+        "338 mm"
+       ],
+       [
+        "Depth",
+        "50 mm"
+       ],
+       [
+        "Height",
+        "140 mm"
+       ]
+      ]
+     },
+     {
+      "group": "Packaging data",
+      "rows": [
+       [
+        "Package weight",
+        "1.82 kg"
+       ],
+       [
+        "Package type",
+        "Box"
+       ]
+      ]
+     },
+     {
+      "group": "Technical details",
+      "rows": [
+       [
+        "Legal guarantee",
+        "3 year(s)"
+       ]
+      ]
+     }
+    ],
+    "videos": [
+     {
+      "url": "https://objects.icecat.biz/objects/129722618_64288963.mp4",
+      "title": "MSI Mystic Light_RGB Lighting"
+     }
+    ]
+   },
+   "title": "MSI GAMING TRIO GeForce RTX 5070 Ti 16 GB GDDR7 OC",
+   "overview": "The MSI GAMING TRIO GeForce RTX 5070 Ti 16 GB GDDR7 OC is a graphics card built on the GeForce RTX 5070 Ti GPU with 16 GB of GDDR7 memory. Highlights include GeForce RTX 5070 Ti graphics processor and 16 GB GDDR7 video memory.",
    "copy": {
-    "intro": "The MSI GAMING TRIO GeForce RTX 5070 Ti 16 GB OC is a graphics card built on the GeForce RTX 5070 Ti GPU with 16 GB of video memory.",
+    "intro": "The MSI GAMING TRIO GeForce RTX 5070 Ti 16 GB GDDR7 OC is a graphics card built on the GeForce RTX 5070 Ti GPU with 16 GB of GDDR7 memory.",
     "features": [
      "GeForce RTX 5070 Ti graphics processor",
-     "16 GB video memory",
-     "Factory-overclocked (OC) edition"
+     "16 GB GDDR7 video memory",
+     "256 bit memory bus",
+     "8960 CUDA cores",
+     "Boost clock up to 2572 MHz",
+     "Factory-overclocked (OC) edition",
+     "Active cooling with 3 fans"
     ],
-    "performance": "Expect 1440p gaming at high refresh rates and creative work. It is about 3 slots thick and 338 mm long, so check your case clearance. Typical board power is 300 W; size your power supply with headroom.",
+    "performance": "Expect 1440p gaming at high refresh rates and creative work. It is about 3 slots thick and 338 mm long, so check your case clearance. Typical board power is 300 W; the maker recommends a 750 W power supply.",
     "ideal": "1440p gaming at high refresh rates and creative work"
    }
   },
@@ -122557,12 +123489,12 @@
     "VRAM": "16 GB",
     "Chipset maker": "NVIDIA"
    },
-   "description": "The MSI GAMING TRIO GeForce RTX 5080 16 GB OC is a graphics card built on the GeForce RTX 5080 GPU with 16 GB of video memory. Key strengths: GeForce RTX 5080 graphics processor and 16 GB video memory.",
+   "description": "The MSI GAMING TRIO GeForce RTX 5080 16 GB GDDR7 OC is a graphics card built on the GeForce RTX 5080 GPU with 16 GB of GDDR7 memory. Key strengths: GeForce RTX 5080 graphics processor and 16 GB GDDR7 video memory.",
    "description_complete": true,
    "image": {
-    "src": "assets/img/placeholders/graphics-cards.svg",
-    "placeholder": true,
-    "license": "original illustration (SEKHEM)"
+    "src": "media/products/icecat/CMP-GEFORCE-RTX-5080-16G-GAMING-TRIO-1.jpg",
+    "placeholder": false,
+    "license": "Icecat (manufacturer content, Open Icecat)"
    },
    "configurator": true,
    "source": "manufacturer product page (seed, verify)",
@@ -122571,16 +123503,237 @@
     "price is an estimate",
     "model number (MPN) not confirmed"
    ],
-   "title": "MSI GAMING TRIO GeForce RTX 5080 16 GB OC",
-   "overview": "The MSI GAMING TRIO GeForce RTX 5080 16 GB OC is a graphics card built on the GeForce RTX 5080 GPU with 16 GB of video memory. Key strengths: GeForce RTX 5080 graphics processor and 16 GB video memory.",
+   "gallery": [
+    "media/products/icecat/CMP-GEFORCE-RTX-5080-16G-GAMING-TRIO-1.jpg",
+    "media/products/icecat/CMP-GEFORCE-RTX-5080-16G-GAMING-TRIO-2.jpg"
+   ],
+   "icecat": {
+    "status": "ok",
+    "id": 134814042,
+    "title": "MSI GEFORCE RTX 5080 16G GAMING TRIO graphics card NVIDIA 16 GB GDDR7",
+    "url": "https://icecat.biz/p/134814042",
+    "summary": "MSI GEFORCE RTX 5080 16G GAMING TRIO. Graphics processor family: NVIDIA, Graphics processor: GeForce RTX 5080. Discrete graphics card memory: 16 GB, Graphics card memory type: GDDR7, Memory bus: 256 bit. Maximum resolution: 7680 x 4320 pixels. DirectX version: 12 Ultimate, OpenGL version: 4.6. Interface type: PCI Express x16 5.0. Cooling type: Active, Number of fans: 3 fan(s)",
+    "description": "Fearless and bold, GAMING TRIO delivers strong performance to both gaming and content creation. It blends a fierce look with advanced cooling technologies, making it an unwavering ally on the gaming battlefield. GAMING TRIO is the ideal choice for gamers who strive to give their all.\nStrength and Artistry\nBuilding on MSI's heritage, GAMING TRIO embodies the passion of gamers with a sleek exterior that erupts with vibrant lights amidst bold lines and sharp edges. LED lighting is diffused through a frosted cover and a dragon totem that radiate energy.\nTRI FROZR 4 THERMAL DESIGN\nUpgraded fans, improved airflow control, and advanced thermal innovations delivering superior\ncooling and quieter operation that elevate the graphics card's overall performance.\nMSI CENTER\nBRINGING IT ALL TOGETHER\nMSI's exclusive MSI Center software empowers you to maximize your MSI products. Monitor, tweak, and optimize in real-time with just a few clicks. One of its standout features, AI Tuning, intelligently adjusts your system to meet AI-oriented requirements.\nFTERBURNER\nPRECISION CONTROLS,\nUNLIMITED POWER\nMSI Afterburner is the world's leading graphics card overclocking software, offering complete control and real-time system monitoring. It’s free and compatible with most graphics cards.\nMSI APP PLAYER\nSEAMLESS GAMING EXPERIENCE\nDeveloped under an exclusive partnership with BlueStacks, the MSI APP Player provides a seamless gaming experience between mobile gaming and the PC.",
+    "specs": [
+     {
+      "group": "Processor",
+      "rows": [
+       [
+        "CUDA",
+        "Yes"
+       ],
+       [
+        "CUDA cores",
+        "10752"
+       ],
+       [
+        "Graphics processor family",
+        "NVIDIA"
+       ],
+       [
+        "Graphics processor",
+        "GeForce RTX 5080"
+       ],
+       [
+        "Processor boost clock speed",
+        "2617 MHz"
+       ],
+       [
+        "Maximum resolution",
+        "7680 x 4320 pixels"
+       ],
+       [
+        "Maximum displays per videocard",
+        "4"
+       ]
+      ]
+     },
+     {
+      "group": "Memory",
+      "rows": [
+       [
+        "Discrete graphics card memory",
+        "16 GB"
+       ],
+       [
+        "Graphics card memory type",
+        "GDDR7"
+       ],
+       [
+        "Memory bus",
+        "256 bit"
+       ],
+       [
+        "Data transfer rate",
+        "30 Gbit/s"
+       ]
+      ]
+     },
+     {
+      "group": "Ports & interfaces",
+      "rows": [
+       [
+        "Interface type",
+        "PCI Express x16 5.0"
+       ],
+       [
+        "HDMI ports quantity",
+        "1"
+       ],
+       [
+        "HDMI version",
+        "2.1b"
+       ],
+       [
+        "DisplayPorts quantity",
+        "3"
+       ],
+       [
+        "DisplayPort version",
+        "2.1a"
+       ]
+      ]
+     },
+     {
+      "group": "Performance",
+      "rows": [
+       [
+        "TV tuner integrated",
+        "No"
+       ],
+       [
+        "DirectX version",
+        "12 Ultimate"
+       ],
+       [
+        "OpenGL version",
+        "4.6"
+       ],
+       [
+        "Dual Link DVI",
+        "No"
+       ],
+       [
+        "NVIDIA G-SYNC",
+        "Yes"
+       ]
+      ]
+     },
+     {
+      "group": "Design",
+      "rows": [
+       [
+        "Cooling type",
+        "Active"
+       ],
+       [
+        "Number of fans",
+        "3 fan(s)"
+       ],
+       [
+        "Fan diameter",
+        "12 cm"
+       ],
+       [
+        "Form factor",
+        "Full-Height/Full-Length (FH/FL)"
+       ],
+       [
+        "Number of slots",
+        "2"
+       ],
+       [
+        "Product colour",
+        "Black"
+       ]
+      ]
+     },
+     {
+      "group": "Power",
+      "rows": [
+       [
+        "Minimum system power supply",
+        "850 W"
+       ],
+       [
+        "Power consumption (typical)",
+        "360 W"
+       ],
+       [
+        "Supplementary power connectors",
+        "1x 16-pin"
+       ]
+      ]
+     },
+     {
+      "group": "Weight & dimensions",
+      "rows": [
+       [
+        "Weight",
+        "1.36 kg"
+       ],
+       [
+        "Length",
+        "338 mm"
+       ],
+       [
+        "Depth",
+        "50 mm"
+       ],
+       [
+        "Height",
+        "140 mm"
+       ]
+      ]
+     },
+     {
+      "group": "Packaging data",
+      "rows": [
+       [
+        "Package weight",
+        "1.89 kg"
+       ],
+       [
+        "Package type",
+        "Box"
+       ]
+      ]
+     },
+     {
+      "group": "Packaging content",
+      "rows": [
+       [
+        "Cables included",
+        "Power"
+       ]
+      ]
+     },
+     {
+      "group": "Technical details",
+      "rows": [
+       [
+        "Legal guarantee",
+        "3 year(s)"
+       ]
+      ]
+     }
+    ],
+    "videos": []
+   },
+   "title": "MSI GAMING TRIO GeForce RTX 5080 16 GB GDDR7 OC",
+   "overview": "The MSI GAMING TRIO GeForce RTX 5080 16 GB GDDR7 OC is a graphics card built on the GeForce RTX 5080 GPU with 16 GB of GDDR7 memory. Key strengths: GeForce RTX 5080 graphics processor and 16 GB GDDR7 video memory.",
    "copy": {
-    "intro": "The MSI GAMING TRIO GeForce RTX 5080 16 GB OC is a graphics card built on the GeForce RTX 5080 GPU with 16 GB of video memory.",
+    "intro": "The MSI GAMING TRIO GeForce RTX 5080 16 GB GDDR7 OC is a graphics card built on the GeForce RTX 5080 GPU with 16 GB of GDDR7 memory.",
     "features": [
      "GeForce RTX 5080 graphics processor",
-     "16 GB video memory",
-     "Factory-overclocked (OC) edition"
+     "16 GB GDDR7 video memory",
+     "256 bit memory bus",
+     "10752 CUDA cores",
+     "Boost clock up to 2617 MHz",
+     "Factory-overclocked (OC) edition",
+     "Active cooling with 3 fans"
     ],
-    "performance": "Expect 4K and high-refresh 1440p gaming. It is about 3 slots thick and 338 mm long, so check your case clearance. Typical board power is 360 W; size your power supply with headroom.",
+    "performance": "Expect 4K and high-refresh 1440p gaming. It is about 3 slots thick and 338 mm long, so check your case clearance. Typical board power is 360 W; the maker recommends a 850 W power supply.",
     "ideal": "4K and high-refresh 1440p gaming, streaming and content creation"
    }
   },
@@ -123252,12 +124405,12 @@
     "VRAM": "32 GB",
     "Chipset maker": "NVIDIA"
    },
-   "description": "The MSI GAMING TRIO GeForce RTX 5090 32 GB OC is a graphics card built on the GeForce RTX 5090 GPU with 32 GB of video memory. Key strengths: GeForce RTX 5090 graphics processor and 32 GB video memory.",
+   "description": "The MSI GAMING TRIO GeForce RTX 5090 32 GB GDDR7 OC is a graphics card built on the GeForce RTX 5090 GPU with 32 GB of GDDR7 memory. Key strengths: GeForce RTX 5090 graphics processor and 32 GB GDDR7 video memory.",
    "description_complete": true,
    "image": {
-    "src": "assets/img/placeholders/graphics-cards.svg",
-    "placeholder": true,
-    "license": "original illustration (SEKHEM)"
+    "src": "media/products/icecat/CMP-GEFORCE-RTX-5090-32G-GAMING-TRIO-OC-1.jpg",
+    "placeholder": false,
+    "license": "Icecat (manufacturer content, Open Icecat)"
    },
    "configurator": true,
    "source": "manufacturer product page (seed, verify)",
@@ -123266,14 +124419,237 @@
     "price is an estimate",
     "model number (MPN) not confirmed"
    ],
-   "title": "MSI GAMING TRIO GeForce RTX 5090 32 GB OC",
-   "overview": "The MSI GAMING TRIO GeForce RTX 5090 32 GB OC is a graphics card built on the GeForce RTX 5090 GPU with 32 GB of video memory. Key strengths: GeForce RTX 5090 graphics processor and 32 GB video memory.",
+   "gallery": [
+    "media/products/icecat/CMP-GEFORCE-RTX-5090-32G-GAMING-TRIO-OC-1.jpg",
+    "media/products/icecat/CMP-GEFORCE-RTX-5090-32G-GAMING-TRIO-OC-2.jpg"
+   ],
+   "icecat": {
+    "status": "ok",
+    "id": 125115104,
+    "title": "MSI GAMING GeForce RTX5090 TRIO OC 32GB NVIDIA GeForce RTX 5090 GDDR7",
+    "url": "https://icecat.biz/p/125115104",
+    "summary": "MSI GAMING GeForce RTX5090 TRIO OC 32GB. Graphics processor family: NVIDIA, Graphics processor: GeForce RTX 5090. Discrete graphics card memory: 32 GB, Graphics card memory type: GDDR7, Memory bus: 512 bit. Maximum resolution: 7680 x 4320 pixels. DirectX version: 12 Ultimate, OpenGL version: 4.6. Interface type: PCI Express x16 5.0. Cooling type: Active, Number of fans: 3 fan(s)",
+    "description": "Fearless and bold, GAMING TRIO delivers strong performance to both gaming and content creation. It blends a fierce look with advanced cooling technologies, making it an unwavering ally on the gaming battlefield. GAMING TRIO is the ideal choice for gamers who strive to give their all.",
+    "specs": [
+     {
+      "group": "Processor",
+      "rows": [
+       [
+        "CUDA",
+        "Yes"
+       ],
+       [
+        "CUDA cores",
+        "21760"
+       ],
+       [
+        "Graphics processor family",
+        "NVIDIA"
+       ],
+       [
+        "Graphics processor",
+        "GeForce RTX 5090"
+       ],
+       [
+        "Maximum resolution",
+        "7680 x 4320 pixels"
+       ],
+       [
+        "Maximum displays per videocard",
+        "4"
+       ]
+      ]
+     },
+     {
+      "group": "Memory",
+      "rows": [
+       [
+        "Discrete graphics card memory",
+        "32 GB"
+       ],
+       [
+        "Graphics card memory type",
+        "GDDR7"
+       ],
+       [
+        "Memory bus",
+        "512 bit"
+       ],
+       [
+        "Memory bandwidth (max)",
+        "28 GB/s"
+       ]
+      ]
+     },
+     {
+      "group": "Ports & interfaces",
+      "rows": [
+       [
+        "Interface type",
+        "PCI Express x16 5.0"
+       ],
+       [
+        "HDMI ports quantity",
+        "1"
+       ],
+       [
+        "HDMI version",
+        "2.1b"
+       ],
+       [
+        "DisplayPorts quantity",
+        "3"
+       ],
+       [
+        "DisplayPort version",
+        "2.1a"
+       ]
+      ]
+     },
+     {
+      "group": "Performance",
+      "rows": [
+       [
+        "TV tuner integrated",
+        "No"
+       ],
+       [
+        "DirectX version",
+        "12 Ultimate"
+       ],
+       [
+        "OpenGL version",
+        "4.6"
+       ],
+       [
+        "Dual Link DVI",
+        "No"
+       ],
+       [
+        "NVIDIA G-SYNC",
+        "Yes"
+       ]
+      ]
+     },
+     {
+      "group": "Design",
+      "rows": [
+       [
+        "Cooling type",
+        "Active"
+       ],
+       [
+        "Number of fans",
+        "3 fan(s)"
+       ],
+       [
+        "Form factor",
+        "Full-Height/Full-Length (FH/FL)"
+       ],
+       [
+        "Product colour",
+        "Black"
+       ]
+      ]
+     },
+     {
+      "group": "Power",
+      "rows": [
+       [
+        "Power consumption (typical)",
+        "575 W"
+       ],
+       [
+        "Supplementary power connectors",
+        "1x 16-pin"
+       ]
+      ]
+     },
+     {
+      "group": "Weight & dimensions",
+      "rows": [
+       [
+        "Weight",
+        "2.12 kg"
+       ],
+       [
+        "Length",
+        "359 mm"
+       ],
+       [
+        "Depth",
+        "70 mm"
+       ],
+       [
+        "Height",
+        "149 mm"
+       ]
+      ]
+     },
+     {
+      "group": "Packaging data",
+      "rows": [
+       [
+        "Package weight",
+        "2.73 kg"
+       ],
+       [
+        "Package type",
+        "Box"
+       ]
+      ]
+     },
+     {
+      "group": "Packaging content",
+      "rows": [
+       [
+        "Quick installation guide",
+        "Yes"
+       ],
+       [
+        "Cables included",
+        "Power"
+       ]
+      ]
+     },
+     {
+      "group": "Technical details",
+      "rows": [
+       [
+        "Legal guarantee",
+        "3 year(s)"
+       ]
+      ]
+     },
+     {
+      "group": "Logistics data",
+      "rows": [
+       [
+        "Products per shipping (inner) case",
+        "1 pc(s)"
+       ]
+      ]
+     }
+    ],
+    "videos": [
+     {
+      "url": "https://objects.icecat.biz/objects/125115104_61841810.mp4",
+      "title": "MSI Mystic Light_RGB Lighting"
+     }
+    ]
+   },
+   "title": "MSI GAMING TRIO GeForce RTX 5090 32 GB GDDR7 OC",
+   "overview": "The MSI GAMING TRIO GeForce RTX 5090 32 GB GDDR7 OC is a graphics card built on the GeForce RTX 5090 GPU with 32 GB of GDDR7 memory. Key strengths: GeForce RTX 5090 graphics processor and 32 GB GDDR7 video memory.",
    "copy": {
-    "intro": "The MSI GAMING TRIO GeForce RTX 5090 32 GB OC is a graphics card built on the GeForce RTX 5090 GPU with 32 GB of video memory.",
+    "intro": "The MSI GAMING TRIO GeForce RTX 5090 32 GB GDDR7 OC is a graphics card built on the GeForce RTX 5090 GPU with 32 GB of GDDR7 memory.",
     "features": [
      "GeForce RTX 5090 graphics processor",
-     "32 GB video memory",
-     "Factory-overclocked (OC) edition"
+     "32 GB GDDR7 video memory",
+     "512 bit memory bus",
+     "21760 CUDA cores",
+     "Factory-overclocked (OC) edition",
+     "Active cooling with 3 fans",
+     "Outputs: 1 × HDMI and 3 × DisplayPort"
     ],
     "performance": "Expect 4K gaming at the highest settings. It is about 3.5 slots thick and 359 mm long, so check your case clearance. Typical board power is 575 W; size your power supply with headroom.",
     "ideal": "4K gaming at the highest settings, 3D rendering, AI and video work"
@@ -294097,9 +295473,9 @@
    "description": "GIGABYTE brings QHD at 360 Hz to a 26.5-inch QD-OLED screen, for competitive and AAA gaming at 1440p. Highlights include 26.5\" screen and 2560 x 1440 (QHD).",
    "description_complete": true,
    "image": {
-    "src": "assets/img/placeholders/monitors.svg",
-    "placeholder": true,
-    "license": "original illustration (SEKHEM)"
+    "src": "media/products/icecat/CMP-FO27Q3-EK-1.jpg",
+    "placeholder": false,
+    "license": "Icecat (manufacturer content, Open Icecat)"
    },
    "configurator": false,
    "source": "manufacturer product page (seed, verify SKU)",
@@ -294108,6 +295484,421 @@
     "price is an estimate",
     "model number (MPN) not confirmed"
    ],
+   "gallery": [
+    "media/products/icecat/CMP-FO27Q3-EK-1.jpg",
+    "media/products/icecat/CMP-FO27Q3-EK-2.jpg"
+   ],
+   "icecat": {
+    "status": "ok",
+    "id": 120029074,
+    "title": "GIGABYTE AORUS FO27Q3 27” OLED Gaming Monitor - 2560 x 1440(QHD), 360Hz, 0.03ms, KVM, 250 cd/m2, FreeSync Premium Pro, DisplayHDR True Black 400, HDMI 2.1",
+    "url": "https://icecat.biz/p/120029074",
+    "summary": "GIGABYTE AORUS FO27Q3 27” OLED Gaming Monitor - 2560 x 1440(QHD), 360Hz, 0.03ms, KVM, 250 cd/m2, FreeSync Premium Pro, DisplayHDR True Black 400, HDMI 2.1. Display diagonal: 68.6 cm (27\"), Display resolution: 2560 x 1440 pixels, HD type: Quad HD, Display technology: OLED, Response time: 0.03 ms, Native aspect ratio: 16:9, Viewing angle, horizontal: 178°, Viewing angle, vertical: 178°. Built-in speaker(s). Built-in USB hub. VESA mounting, Height adjustment. Product colour: Black",
+    "description": "Immerse yourself in gaming excellence with the AORUS FO27Q3 Gaming Monitor and its captivating 27-inch QHD OLED display. Witness vibrant colors and deep contrasts as the OLED technology brings every pixel to life. With a remarkable 360Hz refresh rate and an ultra-responsive 0.03ms response time, enjoy unparalleled gaming fluidity. Elevate your gaming experience with the AORUS FO27Q3, where the brilliance of OLED transforms every pixel into a vivid masterpiece, creating a visual spectacle that sets a new standard for gaming monitors. Boasting exclusive Tactical Features and AI-based OLED Care, it's designed for those who demand the best and refuse to settle.",
+    "specs": [
+     {
+      "group": "Display",
+      "rows": [
+       [
+        "Display diagonal",
+        "68.6 cm (27\")"
+       ],
+       [
+        "Display resolution",
+        "2560 x 1440 pixels"
+       ],
+       [
+        "HD type",
+        "Quad HD"
+       ],
+       [
+        "Native aspect ratio",
+        "16:9"
+       ],
+       [
+        "Display technology",
+        "OLED"
+       ],
+       [
+        "Panel type",
+        "OLED"
+       ],
+       [
+        "Touchscreen",
+        "No"
+       ],
+       [
+        "Display brightness (typical)",
+        "250 cd/m²"
+       ],
+       [
+        "Response time",
+        "0.03 ms"
+       ],
+       [
+        "Anti-glare screen",
+        "Yes"
+       ],
+       [
+        "Screen shape",
+        "Flat"
+       ],
+       [
+        "Contrast ratio (dynamic)",
+        "1500000:1"
+       ],
+       [
+        "Maximum refresh rate",
+        "360 Hz"
+       ],
+       [
+        "Viewing angle, horizontal",
+        "178°"
+       ],
+       [
+        "Viewing angle, vertical",
+        "178°"
+       ],
+       [
+        "Display number of colours",
+        "1.07 billion colours"
+       ],
+       [
+        "Pixel pitch",
+        "0.2292 x 0.2292 mm"
+       ],
+       [
+        "Viewable size, horizontal",
+        "59 cm"
+       ],
+       [
+        "Viewable size, vertical",
+        "33.4 cm"
+       ],
+       [
+        "High Dynamic Range (HDR) supported",
+        "Yes"
+       ],
+       [
+        "High Dynamic Range (HDR) technology",
+        "High Dynamic Range (HDR) 400"
+       ],
+       [
+        "Colour depth",
+        "10 bit"
+       ],
+       [
+        "Colour gamut standard",
+        "DCI-P3"
+       ],
+       [
+        "Colour gamut",
+        "93%"
+       ]
+      ]
+     },
+     {
+      "group": "Performance",
+      "rows": [
+       [
+        "NVIDIA G-SYNC",
+        "No"
+       ],
+       [
+        "AMD FreeSync",
+        "Yes"
+       ],
+       [
+        "AMD FreeSync type",
+        "FreeSync Premium"
+       ]
+      ]
+     },
+     {
+      "group": "Multimedia",
+      "rows": [
+       [
+        "Number of speakers",
+        "2"
+       ],
+       [
+        "RMS rated power",
+        "10 W"
+       ],
+       [
+        "Built-in speaker(s)",
+        "Yes"
+       ],
+       [
+        "Built-in camera",
+        "No"
+       ]
+      ]
+     },
+     {
+      "group": "Design",
+      "rows": [
+       [
+        "Market positioning",
+        "Gaming"
+       ],
+       [
+        "Product colour",
+        "Black"
+       ]
+      ]
+     },
+     {
+      "group": "Ports & interfaces",
+      "rows": [
+       [
+        "Built-in USB hub",
+        "Yes"
+       ],
+       [
+        "USB upstream port type",
+        "USB Type-C"
+       ],
+       [
+        "Number of USB Type-B upstream ports quantity",
+        "1"
+       ],
+       [
+        "Number of USB Type-C upstream ports quantity",
+        "1"
+       ],
+       [
+        "USB Type-A downstream ports quantity",
+        "2"
+       ],
+       [
+        "USB Power Delivery (USB PD)",
+        "Yes"
+       ],
+       [
+        "USB Power Delivery up to",
+        "18 W"
+       ],
+       [
+        "DVI port",
+        "No"
+       ],
+       [
+        "HDMI",
+        "Yes"
+       ],
+       [
+        "HDMI ports quantity",
+        "2"
+       ],
+       [
+        "HDMI version",
+        "2.1"
+       ],
+       [
+        "DisplayPorts quantity",
+        "1"
+       ],
+       [
+        "DisplayPort version",
+        "1.4"
+       ],
+       [
+        "Headphone out",
+        "Yes"
+       ],
+       [
+        "DC-in jack",
+        "Yes"
+       ]
+      ]
+     },
+     {
+      "group": "Ergonomics",
+      "rows": [
+       [
+        "VESA mounting",
+        "Yes"
+       ],
+       [
+        "Panel mounting interface",
+        "100 x 100 mm"
+       ],
+       [
+        "Cable lock slot",
+        "Yes"
+       ],
+       [
+        "Cable lock slot type",
+        "Kensington"
+       ],
+       [
+        "Height adjustment",
+        "Yes"
+       ],
+       [
+        "Adjustable height (max)",
+        "13 cm"
+       ],
+       [
+        "Pivot",
+        "Yes"
+       ],
+       [
+        "Pivot angle",
+        "0 - 90°"
+       ],
+       [
+        "Swivelling",
+        "Yes"
+       ],
+       [
+        "Swivel angle range",
+        "0 - 20°"
+       ],
+       [
+        "Tilt adjustment",
+        "Yes"
+       ],
+       [
+        "Tilt angle range",
+        "-5 - 20°"
+       ]
+      ]
+     },
+     {
+      "group": "Power",
+      "rows": [
+       [
+        "Energy efficiency class (SDR)",
+        "Not available"
+       ],
+       [
+        "Energy efficiency class (HDR)",
+        "G"
+       ],
+       [
+        "Energy consumption (HDR) per 1000 hours",
+        "34 kWh"
+       ],
+       [
+        "Power consumption (standby)",
+        "0.5 W"
+       ],
+       [
+        "Power consumption (max)",
+        "53 W"
+       ],
+       [
+        "Power consumption (PowerSave)",
+        "0.3 W"
+       ],
+       [
+        "AC input voltage",
+        "100 - 250 V"
+       ],
+       [
+        "AC input frequency",
+        "50/60 Hz"
+       ],
+       [
+        "Energy efficiency scale",
+        "A to G"
+       ]
+      ]
+     },
+     {
+      "group": "Weight & dimensions",
+      "rows": [
+       [
+        "Width (with stand)",
+        "610.3 mm"
+       ],
+       [
+        "Depth (with stand)",
+        "158.6 mm"
+       ],
+       [
+        "Height (with stand)",
+        "532.5 mm"
+       ],
+       [
+        "Weight (with stand)",
+        "7.2 kg"
+       ],
+       [
+        "Width (without stand)",
+        "610.3 mm"
+       ],
+       [
+        "Depth (without stand)",
+        "57.2 mm"
+       ],
+       [
+        "Height (without stand)",
+        "356.4 mm"
+       ],
+       [
+        "Weight (without stand)",
+        "5 kg"
+       ]
+      ]
+     },
+     {
+      "group": "Packaging data",
+      "rows": [
+       [
+        "Package width",
+        "900 mm"
+       ],
+       [
+        "Package depth",
+        "190 mm"
+       ],
+       [
+        "Package height",
+        "560 mm"
+       ],
+       [
+        "Package weight",
+        "11.3 kg"
+       ]
+      ]
+     },
+     {
+      "group": "Packaging content",
+      "rows": [
+       [
+        "Cables included",
+        "DisplayPort, HDMI, USB"
+       ]
+      ]
+     },
+     {
+      "group": "Other features",
+      "rows": [
+       [
+        "Hardware calibration",
+        "Yes"
+       ],
+       [
+        "Warranty period",
+        "3 year(s)"
+       ]
+      ]
+     },
+     {
+      "group": "Logistics data",
+      "rows": [
+       [
+        "Products per shipping (inner) case",
+        "1 pc(s)"
+       ]
+      ]
+     }
+    ],
+    "videos": []
+   },
    "title": "GIGABYTE AORUS FO27Q3 26.5\" QHD 360 Hz QD-OLED monitor",
    "overview": "GIGABYTE brings QHD at 360 Hz to a 26.5-inch QD-OLED screen, for competitive and AAA gaming at 1440p. Highlights include 26.5\" screen and 2560 x 1440 (QHD).",
    "copy": {
@@ -294116,7 +295907,10 @@
      "26.5\" screen",
      "2560 x 1440 (QHD)",
      "Up to 360 Hz refresh rate",
-     "QD-OLED panel"
+     "QD-OLED panel",
+     "0.03 ms response time",
+     "High Dynamic Range (HDR) 400",
+     "Adaptive sync: AMD FreeSync"
     ],
     "performance": "Pair it with a graphics card that can hold 360 frames per second at QHD to get the most from it.",
     "ideal": "competitive and AAA gaming at 1440p"
@@ -502779,7 +504573,11 @@
    ],
    "gallery": [
     "media/products/icecat/CMP-90YE00VB-B0NA00-1.jpg",
-    "media/products/icecat/CMP-90YE00VB-B0NA00-2.jpg"
+    "media/products/icecat/CMP-90YE00VB-B0NA00-2.jpg",
+    "media/products/icecat/CMP-90YE00VB-B0NA00-3.jpg",
+    "media/products/icecat/CMP-90YE00VB-B0NA00-4.jpg",
+    "media/products/icecat/CMP-90YE00VB-B0NA00-5.jpg",
+    "media/products/icecat/CMP-90YE00VB-B0NA00-6.jpg"
    ],
    "icecat": {
     "status": "ok",

@@ -1,10 +1,10 @@
 // Home page: "Which SEKHEM is right for you?" (series comparison), "Find your match" quiz, why-us numbers and
 // secure-checkout payment chips. Everything is computed from the real builds — no invented FPS figures.
-import { $, $$, t, esc, money, mediaHTML, hydrateMedia, refreshPrices, ICON, glyph, reduceMotion, swapMedia } from './ui.js?v=bc3cf25b72';
-import { PRODUCTS, SERIES, TIERS } from './catalog.js?v=bc3cf25b72';
-import { part, fullName } from './parts.js?v=bc3cf25b72';
-import { PAYMENTS, PAY_MARKS, BRAND, PARTNERS, PARTNER_ICONS } from './config.js?v=bc3cf25b72';
-import { ACCENT_HEX } from './art.js?v=bc3cf25b72';
+import { $, $$, t, esc, money, mediaHTML, hydrateMedia, refreshPrices, ICON, glyph, reduceMotion, swapMedia } from './ui.js?v=eb93d91f5e';
+import { PRODUCTS, SERIES, TIERS } from './catalog.js?v=eb93d91f5e';
+import { part, fullName } from './parts.js?v=eb93d91f5e';
+import { PAYMENTS, PAY_MARKS, BRAND, PARTNERS, PARTNER_ICONS } from './config.js?v=eb93d91f5e';
+import { ACCENT_HEX } from './art.js?v=eb93d91f5e';
 
 // Business numbers shown on the page — edit to match your operations.
 export const PROMISE = { deliveryDays: '3–7' };   // working days to prepare an order (depends on the build), then transit
@@ -150,8 +150,11 @@ const list = pts => `<ul class="xp-list">${pts.map(p => `<li>${ICON.check}<span>
 // already live in How it works, the service centre, shipping and the payment box below). Brands: config.js PARTNERS.
 function partnersHTML() {
   const src = p => p.src || `${PARTNER_ICONS}${p.icon}.svg`;
-  return `<div class="pt-line"><p class="eyebrow">${t('pt.eyebrow', 'Our partners')}</p><ul class="pt-row" role="list">${PARTNERS.map(p => `<li title="${esc(p.name)}">
-      <img src="${esc(src(p))}" alt="${esc(p.name)}" loading="lazy" decoding="async" class="${p.src ? '' : 'pt-mono'}${p.wide ? ' pt-wide' : ''}"></li>`).join('')}</ul></div>`;
+  // a slow advertising ticker (owner, 2026-11-28): the marks drift past and loop seamlessly — the list is shown twice,
+  // the copy hidden from screen readers — and stop while the pointer rests on them
+  const marks = hidden => PARTNERS.map(p => `<li title="${esc(p.name)}"${hidden ? ' aria-hidden="true"' : ''}>
+      <img src="${esc(src(p))}" alt="${hidden ? '' : esc(p.name)}" loading="lazy" decoding="async" class="${p.src ? '' : 'pt-mono'}${p.wide ? ' pt-wide' : ''}"></li>`).join('');
+  return `<div class="pt-line"><p class="eyebrow">${t('pt.eyebrow', 'Our partners')}</p><div class="pt-marquee"><ul class="pt-row" role="list">${marks(false)}${marks(true)}</ul></div></div>`;
 }
 
 function payHTML() {

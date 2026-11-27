@@ -11,18 +11,18 @@
 // plus a few intents with their own logic: product search, "a PC for <game / resolution> under <budget>", series,
 // categories. Questions he could not answer are kept on this device (localStorage "ka.unanswered") so the owner can see
 // what to teach him next: open the browser console and run kaUnanswered().
-import { $, $$, t, esc, money, mediaHTML, hydrateMedia, ICON } from './ui.js?v=bc3cf25b72';
-import { PRODUCTS, CATEGORIES, SERIES, cat, catCount, catsFor, PC_FINDER, pcMatches, pcBuilds } from './catalog.js?v=bc3cf25b72';
-import { search } from './search.js?v=bc3cf25b72';
-import { kaSVG, setMood, trackEyes } from './ka.js?v=bc3cf25b72';
-import { BRAND, WARRANTY_YEARS, PAYMENTS, MARKETS } from './config.js?v=bc3cf25b72';
-import { PROMISE } from './finder.js?v=bc3cf25b72';
-import { WTY_MAX } from './warranty.js?v=bc3cf25b72';
+import { $, $$, t, esc, money, mediaHTML, hydrateMedia, ICON } from './ui.js?v=eb93d91f5e';
+import { PRODUCTS, CATEGORIES, SERIES, cat, catCount, catsFor, PC_FINDER, pcMatches, pcBuilds } from './catalog.js?v=eb93d91f5e';
+import { search } from './search.js?v=eb93d91f5e';
+import { kaSVG, setMood, trackEyes } from './ka.js?v=eb93d91f5e';
+import { BRAND, WARRANTY_YEARS, PAYMENTS, MARKETS } from './config.js?v=eb93d91f5e';
+import { PROMISE } from './finder.js?v=eb93d91f5e';
+import { WTY_MAX } from './warranty.js?v=eb93d91f5e';
 
-const KB = await fetch(new URL('../../data/ka/knowledge.json?v=bc3cf25b72', import.meta.url)).then(r => (r.ok ? r.json() : { entries: [] })).catch(() => ({ entries: [] }));
+const KB = await fetch(new URL('../../data/ka/knowledge.json?v=eb93d91f5e', import.meta.url)).then(r => (r.ok ? r.json() : { entries: [] })).catch(() => ({ entries: [] }));
 // 3. the site's news and blog feed (data/news.json, refreshed by tools/news/fetch_news.py): Ka stays up to date with
 //    every launch, leak and trend the news section carries (owner, 2026-11-28: "learn from the blogs so he's always trendy").
-const NEWS = await fetch(new URL('../../data/news.json?v=bc3cf25b72', import.meta.url)).then(r => (r.ok ? r.json() : { items: [] })).then(j => j.items || []).catch(() => []);
+const NEWS = await fetch(new URL('../../data/news.json?v=eb93d91f5e', import.meta.url)).then(r => (r.ok ? r.json() : { items: [] })).then(j => j.items || []).catch(() => []);
 const siteLang = () => document.documentElement.lang || 'en';
 let lang = siteLang();
 const L4 = (o, l = lang) => (typeof o === 'string' ? o : o?.[l] || o?.en || '');
@@ -50,6 +50,13 @@ const UI = {
     fr: 'Je ne connais que {brand} : PC, stations, serveurs, pièces, livraison, garantie et paiement. Essayez l’une de ces questions.',
     es: 'Solo sé de {brand}: PC, estaciones, servidores, piezas, envíos, garantía y pagos. Prueba una de estas preguntas.' },
   from: { en: 'from', ar: 'من', fr: 'dès', es: 'desde' },
+  peekRole: { en: 'Your AI mascot · online', ar: 'تميمتك الذكية · متصل', fr: 'Votre mascotte IA · en ligne', es: 'Tu mascota IA · en línea' },
+  peek: { en: 'Hey, I’m <b>Ka</b>! I’m the {brand} AI mascot, and your new best friend here. Want me to help you find the perfect build?',
+    ar: 'أهلاً، أنا <b>كا</b>! تميمة {brand} الذكية وصديقك الجديد هنا. هل تريد أن أساعدك في إيجاد الجهاز المثالي؟',
+    fr: 'Salut, je suis <b>Ka</b> ! La mascotte IA de {brand}, et votre nouveau meilleur ami ici. On cherche ensemble la config parfaite ?',
+    es: '¡Hola, soy <b>Ka</b>! La mascota IA de {brand} y tu nuevo mejor amigo aquí. ¿Te ayudo a encontrar el equipo perfecto?' },
+  peekYes: { en: 'Yes, help me', ar: 'نعم، ساعدني', fr: 'Oui, aidez-moi', es: 'Sí, ayúdame' },
+  later: { en: 'Later', ar: 'لاحقاً', fr: 'Plus tard', es: 'Luego' },
   chips: { recommend: { en: 'Recommend a gaming PC', ar: 'اقترح جهاز ألعاب', fr: 'Conseillez-moi un PC', es: 'Recomiéndame un PC' },
     series: { en: 'Compare your series', ar: 'قارن السلاسل', fr: 'Comparer les séries', es: 'Comparar las series' },
     cats: { en: 'What do you sell?', ar: 'ماذا تبيعون؟', fr: 'Que vendez-vous ?', es: '¿Qué vendéis?' },
@@ -233,14 +240,30 @@ export function mountKa() {
     <div class="kg-log" data-kb-log></div><div class="kg-chips" data-kb-chips></div>
     <form class="kb-form" data-kb-form><input type="text" maxlength="200" autocomplete="off" placeholder="${esc(L4(UI.ph))}" aria-label="${esc(L4(UI.ph))}"><button type="submit" aria-label="Send">${ICON.arrow}</button></form>
   </div>
-  <button class="kg-fab" type="button" data-kb-fab aria-label="${esc(L4(UI.ask))}">${kaSVG(58)}<span>${esc(L4(UI.ask))}</span></button>`;
+  <button class="kg-fab" type="button" data-kb-fab aria-label="${esc(L4(UI.ask))}">${kaSVG(58)}<span>${esc(L4(UI.ask))}</span></button>
+  <div class="kb-peek" data-kb-peek role="status" hidden><span class="kb-peek-av">${kaSVG(52)}</span>
+    <div class="kb-peek-t"><b>Ka</b><small><i class="ka-dot"></i>${esc(L4(UI.peekRole))}</small><p>${fill(L4(UI.peek))}</p>
+      <span class="kb-peek-btns"><button type="button" class="kg-chip" data-kb-peek-yes>${esc(L4(UI.peekYes))}</button><button type="button" class="kb-peek-no" data-kb-peek-no>${esc(L4(UI.later))}</button></span></div>
+    <button type="button" class="kb-peek-x" data-kb-peek-no aria-label="${esc(L4(UI.later))}">${ICON.close}</button></div>`;
   document.body.append(box); log = $('[data-kb-log]', box); trackEyes();
   let greeted = false;
   const open = () => { box.classList.remove('min'); box.classList.add('in'); setMood('wave', 1500); $('input', box).focus({ preventScroll: true });
     if (!greeted) { greeted = true; reply({ html: fill(L4(UI.hello)), chips: ['recommend', 'news', 'quality', 'delivery'] }); } };
-  $('[data-kb-fab]', box).addEventListener('click', open);
+  $('[data-kb-fab]', box).addEventListener('click', () => { open(); $('[data-kb-peek]', box)?.classList.remove('on'); });
   $('[data-kb-min]', box).addEventListener('click', () => { box.classList.add('min'); setMood('idle'); });
   $('[data-kb-form]', box).addEventListener('submit', e => { e.preventDefault(); const i = $('input', box); ask(i.value); i.value = ''; });
   box.addEventListener('click', e => { const c = e.target.closest('[data-kb-chip]'); if (c) ask(CHIP_Q[c.dataset.kbChip] || KB.entries.find(x => x.id === c.dataset.kbChip)?.keys?.[0] || c.textContent); });
   window.kaAsk = q => { open(); ask(q); };
+  // a visitor who stays a while meets Ka: he waves and introduces himself (once per visit; never while the chat is open)
+  const peek = $('[data-kb-peek]', box), PEEK_AFTER = 20000;
+  const hidePeek = () => { peek.classList.remove('on'); setTimeout(() => { peek.hidden = true; }, 400); try { sessionStorage.setItem('ka.peek', '1'); } catch {} };
+  $('[data-kb-peek-yes]', box).addEventListener('click', () => { hidePeek(); open(); });
+  $$('[data-kb-peek-no]', box).forEach(b => b.addEventListener('click', hidePeek));
+  peek.addEventListener('click', e => { if (!e.target.closest('button')) { hidePeek(); open(); } });
+  let seen = false; try { seen = sessionStorage.getItem('ka.peek') === '1'; } catch {}
+  if (!seen) setTimeout(() => {
+    if (!box.classList.contains('min') || document.hidden) return;
+    peek.hidden = false; requestAnimationFrame(() => peek.classList.add('on')); box.classList.add('peeking'); setMood('wave', 2200);
+    setTimeout(() => { if (peek.classList.contains('on')) hidePeek(); box.classList.remove('peeking'); }, 16000);
+  }, PEEK_AFTER);
 }

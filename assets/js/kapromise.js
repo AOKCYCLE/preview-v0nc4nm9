@@ -2,9 +2,9 @@
 // mascot, and use his move animation"). Ka walks along a rail above the four promises, stops at each one, hops and
 // explains it in a speech bubble; the customer can point at (or tap, or tab to) any promise and Ka walks over to it.
 // Only facts the rest of the site already states (config.js · pages.js). Styles: obsidian.css → "Ka promise".
-import { $, $$, t, esc, glyph, reduceMotion } from './ui.js?v=bc3cf25b72';
-import { kaSVG, setMood, trackEyes } from './ka.js?v=bc3cf25b72';
-import { WARRANTY_YEARS } from './config.js?v=bc3cf25b72';
+import { $, $$, t, esc, glyph, reduceMotion } from './ui.js?v=eb93d91f5e';
+import { kaSVG, setMood, trackEyes } from './ka.js?v=eb93d91f5e';
+import { WARRANTY_YEARS } from './config.js?v=eb93d91f5e';
 
 const items = pc => [
   pc ? { ic: 'ankh', b: String(WARRANTY_YEARS), l: t('pdp.pr1b', 'Year warranty, extendable to 3'), say: t('kp.say1', 'Parts and labour are covered for a year. Add up to two more years at checkout.') }

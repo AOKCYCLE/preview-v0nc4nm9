@@ -18,7 +18,7 @@ export const PARTNER_ICONS = 'https://cdn.jsdelivr.net/npm/simple-icons@16.38.1/
 export const PARTNERS = [
   { name: 'NVIDIA', icon: 'nvidia' }, { name: 'AMD', icon: 'amd', wide: true }, { name: 'Intel', icon: 'intel', wide: true },
   { name: 'ASUS', icon: 'asus', wide: true }, { name: 'MSI', icon: 'msi' }, { name: 'Samsung', icon: 'samsung', wide: true },
-  { name: 'CORSAIR', icon: 'corsair' },
+  { name: 'CORSAIR', icon: 'corsair' }, { name: 'Kingston', icon: 'kingstontechnology' },
 ];
 
 export const BRAND = {

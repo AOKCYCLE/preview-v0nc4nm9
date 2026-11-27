@@ -1,24 +1,24 @@
 // SAMPLE catalog. Real data (8,000+ SKUs) comes from the PIM / supplier feeds — see ARCHITECTURE.md.
 // Prices are AED excluding VAT. Product facts are public manufacturer specs; verify before launch.
-import { PARTS, part, partSpec, buildPrice, buildTo3D, CATALOG, foldDuplicates, fullName, applyRetail } from './parts.js?v=bc3cf25b72';
-import { retail } from './pricing.js?v=bc3cf25b72';
+import { PARTS, part, partSpec, buildPrice, buildTo3D, CATALOG, foldDuplicates, fullName, applyRetail } from './parts.js?v=eb93d91f5e';
+import { retail } from './pricing.js?v=eb93d91f5e';
 const shortCpu = c => fullName(c).split(',')[0].replace(/ Desktop Processor| Processor/, '').replace(/^(AMD|Intel) /, '').replace('Ryzen Threadripper', 'Threadripper');
-import { ASSEMBLY_FEE, WARRANTY_YEARS, BRAND } from './config.js?v=bc3cf25b72';
+import { ASSEMBLY_FEE, WARRANTY_YEARS, BRAND } from './config.js?v=eb93d91f5e';
 // Every item carries the SEKHEM warranty (1 year) by default, whatever the brand offers; 2- and 3-year extensions
 // are SEKHEM's own add-on (warranty.js).
 const WTY_TXT = WARRANTY_YEARS === 1 ? '1 year' : `${WARRANTY_YEARS} years`;
-import { LINEUP, TIERS, variantOf } from './lineup.js?v=bc3cf25b72';
-import LUX from './partner-phones.js?v=bc3cf25b72';
-import PC_RANGE from './pc-range-data.js?v=bc3cf25b72';
+import { LINEUP, TIERS, variantOf } from './lineup.js?v=eb93d91f5e';
+import LUX from './partner-phones.js?v=eb93d91f5e';
+import PC_RANGE from './pc-range-data.js?v=eb93d91f5e';
 export { TIERS, variantOf };
 // Sample/lineup parts that duplicate an imported product are folded into it before anything is listed.
 export const ALIASES = foldDuplicates();
 applyRetail();   // parts carry the shop price from here on (pricing.js); builds keep their net-based prices
 // Real manufacturer photos cut out of their white studio background (tools/catalog/cutouts.py).
-export const CUT = await fetch(new URL('../../data/catalog/assembly.json?v=bc3cf25b72', import.meta.url)).then(r => (r.ok ? r.json() : {})).then(j => j.products || {}).catch(() => ({}));
+export const CUT = await fetch(new URL('../../data/catalog/assembly.json?v=eb93d91f5e', import.meta.url)).then(r => (r.ok ? r.json() : {})).then(j => j.products || {}).catch(() => ({}));
 // Real case photos for the house PCs, workstations and servers (tools/catalog/house_photos.py). Cards show the photo;
 // product pages show only that case's real angles (no film or 3D of another case). A colour with no photo keeps 3D.
-const HOUSE = await fetch(new URL('../../data/catalog/house-photos.json?v=bc3cf25b72', import.meta.url)).then(r => (r.ok ? r.json() : {})).then(j => j.pcs || {}).catch(() => ({}));
+const HOUSE = await fetch(new URL('../../data/catalog/house-photos.json?v=eb93d91f5e', import.meta.url)).then(r => (r.ok ? r.json() : {})).then(j => j.pcs || {}).catch(() => ({}));
 const housePhoto = (id, colour) => {
   const h = HOUSE[id], c = h?.photos?.[/white/i.test(colour || '') ? 'White' : 'Black'];
   if (!c) return null;
@@ -187,7 +187,7 @@ const familyProducts = LINEUP.map(f => {
 // Partner luxury phones (data supplied by the partner; see partner-phones.js for the feed format).
 const luxProducts = LUX.items.map(x => ({
   id: x.id, sku: x.sku, cat: 'luxury-phones', brand: LUX.partner, name: `${x.device} · ${x.edition}`, edition: x.edition, device: x.device,
-  collection: x.collection, price: x.price, stock: x.limited ? 'low' : 'made', tags: x.tags || [], hs: '8517.13', warranty: WTY_TXT,
+  collection: x.collection, for: x.for || [], price: x.price, stock: x.limited ? 'low' : 'made', tags: x.tags || [], hs: '8517.13', warranty: WTY_TXT,
   short: `${x.collection} · ${x.materials.join(', ')}${x.limited ? ` · ${x.limited} pieces` : ''}`, limited: x.limited,
   specs: { Device: x.device, Edition: x.edition, Collection: x.collection, Materials: x.materials.join(', '), ...(x.limited ? { 'Limited to': `${x.limited} pieces` } : {}), Storage: x.storage.join(' / ') },
   storage: x.storage.map((s, i) => ({ s, add: i * 900 })), colors: [{ n: x.edition, c1: x.c1, c2: x.c2 }],
