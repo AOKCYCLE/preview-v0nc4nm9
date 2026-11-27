@@ -3,23 +3,55 @@
 // Two doors (Components · Accessories), then every category as a tile with a real product photo, and Ka, the SEKHEM
 // mascot, as a live guide: he greets, asks what you are shopping for, marks the categories that fit, and tells you what is
 // inside any category you point at. Styles: obsidian.css → "Catalogue page".
-import { initPage, initReveals, $, $$, t, L, esc, money, mediaHTML, hydrateMedia, ICON, reduceMotion } from './ui.js?v=cd735fffea';
-import { PRODUCTS, CATEGORIES, cat, catCount } from './catalog.js?v=cd735fffea';
-import { kaSVG, setMood, trackEyes } from './ka.js?v=cd735fffea';
+import { initPage, initReveals, $, $$, t, L, esc, money, mediaHTML, hydrateMedia, ICON, reduceMotion } from './ui.js?v=4344a9220c';
+import { PRODUCTS, CATEGORIES, cat, catCount } from './catalog.js?v=4344a9220c';
+import { kaSVG, setMood, trackEyes } from './ka.js?v=4344a9220c';
 
 initPage();
 
 const HARDWARE = ['graphics-cards', 'processors', 'motherboards', 'memory', 'storage', 'hdd', 'power-supplies', 'cases', 'cooling', 'liquid-cooling', 'case-fans', 'thermal-paste', 'pc-accessories'];
-const PERIPHERALS = ['monitors', 'keyboards', 'mice', 'headsets', 'keyboard-mouse-sets', 'gaming-chairs', 'accessories'];
+const PERIPHERALS = ['monitors', 'keyboards', 'mice', 'headsets', 'gaming-chairs', 'accessories'];
 const inCat = id => PRODUCTS.filter(p => p.cat === id);
 const photo = p => p.media?.kind === 'img' && !p.illustration && !p.media.placeholder;
 // the category's face: a flagship chosen by eye (FACE), else its most premium product with a real, complete photo (never a
 // server / bulk part, never a liquid-cooled special); null = the category's own illustration (only box shots exist)
 const FACE = { 'graphics-cards': 'gpu-asus-asus-rog-astral-geforce-rtx-5090', motherboards: 'mobo-asus-asus-rog-maximus-z890-hero', memory: 'ram-kingston-kf564c32rsk2-96',
-  cases: 'case-asus-asus-rog-hyperion-gr701', cooling: 'cooler-asus-asus-rog-strix-lc-iii-360', 'liquid-cooling': null, 'power-supplies': 'psu-asus-asus-rog-thor-1200w',
-  storage: 'storage-gigabyte-gigabyte-aorus-gen5-12000-2tb', monitors: 'monitor-asus-asus-rog-swift-oled-pg32ucdm', 'case-fans': 'fan-be-quiet-be-quiet-light-wings-120mm' };
+  cases: 'case-asus-asus-rog-hyperion-gr701', cooling: 'cooler-asus-90rc0111-b0eay0', 'power-supplies': 'psu-asus-asus-rog-thor-1200w',
+  storage: 'storage-gigabyte-gigabyte-aorus-gen5-12000-2tb', monitors: 'monitor-asus-asus-rog-swift-oled-pg32ucdm', 'case-fans': 'fan-be-quiet-be-quiet-light-wings-120mm',
+  'gaming-chairs': 'chair-asus-90gc00d0-msg010', headsets: 'headset-asus-90yh04j0-bhua00',
+  // the ROG water-block kit's own fittings photo (its first photo is the retail box)
+  'liquid-cooling': { kind: 'img', src: 'media/products/cutout/CMP-90RC00V0-M0UAY0-5.webp', cut: true, w: 802, h: 633 },
+  // no licensed photo exists for these yet: an original SEKHEM illustration on the same stage
+  processors: 'art:cpu', accessories: 'art:mat' };
+// original illustrations, drawn flat and tilted into the same three-quarter view as the product photos
+const ART = {
+  cpu: `<svg viewBox="0 0 220 220" aria-hidden="true"><defs>
+    <linearGradient id="ca-sub" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#16251c"/><stop offset="1" stop-color="#08110c"/></linearGradient>
+    <linearGradient id="ca-ihs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6f7f9"/><stop offset=".35" stop-color="#c3c7ce"/><stop offset=".6" stop-color="#eceef1"/><stop offset="1" stop-color="#9ba0a8"/></linearGradient>
+    <linearGradient id="ca-sheen" x1="0" y1="0" x2="1" y2="1"><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset=".62" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <pattern id="ca-brush" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 1h4" stroke="#000" stroke-opacity=".05"/></pattern></defs>
+    <rect x="8" y="8" width="204" height="204" rx="10" fill="url(#ca-sub)" stroke="#2c4a37" stroke-width="1.2"/>
+    <g fill="#d9b25c">${Array.from({ length: 14 }, (_, i) => `<rect x="${30 + i * 11.5}" y="14" width="5" height="9" rx="1"/><rect x="${30 + i * 11.5}" y="197" width="5" height="9" rx="1"/><rect x="14" y="${30 + i * 11.5}" width="9" height="5" rx="1"/><rect x="197" y="${30 + i * 11.5}" width="9" height="5" rx="1"/>`).join('')}</g>
+    <path d="M18 18l14 0-14 14z" fill="#d9b25c"/>
+    <rect x="38" y="38" width="144" height="144" rx="12" fill="#5b6068"/>
+    <rect x="40" y="40" width="140" height="140" rx="11" fill="url(#ca-ihs)"/><rect x="40" y="40" width="140" height="140" rx="11" fill="url(#ca-brush)"/>
+    <rect x="40" y="40" width="140" height="140" rx="11" fill="url(#ca-sheen)"/>
+    <g fill="#7c828b" fill-opacity=".55" font-family="IBM Plex Mono, monospace" font-size="9" letter-spacing="1.5"><text x="56" y="100">DESKTOP PROCESSOR</text><text x="56" y="116">CORES · THREADS</text><text x="56" y="132">3D CACHE · BOOST</text></g>
+    <rect x="40" y="40" width="140" height="140" rx="11" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1"/></svg>`,
+  mat: `<svg viewBox="0 0 300 200" aria-hidden="true"><defs>
+    <linearGradient id="ma-cloth" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1c1f24"/><stop offset="1" stop-color="#0c0d10"/></linearGradient>
+    <radialGradient id="ma-gold" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fbe7b0"/><stop offset=".45" stop-color="#d4a850"/><stop offset="1" stop-color="#8a6624"/></radialGradient>
+    <pattern id="ma-glyph" width="34" height="34" patternUnits="userSpaceOnUse"><g fill="none" stroke="#c8a96e" stroke-opacity=".22" stroke-width="1.2"><circle cx="17" cy="11" r="4"/><path d="M17 15v12M12 19h10"/></g></pattern></defs>
+    <rect x="6" y="20" width="288" height="160" rx="14" fill="url(#ma-cloth)"/><rect x="6" y="20" width="288" height="160" rx="14" fill="url(#ma-glyph)"/>
+    <rect x="12" y="26" width="276" height="148" rx="10" fill="none" stroke="#c8a96e" stroke-opacity=".7" stroke-width="1.4" stroke-dasharray="4 3"/>
+    <g transform="translate(212 108)"><circle r="42" fill="#3d2f14"/><circle r="40" fill="url(#ma-gold)"/><circle r="33" fill="none" stroke="#7a5a20" stroke-opacity=".5"/>
+      <g fill="none" stroke="#5c4316" stroke-width="3.2" stroke-linecap="round"><ellipse cx="0" cy="-12" rx="7" ry="9"/><path d="M0 -3v26M-12 5h24"/></g>
+      <ellipse cx="-14" cy="-20" rx="14" ry="6" fill="#fff" fill-opacity=".35" transform="rotate(-30)"/></g></svg>`,
+};
 function face(id) {
   if (FACE[id] === null) return cat(id)?.media;
+  if (FACE[id] && typeof FACE[id] === 'object') return FACE[id];
+  if (String(FACE[id]).startsWith('art:')) return { kind: 'art', art: FACE[id].slice(4) };
   const list = inCat(id), chosen = FACE[id] && list.find(p => p.id.startsWith(FACE[id]) && photo(p));
   if (chosen) return chosen.media;
   const real = list.filter(p => photo(p) && !/server|\bECC\b|RDIMM|bulk|tray|\bLC\b|liquid|water|hybrid/i.test(p.name) && !(p.media.edge || []).some(v => v > .2));
@@ -31,13 +63,14 @@ const brandsOf = id => [...inCat(id).reduce((m, p) => m.set(p.brand, (m.get(p.br
 const fromOf = id => Math.min(...inCat(id).map(p => p.price ?? Infinity));
 const ids = list => list.filter(id => cat(id) && catCount(id));
 
+const faceHTML = (id, size) => { const f = face(id); return f?.kind === 'art' ? `<div class="media cat-art cat-art-${f.art}">${ART[f.art]}</div>` : mediaHTML(f, { size, alt: L(cat(id)) }); };
 const tile = (id, i) => `<a class="ct" href="shop.html?cat=${id}" data-ct="${id}" style="--i:${i}">
-  <span class="ct-media">${mediaHTML(face(id), { size: 420, alt: L(cat(id)) })}</span><i class="ct-floor" aria-hidden="true"></i>
+  <span class="ct-media">${faceHTML(id, 420)}</span><i class="ct-floor" aria-hidden="true"></i>
   <b class="ct-name">${esc(L(cat(id)))}</b><small class="ct-n">${t('cat.count', '{n} products', { n: catCount(id) })}</small>
   <span class="ct-pick" aria-hidden="true">${t('kg.pick', 'Ka’s pick')}</span></a>`;
 const door = (href, kicker, title, list) => `<a class="cd" href="${href}">
   <span class="cd-k">${kicker}</span><b class="cd-t">${title}</b><span class="cd-more">${t('cat.more', 'Learn more')} ${ICON.arrow}</span>
-  <span class="cd-art"><i class="cd-floor" aria-hidden="true"></i>${list.slice(0, 3).map((id, i) => `<span class="cd-m cd-m${i} cd-k-${id}">${mediaHTML(face(id), { size: 480, alt: '' })}</span>`).join('')}</span></a>`;
+  <span class="cd-art"><i class="cd-floor" aria-hidden="true"></i>${list.slice(0, 3).map((id, i) => `<span class="cd-m cd-m${i} cd-k-${id}">${faceHTML(id, 480)}</span>`).join('')}</span></a>`;
 
 const hw = ids(HARDWARE), per = ids(PERIPHERALS);
 $('[data-catalog]').innerHTML = `<div class="container cat-page">

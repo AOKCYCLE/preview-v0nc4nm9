@@ -1579,3 +1579,13 @@ html[dir="rtl"] .pf-trail { right: auto; left: 70%; background: linear-gradient(
 .cd .cd-k-monitors { width: 36%; height: 72%; } .cd .cd-k-keyboards { width: 30%; height: 30%; } .cd .cd-k-mice { width: 13%; height: 34%; }
 .cd:hover .cd-m0 { transform: translateY(-8px) scale(1.05); } .cd:hover .cd-m1 { transform: translateX(-8px) rotate(-2deg); } .cd:hover .cd-m2 { transform: translateX(8px) rotate(2deg); }
 @media (max-width: 560px) { .cd .cd-art { height: 180px; } }
+
+/* catalogue tiles: original illustrations for categories with no licensed photo yet (catalogpage.js → ART) */
+.cat-art { display: grid; place-items: center; width: 100%; height: 100%; perspective: 700px; }
+.cat-art svg { width: 62%; height: auto; filter: drop-shadow(0 22px 22px rgba(0, 0, 0, .6)); transition: transform .7s var(--ease-out); }
+.cat-art-cpu svg { width: 54%; transform: rotateX(50deg) rotateZ(-32deg); }
+.cat-art-mat svg { width: 74%; transform: rotateX(54deg) rotateZ(-14deg); }
+.ct:hover .cat-art-cpu svg { transform: rotateX(42deg) rotateZ(-26deg) translateY(-4px); }
+.ct:hover .cat-art-mat svg { transform: rotateX(46deg) rotateZ(-10deg) translateY(-4px); }
+/* every tile's product sits the same size in its frame: whole, centred, on the floor glow */
+.ct-media .media-img img[style*="--fw"] { width: calc(var(--fw) * .9); height: calc(var(--fh) * .9); -webkit-mask-image: none; mask-image: none; }

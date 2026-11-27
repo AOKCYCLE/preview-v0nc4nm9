@@ -2,7 +2,7 @@
 // A small obsidian spirit: visor face, lime eyes, a touch of blush, nemes-style side fins, a glowing core, and the
 // little sun from the SEKHEM mark floating above its head. Pure SVG + CSS (assets/css/obsidian.css → "Ka").
 // Moods (data-mood): idle · talk · think · happy · wow · wave · oops. The eyes follow the pointer.
-import { reduceMotion } from './ui.js?v=cd735fffea';
+import { reduceMotion } from './ui.js?v=4344a9220c';
 
 export const KA_NAME = 'Ka';
 let uid = 0;

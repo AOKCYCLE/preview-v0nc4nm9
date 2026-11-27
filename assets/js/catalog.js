@@ -1,24 +1,24 @@
 // SAMPLE catalog. Real data (8,000+ SKUs) comes from the PIM / supplier feeds — see ARCHITECTURE.md.
 // Prices are AED excluding VAT. Product facts are public manufacturer specs; verify before launch.
-import { PARTS, part, partSpec, buildPrice, buildTo3D, CATALOG, foldDuplicates, fullName, applyRetail } from './parts.js?v=cd735fffea';
-import { retail } from './pricing.js?v=cd735fffea';
+import { PARTS, part, partSpec, buildPrice, buildTo3D, CATALOG, foldDuplicates, fullName, applyRetail } from './parts.js?v=4344a9220c';
+import { retail } from './pricing.js?v=4344a9220c';
 const shortCpu = c => fullName(c).split(',')[0].replace(/ Desktop Processor| Processor/, '').replace(/^(AMD|Intel) /, '').replace('Ryzen Threadripper', 'Threadripper');
-import { ASSEMBLY_FEE, WARRANTY_YEARS, BRAND } from './config.js?v=cd735fffea';
+import { ASSEMBLY_FEE, WARRANTY_YEARS, BRAND } from './config.js?v=4344a9220c';
 // Every item carries the SEKHEM warranty (1 year) by default, whatever the brand offers; 2- and 3-year extensions
 // are SEKHEM's own add-on (warranty.js).
 const WTY_TXT = WARRANTY_YEARS === 1 ? '1 year' : `${WARRANTY_YEARS} years`;
-import { LINEUP, TIERS, variantOf } from './lineup.js?v=cd735fffea';
-import LUX from './partner-phones.js?v=cd735fffea';
-import PC_RANGE from './pc-range-data.js?v=cd735fffea';
+import { LINEUP, TIERS, variantOf } from './lineup.js?v=4344a9220c';
+import LUX from './partner-phones.js?v=4344a9220c';
+import PC_RANGE from './pc-range-data.js?v=4344a9220c';
 export { TIERS, variantOf };
 // Sample/lineup parts that duplicate an imported product are folded into it before anything is listed.
 export const ALIASES = foldDuplicates();
 applyRetail();   // parts carry the shop price from here on (pricing.js); builds keep their net-based prices
 // Real manufacturer photos cut out of their white studio background (tools/catalog/cutouts.py).
-export const CUT = await fetch(new URL('../../data/catalog/assembly.json?v=cd735fffea', import.meta.url)).then(r => (r.ok ? r.json() : {})).then(j => j.products || {}).catch(() => ({}));
+export const CUT = await fetch(new URL('../../data/catalog/assembly.json?v=4344a9220c', import.meta.url)).then(r => (r.ok ? r.json() : {})).then(j => j.products || {}).catch(() => ({}));
 // Real case photos for the house PCs, workstations and servers (tools/catalog/house_photos.py). Cards show the photo;
 // product pages show only that case's real angles (no film or 3D of another case). A colour with no photo keeps 3D.
-const HOUSE = await fetch(new URL('../../data/catalog/house-photos.json?v=cd735fffea', import.meta.url)).then(r => (r.ok ? r.json() : {})).then(j => j.pcs || {}).catch(() => ({}));
+const HOUSE = await fetch(new URL('../../data/catalog/house-photos.json?v=4344a9220c', import.meta.url)).then(r => (r.ok ? r.json() : {})).then(j => j.pcs || {}).catch(() => ({}));
 const housePhoto = (id, colour) => {
   const h = HOUSE[id], c = h?.photos?.[/white/i.test(colour || '') ? 'White' : 'Black'];
   if (!c) return null;
@@ -55,7 +55,8 @@ export const CATEGORIES = [
   { id: 'mice',           en: 'Mice',              ar: 'الفأرات',               group: 'peripherals', hs: '8471.60', media: { kind: 'svg', art: 'mouse' } },
   { id: 'keyboards',      en: 'Keyboards',         ar: 'لوحات المفاتيح',        group: 'peripherals', hs: '8471.60', media: { kind: 'svg', art: 'keyboard' } },
   { id: 'headsets',       en: 'Headsets',          ar: 'سماعات الرأس',          group: 'peripherals', hs: '8518.30', media: { kind: 'svg', art: 'headset' } },
-  { id: 'keyboard-mouse-sets', en: 'Keyboard & mouse sets', ar: 'أطقم لوحة المفاتيح والفأرة', group: 'peripherals', hs: '8471.60', media: { kind: 'svg', art: 'keyboard' } },
+  // keyboard + mouse sets are not sold: keyboards and mice are sold on their own (owner, 2026-11-28)
+  // { id: 'keyboard-mouse-sets', en: 'Keyboard & mouse sets', ar: 'أطقم لوحة المفاتيح والفأرة', group: 'peripherals', hs: '8471.60', media: { kind: 'svg', art: 'keyboard' } },
   { id: 'gaming-chairs',  en: 'Gaming chairs',     ar: 'كراسي الألعاب',         group: 'peripherals', hs: '9401.31', media: { kind: 'svg', art: 'mat' } },
   { id: 'accessories',    en: 'Accessories',       ar: 'الإكسسوارات',          group: 'peripherals', hs: '3926.90', media: { kind: 'svg', art: 'mat' } },
 ];

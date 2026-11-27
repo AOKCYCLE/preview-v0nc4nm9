@@ -1,4 +1,4 @@
-import { retail } from './pricing.js?v=cd735fffea';
+import { retail } from './pricing.js?v=4344a9220c';
 // Component database for the configurator AND the component catalog.
 // Specs are public manufacturer data (approximate); prices are SAMPLE AED net values.
 // In production this comes from the PIM / supplier feed, not a JS file.
@@ -98,7 +98,7 @@ export const PARTS = {
 // Every imported product becomes a configurator option here, so the shop and the PC builder use the same data.
 async function loadCatalog() {
   try {
-    const r = await fetch(new URL('../../data/catalog/components.json?v=cd735fffea', import.meta.url), { cache: 'no-cache' });
+    const r = await fetch(new URL('../../data/catalog/components.json?v=4344a9220c', import.meta.url), { cache: 'no-cache' });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     return await r.json();
   } catch (err) {
