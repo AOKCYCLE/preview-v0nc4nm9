@@ -3,9 +3,9 @@
 // Two doors (Components · Accessories), then every category as a tile with a real product photo, and Ka, the SEKHEM
 // mascot, as a live guide: he greets, asks what you are shopping for, marks the categories that fit, and tells you what is
 // inside any category you point at. Styles: obsidian.css → "Catalogue page".
-import { initPage, initReveals, $, $$, t, L, esc, money, mediaHTML, hydrateMedia, ICON, reduceMotion } from './ui.js?v=eb93d91f5e';
-import { PRODUCTS, CATEGORIES, cat, catCount } from './catalog.js?v=eb93d91f5e';
-import { kaSVG, setMood, trackEyes } from './ka.js?v=eb93d91f5e';
+import { initPage, initReveals, $, $$, t, L, esc, money, mediaHTML, hydrateMedia, ICON, reduceMotion } from './ui.js?v=cd735fffea';
+import { PRODUCTS, CATEGORIES, cat, catCount } from './catalog.js?v=cd735fffea';
+import { kaSVG, setMood, trackEyes } from './ka.js?v=cd735fffea';
 
 initPage();
 
@@ -37,7 +37,7 @@ const tile = (id, i) => `<a class="ct" href="shop.html?cat=${id}" data-ct="${id}
   <span class="ct-pick" aria-hidden="true">${t('kg.pick', 'Ka’s pick')}</span></a>`;
 const door = (href, kicker, title, list) => `<a class="cd" href="${href}">
   <span class="cd-k">${kicker}</span><b class="cd-t">${title}</b><span class="cd-more">${t('cat.more', 'Learn more')} ${ICON.arrow}</span>
-  <span class="cd-art">${list.slice(0, 3).map((id, i) => `<span class="cd-m cd-m${i}">${mediaHTML(face(id), { size: 360, alt: '' })}</span>`).join('')}</span></a>`;
+  <span class="cd-art"><i class="cd-floor" aria-hidden="true"></i>${list.slice(0, 3).map((id, i) => `<span class="cd-m cd-m${i} cd-k-${id}">${mediaHTML(face(id), { size: 480, alt: '' })}</span>`).join('')}</span></a>`;
 
 const hw = ids(HARDWARE), per = ids(PERIPHERALS);
 $('[data-catalog]').innerHTML = `<div class="container cat-page">

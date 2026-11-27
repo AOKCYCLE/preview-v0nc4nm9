@@ -1,7 +1,7 @@
 // Extended warranty, shared by the PC pages, product pages, component pages and the PC builder.
 // 1 year free · 2 years +6 % · 3 years +12 % of the product's price — rates and the AED 500 minimum live in config.js.
-import { WARRANTY_YEARS, WARRANTY_EXTEND, WARRANTY_MIN_PRICE, WARRANTY_SKIP } from './config.js?v=eb93d91f5e';
-import { t, money } from './ui.js?v=eb93d91f5e';
+import { WARRANTY_YEARS, WARRANTY_EXTEND, WARRANTY_MIN_PRICE, WARRANTY_SKIP } from './config.js?v=cd735fffea';
+import { t, money } from './ui.js?v=cd735fffea';
 
 export const WTY_PLANS = [{ years: WARRANTY_YEARS, rate: 0 }, ...WARRANTY_EXTEND];
 export const WTY_BASE = WARRANTY_YEARS;
