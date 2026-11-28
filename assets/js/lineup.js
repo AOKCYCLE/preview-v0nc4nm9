@@ -3,8 +3,8 @@
 //   2) product families with tiers + colours for the catalog / StarForge-style product page.
 // House names are our own; component names are public facts. Part prices are estimates used only
 // for configurator deltas — the family/variant price comes from the reference list.
-import RAW from './lineup-data.js?v=b72d37b692';
-import { PARTS } from './parts.js?v=b72d37b692';
+import RAW from './lineup-data.js?v=b78e433ea0';
+import { PARTS } from './parts.js?v=b78e433ea0';
 
 // makers whose name is two words ("Lian Li SP750" is made by Lian Li, not "Lian")
 const TWO_WORD = /^(Lian Li|be quiet!|Cooler Master|Fractal Design|Thermal Grizzly|Western Digital|Team Group|Silicon Power)\s+/i;

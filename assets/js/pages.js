@@ -2,10 +2,10 @@
 // Written in English and Arabic in place (A = tr: other languages translate the English, see i18n.js) and laid out
 // by policy.js — illustrated steps with Ra. Promises here match the rest of the site (config.js); confirm the details
 // with operations before launch.
-import { initPage, $, t, tr, esc, mediaHTML, hydrateMedia, ICON } from './ui.js?v=b72d37b692';
-import { PRODUCTS } from './catalog.js?v=b72d37b692';
-import { BRAND, WARRANTY_YEARS, WARRANTY_MIN_PRICE } from './config.js?v=b72d37b692';
-import { policyHTML, wakeScenes, F } from './policy.js?v=b72d37b692';
+import { initPage, $, t, tr, esc, mediaHTML, hydrateMedia, ICON } from './ui.js?v=b78e433ea0';
+import { PRODUCTS } from './catalog.js?v=b78e433ea0';
+import { BRAND, WARRANTY_YEARS, WARRANTY_MIN_PRICE } from './config.js?v=b78e433ea0';
+import { policyHTML, wakeScenes, F } from './policy.js?v=b78e433ea0';
 
 initPage();
 const A = tr;

@@ -6,32 +6,42 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { buildObject } from './pc3d.js?v=b72d37b692';
-import { initPage, $, $$, t, esc, money, taxNote, mediaHTML, hydrateMedia, productCard, refreshPrices, cart, flyToCart, toast, ICON, stockLabel, reduceMotion, colourName, cardName } from './ui.js?v=b72d37b692';
-import { PRODUCTS, byId, cat, GROUPS, optionsFor, optionPick, COLOUR_HEX } from './catalog.js?v=b72d37b692';
-import { BRAND } from './config.js?v=b72d37b692';
-import { numLocale } from './i18n.js?v=b72d37b692';
-import { familyOf, familyKey } from './families.js?v=b72d37b692';
+import { buildObject } from './pc3d.js?v=b78e433ea0';
+import { initPage, $, $$, t, esc, money, taxNote, mediaHTML, hydrateMedia, productCard, refreshPrices, cart, flyToCart, toast, ICON, stockLabel, reduceMotion, colourName, cardName } from './ui.js?v=b78e433ea0';
+import { PRODUCTS, byId, cat, GROUPS, optionsFor, optionPick, COLOUR_HEX } from './catalog.js?v=b78e433ea0';
+import { BRAND } from './config.js?v=b78e433ea0';
+import { numLocale } from './i18n.js?v=b78e433ea0';
+import { familyOf, familyKey } from './families.js?v=b78e433ea0';
 
 // A video poster that fails to load falls back to the video's own thumbnail (data-fallback). One listener instead of
 // inline onerror attributes, so the page's Content-Security-Policy can forbid inline script.
 document.addEventListener('error', e => { const img = e.target; if (img?.tagName === 'IMG' && img.dataset.fallback) { const f = img.dataset.fallback; delete img.dataset.fallback; img.src = f; } }, true);
-import { WTY_BASE, wtyEligible, wtyFee, yearsTxt, wtyGroupHTML, renderWty, wtyCartLine } from './warranty.js?v=b72d37b692';
-import { hasPower, powerHTML, mountPower } from './power.js?v=b72d37b692';
+import { WTY_BASE, wtyEligible, wtyFee, yearsTxt, wtyGroupHTML, renderWty, wtyCartLine } from './warranty.js?v=b78e433ea0';
+import { hasPower, powerHTML, mountPower } from './power.js?v=b78e433ea0';
 
 initPage();
-const q = new URLSearchParams(location.search);
+const q = new URLSearchParams(location.search || document.querySelector('meta[name="sekhem-page"]')?.content || '');   // a real product page names its product in a meta tag
 let P = byId(q.get('id'));   // switches in place when a spec option is picked (same model family, same category)
 const C = cat(P.cat);
 // Official brand videos (data/catalog/videos.json — uploader verified as the brand's own channel).
-const VIDEOS = await fetch(new URL('../../data/catalog/videos.json?v=b72d37b692', import.meta.url)).then(r => (r.ok ? r.json() : { videos: [] })).catch(() => ({ videos: [] }));
+const VIDEOS = await fetch(new URL('../../data/catalog/videos.json?v=b78e433ea0', import.meta.url)).then(r => (r.ok ? r.json() : { videos: [] })).catch(() => ({ videos: [] }));
 const videoHit = (v, name) => (v.pattern ? new RegExp(v.pattern, 'i').test(name) : name.toUpperCase().includes(v.match.toUpperCase()));
 const videosFor = p => VIDEOS.videos.find(v => videoHit(v, p.name))?.items || [];
 // Which official videos passed the premium gate (tools/catalog/video_quality.py: 1080p+ brand files, HD YouTube).
-const VQ = await fetch(new URL('../../data/catalog/video-quality.json?v=b72d37b692', import.meta.url)).then(r => (r.ok ? r.json() : {})).catch(() => ({}));
+const VQ = await fetch(new URL('../../data/catalog/video-quality.json?v=b78e433ea0', import.meta.url)).then(r => (r.ok ? r.json() : {})).catch(() => ({}));
 const canEmbed = window.top === window;   // embedded players are blocked inside sandboxed previews; link out there
 let V = P.cv ? P.cv.find(v => v.id === q.get('id')) || P.cv[0] : null;   // selected colour edition
 const cur = () => ({ ...P, ...(V || {}) });
+// Speed (owner, 2026-11-28): the maker's full spec sheet, description and videos are one small file per product
+// (data/catalog/details/<id>.json, written by the publisher), so the shop never downloads every product's sheet — only
+// the filter rows stay in the catalogue. A product page loads its own sheet before drawing (and the next one on a switch).
+const DETAIL = new Map();
+const detailOf = o => {
+  if (!o?.maker?.slim) return Promise.resolve();
+  if (!DETAIL.has(o.id)) DETAIL.set(o.id, fetch(new URL(`../../data/catalog/details/${encodeURIComponent(o.id)}.json?v=b78e433ea0`, import.meta.url)).then(r => (r.ok ? r.json() : null)).catch(() => null));
+  return DETAIL.get(o.id).then(d => { if (d?.maker) o.maker = d.maker; });
+};
+const details = () => Promise.all([detailOf(P), detailOf(V)]);
 // Extended warranty (warranty.js): electronics over AED 500, chairs and cases excluded. The choice carries over when
 // another spec or colour of the same model is picked.
 let wtyYears = WTY_BASE;
@@ -568,16 +578,18 @@ function drawing(p, d) {
 
 // ── 3D wiring ────────────────────────────────────────────────────────────────────────────────────────────
 let top = null, ex = null;
+// Speed (owner, 2026-11-28): a 3D scene below the fold starts only when you scroll near it, never with the page
+const whenNear = (el, fn) => { const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); if (el.isConnected) fn(); } }, { rootMargin: '400px 0px' }); io.observe(el); };
 function mount3D() {
   top?.dispose(); ex?.dispose(); top = ex = null;
   const c1 = $('[data-cp-canvas]'); if (!c1) return;
   try { top = createViewer(c1, specOf(), { fit: 1.3 }); } catch (e) { console.warn('3D viewer unavailable', e); return; }
   const c2 = $('[data-ex-canvas]');
-  if (c2) {
+  if (c2) whenNear(c2, () => {
     ex = createViewer(c2, specOf(), { auto: !reduceMotion, fit: 1.45, holo: true });
     const n = ex.parts(); $('[data-ex-count]').textContent = n > 1 ? t('cp.exCount', '{n} parts', { n }) : '';
     onScroll();
-  }
+  });
 }
 // the photo hologram for products without a 3D model: their own cut-out photos, every angle
 let holo = null;
@@ -586,7 +598,7 @@ function mountHolo() {
   const c = $('[data-holo-canvas]'), p = cur(); if (!c) return;
   const srcs = [...new Set([...(p.gallery || []), p.media?.kind === 'img' && !p.media.placeholder ? p.media.src : null].filter(Boolean))];
   if (!srcs.length) { c.closest('[data-holo-sec]')?.remove(); return; }
-  try { holo = photoHologram(c, srcs); } catch (e) { console.warn('hologram unavailable', e); c.closest('[data-holo-sec]')?.remove(); }
+  whenNear(c, () => { try { holo = photoHologram(c, srcs); } catch (e) { console.warn('hologram unavailable', e); c.closest('[data-holo-sec]')?.remove(); } });
 }
 function onScroll() {
   const sec = $('[data-explode-sec]'); if (!sec || !ex) return;
@@ -609,8 +621,8 @@ document.addEventListener('click', e => {
   if (el.matches('[data-pick]')) {   // another spec of the same model: switch in place, keep the scroll position
     const id = el.dataset.pick; if (id === cur().id) return;
     P = byId(id); V = P.cv ? P.cv.find(v => v.id === id) || P.cv[0] : null;
-    history.replaceState(null, '', `?id=${encodeURIComponent(id)}`);
-    const y = scrollY; render(); scrollTo(0, y); return;
+    history.replaceState(null, '', `product.html?id=${encodeURIComponent(id)}`);
+    details().then(() => { const y = scrollY; render(); scrollTo(0, y); }); return;
   }
   if (el.matches('[data-photo]')) {
     $$('.cp-thumbs [role=tab]').forEach(b => b.setAttribute('aria-selected', b === el));
@@ -625,8 +637,8 @@ document.addEventListener('click', e => {
   } else if (el.matches('[data-split]')) {
     const on = el.getAttribute('aria-pressed') !== 'true'; el.setAttribute('aria-pressed', on); el.textContent = on ? t('cp.join', 'Put back together') : t('cp.split', 'Split into parts'); top?.explode(on ? 1 : 0);
   } else if (el.matches('[data-cv]')) {
-    V = P.cv.find(v => v.id === el.dataset.cv); history.replaceState(null, '', `?id=${encodeURIComponent(V.id)}`);
-    const y = scrollY; render(); scrollTo(0, y);
+    V = P.cv.find(v => v.id === el.dataset.cv); history.replaceState(null, '', `product.html?id=${encodeURIComponent(V.id)}`);
+    details().then(() => { const y = scrollY; render(); scrollTo(0, y); });
   } else if (el.matches('[data-cp-add]')) {
     const p = cur();
     cart.add({ key: p.id, id: p.id, name: p.name, sub: p.color ? `${p.color} · ${p.sku}` : p.sku, price: p.price, href: `product.html?id=${encodeURIComponent(p.id)}`, media: p.media });
@@ -635,4 +647,5 @@ document.addEventListener('click', e => {
   }
 });
 document.addEventListener('market:change', () => { const y = scrollY; render(); scrollTo(0, y); });
+await details();
 render();

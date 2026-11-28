@@ -1,29 +1,29 @@
 // SAMPLE catalog. Real data (8,000+ SKUs) comes from the PIM / supplier feeds — see ARCHITECTURE.md.
 // Prices are AED excluding VAT. Product facts are public manufacturer specs; verify before launch.
-import { PARTS, part, partSpec, buildPrice, buildTo3D, CATALOG, foldDuplicates, fullName, applyRetail, REPEAT_OF } from './parts.js?v=b72d37b692';
-import { retail } from './pricing.js?v=b72d37b692';
+import { PARTS, part, partSpec, buildPrice, buildTo3D, CATALOG, foldDuplicates, fullName, applyRetail, REPEAT_OF } from './parts.js?v=b78e433ea0';
+import { retail } from './pricing.js?v=b78e433ea0';
 const shortCpu = c => fullName(c).split(',')[0].replace(/ Desktop Processor| Processor/, '').replace(/^(AMD|Intel) /, '').replace('Ryzen Threadripper', 'Threadripper');
-import { ASSEMBLY_FEE, WARRANTY_YEARS, BRAND, REMOTE } from './config.js?v=b72d37b692';
+import { ASSEMBLY_FEE, WARRANTY_YEARS, BRAND, REMOTE } from './config.js?v=b78e433ea0';
 // Every item carries the SEKHEM warranty (1 year) by default, whatever the brand offers; 2- and 3-year extensions
 // are SEKHEM's own add-on (warranty.js).
 const WTY_TXT = WARRANTY_YEARS === 1 ? '1 year' : `${WARRANTY_YEARS} years`;
-import { LINEUP, TIERS, variantOf } from './lineup.js?v=b72d37b692';
-import LUX from './partner-phones.js?v=b72d37b692';
-import PC_RANGE from './pc-range-data.js?v=b72d37b692';
-import AGENT_RANGE from './agent-range-data.js?v=b72d37b692';   // Seshat, the AI agent computers (tools/catalog/agent_range.py)
-import { overviewOf } from './overview.js?v=b72d37b692';
+import { LINEUP, TIERS, variantOf } from './lineup.js?v=b78e433ea0';
+import LUX from './partner-phones.js?v=b78e433ea0';
+import PC_RANGE from './pc-range-data.js?v=b78e433ea0';
+import AGENT_RANGE from './agent-range-data.js?v=b78e433ea0';   // Seshat, the AI agent computers (tools/catalog/agent_range.py)
+import { overviewOf } from './overview.js?v=b78e433ea0';
 export { TIERS, variantOf };
 // Sample/lineup parts that duplicate an imported product are folded into it before anything is listed.
 export const ALIASES = foldDuplicates();
 applyRetail();   // parts carry the shop price from here on (pricing.js); builds keep their net-based prices
 // Real manufacturer photos cut out of their white studio background (tools/catalog/cutouts.py).
-export const CUT = await fetch(new URL('../../data/catalog/assembly.json?v=b72d37b692', import.meta.url)).then(r => (r.ok ? r.json() : {})).then(j => j.products || {}).catch(() => ({}));
+export const CUT = await fetch(new URL('../../data/catalog/assembly.json?v=b78e433ea0', import.meta.url)).then(r => (r.ok ? r.json() : {})).then(j => j.products || {}).catch(() => ({}));
 // Real case photos for the house PCs, workstations and servers (tools/catalog/house_photos.py). Cards show the photo;
 // product pages show only that case's real angles (no film or 3D of another case). A colour with no photo keeps 3D.
-const HOUSE = await fetch(new URL('../../data/catalog/house-photos.json?v=b72d37b692', import.meta.url)).then(r => (r.ok ? r.json() : {})).then(j => j.pcs || {}).catch(() => ({}));
+const HOUSE = await fetch(new URL('../../data/catalog/house-photos.json?v=b78e433ea0', import.meta.url)).then(r => (r.ok ? r.json() : {})).then(j => j.pcs || {}).catch(() => ({}));
 // The built-PC photo of every case a PC stands in, and the home page's six finishes (tools/catalog/pc_photos.py;
 // owner, 2026-11-28: "a clean built PC in every card, lit fans, the same style for all — nothing 3D")
-const PC_PHOTO = await fetch(new URL('../../data/catalog/pc-photos.json?v=b72d37b692', import.meta.url)).then(r => (r.ok ? r.json() : {})).catch(() => ({}));
+const PC_PHOTO = await fetch(new URL('../../data/catalog/pc-photos.json?v=b78e433ea0', import.meta.url)).then(r => (r.ok ? r.json() : {})).catch(() => ({}));
 const photoMedia = (ph, alt) => ph && { kind: 'img', src: ph.src, alt, cut: true, w: ph.w, h: ph.h };
 export const lookPhoto = name => photoMedia(PC_PHOTO._looks?.[name], name);
 // The chassis named in a house PC's specs is the case in its photos, so text and picture always agree.
@@ -175,9 +175,9 @@ const PC_BUILDS = [
   ['thoth-studio','thoth',  'Thoth Studio',{ cpu: 'cu7-265k',   mobo: 'z890-tomahawk', ram: 'ddr5-128-5600',  gpu: 'rtx5070ti',  storage: 'sn850x-4tb',  cooling: 'air-d15',   psu: 'psu-1000p',  case: 'obelisk-alabaster', os: 'win11-pro' },  'in',   []],
   ['thoth-pro',   'thoth',  'Thoth Pro',   { cpu: 'r9-9950x',   mobo: 'x870e-strix',   ram: 'ddr5-192-5600',  gpu: 'rtx5090',    storage: '9100pro-4tb', cooling: 'aio-420',   psu: 'psu-1600t',  case: 'sanctum-xl',        os: 'win11-pro' }, 'in', []],
   // Built from the imported manufacturer catalogue (real part numbers); each build passes the compatibility engine.
-  ['thoth-creator', 'thoth', 'Thoth Creator', { cpu: 'cpu-intel-bx80768285k', mobo: 'mobo-gigabyte-gigabyte-z890-aorus-elite-wifi7-intel-lga1851-atx-motherboar', ram: 'ram-g-skill-f5-6400j3239f48gx2-tz5rk', gpu: 'gpu-msi-msi-geforce-rtx-5080-16g-gaming-trio-oc-graphics-card-16gb-g', storage: 'storage-samsung-mz-vap2t0bw', cooling: 'air-d15', psu: 'psu-corsair-corsair-rm1000x-1000w-80-plus-gold-atx-3-1-fully-modular-pow', case: 'case-fractal-design-fractal-design-north-mid-tower-case-walnut-front-charcoal-bl', os: 'win11-pro' }, 'in', ['new']],
-  ['thoth-ai', 'thoth', 'Thoth AI', { cpu: 'cpu-amd-amd-ryzen-threadripper-7970x-processor-32-cores-64-threads-u', mobo: 'trx50-sage', ram: 'ram-kingston-kingston-server-premier-ddr5-128gb-4x32gb-5600mt-s-ecc-regis', gpu: 'gpu-pny-pny-nvidia-rtx-pro-6000-blackwell-workstation-edition-96gb-g', storage: 'storage-samsung-mz-v9p4t0bw', cooling: 'aio-tr360', psu: 'psu-corsair-corsair-hx1500i-1500w-80-plus-platinum-atx-3-1-fully-modular', case: 'case-fractal-design-fractal-design-torrent-mid-tower-case-tempered-glass-black', os: 'ubuntu' }, 'in', []],
-  ['thoth-compact', 'thoth', 'Thoth Compact', { cpu: 'cpu-amd-amd-ryzen-7-9700x-desktop-processor-8-cores-16-threads-up-to', mobo: 'b850i-strix', ram: 'ram-g-skill-f5-6400j3239f48gx2-tz5rk', gpu: 'gpu-pny-pny-nvidia-rtx-4000-ada-generation-20gb-gddr6-ecc-single-slo', storage: 'storage-samsung-mz-v9p4t0bw', cooling: 'cooler-noctua-noctua-nh-l12sx77-low-profile-cpu-cooler-77-mm-for-small-for', psu: 'psu-corsair-corsair-sf750-750w-80-plus-platinum-sfx-fully-modular-power-', case: 'case-fractal-design-fractal-design-terra-mini-itx-case-walnut-jade', os: 'win11-pro' }, 'in', []],
+  ['thoth-creator', 'thoth', 'Thoth Creator', { cpu: 'cpu-intel-bx80768285k', mobo: 'mobo-gigabyte-gigabyte-z890-aorus-elite-wifi7-intel-lga1851-atx-motherboar', ram: 'ram-g-skill-f5-6400j3239f48gx2-tz5rk', gpu: 'gpu-msi-msi-geforce-rtx-5080-16g-gaming-trio-oc-graphics-card-16gb-g', storage: 'storage-samsung-mz-vap2t0bw', cooling: 'air-d15', psu: 'psu-corsair-corsair-rm1000x-1000w-80-plus-gold-atx-3-1-fully-modular-pow', case: 'case-asus-90dc00m0-b39000', os: 'win11-pro' }, 'in', ['new']],
+  ['thoth-ai', 'thoth', 'Thoth AI', { cpu: 'cpu-amd-amd-ryzen-threadripper-7970x-processor-32-cores-64-threads-u', mobo: 'trx50-sage', ram: 'ram-kingston-kingston-server-premier-ddr5-128gb-4x32gb-5600mt-s-ecc-regis', gpu: 'gpu-asus-90yv0p00-m0na00', storage: 'storage-samsung-mz-v9p4t0bw', cooling: 'aio-tr360', psu: 'psu-corsair-corsair-hx1500i-1500w-80-plus-platinum-atx-3-1-fully-modular', case: 'case-deepcool-deepcool-ch780-panoramic-full-tower-case-black', os: 'ubuntu' }, 'in', []],
+  ['thoth-compact', 'thoth', 'Thoth Compact', { cpu: 'cpu-amd-amd-ryzen-7-9700x-desktop-processor-8-cores-16-threads-up-to', mobo: 'b850i-strix', ram: 'ram-g-skill-f5-6400j3239f48gx2-tz5rk', gpu: 'gpu-asus-90yv0mh0-m0na00', storage: 'storage-samsung-mz-v9p4t0bw', cooling: 'cooler-noctua-noctua-nh-l12sx77-low-profile-cpu-cooler-77-mm-for-small-for', psu: 'psu-corsair-corsair-sf750-750w-80-plus-platinum-sfx-fully-modular-power-', case: 'case-cooler-master-cooler-master-nr200p-v2-mini-itx-case-tempered-glass-black', os: 'win11-pro' }, 'in', []],
   // Gaming PCs built from parts that all have real manufacturer photos — their cards play the reconstruction effect.
   ['osiris-onyx', 'osiris', 'Osiris Onyx', { cpu: 'cpu-amd-100-100001084wof', mobo: 'mobo-asus-asus-rog-strix-x870e-e-gaming-wifi-amd-am5-atx-motherboard-d', ram: 'ram-kingston-kf560c30bbek2-32', gpu: 'gpu-asus-asus-tuf-gaming-geforce-rtx-5080-16gb-gddr7-oc-edition-graph', storage: 'storage-samsung-mz-vap2t0bw', cooling: 'cooler-asus-asus-rog-strix-lc-iii-360-argb-all-in-one-cpu-liquid-cooler-', psu: 'psu-be-quiet-be-quiet-dark-power-13-1000w-80-plus-titanium-atx-3-0-modula', case: 'case-be-quiet-be-quiet-shadow-base-800-fx-mid-tower-case-argb-black', os: 'win11-pro' }, 'in', ['new']],
   ['anubis-ember', 'anubis', 'Anubis Ember', { cpu: 'cpu-amd-amd-ryzen-7-9700x-desktop-processor-8-cores-16-threads-up-to', mobo: 'mobo-msi-msi-mag-x870-tomahawk-wifi-amd-am5-atx-motherboard-ddr5-pcie', ram: 'ram-kingston-kf560c30bbeak2-32', gpu: 'gpu-msi-msi-geforce-rtx-5070-ti-16g-ventus-3x-oc-graphics-card-16gb-', storage: 'storage-samsung-mz-v9s2t0bw', cooling: 'cooler-msi-msi-mag-coreliquid-i360-all-in-one-cpu-liquid-cooler-argb-bl', psu: 'psu-msi-msi-mag-a850gl-pcie5-850w-80-plus-gold-atx-3-0-fully-modular', case: 'case-msi-msi-mpg-gungnir-300r-airflow-mid-tower-case-argb-black', os: 'win11-home' }, 'in', ['new']],
@@ -671,7 +671,7 @@ if (REMOTE?.overrides && Object.keys(REMOTE.overrides).length) {
 // PCs and the range included; the live feed already carries them for the catalogue, this fills the rest and the
 // static preview.
 {
-  const NUM = await fetch(new URL('../../data/catalog/numbers.json?v=b72d37b692', import.meta.url)).then(r => (r.ok ? r.json() : {})).catch(() => ({}));
+  const NUM = await fetch(new URL('../../data/catalog/numbers.json?v=b78e433ea0', import.meta.url)).then(r => (r.ok ? r.json() : {})).catch(() => ({}));
   for (const p of [...PRODUCTS, ...UNLISTED, ...VARIANT_HOME.values()]) {
     for (const x of [p, ...(p.cv || [])]) {
       const n = NUM[x.id]; if (!n) continue;

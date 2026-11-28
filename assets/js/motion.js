@@ -5,7 +5,7 @@
 //   Ported for use as part of this website only; not sold or redistributed as components.
 // House rules: calm motion (short distances, decelerating curves, one-time reveals), texts and colours untouched,
 // and with prefers-reduced-motion everything simply shows in its final state.
-import { $, $$, reduceMotion } from './ui.js?v=b72d37b692';
+import { $, $$, reduceMotion } from './ui.js?v=b78e433ea0';
 
 const gsap = window.gsap, ScrollTrigger = window.ScrollTrigger;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));

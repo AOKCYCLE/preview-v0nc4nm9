@@ -1,13 +1,13 @@
-import { initPage, initReveals, filmHTML, $, $$, t, L, esc, money, taxNote, market, mediaHTML, hydrateMedia, productCard, refreshPrices, addProduct, cart, flyToCart, toast, ICON, glyph, stockLabel, animateNumber, isAr } from './ui.js?v=b72d37b692';
-import { PRODUCTS, byId, cat, GROUPS, SERIES, TIERS, variantOf, PC_FINDER } from './catalog.js?v=b72d37b692';
-import { part } from './parts.js?v=b72d37b692';
-import { WARRANTY_YEARS, BRAND, BADGES, PARTNER_ICONS } from './config.js?v=b72d37b692';
-import { WTY_BASE, WTY_MAX, wtyEligible, wtyFee, yearsTxt, wtyGroupHTML, renderWty, wtyCartLine } from './warranty.js?v=b72d37b692';
-import { ACCENT_HEX } from './art.js?v=b72d37b692';
-import { promiseHTML, mountPromise } from './kapromise.js?v=b72d37b692';
+import { initPage, initReveals, filmHTML, $, $$, t, L, esc, money, taxNote, market, mediaHTML, hydrateMedia, productCard, refreshPrices, addProduct, cart, flyToCart, toast, ICON, glyph, stockLabel, animateNumber, isAr } from './ui.js?v=b78e433ea0';
+import { PRODUCTS, byId, cat, GROUPS, SERIES, TIERS, variantOf, PC_FINDER } from './catalog.js?v=b78e433ea0';
+import { part } from './parts.js?v=b78e433ea0';
+import { WARRANTY_YEARS, BRAND, BADGES, PARTNER_ICONS } from './config.js?v=b78e433ea0';
+import { WTY_BASE, WTY_MAX, wtyEligible, wtyFee, yearsTxt, wtyGroupHTML, renderWty, wtyCartLine } from './warranty.js?v=b78e433ea0';
+import { ACCENT_HEX } from './art.js?v=b78e433ea0';
+import { promiseHTML, mountPromise } from './kapromise.js?v=b78e433ea0';
 
 initPage();
-const q = new URLSearchParams(location.search);
+const q = new URLSearchParams(location.search || document.querySelector('meta[name="sekhem-page"]')?.content || '');   // a real product page names its product in a meta tag
 const p = byId(q.get('id')) || byId('osiris-3');
 const fam = p.family, c = cat(p.cat), s = SERIES[p.series];
 let tier = fam ? (fam.tiers.includes(q.get('tier')) ? q.get('tier') : p.tier) : null;
@@ -67,7 +67,7 @@ function setView(v) {
   if (v === '3d') {
     main.innerHTML = `<canvas style="position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y"></canvas><span class="g-hint">${t('cfg.drag', 'Drag to rotate')}</span>`;
     const m = curMedia();
-    import('./pc3d.js?v=b72d37b692').then(mod => mod.createStage($('canvas', main), { mode: 'config', accent: m.accent, glyph: m.glyph, finish: m.finish, config: m, bg: 0x0b0b0e })).then(st => (live = st));
+    import('./pc3d.js?v=b78e433ea0').then(mod => mod.createStage($('canvas', main), { mode: 'config', accent: m.accent, glyph: m.glyph, finish: m.finish, config: m, bg: 0x0b0b0e })).then(st => (live = st));
   } else { main.innerHTML = viewHTML(v); hydrateMedia(main); }
 }
 
@@ -151,7 +151,7 @@ function updateBuy(animate = true) {
     $('[data-keyspecs]').innerHTML = specTiles(variant.build)
       + `<dl class="keyspecs">${['Chassis', 'Cooling'].filter(k => variant.specs[k]).map(k => `<dt>${t('spec.' + k, k)}</dt><dd>${esc(short(variant.specs[k]))}</dd>`).join('')}</dl>`;
     $('[data-customise]').href = `configure.html?preset=${p.id}&tier=${variant.tier}&color=${variant.color}`;
-    history.replaceState(null, '', `?id=${p.id}&tier=${variant.tier}&color=${variant.color}`);
+    history.replaceState(null, '', `product.html?id=${p.id}&tier=${variant.tier}&color=${variant.color}`);
     renderPerf(); renderSpecs(); renderTechSpecs();
   } else if (p.colors) {
     variant = p.variants.find(v => v.color === color.n && v.storage === storage.s);

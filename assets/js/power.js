@@ -12,9 +12,9 @@
 // 5090), and the new page lands on this stage, at the same height on screen.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { buildObject } from './pc3d.js?v=b72d37b692';
-import { $, $$, t, esc, money, reduceMotion } from './ui.js?v=b72d37b692';
-import { PRODUCTS, lineOfId } from './catalog.js?v=b72d37b692';
+import { buildObject } from './pc3d.js?v=b78e433ea0';
+import { $, $$, t, esc, money, reduceMotion } from './ui.js?v=b78e433ea0';
+import { PRODUCTS, lineOfId } from './catalog.js?v=b78e433ea0';
 
 // ── Performance (estimates) ─────────────────────────────────────────────────────────────────────────────────────
 // Graphics: relative gaming performance at 1440p, GeForce RTX 5090 = 100.
@@ -275,7 +275,7 @@ export function powerHTML(p, model) {
 
 // ── Real-product solid ──────────────────────────────────────────────────────────────────────────────────────────
 let SPIN = null;
-const spinData = () => (SPIN ||= fetch(new URL('../../data/catalog/spin.json?v=b72d37b692', import.meta.url)).then(r => (r.ok ? r.json() : {})).then(j => j.products || {}).catch(() => ({})));
+const spinData = () => (SPIN ||= fetch(new URL('../../data/catalog/spin.json?v=b78e433ea0', import.meta.url)).then(r => (r.ok ? r.json() : {})).then(j => j.products || {}).catch(() => ({})));
 const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.decoding = 'async'; i.onload = () => res(i); i.onerror = rej; i.src = src; });
 
 // the face photo, cropped to the product and laid on the shroud colour (gaps between fan blades read as depth)
@@ -497,5 +497,10 @@ export async function mountPower(p, { spec } = {}) {
   else if (p.media?.kind === 'img' && !p.media.placeholder) source = { mode: 'tilt', src: p.media.src };
   if (!source || !document.contains(root)) return;
   if (source.mode === 'tilt') { const h = $('[data-pw-hint]', root); if (h) h.textContent = t('pw.tilt', 'Drag to tilt'); }
-  try { active = stage(root, source); } catch (e) { console.warn('power stage unavailable', e); $('[data-pw-stage]', root)?.classList.add('failed'); }
+  // the stage's 3D starts only when you scroll near it (speed), never with the page
+  const near = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return; near.disconnect(); if (!document.contains(root)) return;
+    try { active = stage(root, source); } catch (err) { console.warn('power stage unavailable', err); $('[data-pw-stage]', root)?.classList.add('failed'); }
+  }, { rootMargin: '400px 0px' });
+  near.observe(root);
 }
