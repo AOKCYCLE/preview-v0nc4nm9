@@ -1,12 +1,12 @@
 // Shared site chrome + motion system: header/mega menu, footer, market & currency, cart,
 // search, page transitions, word reveals, tilt cards, lazy 3D product media.
-import { BRAND, MARKETS, DEFAULT_MARKET, PAYMENTS, TABBY, NO_SHIP, CURRENCIES, COUNTRY_CURRENCY, PARTNER_ICONS } from './config.js?v=b78e433ea0';
-import { t, tr, tx, getLang, setLang, applyI18n, numLocale, langInfo, LANGS } from './i18n.js?v=b78e433ea0';
-import { CATEGORIES, GROUPS, SERIES, PRODUCTS, byId, byNumber, idOfNumber, NUMBER_QUERY, seriesProducts, fromPrice, cat, catCount, PC_FINDER, pcMatches, TIERS } from './catalog.js?v=b78e433ea0';
-import { glyph, LOGO, productSVG, phoneArt, ACCENT_HEX } from './art.js?v=b78e433ea0';
-import { search } from './search.js?v=b78e433ea0';
-import { REMOTE } from './config.js?v=b78e433ea0';
-import { track } from './track.js?v=b78e433ea0';
+import { BRAND, MARKETS, DEFAULT_MARKET, PAYMENTS, TABBY, NO_SHIP, CURRENCIES, COUNTRY_CURRENCY, PARTNER_ICONS } from './config.js?v=34357db8ac';
+import { t, tr, tx, getLang, setLang, applyI18n, numLocale, langInfo, LANGS } from './i18n.js?v=34357db8ac';
+import { CATEGORIES, GROUPS, SERIES, PRODUCTS, byId, byNumber, idOfNumber, NUMBER_QUERY, seriesProducts, fromPrice, cat, catCount, PC_FINDER, pcMatches, TIERS } from './catalog.js?v=34357db8ac';
+import { glyph, LOGO, productSVG, phoneArt, ACCENT_HEX } from './art.js?v=34357db8ac';
+import { search } from './search.js?v=34357db8ac';
+import { REMOTE } from './config.js?v=34357db8ac';
+import { track } from './track.js?v=34357db8ac';
 
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -166,7 +166,7 @@ const mio = new IntersectionObserver(entries => entries.forEach(async e => {
   if (!e.isIntersecting) return; mio.unobserve(e.target);
   const el = e.target, { size, ...spec } = JSON.parse(el.dataset.shot);
   try {
-    studio ||= await import('./studio.js?v=b78e433ea0');
+    studio ||= await import('./studio.js?v=34357db8ac');
     const url = await studio.shot(spec, size);
     const img = new Image(); img.alt = el.getAttribute('aria-label') || ''; img.src = url;
     await img.decode().catch(() => {});
@@ -322,7 +322,7 @@ function readyMedia(media, size, alt, frameBox = 1) {
   el.dataset.h = 1;
   const ready = (async () => {
     const { size: s, ...spec } = JSON.parse(el.dataset.shot);
-    studio ||= await import('./studio.js?v=b78e433ea0');
+    studio ||= await import('./studio.js?v=34357db8ac');
     const img = new Image(); img.alt = alt || ''; img.src = await studio.shot(spec, s); await img.decode().catch(() => {});
     el.append(img); el.classList.add('loaded');
   })().catch(() => el.classList.add('failed'));
@@ -676,7 +676,7 @@ export function renderCart() {
         <button type="button" class="btn btn-ghost" data-cart-help data-cart-ra-mood="wave">${t('cart.help', 'Help me choose, Ra')}</button>
       </div></div>`;
     foot.innerHTML = '';
-    import('./ka.js?v=b78e433ea0').then(({ kaSVG }) => {   // loaded on demand: ka.js itself imports this file
+    import('./ka.js?v=34357db8ac').then(({ kaSVG }) => {   // loaded on demand: ka.js itself imports this file
       const spot = $('[data-cart-ra]', body); if (!spot || spot.firstChild) return;
       spot.innerHTML = kaSVG(132); const ra = $('.ka', spot); if (!ra) return;
       ra.dataset.mood = 'sad';
@@ -914,7 +914,7 @@ function bindGlobal() {
       toast(t('toast.added', 'Added to cart: {name}', { name: p.name }));
     }
     else if (el.matches('[data-toast]')) { e.preventDefault(); toast(el.dataset.toast); }
-    else if (el.matches('[data-checkout]')) { e.preventDefault(); closeLayers(); import('./checkout.js?v=b78e433ea0').then(m => m.openCheckout()).catch(err => { console.error(err); toast(t('co.fail', 'The checkout could not open. Please try again.')); }); }
+    else if (el.matches('[data-checkout]')) { e.preventDefault(); closeLayers(); import('./checkout.js?v=34357db8ac').then(m => m.openCheckout()).catch(err => { console.error(err); toast(t('co.fail', 'The checkout could not open. Please try again.')); }); }
     else if (el.matches('[data-acc]')) { const open = el.getAttribute('aria-expanded') === 'true'; if (el.closest('[data-acc-single]')) $$('[data-acc]', el.closest('[data-acc-single]')).forEach(b => b.setAttribute('aria-expanded', 'false')); el.setAttribute('aria-expanded', String(!open)); }
     else if (el.matches('[data-qty]')) { const it = items.find(i => i.key === el.dataset.qty); it && cart.setQty(it.key, it.qty + +el.dataset.d); }
     else if (el.matches('[data-rm]')) cart.remove(el.dataset.rm);
@@ -954,6 +954,10 @@ export function initPage() {
   const html = document.documentElement;
   html.classList.add('js'); if (!reduceMotion) html.classList.add('motion');
   renderHeader(); renderFooter(); renderOverlays();
+  // today's occasion, if any: Ra's outfit, the logo, the snow (all automatic). A ?event= preview is kept for the visit
+  // right away, before a page rewrites its address.
+  try { const ev = new URLSearchParams(location.search).get('event'); if (ev) sessionStorage.setItem('sekhem.event', ev); } catch { /* private mode */ }
+  import('./events.js?v=34357db8ac').catch(() => {});
   applyI18n();
   // brand name has one source of truth (config.js BRAND.name): page titles and [data-brand] text follow it
   document.title = document.title.split('SEKHEM').join(BRAND.name); $$('[data-brand]').forEach(el => (el.textContent = BRAND.name));
@@ -962,9 +966,9 @@ export function initPage() {
   track('page_view');
   const pid = /product\.html$/.test(location.pathname) && new URLSearchParams(location.search).get('id'); if (pid) track('product_view', { product: pid });
   // motion layer (GSAP + ScrollTrigger + Lenis, React Bits ports) starts once the page script has rendered its content
-  if (window.gsap) import('./motion.js?v=b78e433ea0').then(m => setTimeout(m.initMotion, 0)).catch(e => console.warn('motion', e));
+  if (window.gsap) import('./motion.js?v=34357db8ac').then(m => setTimeout(m.initMotion, 0)).catch(e => console.warn('motion', e));
   // Ra, the offline chat assistant (kabot.js): every page but the catalogue and the PC builder, which have Ra built in
-  if (!document.body.matches('.page-catalog, .page-cfg')) setTimeout(() => import('./kabot.js?v=b78e433ea0').then(m => m.mountKa()).catch(e => console.warn('Ra', e)), 1200);
+  if (!document.body.matches('.page-catalog, .page-cfg')) setTimeout(() => import('./kabot.js?v=34357db8ac').then(m => m.mountKa()).catch(e => console.warn('Ra', e)), 1200);
 }
 
 export { t, tr, L as loc, glyph, CATEGORIES, SERIES, PRODUCTS, byId, fromPrice };

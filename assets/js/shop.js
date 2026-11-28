@@ -1,13 +1,13 @@
-import { initPage, $, $$, t, L, Llist, esc, market, productCard, hydrateMedia, refreshPrices, mediaHTML, ICON, glyph, isAr } from './ui.js?v=b78e433ea0';
-import { PRODUCTS, CATEGORIES, GROUPS, SERIES, catsFor, catParam, cat, stressCatalog, seriesProducts, PC_FINDER, pcMatches, pcBuilds, pcEditions, byId, GAME_REQ, idOfNumber, NUMBER_QUERY } from './catalog.js?v=b78e433ea0';
+import { initPage, $, $$, t, L, Llist, esc, market, productCard, hydrateMedia, refreshPrices, mediaHTML, ICON, glyph, isAr } from './ui.js?v=34357db8ac';
+import { PRODUCTS, CATEGORIES, GROUPS, SERIES, catsFor, catParam, cat, stressCatalog, seriesProducts, PC_FINDER, pcMatches, pcBuilds, pcEditions, byId, GAME_REQ, idOfNumber, NUMBER_QUERY } from './catalog.js?v=34357db8ac';
 // shop.html?q=416 — a shop number goes straight to its product (the search box does the same)
 { const m = (new URLSearchParams(location.search).get('q') || '').match(NUMBER_QUERY), id = m && idOfNumber(+m[1]); if (id) location.replace(`product.html?id=${encodeURIComponent(id)}`); }
-import { part } from './parts.js?v=b78e433ea0';
-import { familyOf, familyKey, familyCmp } from './families.js?v=b78e433ea0';
-import { search } from './search.js?v=b78e433ea0';
-import { ACCENT_HEX } from './art.js?v=b78e433ea0';
-import { BRAND } from './config.js?v=b78e433ea0';
-import { facetsFor, valuesOf, facetLabel, valueLabel, sortValues, SWATCH, editionColour } from './facets.js?v=b78e433ea0';
+import { part } from './parts.js?v=34357db8ac';
+import { familyOf, familyKey, familyCmp } from './families.js?v=34357db8ac';
+import { search } from './search.js?v=34357db8ac';
+import { ACCENT_HEX } from './art.js?v=34357db8ac';
+import { BRAND } from './config.js?v=34357db8ac';
+import { facetsFor, valuesOf, facetLabel, valueLabel, sortValues, SWATCH, editionColour } from './facets.js?v=34357db8ac';
 
 initPage();
 const q = new URLSearchParams(location.search || document.querySelector('meta[name="sekhem-page"]')?.content || '');   // a real category page names its category in a meta tag
@@ -98,7 +98,7 @@ function renderHead() {
   if (intro && (plain ? intro.dataset.cat !== S.cat : intro.dataset.cat)) {
     intro.dataset.cat = plain ? S.cat : '';
     if (!plain) intro.innerHTML = '';
-    else import('./catintro.js?v=b78e433ea0').then(m => m.mountIntro(intro, S.cat, SOURCE.filter(p => catsFor(S.cat).includes(p.cat)),
+    else import('./catintro.js?v=34357db8ac').then(m => m.mountIntro(intro, S.cat, SOURCE.filter(p => catsFor(S.cat).includes(p.cat)),
       o => { const u = new URLSearchParams({ cat: S.cat, ...(o.brand ? { brand: o.brand } : {}), ...(o.f ? { f: o.f } : {}) }); return `shop.html?${u}`; }, L(c))).catch(e => console.warn('intro', e));
   }
   document.title = `${S.cat === 'luxury-phones' && c && !s && !S.q ? L(c) : $('[data-shop-title]').textContent} — ${BRAND.name}`;

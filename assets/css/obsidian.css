@@ -1672,3 +1672,19 @@ html[dir="rtl"] .pf-trail { right: auto; left: 70%; background: linear-gradient(
 .seo-list li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); font: 500 13.5px var(--font-ui); }
 .seo-list a { color: var(--text); text-decoration: none; } .seo-list span { color: var(--muted); white-space: nowrap; }
 @media (max-width: 760px) { .seo-pdp-grid { grid-template-columns: 1fr; } }
+
+/* ── Occasions (events.js): the logo's accessory, a flag line under the name, and the snowfall ───────────── */
+.brand { position: relative; }
+.logo-event { position: absolute; left: 0; top: 50%; width: 26px; height: 26px; transform: translateY(-50%) scale(.6); opacity: 0; pointer-events: none;
+  transition: opacity .9s var(--ease-out), transform .9s var(--ease-out); }
+html.event-on .logo-event { opacity: 1; transform: translateY(-50%) scale(1); }
+html[data-event-look="flag"] .brand span { background-image: var(--event-flag); background-repeat: no-repeat; background-position: 0 100%; background-size: 0 2px;
+  padding-bottom: 4px; transition: background-size 1.2s var(--ease-out); }
+html.event-on[data-event-look="flag"] .brand span { background-size: calc(100% - .34em) 2px; }
+.snow { position: fixed; inset: 0; z-index: 70; pointer-events: none; }
+.snow[hidden] { display: none; }
+.snow-toggle { position: fixed; left: 16px; bottom: 16px; z-index: 75; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+  border: 1px solid var(--line-2); background: rgba(12, 14, 17, .8); backdrop-filter: blur(8px); color: #EAF6FF; cursor: pointer; transition: background-color .3s, color .3s, opacity .3s; }
+.snow-toggle[aria-pressed="false"] { color: var(--muted); opacity: .7; }
+.snow-toggle:hover { background: rgba(28, 32, 38, .9); }
+@media (prefers-reduced-motion: reduce) { .logo-event, html[data-event-look="flag"] .brand span { transition: none; } }

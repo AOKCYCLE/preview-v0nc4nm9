@@ -3,9 +3,10 @@
 // Two doors (Components · Accessories), then every category as a tile with a real product photo, and Ra, the SEKHEM
 // mascot, as a live guide: he greets, asks what you are shopping for, marks the categories that fit, and tells you what is
 // inside any category you point at. Styles: obsidian.css → "Catalogue page".
-import { initPage, initReveals, $, $$, t, L, esc, money, mediaHTML, hydrateMedia, ICON, reduceMotion } from './ui.js?v=b78e433ea0';
-import { PRODUCTS, CATEGORIES, cat, catCount } from './catalog.js?v=b78e433ea0';
-import { kaSVG, setMood, trackEyes } from './ka.js?v=b78e433ea0';
+import { eventGreeting, EVENT } from './events.js?v=34357db8ac';
+import { initPage, initReveals, $, $$, t, L, esc, money, mediaHTML, hydrateMedia, ICON, reduceMotion } from './ui.js?v=34357db8ac';
+import { PRODUCTS, CATEGORIES, cat, catCount } from './catalog.js?v=34357db8ac';
+import { kaSVG, setMood, trackEyes } from './ka.js?v=34357db8ac';
 
 initPage();
 
@@ -210,6 +211,7 @@ function syncAway() { kg.classList.toggle('ra-away', heroIn && !engaged); }
 async function welcome() {
   if (welcomed) return; welcomed = true;
   await wait(400); kg.classList.add('in'); setMood('wave', 1800); await wait(500);
+  await EVENT; if (eventGreeting()) await say(esc(eventGreeting()), { mood: 'happy' });   // the occasion's greeting first
   await say(t('kg.hello', 'Hey! I’m <b>Ra</b>, the SEKHEM mascot. I’m here to help you find the right parts.'), { mood: 'happy' });
   await say(t('kg.who', 'First, so I can point you the right way: which one sounds like you?'));
   offerWho();

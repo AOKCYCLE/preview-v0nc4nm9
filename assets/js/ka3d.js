@@ -257,6 +257,28 @@ function build() {
   const chead = new THREE.Mesh(new THREE.SphereGeometry(.033, 16, 12), M.gold); chead.scale.set(1, .8, 1.3); chead.position.set(0, .15, .03); cobra.add(chead);
   const gem = new THREE.Mesh(new THREE.SphereGeometry(.018, 12, 10), M.gem); gem.position.set(0, .06, .026); cobra.add(gem);
   const coil = new THREE.Mesh(tube([[0, -.03, -.02], [.04, .0, .0], [-.02, .02, .02], [0, .06, .01]], .014), M.gold); cobra.add(coil);
+  // occasion outfits (events.js picks today's; outfit() below shows one): a Santa hat on the crown, a scarf in a country's
+  // flag colours around the neck, a gold crescent and star by the head for Eid
+  const red = new THREE.MeshStandardMaterial({ color: '#C8102E', roughness: .8 }), fur = new THREE.MeshStandardMaterial({ color: '#F7F4EE', roughness: 1 });
+  P.santa = new THREE.Group(); P.santa.visible = false; head.add(P.santa);
+  const brim = new THREE.Mesh(new THREE.TorusGeometry(.53, .09, 18, 72), fur); brim.rotation.x = Math.PI / 2; brim.position.y = .47; brim.scale.set(1.04, 1.02, 1); P.santa.add(brim);
+  // short and flopped to one side like a real Santa hat, so the tip and pompom stay inside every frame
+  const hatPivot = new THREE.Group(); hatPivot.position.y = .47; hatPivot.rotation.set(-.12, 0, -.95); P.santa.add(hatPivot);
+  const cone = new THREE.Mesh(new THREE.ConeGeometry(.5, .6, 48, 1, true), red); cone.position.y = .3; hatPivot.add(cone);
+  const pom = new THREE.Mesh(new THREE.SphereGeometry(.11, 24, 16), fur); pom.position.y = .62; hatPivot.add(pom);
+  P.scarfTex = new THREE.CanvasTexture(document.createElement('canvas')); P.scarfTex.colorSpace = THREE.SRGBColorSpace;
+  const scarfMat = new THREE.MeshStandardMaterial({ map: P.scarfTex, roughness: .9 });
+  P.scarf = new THREE.Group(); P.scarf.visible = false; body.add(P.scarf);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(.4, .095, 20, 72), scarfMat); ring.rotation.x = Math.PI / 2; ring.position.y = 1.2; P.scarf.add(ring);
+  const tail = new THREE.Mesh(new THREE.BoxGeometry(.17, .5, .05, 1, 6, 1), scarfMat); tail.position.set(-.24, .98, .5); tail.rotation.set(-.32, .25, .12); P.scarf.add(tail);
+  P.crescent = new THREE.Group(); P.crescent.visible = false; P.crescent.position.set(.62, .92, .12); head.add(P.crescent);
+  const moon = new THREE.Shape(); moon.absarc(0, 0, .2, 0, Math.PI * 2, false);
+  const bite = new THREE.Path(); bite.absarc(.085, .05, .17, 0, Math.PI * 2, true); moon.holes.push(bite);
+  const goldBright = new THREE.MeshStandardMaterial({ color: '#E9C46A', metalness: .85, roughness: .25, emissive: '#6b4a10', emissiveIntensity: .35 });
+  const crescent = new THREE.Mesh(new THREE.ExtrudeGeometry(moon, { depth: .04, bevelEnabled: true, bevelSize: .01, bevelThickness: .01, bevelSegments: 2, curveSegments: 32 }), goldBright);
+  crescent.rotation.z = -.5; P.crescent.add(crescent);
+  const star = new THREE.Shape(); for (let i = 0; i < 10; i++) { const r = i % 2 ? .035 : .08, a = i / 10 * Math.PI * 2 + Math.PI / 2; i ? star.lineTo(Math.cos(a) * r, Math.sin(a) * r) : star.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
+  const starM = new THREE.Mesh(new THREE.ExtrudeGeometry(star, { depth: .02, bevelEnabled: false }), goldBright); starM.position.set(.17, .14, 0); P.crescent.add(starM);
   // effects: sparkles, thought dots, Zzz, a sweat drop, the ground shadow and a soft lime halo (the site's accent)
   P.sparks = Array.from({ length: 7 }, () => { const s = sprite(STAR, '#FFE7B0'); s.scale.setScalar(.2); root.add(s); return s; });
   P.dots = [0, 1, 2].map(i => { const d = new THREE.Mesh(new THREE.SphereGeometry(.035 + i * .012, 12, 10), new THREE.MeshBasicMaterial({ color: '#F2F0EA', transparent: true })); d.position.set(.62 + i * .13, 2.12 + i * .13, .2); root.add(d); return d; });
@@ -400,6 +422,19 @@ let renderer, scene, cam, P;
 const all = new Set();
 const FULL = { pos: V(0, 1.3, 8.2), at: V(0, 1.12, 0), fov: 20 };
 const BUST = { pos: V(0, 1.7, 4.8), at: V(0, 1.55, 0), fov: 19 };
+// Ra dresses for the occasion (events.js): ev.ra = santa | flag | crescent; the scarf is painted in the flag's stripes
+function outfit(ev) {
+  if (!P) return;
+  const look = ev?.ra || '';
+  P.santa.visible = look === 'santa'; P.crescent.visible = look === 'crescent'; P.scarf.visible = look === 'flag' && !!ev.palette;
+  if (P.scarf.visible) {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 64; const g = c.getContext('2d'), f = ev.palette;
+    const x0 = f.hoist ? c.width * .22 : 0;
+    f.stripes.forEach((col, i) => { g.fillStyle = col; g.fillRect(x0, i * c.height / f.stripes.length, c.width - x0, Math.ceil(c.height / f.stripes.length)); });
+    if (f.hoist) { g.fillStyle = f.hoist; g.fillRect(0, 0, x0, c.height); }
+    P.scarfTex.image = c; P.scarfTex.needsUpdate = true;
+  }
+}
 function init() {
   renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power', preserveDrawingBuffer: false });
   renderer.setPixelRatio(1); renderer.setSize(RES, RES, false); renderer.setClearColor(0x000000, 0);
@@ -412,6 +447,7 @@ function init() {
   const rim = new THREE.DirectionalLight('#E6F7C2', 1.6); rim.position.set(-3.5, 3.2, -4); scene.add(rim);
   const rim2 = new THREE.DirectionalLight('#FFE3B0', 1.1); rim2.position.set(3.5, 2.5, -3.5); scene.add(rim2);
   P = build(); scene.add(P.root);
+  outfit(window.SEKHEM_EVENT); addEventListener('sekhem:event', e => outfit(e.detail));   // today's occasion, if any
   cam = new THREE.PerspectiveCamera(20, 1, .1, 50);
 }
 // a small Ra can ask to be shown head to toe (data-ka-full, e.g. the category header) instead of head-and-shoulders

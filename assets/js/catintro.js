@@ -3,9 +3,10 @@
 // Every point is written from what the shop actually sells (facets.js: brands, sizes, panels, sockets, wattages …), so
 // it is always true and never goes stale; each value is a link that filters the listing. When the intro scrolls into
 // view Ra pops in and the points arrive one by one as chat messages; "Help me choose" opens his full chat (kabot.js).
-import { t, esc, $ } from './ui.js?v=b78e433ea0';
-import { kaSVG } from './ka.js?v=b78e433ea0';
-import { facetsFor, valuesOf, facetLabel, valueLabel, sortValues } from './facets.js?v=b78e433ea0';
+import { t, esc, $ } from './ui.js?v=34357db8ac';
+import { kaSVG } from './ka.js?v=34357db8ac';
+import { eventGreeting, EVENT } from './events.js?v=34357db8ac';
+import { facetsFor, valuesOf, facetLabel, valueLabel, sortValues } from './facets.js?v=34357db8ac';
 
 // a title and one line per category, in our own words (the points under them come from the catalogue)
 const HEAD = {
@@ -119,14 +120,18 @@ function sayLine(cat, list, linkOf, line, catName) {
 }
 
 // mount into `host` for category `cat`; `list` = the category's products; linkOf({brand|f}) -> listing URL
-export function mountIntro(host, cat, list, linkOf, catName) {
+export async function mountIntro(host, cat, list, linkOf, catName) {
   if (!host) return;
+  await EVENT;   // today's occasion first, so Ra can open with its greeting
   const head = HEAD[cat];
   if (!head || list.length < 4) { host.innerHTML = ''; return; }
   const offers = (LINES[cat] || []).map(l => sayLine(cat, list, linkOf, l, catName)).filter(Boolean);
   if (!offers.length) offers.push(esc(t('ci.r.any', 'Looking for the best {cat}? You’re in the right place: {n} models, all in stock.', { cat: catName || head[0], n: list.length })));
   const facts = FACTS(PC_CATS.has(cat)).map(esc), msgs = [];
-  offers.forEach((o, i) => { msgs.push(i ? o : `${t('ci.hi', 'Hi, I’m <b>Ra</b>!')} ${o}`); if (facts[i]) msgs.push(facts[i]); });
+  // on an occasion (events.js) Ra opens with its greeting: Merry Christmas, Eid Mubarak, Happy National Day …
+  const greet = eventGreeting();
+  if (greet) msgs.push(`${t('ci.hi', 'Hi, I’m <b>Ra</b>!')} ${esc(greet)}`);
+  offers.forEach((o, i) => { msgs.push(i || greet ? o : `${t('ci.hi', 'Hi, I’m <b>Ra</b>!')} ${o}`); if (facts[i]) msgs.push(facts[i]); });
   msgs.push(...facts.slice(offers.length));
   // owner, 2026-11-28: "clean and neat like HYPERPC, a fixed size" — the category line sits under the title, and Ra
   // speaks ONE point at a time in a bubble of fixed height that rolls on every few seconds (dots to jump, a pause on

@@ -11,18 +11,19 @@
 // plus a few intents with their own logic: product search, "a PC for <game / resolution> under <budget>", series,
 // categories. Questions he could not answer are kept on this device (localStorage "ka.unanswered") so the owner can see
 // what to teach him next: open the browser console and run kaUnanswered().
-import { $, $$, t, esc, money, mediaHTML, hydrateMedia, ICON } from './ui.js?v=b78e433ea0';
-import { PRODUCTS, CATEGORIES, SERIES, cat, catCount, catsFor, PC_FINDER, pcMatches, pcBuilds } from './catalog.js?v=b78e433ea0';
-import { search } from './search.js?v=b78e433ea0';
-import { kaSVG, setMood, trackEyes } from './ka.js?v=b78e433ea0';
-import { BRAND, WARRANTY_YEARS, PAYMENTS, MARKETS } from './config.js?v=b78e433ea0';
-import { PROMISE } from './finder.js?v=b78e433ea0';
-import { WTY_MAX } from './warranty.js?v=b78e433ea0';
+import { $, $$, t, esc, money, mediaHTML, hydrateMedia, ICON } from './ui.js?v=34357db8ac';
+import { PRODUCTS, CATEGORIES, SERIES, cat, catCount, catsFor, PC_FINDER, pcMatches, pcBuilds } from './catalog.js?v=34357db8ac';
+import { search } from './search.js?v=34357db8ac';
+import { kaSVG, setMood, trackEyes } from './ka.js?v=34357db8ac';
+import { BRAND, WARRANTY_YEARS, PAYMENTS, MARKETS } from './config.js?v=34357db8ac';
+import { PROMISE } from './finder.js?v=34357db8ac';
+import { WTY_MAX } from './warranty.js?v=34357db8ac';
+import { eventGreeting } from './events.js?v=34357db8ac';
 
-const KB = await fetch(new URL('../../data/ka/knowledge.json?v=b78e433ea0', import.meta.url)).then(r => (r.ok ? r.json() : { entries: [] })).catch(() => ({ entries: [] }));
+const KB = await fetch(new URL('../../data/ka/knowledge.json?v=34357db8ac', import.meta.url)).then(r => (r.ok ? r.json() : { entries: [] })).catch(() => ({ entries: [] }));
 // 3. the site's news and blog feed (data/news.json, refreshed by tools/news/fetch_news.py): Ra stays up to date with
 //    every launch, leak and trend the news section carries (owner, 2026-11-28: "learn from the blogs so he's always trendy").
-const NEWS = await fetch(new URL('../../data/news.json?v=b78e433ea0', import.meta.url)).then(r => (r.ok ? r.json() : { items: [] })).then(j => j.items || []).catch(() => []);
+const NEWS = await fetch(new URL('../../data/news.json?v=34357db8ac', import.meta.url)).then(r => (r.ok ? r.json() : { items: [] })).then(j => j.items || []).catch(() => []);
 const siteLang = () => document.documentElement.lang || 'en';
 let lang = siteLang();
 const L4 = (o, l = lang) => (typeof o === 'string' ? o : o?.[l] || o?.en || '');
@@ -333,7 +334,7 @@ export function mountKa() {
   let greeted = false;
   // guide: Ra opens with "which one sounds like you?"; kaAsk (a question from a page button) skips it and answers
   const open = (guide = true) => { box.classList.remove('min', 'ra-away'); box.classList.add('in'); setMood('wave', 1500); $('input', box).focus({ preventScroll: true });
-    if (!greeted) { greeted = true; reply({ html: fill(L4(UI.hello)) }); if (guide) reply({ html: L4(GQ.who), go: WHO }); }
+    if (!greeted) { greeted = true; if (eventGreeting()) reply({ html: esc(eventGreeting()) }); reply({ html: fill(L4(UI.hello)) }); if (guide) reply({ html: L4(GQ.who), go: WHO }); }
     else if (guide && !$('[data-kb-chips]', box).children.length) reply({ html: L4(GQ.back), go: WHO }); };
   minimise = () => { box.classList.add('min'); setMood('idle'); syncAway(); };
   $('[data-kb-fab]', box).addEventListener('click', () => { open(); $('[data-kb-peek]', box)?.classList.remove('on'); });
@@ -365,6 +366,7 @@ export function mountKa() {
   let seen = false; try { seen = sessionStorage.getItem('ka.peek') === '1'; } catch {}
   if (!seen) setTimeout(() => {
     if (!box.classList.contains('min') || box.classList.contains('ra-away') || document.hidden) return;
+    if (eventGreeting()) $('[data-kb-peek-say]', box).innerHTML = `${esc(eventGreeting())} ${fill(L4(UI.peek))}`;   // the occasion's greeting first
     peek.hidden = false; requestAnimationFrame(() => peek.classList.add('on')); box.classList.add('peeking'); setMood('wave', 2200);
     setTimeout(() => { if (peek.classList.contains('on')) hidePeek(); box.classList.remove('peeking'); }, 16000);
   }, PEEK_AFTER);
