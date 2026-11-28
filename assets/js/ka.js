@@ -8,7 +8,7 @@
 // Moods (data-mood): idle · talk · think · happy · wow · wave · oops · point · celebrate · sleep · giggle.
 // Ra also reacts to the page: something added to the cart → he celebrates; nobody around for a while → he dozes off, and
 // wakes up surprised; reach the end of a page → he waves.
-import { reduceMotion } from './ui.js?v=d2414e9388';
+import { reduceMotion } from './ui.js?v=22a3eec413';
 
 export const KA_NAME = 'Ra';
 let uid = 0;
@@ -50,8 +50,8 @@ function flat(i) {
 }
 
 // The container every page uses; the 3D Ra is drawn into it. size is the default (each place may set its own in CSS).
-export function kaSVG(size = 56) {
-  return `<span class="ka" data-ka3d data-mood="idle" style="--ka-size:${+size || 56}px" aria-hidden="true">${flat(++uid)}</span>`;
+export function kaSVG(size = 56, { full = false } = {}) {
+  return `<span class="ka" data-ka3d data-mood="idle"${full ? ' data-ka-full' : ''} style="--ka-size:${+size || 56}px" aria-hidden="true">${flat(++uid)}</span>`;
 }
 
 // ── 3D: every Ra on the page, now and later, is upgraded ──────────────────────────────────────────────────────────
@@ -61,7 +61,7 @@ function upgrade() {
   const els = [...document.querySelectorAll('.ka[data-ka3d]:not([data-ka-on])')];
   if (!els.length) return;
   els.forEach(el => { el.dataset.kaOn = '1'; });
-  (mod ||= import('./ka3d.js?v=d2414e9388')).then(m => els.forEach(el => { try { m.attach(el); } catch (e) { console.warn('Ra 3D unavailable:', e); } }))
+  (mod ||= import('./ka3d.js?v=22a3eec413')).then(m => els.forEach(el => { try { m.attach(el); } catch (e) { console.warn('Ra 3D unavailable:', e); } }))
     .catch(e => console.warn('Ra 3D unavailable:', e));
 }
 // a plain timer, not requestAnimationFrame: a page opened in a background tab must still get its Ra when it is shown

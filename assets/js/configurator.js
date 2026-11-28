@@ -1,14 +1,14 @@
 // PC builder — three columns: section menu (left), part sections (centre), live summary with 3D (right).
 // Same engine as before: presets/tiers, compatibility with one-click fixes, extras, share links, saved builds.
-import { initPage, $, $$, t, tr, isAr, L, esc, money, taxNote, market, totals, cart, toast, flyToCart, animateNumber, ICON, glyph, refreshPrices, stockLabel, mediaHTML, hydrateMedia, reduceMotion, cardName, CARD_BOX } from './ui.js?v=d2414e9388';
-import { STEPS, PARTS, part, partSpec, checkBuild, optionIssue, buildPrice, buildTo3D, canonical, canonicalBuild, fullName, needsVerify, EXTRA_KINDS } from './parts.js?v=d2414e9388';
-import { PRODUCTS, byId, SERIES, TIERS, variantOf, PC_FINDER } from './catalog.js?v=d2414e9388';
-import { BRAND, OS_LOGOS } from './config.js?v=d2414e9388';
-import { kaSVG, setMood, trackEyes, KA_NAME } from './ka.js?v=d2414e9388';
-import { WTY_BASE, wtyFee, yearsTxt, wtyGroupHTML, renderWty, wtyCartLine } from './warranty.js?v=d2414e9388';
-import { ACCENT_HEX, GLYPHS } from './art.js?v=d2414e9388';
-import { sfx, equip, tick, power } from './sfx.js?v=d2414e9388';
-import { stageHTML, mountStage } from './photostage.js?v=d2414e9388';
+import { initPage, $, $$, t, tr, isAr, L, esc, money, taxNote, market, totals, cart, toast, flyToCart, animateNumber, ICON, glyph, refreshPrices, stockLabel, mediaHTML, hydrateMedia, reduceMotion, cardName, CARD_BOX } from './ui.js?v=22a3eec413';
+import { STEPS, PARTS, part, partSpec, checkBuild, optionIssue, buildPrice, buildTo3D, canonical, canonicalBuild, fullName, needsVerify, EXTRA_KINDS } from './parts.js?v=22a3eec413';
+import { PRODUCTS, byId, SERIES, TIERS, variantOf, PC_FINDER } from './catalog.js?v=22a3eec413';
+import { BRAND, OS_LOGOS } from './config.js?v=22a3eec413';
+import { kaSVG, setMood, trackEyes, KA_NAME } from './ka.js?v=22a3eec413';
+import { WTY_BASE, wtyFee, yearsTxt, wtyGroupHTML, renderWty, wtyCartLine } from './warranty.js?v=22a3eec413';
+import { ACCENT_HEX, GLYPHS } from './art.js?v=22a3eec413';
+import { sfx, equip, tick, power } from './sfx.js?v=22a3eec413';
+import { stageHTML, mountStage } from './photostage.js?v=22a3eec413';
 
 initPage();
 const q = new URLSearchParams(location.search);
@@ -129,7 +129,7 @@ function stagePhoto() {
 
 // ── 3D preview in the summary ───────────────────────────────────────────────
 let stage = null, current = q.get('step') || 'gpu';
-import('./pc3d.js?v=d2414e9388')
+import('./pc3d.js?v=22a3eec413')
   .then(m => m.createStage($('#cfg-canvas'), { mode: 'config', accent: look.accent, glyph: look.glyph, config: buildTo3D(build), yaw: -.55 }))
   .then(s => { stage = s; stage.focus(HARDWARE.includes(current) ? current : null); })
   .catch(err => console.warn('3D preview unavailable', err));

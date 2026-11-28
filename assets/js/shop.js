@@ -1,13 +1,13 @@
-import { initPage, $, $$, t, L, Llist, esc, market, productCard, hydrateMedia, refreshPrices, mediaHTML, ICON, glyph, isAr } from './ui.js?v=d2414e9388';
-import { PRODUCTS, CATEGORIES, GROUPS, SERIES, catsFor, catParam, cat, stressCatalog, seriesProducts, PC_FINDER, pcMatches, pcBuilds, pcEditions, byId, GAME_REQ, idOfNumber, NUMBER_QUERY } from './catalog.js?v=d2414e9388';
+import { initPage, $, $$, t, L, Llist, esc, market, productCard, hydrateMedia, refreshPrices, mediaHTML, ICON, glyph, isAr } from './ui.js?v=22a3eec413';
+import { PRODUCTS, CATEGORIES, GROUPS, SERIES, catsFor, catParam, cat, stressCatalog, seriesProducts, PC_FINDER, pcMatches, pcBuilds, pcEditions, byId, GAME_REQ, idOfNumber, NUMBER_QUERY } from './catalog.js?v=22a3eec413';
 // shop.html?q=416 — a shop number goes straight to its product (the search box does the same)
 { const m = (new URLSearchParams(location.search).get('q') || '').match(NUMBER_QUERY), id = m && idOfNumber(+m[1]); if (id) location.replace(`product.html?id=${encodeURIComponent(id)}`); }
-import { part } from './parts.js?v=d2414e9388';
-import { familyOf, familyKey, familyCmp } from './families.js?v=d2414e9388';
-import { search } from './search.js?v=d2414e9388';
-import { ACCENT_HEX } from './art.js?v=d2414e9388';
-import { BRAND } from './config.js?v=d2414e9388';
-import { facetsFor, valuesOf, facetLabel, valueLabel, sortValues, SWATCH, editionColour } from './facets.js?v=d2414e9388';
+import { part } from './parts.js?v=22a3eec413';
+import { familyOf, familyKey, familyCmp } from './families.js?v=22a3eec413';
+import { search } from './search.js?v=22a3eec413';
+import { ACCENT_HEX } from './art.js?v=22a3eec413';
+import { BRAND } from './config.js?v=22a3eec413';
+import { facetsFor, valuesOf, facetLabel, valueLabel, sortValues, SWATCH, editionColour } from './facets.js?v=22a3eec413';
 
 initPage();
 const q = new URLSearchParams(location.search);
@@ -98,7 +98,7 @@ function renderHead() {
   if (intro && (plain ? intro.dataset.cat !== S.cat : intro.dataset.cat)) {
     intro.dataset.cat = plain ? S.cat : '';
     if (!plain) intro.innerHTML = '';
-    else import('./catintro.js?v=d2414e9388').then(m => m.mountIntro(intro, S.cat, SOURCE.filter(p => catsFor(S.cat).includes(p.cat)),
+    else import('./catintro.js?v=22a3eec413').then(m => m.mountIntro(intro, S.cat, SOURCE.filter(p => catsFor(S.cat).includes(p.cat)),
       o => { const u = new URLSearchParams({ cat: S.cat, ...(o.brand ? { brand: o.brand } : {}), ...(o.f ? { f: o.f } : {}) }); return `shop.html?${u}`; }, L(c))).catch(e => console.warn('intro', e));
   }
   document.title = `${S.cat === 'luxury-phones' && c && !s && !S.q ? L(c) : $('[data-shop-title]').textContent} — ${BRAND.name}`;

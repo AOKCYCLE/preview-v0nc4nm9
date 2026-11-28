@@ -414,7 +414,8 @@ function init() {
   P = build(); scene.add(P.root);
   cam = new THREE.PerspectiveCamera(20, 1, .1, 50);
 }
-function frameFor(k, w) { const big = w >= 96; const f = big ? FULL : BUST; cam.fov = f.fov; cam.position.copy(f.pos); cam.lookAt(f.at); cam.updateProjectionMatrix(); return big; }
+// a small Ra can ask to be shown head to toe (data-ka-full, e.g. the category header) instead of head-and-shoulders
+function frameFor(k, w) { const big = w >= 96, full = big || k.el.dataset.kaFull != null; const f = full ? FULL : BUST; cam.fov = f.fov; cam.position.copy(f.pos); cam.lookAt(f.at); cam.updateProjectionMatrix(); return big; }
 
 let last = 0, raf = 0;
 function loop(now) {

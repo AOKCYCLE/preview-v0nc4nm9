@@ -3,9 +3,9 @@
 // Every point is written from what the shop actually sells (facets.js: brands, sizes, panels, sockets, wattages …), so
 // it is always true and never goes stale; each value is a link that filters the listing. When the intro scrolls into
 // view Ra pops in and the points arrive one by one as chat messages; "Help me choose" opens his full chat (kabot.js).
-import { t, esc, $ } from './ui.js?v=d2414e9388';
-import { kaSVG } from './ka.js?v=d2414e9388';
-import { facetsFor, valuesOf, facetLabel, valueLabel, sortValues } from './facets.js?v=d2414e9388';
+import { t, esc, $ } from './ui.js?v=22a3eec413';
+import { kaSVG } from './ka.js?v=22a3eec413';
+import { facetsFor, valuesOf, facetLabel, valueLabel, sortValues } from './facets.js?v=22a3eec413';
 
 // a title and one line per category, in our own words (the points under them come from the catalogue)
 const HEAD = {
@@ -134,13 +134,12 @@ export function mountIntro(host, cat, list, linkOf, catName) {
   const lead = document.querySelector('[data-shop-lead]');
   if (lead && !lead.textContent.trim()) lead.textContent = head[1];
   // owner, 2026-11-28 (a drawing of a man holding up a speech-bubble sign): Ra stands in the empty space beside the
-  // category title and holds his bubble up on a little gold stick, chatting one line at a time
+  // category title and with his speech bubble beside him, full body, chatting one line at a time
   host.innerHTML = `<section class="ci ci-stand" aria-label="${esc(head[0])}">
     <div class="ci-bubble"><p class="ci-line" data-ci-line aria-live="polite"></p>
       <div class="ci-foot"><div class="ci-dots" role="tablist">${msgs.map((_, i) => `<button type="button" role="tab" aria-label="${i + 1}" data-ci-dot="${i}"></button>`).join('')}</div>
         <button type="button" class="kg-chip ci-help" data-ci-help>${esc(t('ci.help', 'Help me choose'))}</button></div></div>
-    <i class="ci-pole" aria-hidden="true"></i>
-    <button type="button" class="ci-ra" aria-label="${esc(t('kg.ask', 'Ask Ra'))}">${kaSVG(120)}</button>
+    <button type="button" class="ci-ra" aria-label="${esc(t('kg.ask', 'Ask Ra'))}">${kaSVG(76, { full: true })}</button>
   </section>`;
   const line = $('[data-ci-line]', host), dots = [...host.querySelectorAll('[data-ci-dot]')], ra = $('.ci-ra .ka', host);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
