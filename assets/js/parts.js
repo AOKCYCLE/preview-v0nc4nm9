@@ -1,5 +1,5 @@
-import { retail } from './pricing.js?v=6c6380d4d2';
-import { REMOTE, API_BASE } from './config.js?v=6c6380d4d2';
+import { retail } from './pricing.js?v=b72d37b692';
+import { REMOTE, API_BASE } from './config.js?v=b72d37b692';
 // Component database for the configurator AND the component catalog.
 // Specs are public manufacturer data (approximate); prices are SAMPLE AED net values.
 // In production this comes from the PIM / supplier feed, not a JS file.
@@ -107,7 +107,7 @@ async function loadCatalog() {
     } catch { /* fall back to the file */ }
   }
   try {
-    const r = await fetch(new URL('../../data/catalog/components.json?v=6c6380d4d2', import.meta.url), { cache: 'no-cache' });
+    const r = await fetch(new URL('../../data/catalog/components.json?v=b72d37b692', import.meta.url), { cache: 'no-cache' });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     return await r.json();
   } catch (err) {
@@ -153,6 +153,12 @@ export const REPEAT_OF = {};
     const withPart = g.filter(p => p.mpn).sort((a, b) => score(b) - score(a)); if (!withPart.length) continue;
     g.filter(p => !p.mpn).forEach(p => { REPEAT_OF[p.id] = withPart[0].id; });
   }
+  // the same product under two region plug codes (ASUS 90YE00S2-B0DA00 / -B0ZA00, any category): same base part number,
+  // specs and price -> one product; the best listing stays
+  const region = p => { const m = String(p.mpn || '').match(/^([A-Z0-9]{6,})-B0[A-Z]{2}\d\d$/i); return m && [p.brand, m[1].toUpperCase(), JSON.stringify(Object.entries(p.attrs || {}).filter(([k]) => !SKIP.has(k)).sort()), p.price ?? ''].join('|'); };
+  const byRegion = new Map();
+  for (const p of CATALOG.products) if (!REPEAT_OF[p.id]) { const k = region(p); if (k) (byRegion.get(k) || byRegion.set(k, []).get(k)).push(p); }
+  for (const g of byRegion.values()) if (g.length > 1) { const [best, ...rest] = g.sort((a, b) => score(b) - score(a)); rest.forEach(p => { REPEAT_OF[p.id] = best.id; }); }
   CATALOG.products = CATALOG.products.filter(p => !REPEAT_OF[p.id]);
 })();
 export const EXTRA_KINDS = { fan: 'Case fans', loop: 'Liquid cooling', paste: 'Thermal paste', accessory: 'Accessories' };

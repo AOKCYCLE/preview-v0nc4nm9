@@ -1,6 +1,88 @@
 {
- "updated": "2026-11-28T12:52:36+00:00",
+ "updated": "2026-11-28T16:24:38+00:00",
  "items": [
+  {
+   "title": "GTA 6 has successfully done what only one other game has ever managed: a good nightclub",
+   "url": "https://www.pcgamer.com/games/grand-theft-auto/gta-6-has-successfully-done-what-only-one-other-game-has-ever-managed-a-good-nightclub/",
+   "source": "PC Gamer",
+   "date": "2026-11-28T16:00:00+00:00",
+   "blurb": "I'm obsessed with Leonida's nightlife.",
+   "tags": [
+    "gaming"
+   ],
+   "brands": []
+  },
+  {
+   "title": "Intel \"Moon Lake\" and \"Wildcat Lake Refresh\" Compute Tile Sizes Leaked",
+   "url": "https://www.techpowerup.com/355279/intel-moon-lake-and-wildcat-lake-refresh-compute-tile-sizes-leaked",
+   "source": "TechPowerUp",
+   "date": "2026-11-28T15:46:58+00:00",
+   "blurb": "We have some more information about Intel's upcoming \"Wildcat Lake Refresh\" and \"Moon Lake\" lineups, courtesy of reliable Intel leaker Jaykihn , who shared some die…",
+   "tags": [
+    "hardware"
+   ],
+   "brands": [
+    "Intel"
+   ]
+  },
+  {
+   "title": "Banned Nvidia Blackwell AI racks surface in China — data center tied to $14M loan and alleged spy Alice Huang",
+   "url": "https://www.tomshardware.com/tech-industry/artificial-intelligence/banned-nvidia-blackwell-ai-racks-surface-in-china-data-center-tied-to-usd14m-loan-and-alleged-spy-alice-huang",
+   "source": "Tom's Hardware",
+   "date": "2026-11-28T15:22:32+00:00",
+   "blurb": "Nvidia's Blackwell AI chips were installed in a Chinese data center linked to Alice Huang, a suspected spy. This is despite the high-performance AI server chips being…",
+   "tags": [
+    "ai"
+   ],
+   "brands": [
+    "NVIDIA"
+   ]
+  },
+  {
+   "title": "The Imagine Dragons capture-the-flag game, Last Flag, is one of the most innovative shooters of 2026 and deserved better",
+   "url": "https://www.pcgamer.com/games/third-person-shooter/the-imagine-dragons-capture-the-flag-game-last-flag-is-one-of-the-most-innovative-shooters-of-2026-and-deserved-better/",
+   "source": "PC Gamer",
+   "date": "2026-11-28T15:00:00+00:00",
+   "blurb": "Night Street Games' team-based shooter may not be perfect, but it is pretty clever.",
+   "tags": [
+    "gaming"
+   ],
+   "brands": []
+  },
+  {
+   "title": "Team Ninja producer says the Nioh studio uses AI 'to streamline certain workflows', but insists 'deciding how to craft the game and what…",
+   "url": "https://www.pcgamer.com/gaming-industry/game-development/team-ninja-producer-says-the-nioh-studio-uses-ai-to-streamline-certain-workflows-but-insists-deciding-how-to-craft-the-game-and-what-makes-it-enjoyable-must-be-done-by-humans/",
+   "source": "PC Gamer",
+   "date": "2026-11-28T14:07:37+00:00",
+   "blurb": "\"Using AI itself should never be the goal.\"",
+   "tags": [
+    "gaming",
+    "ai"
+   ],
+   "brands": []
+  },
+  {
+   "title": "Caveman repurposes old mining rig for local AI, pools 72GB VRAM across mismatched GPUs",
+   "url": "https://www.tomshardware.com/tech-industry/artificial-intelligence/caveman-repurposes-old-mining-rig-for-local-ai-pools-72gb-vram-across-mismatched-gpus-pcie-x1-slot-hits-just-10-percent-load-while-running-a-120b-model",
+   "source": "Tom's Hardware",
+   "date": "2026-11-28T14:00:00+00:00",
+   "blurb": "Caveman employs mining rig for local AI, finds a PCIe x1 slot is more than enough — link only 10% busy even when using multiple cards",
+   "tags": [
+    "ai"
+   ],
+   "brands": []
+  },
+  {
+   "title": "FCC approves Elon Musk’s 1-million-satellite 'Starmind' orbital data center plan",
+   "url": "https://www.tomshardware.com/tech-industry/space/fcc-approves-elon-musks-1-million-satellite-starmind-orbital-data-center-plan-first-747-sized-compute-unit-due-by-2033-despite-kessler-syndrome-fears",
+   "source": "Tom's Hardware",
+   "date": "2026-11-28T13:00:00+00:00",
+   "blurb": "The approval requires SpaceX to launch its first satellite by 2033 and complete the constellation by 2040, even as the company targets an initial launch date of 2027.",
+   "tags": [
+    "ai"
+   ],
+   "brands": []
+  },
   {
    "title": "This itch.io game has you stealing RAM as RAM Altman",
    "url": "https://www.tomshardware.com/video-games/pc-gaming/this-itch-io-game-has-you-stealing-ram-as-ram-altman-dodge-cars-outrun-unionized-gnomes-and-sneak-ram-grabs-into-a-terms-of-service-agreement",
@@ -158,17 +240,6 @@
    ]
   },
   {
-   "title": "SanDisk’s lightning-fast Optimus GX Pro 8100 2TB NVMe SSD is 21% off and $0.18 cents per GB",
-   "url": "https://www.tomshardware.com/pc-components/sandisks-lightning-fast-optimus-gx-pro-8100-2tb-nvme-ssd-is-21-percent-off-and-usd0-18-cents-per-gb-usd349-for-a-pcie-5-0-m-2-ssd-is-about-as-good-as-it-gets-for-black-friday",
-   "source": "Tom's Hardware",
-   "date": "2026-11-27T22:19:56+00:00",
-   "blurb": "2TB SanDisk Optimus GX Pro 8100 PCIe 5.0 SSD is down to an all-time low of $349, making it one of the cheapest 2TB Gen5 drives around.",
-   "tags": [
-    "hardware"
-   ],
-   "brands": []
-  },
-  {
    "title": "Hollow Knight: Silksong Sea of Sorrow Free DLC Gets December Release Date",
    "url": "https://www.techpowerup.com/355271/hollow-knight-silksong-sea-of-sorrow-free-dlc-gets-december-release-date",
    "source": "TechPowerUp",
@@ -207,34 +278,6 @@
    ]
   },
   {
-   "title": "We Got GTA 6 Online Before GTA 6 Online",
-   "url": "https://www.techpowerup.com/355274/we-got-gta-6-online-before-gta-6-online",
-   "source": "TechPowerUp",
-   "date": "2026-11-27T18:38:27+00:00",
-   "blurb": "Progress on GTA 6 PC ports is being made at an astonishing pace, mainly thanks to AI models doing most of the grunt work. However, it can't be denied that, even though…",
-   "tags": [
-    "gaming",
-    "ai"
-   ],
-   "brands": []
-  },
-  {
-   "title": "Get 38% off an RTX 5070-powered HP Omen 35L gaming desktop sporting an Intel Core Ultra 7 CPU and 32GB of DDR5",
-   "url": "https://www.tomshardware.com/desktops/gaming-pcs/get-a-staggering-usd1-400-off-an-rtx-5070-powered-hp-omen-35l-gaming-desktop-sporting-an-intel-core-ultra-7-cpu-and-32gb-of-ddr5-at-38-percent-discount-this-performant-mid-tower-prebuilt-pc-packs-a-punch",
-   "source": "Tom's Hardware",
-   "date": "2026-11-27T18:20:00+00:00",
-   "blurb": "TKTK",
-   "tags": [
-    "gaming",
-    "hardware"
-   ],
-   "brands": [
-    "Intel",
-    "HP",
-    "NVIDIA"
-   ]
-  },
-  {
    "title": "The PC specs for Mass Effect-like RPG Exodus are basically bearable for a blockbuster space opera in 2026",
    "url": "https://www.rockpapershotgun.com/the-pc-specs-for-mass-effect-like-rpg-exodus-are-basically-bearable-for-a-blockbuster-space-opera-in-2026",
    "source": "Rock Paper Shotgun",
@@ -242,17 +285,6 @@
    "blurb": "Between Matthew McConaughey , the flesh cathedrals , the space bears , FemJun and the tragedy of Biggs \"The Bolt\" Keil , the pre-release reveals for Mass Effect -like…",
    "tags": [
     "gaming"
-   ],
-   "brands": []
-  },
-  {
-   "title": "China’s AI hardware push is moving beyond GPUs to the PCBs underneath them — Beijing races to corner the market on copper foil and…",
-   "url": "https://www.tomshardware.com/tech-industry/manufacturing/chinas-ai-hardware-push-is-moving-beyond-gpus-to-the-pcbs-underneath-them-beijing-races-to-corner-the-market-on-copper-foil-and-micro-drill-bits-as-board-complexity-explodes",
-   "source": "Tom's Hardware",
-   "date": "2026-11-27T17:00:00+00:00",
-   "blurb": "AI hardware bottlenecks are expanding beyond GPUs to the PCBs underneath them. As AI servers like Rubin Ultra push PCB layers toward 78 layers using denser laminates,…",
-   "tags": [
-    "ai"
    ],
    "brands": []
   },
@@ -372,44 +404,11 @@
    "brands": []
   },
   {
-   "title": "'Blizzard I'm looking at you': Path of Exile 2 boss criticizes 'truly terrible' game announcements that hold the juiciest details until the…",
-   "url": "https://www.pcgamer.com/games/rpg/blizzard-im-looking-at-you-path-of-exile-2-boss-criticizes-truly-terrible-game-announcements-that-hold-the-juiciest-details-until-the-end/",
-   "source": "PC Gamer",
-   "date": "2026-11-26T23:00:00+00:00",
-   "blurb": "Grinding Gear Games' Jonathan Rogers urges devs to lead with their best stuff.",
-   "tags": [
-    "gaming"
-   ],
-   "brands": []
-  },
-  {
    "title": "Dark fantasy and sudoku fuse together in unholy matrimony in Dungoku, a dungeon crawling twist on the classic puzzle game",
    "url": "https://www.rockpapershotgun.com/dark-fantasy-and-sudoku-fuse-together-in-unholy-matrimony-in-dungoku-a-dungeon-crawling-twist-on-the-classic-puzzle-game",
    "source": "Rock Paper Shotgun",
    "date": "2026-11-26T22:50:40+00:00",
    "blurb": "Maths is not my strong suit, I make no secret of this, so when I come face to face with something like sudoku I will admit to recoiling in fear at having to confront…",
-   "tags": [
-    "gaming"
-   ],
-   "brands": []
-  },
-  {
-   "title": "Microsoft's Github posts message celebrating efforts to port PlayStation 5 version of Grand Theft Auto 6 to PC, then quickly deletes it",
-   "url": "https://www.pcgamer.com/games/microsofts-github-posts-message-celebrating-efforts-to-port-playstation-5-version-of-grand-theft-auto-6-to-pc-then-quickly-deletes-it/",
-   "source": "PC Gamer",
-   "date": "2026-11-26T22:29:06+00:00",
-   "blurb": "Guess who just got yelled at?",
-   "tags": [
-    "gaming"
-   ],
-   "brands": []
-  },
-  {
-   "title": "WoW: Forever min-maxers are upset that its 40-player PvP mode now actually requires PvP to win",
-   "url": "https://www.pcgamer.com/games/world-of-warcraft/wow-forever-min-maxers-are-upset-that-its-40-player-pvp-mode-now-actually-requires-pvp-to-win/",
-   "source": "PC Gamer",
-   "date": "2026-11-26T22:05:00+00:00",
-   "blurb": "Blizzard's latest patch prevents Alterac Valley from being a glorified reputation farm.",
    "tags": [
     "gaming"
    ],
@@ -425,19 +424,6 @@
     "gaming"
    ],
    "brands": []
-  },
-  {
-   "title": "How To Play Bloodborne On PC – Lantern Engine Setup & Optimization Guide",
-   "url": "https://wccftech.com/how-to/how-to-play-bloodborne-on-pc-lantern-engine-setup-optimization-guide/",
-   "source": "Wccftech",
-   "date": "2026-11-26T19:00:00+00:00",
-   "blurb": "More than eleven years after its PlayStation 4 debut, FromSoftware's Bloodborne remains one of gaming's most requested PC ports. Despite its enormous popularity, Sony…",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [
-    "Sony"
-   ]
   },
   {
    "title": "Samsung Roadmap Reportedly Puts Unmanned Vehicles, Self-Driving Robots And Robotic Arms Inside Its Chip Fabs By 2028, Covering Equipment…",
@@ -656,6 +642,19 @@
    ]
   },
   {
+   "title": "PlayStation’s decade-long Game Awards streak has officially ended",
+   "url": "https://www.kitguru.net/gaming/mustafa-mahmoud/playstations-decade-long-game-awards-streak-has-officially-ended/",
+   "source": "KitGuru",
+   "date": "2026-11-18T11:30:10+00:00",
+   "blurb": "Sony’s decade-long Game Awards streak has officially ended, having received no GOTY nominations for the 2026 TGAs. The post PlayStation’s decade-long Game Awards streak…",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [
+    "Sony"
+   ]
+  },
+  {
    "title": "Asus and Valorant champion Demon1 team up for new ROG Harpe II Ace Mini",
    "url": "https://www.kitguru.net/peripherals/mouse/joao-silva/asus-and-valorant-champion-demon1-team-up-for-new-rog-harpe-ii-ace-mini/",
    "source": "KitGuru",
@@ -749,20 +748,6 @@
    ],
    "brands": [
     "NZXT"
-   ]
-  },
-  {
-   "title": "Acer Technician Ruined A Gaming Laptop’s Liquid Metal Application With A Knife And Completely Forgot About Pasting The CPU, Leaving It…",
-   "url": "https://wccftech.com/acer-technician-ruins-gaming-laptop-liquid-metal-knife-thermal-paste/",
-   "source": "Wccftech",
-   "date": "2026-11-05T15:25:56+00:00",
-   "blurb": "Applying liquid metal to gaming laptops is always a nerve-wracking experience, even more so when a qualified technician ends up botching the job on premium machines like…",
-   "tags": [
-    "gaming",
-    "hardware"
-   ],
-   "brands": [
-    "Acer"
    ]
   },
   {
@@ -902,21 +887,6 @@
    ]
   },
   {
-   "title": "The RTX 5060-Powered Acer Nitro V16 Gaming Laptop Comes With Double The Standard RAM At 32GB And Is Down To $1,350, Or 10% Off On Newegg",
-   "url": "https://wccftech.com/rtx-5060-acer-nitro-v16-32gb-ram-deal-newegg/",
-   "source": "Wccftech",
-   "date": "2026-10-11T19:46:24+00:00",
-   "blurb": "Are you looking to stay at the 1080p resolution and find a solid gaming laptop with a decent configuration that’ll last you a good few years? If your answer is yes,…",
-   "tags": [
-    "gaming",
-    "hardware"
-   ],
-   "brands": [
-    "NVIDIA",
-    "Acer"
-   ]
-  },
-  {
    "title": "Claude Narrowed Down Faulty G.SKILL RAM As The Culprit For Random BSODs Coming From A User’s PC, AI Also Aided In RMA Process, Resulting In…",
    "url": "https://wccftech.com/claude-ai-identifies-faulty-gskill-ram-bsod-free-replacement/",
    "source": "Wccftech",
@@ -940,6 +910,20 @@
    ],
    "brands": [
     "Turtle Beach"
+   ]
+  },
+  {
+   "title": "Acer launches Googlebook 14 priced at £999",
+   "url": "https://www.kitguru.net/channel/generaltech/matthew-wilson/acer-launches-googlebook-14-priced-at-999/",
+   "source": "KitGuru",
+   "date": "2026-10-05T14:00:56+00:00",
+   "blurb": "Acer has introduced the Googlebook 14, its first laptop built for Googlebook OS and Gemini AI. The very first Acer Googlebook 14 is launching in the UK this month, via…",
+   "tags": [
+    "hardware",
+    "ai"
+   ],
+   "brands": [
+    "Acer"
    ]
   },
   {
@@ -1035,6 +1019,20 @@
    ]
   },
   {
+   "title": "Acer XB243YK V3 pairs 24-inch 4K panel with 160Hz refresh rate",
+   "url": "https://www.kitguru.net/peripherals/monitors/joao-silva/acer-xb243yk-v3-pairs-24-inch-4k-panel-with-160hz-refresh-rate/",
+   "source": "KitGuru",
+   "date": "2026-09-24T07:30:58+00:00",
+   "blurb": "Acer has listed a new compact gaming display in China, the XB243YK V3. The monitor pairs a 23.8-inch Fast IPS panel with a 4K resolution, delivering 185 PPI in a small…",
+   "tags": [
+    "gaming",
+    "hardware"
+   ],
+   "brands": [
+    "Acer"
+   ]
+  },
+  {
    "title": "NZXT launches new S5 RGB and S5 RGB Deluxe mid‑tower cases",
    "url": "https://www.kitguru.net/components/cases/joao-silva/nzxt-launches-new-s5-rgb-and-s5-rgb-deluxe-mid%e2%80%91tower-cases/",
    "source": "KitGuru",
@@ -1057,6 +1055,20 @@
     "hardware"
    ],
    "brands": [
+    "HP"
+   ]
+  },
+  {
+   "title": "HP Launches OmniDesk Mini PC, Powered By Up To Intel Core 5 320 And 16 GB LPDDR5X RAM, Starting At $799",
+   "url": "https://wccftech.com/hp-launches-omnidesk-mini-pc/",
+   "source": "Wccftech",
+   "date": "2026-09-13T14:26:33+00:00",
+   "blurb": "The mini PC will be available in four different configurations, starting with Core 3 304 and 8 GB memory. HP Quietly Debuts Ultra-Compact OmniDesk, Featuring Wildcat…",
+   "tags": [
+    "hardware"
+   ],
+   "brands": [
+    "Intel",
     "HP"
    ]
   },
@@ -1413,7 +1425,7 @@
   "Dell": 3,
   "HyperX": 1,
   "Lian Li": 3,
-  "Intel": 5,
+  "Intel": 6,
   "NZXT": 3,
   "HP": 3,
   "DeepCool": 3,
@@ -1428,7 +1440,7 @@
   "HYTE": 2,
   "ZOWIE": 3,
   "LG": 3,
-  "NVIDIA": 12,
+  "NVIDIA": 11,
   "Acer": 3,
   "BenQ": 3,
   "Sony": 3

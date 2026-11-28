@@ -2,9 +2,9 @@
 // order travels (illustrated with Ra), the carriers, duties, where we cannot deliver, and the ways to pay.
 // Every order takes 3–7 working days to prepare (it depends on the build), then the carrier's transit time.
 // Numbers come from config.js (SHIPPING, NO_SHIP) — confirm them with operations before launch.
-import { initPage, $, t, tr, esc, ICON, market, taxNote, countries, currencyName } from './ui.js?v=6c6380d4d2';
-import { BRAND, PAYMENTS, SHIPPING } from './config.js?v=6c6380d4d2';
-import { policyHTML, wakeScenes, F } from './policy.js?v=6c6380d4d2';
+import { initPage, $, t, tr, esc, ICON, market, taxNote, countries, currencyName } from './ui.js?v=b72d37b692';
+import { BRAND, PAYMENTS, SHIPPING } from './config.js?v=b72d37b692';
+import { policyHTML, wakeScenes, F } from './policy.js?v=b72d37b692';
 
 initPage();
 const A = tr;
