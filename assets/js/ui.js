@@ -1,12 +1,12 @@
 // Shared site chrome + motion system: header/mega menu, footer, market & currency, cart,
 // search, page transitions, word reveals, tilt cards, lazy 3D product media.
-import { BRAND, MARKETS, DEFAULT_MARKET, PAYMENTS, TABBY, NO_SHIP, CURRENCIES, COUNTRY_CURRENCY, PARTNER_ICONS } from './config.js?v=cbd5e4b17d';
-import { t, tr, tx, getLang, setLang, applyI18n, numLocale, langInfo, LANGS } from './i18n.js?v=cbd5e4b17d';
-import { CATEGORIES, GROUPS, SERIES, PRODUCTS, byId, byNumber, idOfNumber, NUMBER_QUERY, seriesProducts, fromPrice, cat, catCount, PC_FINDER, pcMatches, TIERS } from './catalog.js?v=cbd5e4b17d';
-import { glyph, LOGO, productSVG, phoneArt, ACCENT_HEX } from './art.js?v=cbd5e4b17d';
-import { search } from './search.js?v=cbd5e4b17d';
-import { REMOTE } from './config.js?v=cbd5e4b17d';
-import { track } from './track.js?v=cbd5e4b17d';
+import { BRAND, MARKETS, DEFAULT_MARKET, PAYMENTS, TABBY, NO_SHIP, CURRENCIES, COUNTRY_CURRENCY, PARTNER_ICONS } from './config.js?v=6c6380d4d2';
+import { t, tr, tx, getLang, setLang, applyI18n, numLocale, langInfo, LANGS } from './i18n.js?v=6c6380d4d2';
+import { CATEGORIES, GROUPS, SERIES, PRODUCTS, byId, byNumber, idOfNumber, NUMBER_QUERY, seriesProducts, fromPrice, cat, catCount, PC_FINDER, pcMatches, TIERS } from './catalog.js?v=6c6380d4d2';
+import { glyph, LOGO, productSVG, phoneArt, ACCENT_HEX } from './art.js?v=6c6380d4d2';
+import { search } from './search.js?v=6c6380d4d2';
+import { REMOTE } from './config.js?v=6c6380d4d2';
+import { track } from './track.js?v=6c6380d4d2';
 
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -166,7 +166,7 @@ const mio = new IntersectionObserver(entries => entries.forEach(async e => {
   if (!e.isIntersecting) return; mio.unobserve(e.target);
   const el = e.target, { size, ...spec } = JSON.parse(el.dataset.shot);
   try {
-    studio ||= await import('./studio.js?v=cbd5e4b17d');
+    studio ||= await import('./studio.js?v=6c6380d4d2');
     const url = await studio.shot(spec, size);
     const img = new Image(); img.alt = el.getAttribute('aria-label') || ''; img.src = url;
     await img.decode().catch(() => {});
@@ -222,7 +222,12 @@ function baseName(p) {
   const segs = String(p.name).split(/,\s+/), colour = segs.length > 1 && COLOURS.test(segs.at(-1).trim()) ? segs.at(-1).trim() : '';
   let s = segs[0].split(/\s+[-–|]\s+|\s+\((?=\d|[A-Z]{2})/)[0];
   if (p.kind === 'gpu' && /GeForce|Radeon|Arc/i.test(s))   // 'ASUS Dual RTX3050-O6G NVIDIA GeForce RTX 3050 6 GB' -> 'ASUS Dual GeForce RTX 3050 6 GB'
-    s = s.replace(/\s(?=[A-Z0-9]*\d)(?=[A-Z0-9]*[A-Z])[A-Z0-9]+-[A-Z0-9-]+(?=\s)/g, '').replace(/\b(NVIDIA|AMD)\s+(?=GeForce|Radeon)/g, '')
+    // part codes, also those starting with letters (TUF-RTX5090-O32G-GAMING), and the chip maker before GeForce / Radeon
+    // a code's own edition words stay (ASTRAL-LC-… -> Astral LC, …-BTF-WHITE -> BTF, …-COD-BO7 -> COD BO7) unless already in the name
+    s = s.replace(/\s(?=[A-Z0-9-]*\d)(?=[A-Z0-9]*[A-Z])([A-Z0-9]+-[A-Z0-9-]+)(?=\s)/g, (m, code) => {
+      const keep = code.split('-').filter(x => x && !/(RTX|RX|GTX|ARC)\d|^O?\d+G[BD]?$|^(GAMING|WHITE|BLACK|EVO|V\d|A|OC)$/i.test(x) && !new RegExp(`\\b${x}\\b`, 'i').test(s.replace(code, ' ')));
+      return keep.length ? ' ' + keep.map(w => (w.length <= 3 || /\d/.test(w) ? w : w[0] + w.slice(1).toLowerCase())).join(' ') : '';
+    }).replace(/\b(NVIDIA|AMD)\s+(?=GeForce|Radeon)/g, '')
         .replace(/\s\d{1,2}G\b(?=.*\b\d+\s?GB\b)/i, '').replace(/\s(?:NVIDIA|AMD)(?=\s+\d+\s?GB\b)/, '');   // 'Radeon RX 7600 OC 8G AMD 8 GB' -> 'Radeon RX 7600 OC 8 GB'
   if (p.kind === 'ram') s = s.replace(/\s+(?:Desktop\s+)?(?:RAM|Memory(?: Kit)?)\b/i, '');   // keep the capacity: it is the product
   else if (p.kind === 'mobo') s = s.replace(/\s+(?:Intel|AMD)\s+(?:[A-Z]\d{3}\w*|Socket)\b.*$/i, '').replace(TYPE_WORDS, '');   // the platform is in the spec line
@@ -308,7 +313,7 @@ function readyMedia(media, size, alt, frameBox = 1) {
   el.dataset.h = 1;
   const ready = (async () => {
     const { size: s, ...spec } = JSON.parse(el.dataset.shot);
-    studio ||= await import('./studio.js?v=cbd5e4b17d');
+    studio ||= await import('./studio.js?v=6c6380d4d2');
     const img = new Image(); img.alt = alt || ''; img.src = await studio.shot(spec, s); await img.decode().catch(() => {});
     el.append(img); el.classList.add('loaded');
   })().catch(() => el.classList.add('failed'));
@@ -662,7 +667,7 @@ export function renderCart() {
         <button type="button" class="btn btn-ghost" data-cart-help data-cart-ra-mood="wave">${t('cart.help', 'Help me choose, Ra')}</button>
       </div></div>`;
     foot.innerHTML = '';
-    import('./ka.js?v=cbd5e4b17d').then(({ kaSVG }) => {   // loaded on demand: ka.js itself imports this file
+    import('./ka.js?v=6c6380d4d2').then(({ kaSVG }) => {   // loaded on demand: ka.js itself imports this file
       const spot = $('[data-cart-ra]', body); if (!spot || spot.firstChild) return;
       spot.innerHTML = kaSVG(132); const ra = $('.ka', spot); if (!ra) return;
       ra.dataset.mood = 'sad';
@@ -900,7 +905,7 @@ function bindGlobal() {
       toast(t('toast.added', 'Added to cart: {name}', { name: p.name }));
     }
     else if (el.matches('[data-toast]')) { e.preventDefault(); toast(el.dataset.toast); }
-    else if (el.matches('[data-checkout]')) { e.preventDefault(); closeLayers(); import('./checkout.js?v=cbd5e4b17d').then(m => m.openCheckout()).catch(err => { console.error(err); toast(t('co.fail', 'The checkout could not open. Please try again.')); }); }
+    else if (el.matches('[data-checkout]')) { e.preventDefault(); closeLayers(); import('./checkout.js?v=6c6380d4d2').then(m => m.openCheckout()).catch(err => { console.error(err); toast(t('co.fail', 'The checkout could not open. Please try again.')); }); }
     else if (el.matches('[data-acc]')) { const open = el.getAttribute('aria-expanded') === 'true'; if (el.closest('[data-acc-single]')) $$('[data-acc]', el.closest('[data-acc-single]')).forEach(b => b.setAttribute('aria-expanded', 'false')); el.setAttribute('aria-expanded', String(!open)); }
     else if (el.matches('[data-qty]')) { const it = items.find(i => i.key === el.dataset.qty); it && cart.setQty(it.key, it.qty + +el.dataset.d); }
     else if (el.matches('[data-rm]')) cart.remove(el.dataset.rm);
@@ -948,9 +953,9 @@ export function initPage() {
   track('page_view');
   const pid = /product\.html$/.test(location.pathname) && new URLSearchParams(location.search).get('id'); if (pid) track('product_view', { product: pid });
   // motion layer (GSAP + ScrollTrigger + Lenis, React Bits ports) starts once the page script has rendered its content
-  if (window.gsap) import('./motion.js?v=cbd5e4b17d').then(m => setTimeout(m.initMotion, 0)).catch(e => console.warn('motion', e));
+  if (window.gsap) import('./motion.js?v=6c6380d4d2').then(m => setTimeout(m.initMotion, 0)).catch(e => console.warn('motion', e));
   // Ra, the offline chat assistant (kabot.js): every page but the catalogue and the PC builder, which have Ra built in
-  if (!document.body.matches('.page-catalog, .page-cfg')) setTimeout(() => import('./kabot.js?v=cbd5e4b17d').then(m => m.mountKa()).catch(e => console.warn('Ra', e)), 1200);
+  if (!document.body.matches('.page-catalog, .page-cfg')) setTimeout(() => import('./kabot.js?v=6c6380d4d2').then(m => m.mountKa()).catch(e => console.warn('Ra', e)), 1200);
 }
 
 export { t, tr, L as loc, glyph, CATEGORIES, SERIES, PRODUCTS, byId, fromPrice };

@@ -4,7 +4,7 @@
 //   centre  the REAL product turning in 360°: the maker's straight-on photo on a solid cut to the card's true outline
 //           and real thickness (outline traced by tools/catalog/spin_faces.py). Drag to turn it, scroll turns it too,
 //           it idles on a slow turntable. Cards without a straight-on photo float and tilt on their real photo;
-//           processors turn as the 3D package model.
+//           processors tilt on their real photo (the maker's box shot) like memory and drives.
 //   right   benchmark bars against the cards / chips around it, plus "value": how much performance the price buys.
 // Graphics and processor figures are SEKHEM estimates compiled from published reviews; memory, SSD and hard-drive bars
 // are the makers' rated numbers (speed, timings, MB/s). The page says which, under the bars.
@@ -12,9 +12,9 @@
 // 5090), and the new page lands on this stage, at the same height on screen.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { buildObject } from './pc3d.js?v=cbd5e4b17d';
-import { $, $$, t, esc, money, reduceMotion } from './ui.js?v=cbd5e4b17d';
-import { PRODUCTS, lineOfId } from './catalog.js?v=cbd5e4b17d';
+import { buildObject } from './pc3d.js?v=6c6380d4d2';
+import { $, $$, t, esc, money, reduceMotion } from './ui.js?v=6c6380d4d2';
+import { PRODUCTS, lineOfId } from './catalog.js?v=6c6380d4d2';
 
 // ── Performance (estimates) ─────────────────────────────────────────────────────────────────────────────────────
 // Graphics: relative gaming performance at 1440p, GeForce RTX 5090 = 100.
@@ -275,7 +275,7 @@ export function powerHTML(p, model) {
 
 // ── Real-product solid ──────────────────────────────────────────────────────────────────────────────────────────
 let SPIN = null;
-const spinData = () => (SPIN ||= fetch(new URL('../../data/catalog/spin.json?v=cbd5e4b17d', import.meta.url)).then(r => (r.ok ? r.json() : {})).then(j => j.products || {}).catch(() => ({})));
+const spinData = () => (SPIN ||= fetch(new URL('../../data/catalog/spin.json?v=6c6380d4d2', import.meta.url)).then(r => (r.ok ? r.json() : {})).then(j => j.products || {}).catch(() => ({})));
 const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.decoding = 'async'; i.onload = () => res(i); i.onerror = rej; i.src = src; });
 
 // the face photo, cropped to the product and laid on the shroud colour (gaps between fan blades read as depth)
@@ -322,13 +322,21 @@ async function cardSolid(spin, thick, aniso) {
   return { object: g, pitch: .1, rh: Math.hypot(W / 2, D / 2), rv: H / 2, dispose() { sides.dispose(); face.dispose(); tex.dispose(); backTex?.dispose(); [shroud, frontMat, backMat].forEach(m => { m.map?.dispose(); m.dispose(); }); } };
 }
 // a card with no straight-on photo: its real photo, floating and tilting (never pretending to turn all the way)
-async function photoPlane(src, aniso) {
+// a maker's full-frame studio shot (the AMD boxes on their dark stage): its edges fade out, so the backdrop melts into
+// the page and only the product stands on the stage, not a framed picture
+function featherMask() {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+  const r = g.createRadialGradient(128, 128, 40, 128, 128, 132); r.addColorStop(0, '#fff'); r.addColorStop(.62, '#fff'); r.addColorStop(1, '#000');
+  g.fillStyle = r; g.fillRect(0, 0, 256, 256); return new THREE.CanvasTexture(c);
+}
+async function photoPlane(src, aniso, stage = false) {
   const img = await loadImg(src);
   const tex = new THREE.Texture(img); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = aniso; tex.needsUpdate = true;
   const W = 3, H = W * img.naturalHeight / img.naturalWidth;
-  const geo = new THREE.PlaneGeometry(W, H), mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: .02, side: THREE.DoubleSide, toneMapped: false });
+  const mask = stage ? featherMask() : null;
+  const geo = new THREE.PlaneGeometry(W, H), mat = new THREE.MeshBasicMaterial({ map: tex, alphaMap: mask, transparent: true, alphaTest: stage ? 0 : .02, depthWrite: !stage, side: THREE.DoubleSide, toneMapped: false });
   const m = new THREE.Mesh(geo, mat), g = new THREE.Group(); g.add(m);
-  return { object: g, pitch: .04, rh: W / 2, rv: H / 2, dispose() { geo.dispose(); tex.dispose(); mat.dispose(); } };
+  return { object: g, pitch: .04, rh: W / 2, rv: H / 2, dispose() { geo.dispose(); tex.dispose(); mask?.dispose(); mat.dispose(); } };
 }
 function modelSolid(spec) {
   const { object, pose, dispose } = buildObject(spec);
@@ -358,7 +366,7 @@ function stage(root, source) {
   let built = null, pitch = .1, alive = true, visible = false, started = false, intro = reduceMotion ? 1 : 0;
   let auto = 0, drag = 0, vel = 0, dragging = false, lastX = 0, idleAt = 0, scrollYaw = 0, scrollTo = 0, t0 = performance.now();
 
-  (source.mode === 'spin' ? cardSolid(source.spin, source.thick, aniso) : tilt ? photoPlane(source.src, aniso) : Promise.resolve(modelSolid(source.spec)))
+  (source.mode === 'spin' ? cardSolid(source.spin, source.thick, aniso) : tilt ? photoPlane(source.src, aniso, source.stage) : Promise.resolve(modelSolid(source.spec)))
     .then(b => { if (!alive) return b.dispose(); built = b; pivot.add(b.object); pitch = b.pitch; fit(); wrap.classList.add('ready'); })
     .catch(e => { console.warn('power stage', e); wrap.classList.add('ready', 'failed'); });
 
@@ -477,13 +485,14 @@ export async function mountPower(p, { spec } = {}) {
   });
   if (location.hash === '#power') land(root, p, setMode);
   // what turns on the stage: graphics cards their real photo as a solid (or tilting), memory and drives their real
-  // photo tilting, processors (and anything without a photo) the 3D model
+  // photo tilting, processors their real photo too (the 3D model only for a product without one)
   let source;
   if (p.kind === 'gpu') {
     const s = (await spinData())[p.id];
     const thick = (p.attrs?.slots || 2.5) * 20.32 / (p.attrs?.length || 300);
     source = s ? { mode: 'spin', spin: s, thick } : p.gallery?.[0] ? { mode: 'tilt', src: p.gallery[0] } : spec ? { mode: 'model', spec } : null;
-  } else if (KINDS[p.kind] && p.gallery?.[0]) source = { mode: 'tilt', src: p.gallery[0] };
+  // processors too (owner, 2026-11-28: "should be real product images like the GPUs"): their real photo, not the model
+  } else if ((KINDS[p.kind] || p.kind === 'cpu') && p.gallery?.[0]) source = { mode: 'tilt', src: p.gallery[0], stage: !!p.media?.stage };
   else if (spec) source = { mode: 'model', spec };
   else if (p.media?.kind === 'img' && !p.media.placeholder) source = { mode: 'tilt', src: p.media.src };
   if (!source || !document.contains(root)) return;

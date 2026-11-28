@@ -6,29 +6,29 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { buildObject } from './pc3d.js?v=cbd5e4b17d';
-import { initPage, $, $$, t, esc, money, taxNote, mediaHTML, hydrateMedia, productCard, refreshPrices, cart, flyToCart, toast, ICON, stockLabel, reduceMotion, colourName, cardName } from './ui.js?v=cbd5e4b17d';
-import { PRODUCTS, byId, cat, GROUPS, optionsFor, optionPick, COLOUR_HEX } from './catalog.js?v=cbd5e4b17d';
-import { BRAND } from './config.js?v=cbd5e4b17d';
-import { numLocale } from './i18n.js?v=cbd5e4b17d';
-import { familyOf, familyKey } from './families.js?v=cbd5e4b17d';
+import { buildObject } from './pc3d.js?v=6c6380d4d2';
+import { initPage, $, $$, t, esc, money, taxNote, mediaHTML, hydrateMedia, productCard, refreshPrices, cart, flyToCart, toast, ICON, stockLabel, reduceMotion, colourName, cardName } from './ui.js?v=6c6380d4d2';
+import { PRODUCTS, byId, cat, GROUPS, optionsFor, optionPick, COLOUR_HEX } from './catalog.js?v=6c6380d4d2';
+import { BRAND } from './config.js?v=6c6380d4d2';
+import { numLocale } from './i18n.js?v=6c6380d4d2';
+import { familyOf, familyKey } from './families.js?v=6c6380d4d2';
 
 // A video poster that fails to load falls back to the video's own thumbnail (data-fallback). One listener instead of
 // inline onerror attributes, so the page's Content-Security-Policy can forbid inline script.
 document.addEventListener('error', e => { const img = e.target; if (img?.tagName === 'IMG' && img.dataset.fallback) { const f = img.dataset.fallback; delete img.dataset.fallback; img.src = f; } }, true);
-import { WTY_BASE, wtyEligible, wtyFee, yearsTxt, wtyGroupHTML, renderWty, wtyCartLine } from './warranty.js?v=cbd5e4b17d';
-import { hasPower, powerHTML, mountPower } from './power.js?v=cbd5e4b17d';
+import { WTY_BASE, wtyEligible, wtyFee, yearsTxt, wtyGroupHTML, renderWty, wtyCartLine } from './warranty.js?v=6c6380d4d2';
+import { hasPower, powerHTML, mountPower } from './power.js?v=6c6380d4d2';
 
 initPage();
 const q = new URLSearchParams(location.search);
 let P = byId(q.get('id'));   // switches in place when a spec option is picked (same model family, same category)
 const C = cat(P.cat);
 // Official brand videos (data/catalog/videos.json — uploader verified as the brand's own channel).
-const VIDEOS = await fetch(new URL('../../data/catalog/videos.json?v=cbd5e4b17d', import.meta.url)).then(r => (r.ok ? r.json() : { videos: [] })).catch(() => ({ videos: [] }));
+const VIDEOS = await fetch(new URL('../../data/catalog/videos.json?v=6c6380d4d2', import.meta.url)).then(r => (r.ok ? r.json() : { videos: [] })).catch(() => ({ videos: [] }));
 const videoHit = (v, name) => (v.pattern ? new RegExp(v.pattern, 'i').test(name) : name.toUpperCase().includes(v.match.toUpperCase()));
 const videosFor = p => VIDEOS.videos.find(v => videoHit(v, p.name))?.items || [];
 // Which official videos passed the premium gate (tools/catalog/video_quality.py: 1080p+ brand files, HD YouTube).
-const VQ = await fetch(new URL('../../data/catalog/video-quality.json?v=cbd5e4b17d', import.meta.url)).then(r => (r.ok ? r.json() : {})).catch(() => ({}));
+const VQ = await fetch(new URL('../../data/catalog/video-quality.json?v=6c6380d4d2', import.meta.url)).then(r => (r.ok ? r.json() : {})).catch(() => ({}));
 const canEmbed = window.top === window;   // embedded players are blocked inside sandboxed previews; link out there
 let V = P.cv ? P.cv.find(v => v.id === q.get('id')) || P.cv[0] : null;   // selected colour edition
 const cur = () => ({ ...P, ...(V || {}) });
@@ -349,7 +349,7 @@ function chipMatesHTML(p) {
     .sort((a, b) => a.price - b.price).slice(0, 10);
   if (!mates.length) return '';
   return `<div class="cp-opt-g cp-mates"><p class="cp-opt-h">${t('opt.sameChip', 'Other {chip} cards', { chip: esc(chip) })}</p>
-    <div class="cp-opt-row">${mates.map(m => `<a class="cp-opt cp-mate" href="product.html?id=${encodeURIComponent(m.id)}" title="${esc(m.name)}">${m.media?.kind === 'img' ? `<span class="cp-opt-img">${mediaHTML(m.media, { size: 120, alt: '' })}</span>` : ''}<b>${esc(mateName(m, chip))}</b><small>${m.price != null ? money(m.price) : ''}</small></a>`).join('')}</div></div>`;
+    <div class="cp-opt-row">${mates.map(m => `<a class="cp-opt cp-mate" href="product.html?id=${encodeURIComponent(m.id)}" title="${esc(m.name)}">${m.media && !m.media.placeholder ? `<span class="cp-opt-img">${mediaHTML(m.media, { size: 240, alt: '', box: 16 / 10 })}</span>` : '<span class="cp-opt-img cp-mate-ph" aria-hidden="true"></span>'}<b>${esc(mateName(m, chip))}</b><small>${m.price != null ? money(m.price) : ''}</small></a>`).join('')}</div></div>`;
 }
 function optionsHTML(p) {
   const fam = optionsFor(p.id); if (!fam) return '';

@@ -1,14 +1,14 @@
 // PC builder — three columns: section menu (left), part sections (centre), live summary with 3D (right).
 // Same engine as before: presets/tiers, compatibility with one-click fixes, extras, share links, saved builds.
-import { initPage, $, $$, t, tr, isAr, L, esc, money, taxNote, market, totals, cart, toast, flyToCart, animateNumber, ICON, glyph, refreshPrices, stockLabel, mediaHTML, hydrateMedia, reduceMotion, cardName, CARD_BOX } from './ui.js?v=cbd5e4b17d';
-import { STEPS, PARTS, part, partSpec, checkBuild, optionIssue, buildPrice, buildTo3D, canonical, canonicalBuild, fullName, needsVerify, EXTRA_KINDS } from './parts.js?v=cbd5e4b17d';
-import { PRODUCTS, byId, SERIES, TIERS, variantOf, PC_FINDER } from './catalog.js?v=cbd5e4b17d';
-import { BRAND, OS_LOGOS } from './config.js?v=cbd5e4b17d';
-import { kaSVG, setMood, trackEyes, KA_NAME } from './ka.js?v=cbd5e4b17d';
-import { WTY_BASE, wtyFee, yearsTxt, wtyGroupHTML, renderWty, wtyCartLine } from './warranty.js?v=cbd5e4b17d';
-import { ACCENT_HEX, GLYPHS } from './art.js?v=cbd5e4b17d';
-import { sfx, equip, tick, power } from './sfx.js?v=cbd5e4b17d';
-import { stageHTML, mountStage } from './photostage.js?v=cbd5e4b17d';
+import { initPage, $, $$, t, tr, isAr, L, esc, money, taxNote, market, totals, cart, toast, flyToCart, animateNumber, ICON, glyph, refreshPrices, stockLabel, mediaHTML, hydrateMedia, reduceMotion, cardName, CARD_BOX } from './ui.js?v=6c6380d4d2';
+import { STEPS, PARTS, part, partSpec, checkBuild, optionIssue, buildPrice, buildTo3D, canonical, canonicalBuild, fullName, needsVerify, EXTRA_KINDS } from './parts.js?v=6c6380d4d2';
+import { PRODUCTS, byId, SERIES, TIERS, variantOf, PC_FINDER } from './catalog.js?v=6c6380d4d2';
+import { BRAND, OS_LOGOS } from './config.js?v=6c6380d4d2';
+import { kaSVG, setMood, trackEyes, KA_NAME } from './ka.js?v=6c6380d4d2';
+import { WTY_BASE, wtyFee, yearsTxt, wtyGroupHTML, renderWty, wtyCartLine } from './warranty.js?v=6c6380d4d2';
+import { ACCENT_HEX, GLYPHS } from './art.js?v=6c6380d4d2';
+import { sfx, equip, tick, power } from './sfx.js?v=6c6380d4d2';
+import { stageHTML, mountStage } from './photostage.js?v=6c6380d4d2';
 
 initPage();
 const q = new URLSearchParams(location.search);
@@ -116,12 +116,14 @@ function stagePhoto() {
   const st = $('.st-stage'); if (!st) return;
   const ph = presetVar?.photo || byId(presetId)?.photo;
   let box = $('[data-st-photo]', st), tg = $('[data-st-view]', st);
-  if (!ph) { if (box) box.hidden = true; if (tg) tg.hidden = true; st.classList.remove('photo-on'); return; }
+  if (!ph) { if (box) box.hidden = true; if (tg) tg.hidden = true; $('[data-st-inside]', st)?.remove(); st.classList.remove('photo-on'); return; }
   if (!stageView) stageView = isWork() ? 'photo' : '3d';
   if (!box) { box = document.createElement('div'); box.className = 'st-photo'; box.dataset.stPhoto = ''; st.append(box); }
   if (!tg) { tg = document.createElement('div'); tg.className = 'st-view'; tg.dataset.stView = ''; st.append(tg);
     tg.addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) { stageView = b.dataset.v; stagePhoto(); } }); }
   box.hidden = false; tg.hidden = false;
+  let ins = $('[data-st-inside]', st);
+  if (!ins) { ins = document.createElement('aside'); ins.className = 'st-inside'; ins.dataset.stInside = ''; st.append(ins); renderInside(); }
   if (photoKey !== ph.src) { photoKey = ph.src; box.innerHTML = stageHTML(ph, { alt: byId(presetId).name }); mountStage($('[data-ps3]', box)); }
   tg.innerHTML = `<button data-v="photo" aria-pressed="${stageView === 'photo'}">${t('cfg.vPhoto', 'Real photo')}</button><button data-v="3d" aria-pressed="${stageView === '3d'}">${t('cfg.v3d', '3D build')}</button>`;
   st.classList.toggle('photo-on', stageView === 'photo');
@@ -129,7 +131,7 @@ function stagePhoto() {
 
 // ── 3D preview in the summary ───────────────────────────────────────────────
 let stage = null, current = q.get('step') || 'gpu';
-import('./pc3d.js?v=cbd5e4b17d')
+import('./pc3d.js?v=6c6380d4d2')
   .then(m => m.createStage($('#cfg-canvas'), { mode: 'config', accent: look.accent, glyph: look.glyph, config: buildTo3D(build), yaw: -.55 }))
   .then(s => { stage = s; stage.focus(HARDWARE.includes(current) ? current : null); })
   .catch(err => console.warn('3D preview unavailable', err));
@@ -316,10 +318,49 @@ function loadSaved(s) { loadPreset(s.preset, s.tier, s.color); build = canonical
 
 // ── Events ──────────────────────────────────────────────────────────────────
 const PITCH = { gpu: .1, case: 0, psu: .15, mobo: .3, cooling: .4, cpu: .55, storage: .7, ram: .85 };
+
+// ── Real photo: the build comes together (owner, 2026-11-28: "first the case, then when I pick the GPU it moves inside,
+//    then the processor, the cooler … to give me the final look, smoothly"). The case photo starts on its own; every part
+//    you choose flies in with its real photo, goes into the case with a glow, and stays listed beside it under "Inside
+//    this build" — so the picture fills up step by step to the finished machine. (The 3D build view slides each part
+//    into its slot: stage.install.)
+const placed = new Map();   // step -> part id, in the order they went in
+let lastPick = null;        // the card or row just clicked: where the flying photo starts
+function insideHTML() {
+  const ks = [...placed.keys()].filter(k => HARDWARE.includes(k) && k !== 'case');
+  return `<p class="st-in-h">${t('cfg.inside', 'Inside this build')}<b>${ks.length}/${HARDWARE.length - 1}</b></p>
+    ${ks.length ? `<ul>${ks.map(k => { const p = part(k, placed.get(k)), m = mediaOf(k, p);
+      return `<li data-in="${k}"><span class="st-in-img">${m ? mediaHTML(m, { size: 120, alt: '' }) : svg(ICONS[k], 20)}</span><span class="st-in-t"><small>${esc(titleOf(k))}</small><b>${esc(nameOf(p))}</b></span></li>`; }).join('')}</ul>`
+      : `<p class="st-in-empty">${t('cfg.insideEmpty', 'Pick a part and watch it go in.')}</p>`}`;
+}
+function renderInside(fresh) {
+  const box = $('[data-st-inside]'); if (!box) return;
+  box.innerHTML = insideHTML(); hydrateMedia(box);
+  if (fresh) box.querySelector(`[data-in="${fresh}"]`)?.classList.add('new');
+}
+function flyIn(k, id) {
+  const obj = $('.st-photo [data-ps3-obj]'), p = part(k, id), m = mediaOf(k, p), from = lastPick; lastPick = null;
+  if (!obj || stageView !== 'photo' || reduceMotion || m?.kind !== 'img' || !obj.offsetWidth) return renderInside(k);
+  const a = (from?.querySelector('img') || from)?.getBoundingClientRect(), b = obj.getBoundingClientRect(), W = 170;
+  const s = a?.width ? { x: a.left + a.width / 2, y: a.top + a.height / 2 } : { x: b.left - 160, y: b.top + b.height * .35 };
+  const e = { x: b.left + b.width * .5, y: b.top + b.height * .45 }, dx = e.x - s.x, dy = e.y - s.y;
+  const img = document.createElement('img'); img.className = 'st-fly'; img.src = m.src; img.alt = '';
+  Object.assign(img.style, { left: `${s.x - W / 2}px`, top: `${s.y - W / 2}px`, width: `${W}px` });
+  document.body.append(img);
+  img.animate([{ transform: 'translate(0, 0) scale(.9)', opacity: 0 }, { transform: `translate(${dx * .15}px, ${dy * .15 - 30}px) scale(1.05)`, opacity: 1, offset: .2 },
+    { transform: `translate(${dx * .75}px, ${dy * .75 - 50}px) scale(.8)`, opacity: 1, offset: .7 }, { transform: `translate(${dx}px, ${dy}px) scale(.2)`, opacity: 0 }],
+  { duration: 1250, easing: 'cubic-bezier(.45, .05, .35, 1)' }).onfinish = () => {
+    img.remove();
+    const ph = $('.st-photo'); ph?.classList.remove('pulse'); void ph?.offsetWidth; ph?.classList.add('pulse');   // the case lights up as the part goes in
+    renderInside(k);
+  };
+}
 function choose(k, id) {
   const changed = build[k] !== id;
   build[k] = id; refresh(k); apply3D(); if (HARDWARE.includes(k)) stage?.focus(k);
   if (changed && HARDWARE.includes(k)) { stage?.install(k); equip(PITCH[k] ?? .5); }
+  if (HARDWARE.includes(k) && k !== 'case') { placed.delete(k); placed.set(k, id); flyIn(k, id); }
+  else if (k === 'case') { placed.clear(); renderInside(); }   // a new case starts empty again
   const row = $(`.cx-opt[data-step="${k}"][data-id="${CSS.escape(id)}"]`); row?.classList.add('just'); row?.focus({ preventScroll: true });
 }
 document.addEventListener('click', e => {
@@ -329,7 +370,7 @@ document.addEventListener('click', e => {
   if (!el) return;
   if (el.matches('[data-wty-y]')) { wtyYears = +el.dataset.wtyY; return renderSummary(checkBuild(build)); }
   if (el.matches('[data-nav]')) { e.preventDefault(); $(`#cx-${el.dataset.nav}`)?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' }); return; }
-  if (el.matches('.cx-opt[data-step]')) return choose(el.dataset.step, el.dataset.id);
+  if (el.matches('.cx-opt[data-step]')) { lastPick = el; return choose(el.dataset.step, el.dataset.id); }
   if (el.matches('[data-tab]')) { const [k, tab] = el.dataset.tab.split(/:(.+)/); Object.assign(ui(k), { tab, shown: PAGE }); $$(`[data-tab^="${k}:"]`).forEach(b => b.setAttribute('aria-selected', b === el)); return renderOpts(k); }
   if (el.matches('[data-view]')) { const [k, v] = el.dataset.view.split(':'); ui(k).view = v; $$(`[data-view^="${k}:"]`).forEach(b => b.classList.toggle('on', b === el)); return renderOpts(k); }
   if (el.matches('[data-more-opts]')) { ui(el.dataset.moreOpts).shown += PAGE * 2; return renderOpts(el.dataset.moreOpts); }
@@ -686,7 +727,7 @@ function studioClick(e) {
   const el = e.target.closest('[data-rail],[data-pick],[data-mode],[data-sound],[data-ga],[data-ga-next],[data-ga-restart],[data-st-all],[data-ka-skip],[data-ka-edit],[data-ka-build]');
   if (!el) return false;
   if (el.matches('[data-rail]')) { studioStep = el.dataset.rail; tick(); if (mode !== 'custom') setMode('custom'); if (HARDWARE.includes(studioStep)) stage?.focus(studioStep); renderStudio(checkBuild(build)); return true; }
-  if (el.matches('[data-pick]')) { const [k, id] = el.dataset.pick.split(/:(.+)/); choose(k, id); return true; }
+  if (el.matches('[data-pick]')) { const [k, id] = el.dataset.pick.split(/:(.+)/); lastPick = el; choose(k, id); return true; }
   if (el.matches('[data-mode]')) { tick(); setMode(el.dataset.mode); return true; }
   if (el.matches('[data-sound]')) { sfx.muted = !sfx.muted; if (!sfx.muted) tick(); renderStudio(checkBuild(build)); return true; }
   if (el.matches('[data-ga]')) { const [k, v] = el.dataset.ga.split(':'); kaAnswer(k, v); return true; }

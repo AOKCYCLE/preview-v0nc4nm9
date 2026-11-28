@@ -1618,3 +1618,42 @@ html[dir="rtl"] .pf-trail { right: auto; left: 70%; background: linear-gradient(
 .cp-mate { flex: none; width: 118px; text-decoration: none; color: var(--text); }
 .cp-mate b { font-size: 12px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .cp-mate:hover { border-color: var(--gold); }
+/* same-chip row (owner, 2026-11-28 "sizing not okay, spacing"): every card the same size, a 16:10 photo frame, names on two lines */
+.cp-mates .cp-opt-row { gap: 10px; align-items: stretch; }
+.cp-mate { width: 140px; min-width: 0; padding: 8px 8px 10px; display: grid; grid-template-rows: auto minmax(2.7em, auto) auto; justify-items: stretch; align-content: start; gap: 6px; }
+.cp-mate .cp-opt-img { width: 100%; height: auto; aspect-ratio: 16 / 10; border-radius: 8px; }
+.cp-mate-ph { background: radial-gradient(70% 70% at 50% 60%, rgba(242, 240, 234, .06), transparent 70%), #0D1013; }
+.cp-mate b { font: 600 12px/1.35 var(--font-ui); text-align: center; align-self: center; }
+.cp-mate small { text-align: center; }
+/* power specs spacing (owner, 2026-11-28): the stage no taller than the columns beside it, all three start together under the heading */
+.pw-grid { align-items: start; }
+.pw-stage { height: clamp(300px, 28vw, 420px); }
+@media (max-width: 1100px) { .pw-stage { height: clamp(260px, 50vw, 400px); } }
+.cp-buy, .cp-opts, .cp-mates { min-width: 0; max-width: 100%; }   /* the same-chip row scrolls inside the buy column, never widens the page */
+.cp-mates .cp-opt-row { max-width: 100%; scroll-snap-type: x proximity; } .cp-mate { scroll-snap-align: start; }
+.cp-mate .cp-opt-img .media-img img[style*="--fw"] { width: calc(var(--fw) * 1.12); height: calc(var(--fh) * 1.12); }   /* the card fills its little frame */
+.cp-mate .cp-opt-img .media-3d { position: absolute; inset: 0; }
+
+/* ── Real photo: the build comes together (configurator) ──────────────────────────────────────────────────── */
+.st-inside { position: absolute; right: 14px; top: 64px; z-index: 4; width: 230px; max-height: calc(100% - 90px); overflow: auto; padding: 12px; border-radius: 16px;
+  border: 1px solid var(--line-2); background: rgba(12, 14, 17, .82); backdrop-filter: blur(10px); opacity: 0; pointer-events: none; transition: opacity .4s var(--ease-out); scrollbar-width: thin; }
+.st-stage.photo-on .st-inside { opacity: 1; pointer-events: auto; }
+.st-in-h { display: flex; justify-content: space-between; margin: 0 0 8px; font: 600 10.5px/1 var(--font-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.st-in-h b { color: var(--lime); font-weight: 600; letter-spacing: 0; }
+.st-inside ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.st-inside li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 10px; align-items: center; padding: 6px; border-radius: 10px; background: rgba(242, 240, 234, .03); }
+.st-inside li.new { animation: stIn .6s var(--ease-out) both; }
+@keyframes stIn { from { opacity: 0; transform: translateX(16px); background: rgba(var(--lime-rgb), .18); } to { opacity: 1; transform: none; } }
+.st-in-img { position: relative; width: 44px; height: 36px; border-radius: 8px; overflow: hidden; background: #0D1013; display: grid; place-items: center; color: var(--muted); }
+.st-in-img .media { position: absolute; inset: 2px; }
+.st-in-img .media-img img { width: 100%; height: 100%; object-fit: contain; }
+.st-in-t { display: grid; gap: 1px; min-width: 0; }
+.st-in-t small { font: 600 10px/1.2 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.st-in-t b { font: 600 12px/1.3 var(--font-ui); color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.st-in-empty { margin: 0; font: 500 12.5px/1.45 var(--font-ui); color: var(--text-2); }
+/* the part's photo flying in, and the case lighting up as it goes inside */
+.st-fly { position: fixed; z-index: 300; height: auto; pointer-events: none; filter: drop-shadow(0 18px 30px rgba(0, 0, 0, .7)) drop-shadow(0 0 18px rgba(var(--lime-rgb), .35)); }
+.st-photo.pulse [data-ps3-obj] { animation: stPulse .9s var(--ease-out); }
+@keyframes stPulse { 0% { filter: none; } 30% { filter: brightness(1.25) drop-shadow(0 0 40px rgba(var(--lime-rgb), .55)); } 100% { filter: none; } }
+@media (max-width: 900px) { .st-inside { left: 10px; right: 10px; top: auto; bottom: 10px; width: auto; max-height: 120px; } .st-inside ul { grid-auto-flow: column; grid-auto-columns: 180px; overflow-x: auto; } }
+@media (prefers-reduced-motion: reduce) { .st-inside li.new, .st-photo.pulse [data-ps3-obj] { animation: none; } }
