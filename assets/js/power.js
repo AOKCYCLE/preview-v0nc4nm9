@@ -12,9 +12,9 @@
 // 5090), and the new page lands on this stage, at the same height on screen.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { buildObject } from './pc3d.js?v=10da9685a0';
-import { $, $$, t, esc, money, reduceMotion } from './ui.js?v=10da9685a0';
-import { PRODUCTS, lineOfId } from './catalog.js?v=10da9685a0';
+import { buildObject } from './pc3d.js?v=d2414e9388';
+import { $, $$, t, esc, money, reduceMotion } from './ui.js?v=d2414e9388';
+import { PRODUCTS, lineOfId } from './catalog.js?v=d2414e9388';
 
 // ── Performance (estimates) ─────────────────────────────────────────────────────────────────────────────────────
 // Graphics: relative gaming performance at 1440p, GeForce RTX 5090 = 100.
@@ -275,7 +275,7 @@ export function powerHTML(p, model) {
 
 // ── Real-product solid ──────────────────────────────────────────────────────────────────────────────────────────
 let SPIN = null;
-const spinData = () => (SPIN ||= fetch(new URL('../../data/catalog/spin.json?v=10da9685a0', import.meta.url)).then(r => (r.ok ? r.json() : {})).then(j => j.products || {}).catch(() => ({})));
+const spinData = () => (SPIN ||= fetch(new URL('../../data/catalog/spin.json?v=d2414e9388', import.meta.url)).then(r => (r.ok ? r.json() : {})).then(j => j.products || {}).catch(() => ({})));
 const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.decoding = 'async'; i.onload = () => res(i); i.onerror = rej; i.src = src; });
 
 // the face photo, cropped to the product and laid on the shroud colour (gaps between fan blades read as depth)
