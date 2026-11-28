@@ -1,10 +1,10 @@
-import { initPage, initReveals, filmHTML, $, $$, t, L, esc, money, taxNote, market, mediaHTML, hydrateMedia, productCard, refreshPrices, addProduct, cart, flyToCart, toast, ICON, glyph, stockLabel, animateNumber, isAr } from './ui.js?v=22a3eec413';
-import { PRODUCTS, byId, cat, GROUPS, SERIES, TIERS, variantOf, PC_FINDER } from './catalog.js?v=22a3eec413';
-import { part } from './parts.js?v=22a3eec413';
-import { WARRANTY_YEARS, BRAND, BADGES, PARTNER_ICONS } from './config.js?v=22a3eec413';
-import { WTY_BASE, WTY_MAX, wtyEligible, wtyFee, yearsTxt, wtyGroupHTML, renderWty, wtyCartLine } from './warranty.js?v=22a3eec413';
-import { ACCENT_HEX } from './art.js?v=22a3eec413';
-import { promiseHTML, mountPromise } from './kapromise.js?v=22a3eec413';
+import { initPage, initReveals, filmHTML, $, $$, t, L, esc, money, taxNote, market, mediaHTML, hydrateMedia, productCard, refreshPrices, addProduct, cart, flyToCart, toast, ICON, glyph, stockLabel, animateNumber, isAr } from './ui.js?v=cbd5e4b17d';
+import { PRODUCTS, byId, cat, GROUPS, SERIES, TIERS, variantOf, PC_FINDER } from './catalog.js?v=cbd5e4b17d';
+import { part } from './parts.js?v=cbd5e4b17d';
+import { WARRANTY_YEARS, BRAND, BADGES, PARTNER_ICONS } from './config.js?v=cbd5e4b17d';
+import { WTY_BASE, WTY_MAX, wtyEligible, wtyFee, yearsTxt, wtyGroupHTML, renderWty, wtyCartLine } from './warranty.js?v=cbd5e4b17d';
+import { ACCENT_HEX } from './art.js?v=cbd5e4b17d';
+import { promiseHTML, mountPromise } from './kapromise.js?v=cbd5e4b17d';
 
 initPage();
 const q = new URLSearchParams(location.search);
@@ -67,7 +67,7 @@ function setView(v) {
   if (v === '3d') {
     main.innerHTML = `<canvas style="position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y"></canvas><span class="g-hint">${t('cfg.drag', 'Drag to rotate')}</span>`;
     const m = curMedia();
-    import('./pc3d.js?v=22a3eec413').then(mod => mod.createStage($('canvas', main), { mode: 'config', accent: m.accent, glyph: m.glyph, finish: m.finish, config: m, bg: 0x0b0b0e })).then(st => (live = st));
+    import('./pc3d.js?v=cbd5e4b17d').then(mod => mod.createStage($('canvas', main), { mode: 'config', accent: m.accent, glyph: m.glyph, finish: m.finish, config: m, bg: 0x0b0b0e })).then(st => (live = st));
   } else { main.innerHTML = viewHTML(v); hydrateMedia(main); }
 }
 

@@ -1,9 +1,9 @@
 // GPU server configurator — same three-column layout as the PC builder (configurator.css): section menu, part
 // sections with a 3D picture of the selected part and option rows, sticky live summary with the 3D server.
-import { initPage, $, $$, t, esc, money, taxNote, mediaHTML, hydrateMedia, refreshPrices, toast, ICON, reduceMotion, animateNumber } from './ui.js?v=22a3eec413';
-import { CHASSIS, CPUS, DIMMS, GPUS, DRIVES, NICS, SUPPORT, DEFAULT, PRESETS, find, check, price } from './server-parts.js?v=22a3eec413';
-import { BRAND } from './config.js?v=22a3eec413';
-import { sfx, equip, tick } from './sfx.js?v=22a3eec413';
+import { initPage, $, $$, t, esc, money, taxNote, mediaHTML, hydrateMedia, refreshPrices, toast, ICON, reduceMotion, animateNumber } from './ui.js?v=cbd5e4b17d';
+import { CHASSIS, CPUS, DIMMS, GPUS, DRIVES, NICS, SUPPORT, DEFAULT, PRESETS, find, check, price } from './server-parts.js?v=cbd5e4b17d';
+import { BRAND } from './config.js?v=cbd5e4b17d';
+import { sfx, equip, tick } from './sfx.js?v=cbd5e4b17d';
 
 initPage();
 const q = new URLSearchParams(location.search);
