@@ -6,29 +6,29 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { buildObject } from './pc3d.js?v=51a66b6b83';
-import { initPage, $, $$, t, esc, money, taxNote, mediaHTML, hydrateMedia, productCard, refreshPrices, cart, flyToCart, toast, ICON, stockLabel, reduceMotion, colourName } from './ui.js?v=51a66b6b83';
-import { PRODUCTS, byId, cat, GROUPS, optionsFor, optionPick, COLOUR_HEX } from './catalog.js?v=51a66b6b83';
-import { BRAND } from './config.js?v=51a66b6b83';
-import { numLocale } from './i18n.js?v=51a66b6b83';
-import { familyOf, familyKey } from './families.js?v=51a66b6b83';
+import { buildObject } from './pc3d.js?v=37fbb64590';
+import { initPage, $, $$, t, esc, money, taxNote, mediaHTML, hydrateMedia, productCard, refreshPrices, cart, flyToCart, toast, ICON, stockLabel, reduceMotion, colourName } from './ui.js?v=37fbb64590';
+import { PRODUCTS, byId, cat, GROUPS, optionsFor, optionPick, COLOUR_HEX } from './catalog.js?v=37fbb64590';
+import { BRAND } from './config.js?v=37fbb64590';
+import { numLocale } from './i18n.js?v=37fbb64590';
+import { familyOf, familyKey } from './families.js?v=37fbb64590';
 
 // A video poster that fails to load falls back to the video's own thumbnail (data-fallback). One listener instead of
 // inline onerror attributes, so the page's Content-Security-Policy can forbid inline script.
 document.addEventListener('error', e => { const img = e.target; if (img?.tagName === 'IMG' && img.dataset.fallback) { const f = img.dataset.fallback; delete img.dataset.fallback; img.src = f; } }, true);
-import { WTY_BASE, wtyEligible, wtyFee, yearsTxt, wtyGroupHTML, renderWty, wtyCartLine } from './warranty.js?v=51a66b6b83';
-import { hasPower, powerHTML, mountPower } from './power.js?v=51a66b6b83';
+import { WTY_BASE, wtyEligible, wtyFee, yearsTxt, wtyGroupHTML, renderWty, wtyCartLine } from './warranty.js?v=37fbb64590';
+import { hasPower, powerHTML, mountPower } from './power.js?v=37fbb64590';
 
 initPage();
 const q = new URLSearchParams(location.search);
 let P = byId(q.get('id'));   // switches in place when a spec option is picked (same model family, same category)
 const C = cat(P.cat);
 // Official brand videos (data/catalog/videos.json — uploader verified as the brand's own channel).
-const VIDEOS = await fetch(new URL('../../data/catalog/videos.json?v=51a66b6b83', import.meta.url)).then(r => (r.ok ? r.json() : { videos: [] })).catch(() => ({ videos: [] }));
+const VIDEOS = await fetch(new URL('../../data/catalog/videos.json?v=37fbb64590', import.meta.url)).then(r => (r.ok ? r.json() : { videos: [] })).catch(() => ({ videos: [] }));
 const videoHit = (v, name) => (v.pattern ? new RegExp(v.pattern, 'i').test(name) : name.toUpperCase().includes(v.match.toUpperCase()));
 const videosFor = p => VIDEOS.videos.find(v => videoHit(v, p.name))?.items || [];
 // Which official videos passed the premium gate (tools/catalog/video_quality.py: 1080p+ brand files, HD YouTube).
-const VQ = await fetch(new URL('../../data/catalog/video-quality.json?v=51a66b6b83', import.meta.url)).then(r => (r.ok ? r.json() : {})).catch(() => ({}));
+const VQ = await fetch(new URL('../../data/catalog/video-quality.json?v=37fbb64590', import.meta.url)).then(r => (r.ok ? r.json() : {})).catch(() => ({}));
 const canEmbed = window.top === window;   // embedded players are blocked inside sandboxed previews; link out there
 let V = P.cv ? P.cv.find(v => v.id === q.get('id')) || P.cv[0] : null;   // selected colour edition
 const cur = () => ({ ...P, ...(V || {}) });
@@ -164,8 +164,50 @@ function keyNumbers(p) {
   return map.filter(([v]) => v != null && v !== '');
 }
 
+// ── Hologram (owner, 2026-11-28: "the take-apart view on every product as a hologram — easy to see, wow"): every
+// part becomes light — a cyan-to-lime glow strongest at its edges, scan lines and a sweep band rising through it,
+// its outline traced in light — standing on a glowing projector base. Applied to any model buildObject() makes, so
+// every product, present and future, gets it.
+const HOLO_VS = `varying vec3 vN; varying vec3 vV; varying vec3 vW;
+  void main() { vec4 wp = modelMatrix * vec4(position, 1.0); vW = wp.xyz; vN = normalize(normalMatrix * normal);
+    vec4 mv = viewMatrix * wp; vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`;
+const HOLO_FS = `uniform float uTime; uniform float uR; uniform vec3 uA; uniform vec3 uB; varying vec3 vN; varying vec3 vV; varying vec3 vW;
+  void main() { float y = vW.y / uR; float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 2.2);
+    float scan = 0.5 + 0.5 * sin(y * 55.0 - uTime * 3.0);
+    float band = 1.0 - smoothstep(0.0, 0.06, abs(fract(y * 0.45 - uTime * 0.18) - 0.5));
+    vec3 col = mix(uA, uB, clamp(y * 0.5 + 0.5, 0.0, 1.0));
+    float a = 0.07 + f * 0.8 + scan * 0.05 + band * 0.35;
+    gl_FragColor = vec4(col * (0.35 + f * 1.25 + band * 0.9), clamp(a, 0.0, 1.0)); }`;
+function hologram(scene, holder, radius) {
+  const u = { uTime: { value: 0 }, uR: { value: radius }, uA: { value: new THREE.Color('#5FE8FF') }, uB: { value: new THREE.Color('#B7F34A') } };
+  const mat = new THREE.ShaderMaterial({ uniforms: u, vertexShader: HOLO_VS, fragmentShader: HOLO_FS, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending });
+  const line = new THREE.LineBasicMaterial({ color: 0x9ff6ff, transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false });
+  const meshes = []; holder.traverse(o => { if (o.isMesh) meshes.push(o); });
+  for (const m of meshes) {
+    m.material = mat;
+    if (m.geometry?.attributes?.position?.count < 60000) {
+      const e = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry, 28), line); e.raycast = () => {}; m.add(e);
+    }
+  }
+  // the projector: rings and a soft disc under the model, and a faint beam rising into it
+  const base = new THREE.Group(); base.position.y = -radius * .95;
+  const ringMat = new THREE.MeshBasicMaterial({ color: 0x5fe8ff, transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+  for (const [r0, r1] of [[.78, .8], [.9, .905], [1.02, 1.03]]) { const g = new THREE.Mesh(new THREE.RingGeometry(radius * r0, radius * r1, 96), ringMat); g.rotation.x = -Math.PI / 2; base.add(g); }
+  const discTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); const r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    r.addColorStop(0, 'rgba(95,232,255,.55)'); r.addColorStop(.6, 'rgba(95,232,255,.12)'); r.addColorStop(1, 'rgba(95,232,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(radius * 1.05, 64), new THREE.MeshBasicMaterial({ map: discTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+  disc.rotation.x = -Math.PI / 2; base.add(disc);
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(radius * .95, radius * .8, radius * 1.9, 64, 1, true),
+    new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+      vertexShader: 'varying float vY; void main(){ vY = uv.y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: 'varying float vY; void main(){ gl_FragColor = vec4(0.37, 0.91, 1.0, (1.0 - vY) * 0.07); }' }));
+  beam.position.y = radius * .95; base.add(beam);
+  scene.add(base);
+  return { tick: t => { u.uTime.value = t; ringMat.opacity = .45 + Math.sin(t * 2) * .1; }, dispose() { scene.remove(base); mat.dispose(); line.dispose(); ringMat.dispose(); discTex.dispose(); } };
+}
+
 // ── 3D viewer (drag to rotate, angle presets, exploded parts) ─────────────────────────────────────────────
-function createViewer(canvas, spec, { auto = false, fit = 1.05 } = {}) {
+function createViewer(canvas, spec, { auto = false, fit = 1.05, holo = false } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
   const scene = new THREE.Scene();
@@ -173,7 +215,7 @@ function createViewer(canvas, spec, { auto = false, fit = 1.05 } = {}) {
   const cam = new THREE.PerspectiveCamera(28, 1, .1, 400);
   const key = new THREE.DirectionalLight(0xfff0dc, 2.6), rim = new THREE.DirectionalLight(0x9fb8ff, 1.4); scene.add(key, rim);
   const controls = new OrbitControls(cam, canvas); controls.enablePan = false; controls.enableZoom = false; controls.enableDamping = true; controls.autoRotate = auto; controls.autoRotateSpeed = .8;
-  let built, parts = [], radius = 1, explodeT = 0, explodeTo = 0, alive = true, visible = true;
+  let built, parts = [], radius = 1, explodeT = 0, explodeTo = 0, alive = true, visible = true, holo3 = null;
 
   function load(s) {
     if (built) { scene.remove(built.holder); built.dispose(); }
@@ -194,6 +236,7 @@ function createViewer(canvas, spec, { auto = false, fit = 1.05 } = {}) {
       const scale = new THREE.Vector3().setFromMatrixScale(o.parent.matrixWorld).x || 1;
       return { o, base: o.position.clone(), local, k: (radius * .38) / scale * (.8 + (i % 3) * .15) };
     });
+    holo3?.dispose(); holo3 = holo ? hologram(scene, holder, radius) : null;
     built = { holder, dispose };
     const dist = radius / Math.sin(THREE.MathUtils.degToRad(cam.fov / 2)) * (fit || 1.05);
     setAngle(pose.yaw, pose.pitch, dist, true);
@@ -217,6 +260,7 @@ function createViewer(canvas, spec, { auto = false, fit = 1.05 } = {}) {
     explodeT += (explodeTo - explodeT) * (reduceMotion ? 1 : .12);
     for (const p of parts) p.o.position.copy(p.base).addScaledVector(p.local, p.k * explodeT);
     key.position.copy(cam.position).add(new THREE.Vector3(-radius * 2, radius * 3, 0)); rim.position.set(radius * 3, radius, -radius * 3);
+    holo3?.tick(performance.now() / 1000);
     controls.update(); renderer.render(scene, cam);
   })();
   const n = load(spec); resize();
@@ -363,7 +407,7 @@ function render() {
     ${is3D ? `<section class="cp-explode" data-explode-sec>
       <div class="cp-explode-sticky">
         <div class="cp-explode-copy"><p class="eyebrow">${t('cp.exEyebrow', 'Every part, on its own')}</p>
-          <h2 class="h-2 ink">${esc(model)}, ${t('cp.exTitle', 'taken apart.')}</h2>
+          <h2 class="h-2 ink">${esc(model)}, ${noStop(t('cp.exTitle', 'taken apart.'))}</h2>
           <p class="muted">${t('cp.exText', 'Scroll to separate the parts. Drag to turn it.')}</p>
           <div class="cp-meter"><i data-ex-bar></i></div><p class="cp-small" data-ex-count></p></div>
         <canvas data-ex-canvas aria-label="${esc(model)} — exploded view"></canvas>
@@ -371,7 +415,7 @@ function render() {
 
     <section class="cp-overview">
       <p class="eyebrow">${t('cp.overview', 'Overview')}</p>
-      <h2 class="h-2 ink">${esc((p.overview || p.description || model).split('. ')[0].replace(/\.$/, ''))}.</h2>
+      <h2 class="h-2 ink">${esc((p.overview || p.description || model).split('. ')[0].replace(/\.$/, ''))}</h2>
       ${kn.length ? `<div class="cp-numbers">${kn.map(([v, l]) => `<div><b data-count="${esc(v)}"${String(v).length > 6 ? ' class="long"' : ''}>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}</div>` : ''}
       ${p.copy ? `<div class="cp-copy">
         <div class="cp-copy-main"><h3>${t('cp.intro', 'Introduction')}</h3><p>${esc(p.copy.intro)}</p>
@@ -379,7 +423,7 @@ function render() {
           ${p.copy.ideal ? `<h3>${t('cp.ideal', 'Ideal for')}</h3><p>${esc(p.copy.ideal[0].toUpperCase() + p.copy.ideal.slice(1))}.</p>` : ''}</div>
         ${p.copy.features?.length ? `<div class="cp-copy-feat"><h3>${t('cp.features', 'Key features')}</h3><ul>${p.copy.features.map(f => `<li>${ICON.check || ''}<span>${esc(f)}</span></li>`).join('')}</ul></div>` : ''}
       </div>` : `<p class="pdp-desc">${esc(p.description || '')}</p>`}
-      ${ic?.description ? `<div class="cp-official"><p class="eyebrow">${t('cp.fromMaker', 'From {brand}', { brand: esc(p.brand) })}</p>${ic.description.split('\n').map(l => l.startsWith('• ') ? `<p class="cp-bullet">${esc(l.slice(2))}</p>` : `<p>${esc(l)}</p>`).join('')}</div>` : ''}
+      ${ic?.description ? `<div class="cp-official"><p class="eyebrow">${t('cp.fromMaker', 'From {brand}', { brand: esc(p.brand) })}</p>${officialHTML(ic.description)}</div>` : ''}
       ${d.length ? `<div class="cp-drawing">${drawing(p, d)}</div>` : ''}
     </section>
 
@@ -395,6 +439,31 @@ function render() {
   mountPower(p, { spec: specOf() });
   if (wtyOn(p)) { renderWty($('.cp-buy'), p.price, wtyYears); paintPrice(p); }
 }
+// Headlines never end in a full stop.
+const noStop = s => String(s).replace(/\s*[.。]\s*$/, '');
+
+// Maker copy: short lines with no end punctuation are headings (ALL-CAPS ones are section labels, a second one
+// straight after a title is its subtitle). Sections flow in columns so the block fills the width instead of
+// leaving half the page empty.
+function officialHTML(text) {
+  const lines = String(text).split('\n').map(l => l.trim()).filter(Boolean);
+  const isHead = l => l.length <= 70 && !l.startsWith('• ') && !/[.!?:;,)\]"”]$/.test(l);
+  const para = l => l.startsWith('• ') ? `<p class="cp-bullet">${esc(l.slice(2))}</p>` : `<p>${esc(l)}</p>`;
+  const lead = [], secs = []; let cur = null;
+  for (const l of lines) {
+    if (isHead(l)) {
+      const caps = l === l.toUpperCase() && /[A-Z]/.test(l);
+      if (caps) { cur = { kick: l, title: '', sub: '', body: [] }; secs.push(cur); continue; }
+      if (cur && !cur.body.length && !cur.title) { cur.title = l; continue; }
+      if (cur && !cur.body.length && !cur.sub) { cur.sub = l; continue; }
+      cur = { kick: '', title: l, sub: '', body: [] }; secs.push(cur); continue;
+    }
+    (cur ? cur.body : lead).push(para(l));
+  }
+  const kept = secs.filter(s => s.body.length || s.title);
+  return `${lead.length ? `<div class="cp-of-lead">${lead.join('')}</div>` : ''}${kept.length ? `<div class="cp-of-grid" style="--cols:${Math.min(3, kept.length)}">${kept.map(s => `<section class="cp-of-sec">${s.kick ? `<p class="cp-of-kick">${esc(s.kick)}</p>` : ''}${s.title ? `<h3>${esc(noStop(s.title))}</h3>` : ''}${s.sub ? `<p class="cp-of-sub">${esc(s.sub)}</p>` : ''}${s.body.join('')}</section>`).join('')}</div>` : ''}`;
+}
+
 const acc = (k, title, body, open = false) => `<details class="cp-item" data-acc="${k}" ${open ? 'open' : ''}><summary><span>${title}</span><i aria-hidden="true">+</i></summary><div class="cp-body">${body}</div></details>`;
 
 // Technical drawing: a to-scale outline for the main measured face (or a labelled block when only one size is known).
@@ -428,7 +497,7 @@ function mount3D() {
   try { top = createViewer(c1, specOf(), { fit: 1.3 }); } catch (e) { console.warn('3D viewer unavailable', e); return; }
   const c2 = $('[data-ex-canvas]');
   if (c2) {
-    ex = createViewer(c2, specOf(), { auto: !reduceMotion, fit: 1.45 });
+    ex = createViewer(c2, specOf(), { auto: !reduceMotion, fit: 1.45, holo: true });
     const n = ex.parts(); $('[data-ex-count]').textContent = n > 1 ? t('cp.exCount', '{n} parts', { n }) : '';
     onScroll();
   }

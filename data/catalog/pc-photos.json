@@ -1,0 +1,537 @@
+{
+ "case-asus-90dc0040-b40000": {
+  "src": "media/products/cutout/CMP-90DC0040-B40000-m1.webp",
+  "w": 394,
+  "h": 580,
+  "lit": 0.005,
+  "built": false
+ },
+ "case-asus-90dc0090-b08000": {
+  "src": "media/products/cutout/CMP-90DC0090-B08000-a1.webp",
+  "w": 633,
+  "h": 716,
+  "lit": 0.029,
+  "built": false
+ },
+ "case-asus-90dc0090-b19010": {
+  "src": "media/products/cutout/CMP-90DC0090-B19010-a1.webp",
+  "w": 633,
+  "h": 716,
+  "lit": 0.029,
+  "built": false
+ },
+ "case-asus-90dc0093-b00000": {
+  "src": "media/products/cutout/CMP-90DC0093-B00000-5.webp",
+  "w": 753,
+  "h": 777,
+  "lit": 0.0,
+  "built": false
+ },
+ "case-asus-90dc00i0-b19000": {
+  "src": "media/products/cutout/CMP-90DC00I0-B19000-m1.webp",
+  "w": 921,
+  "h": 1390,
+  "lit": 0.04,
+  "built": false
+ },
+ "case-asus-90dc00i3-b19000": {
+  "src": "media/products/cutout/CMP-90DC00I3-B19000-m1.webp",
+  "w": 642,
+  "h": 974,
+  "lit": 0.047,
+  "built": true
+ },
+ "case-asus-90dc00p0-b19000": {
+  "src": "media/products/cutout/CMP-90DC00P0-B19000-m2.webp",
+  "w": 1031,
+  "h": 1400,
+  "lit": 0.03,
+  "built": false
+ },
+ "case-asus-90dc00p3-b19000": {
+  "src": "media/products/cutout/CMP-90DC00P3-B19000-m2.webp",
+  "w": 1027,
+  "h": 1390,
+  "lit": 0.011,
+  "built": false
+ },
+ "case-asus-90dc00r0-b19000": {
+  "src": "media/products/cutout/CMP-90DC00R0-B19000-m3.webp",
+  "w": 1167,
+  "h": 1395,
+  "lit": 0.027,
+  "built": false
+ },
+ "case-asus-90dc00r3-b00000": {
+  "src": "media/products/cutout/CMP-90DC00R3-B00000-4.webp",
+  "w": 1048,
+  "h": 1347,
+  "lit": 0.0,
+  "built": false
+ },
+ "case-asus-90dc00r3-b19000": {
+  "src": "media/products/cutout/CMP-90DC00R3-B19000-4.webp",
+  "w": 955,
+  "h": 1336,
+  "lit": 0.007,
+  "built": false
+ },
+ "case-asus-90dc00v0-b39000": {
+  "src": "media/products/cutout/CMP-90DC00V0-B39000-m5.webp",
+  "w": 1083,
+  "h": 1390,
+  "lit": 0.0,
+  "built": false
+ },
+ "case-asus-90dc00v3-b39000": {
+  "src": "media/products/cutout/CMP-90DC00V3-B39000-m2.webp",
+  "w": 590,
+  "h": 756,
+  "lit": 0.0,
+  "built": false
+ },
+ "case-asus-90dc00w0-b39000": {
+  "src": "media/products/cutout/CMP-90DC00W0-B39000-m5.webp",
+  "w": 763,
+  "h": 1067,
+  "lit": 0.0,
+  "built": false
+ },
+ "case-asus-90dc00w0-b39010": {
+  "src": "media/products/cutout/CMP-90DC00W0-B39010-3.webp",
+  "w": 549,
+  "h": 1269,
+  "lit": 0.301,
+  "built": true
+ },
+ "case-asus-90dc00w3-b39000": {
+  "src": "media/products/cutout/CMP-90DC00W3-B39000-m2.webp",
+  "w": 816,
+  "h": 1239,
+  "lit": 0.0,
+  "built": false
+ },
+ "case-asus-asus-tuf-gaming-gt502-dual-chamber-mid-tower-case-black": {
+  "src": "media/products/cutout/CMP-66F19FD5F0-1.webp",
+  "w": 1104,
+  "h": 1249,
+  "lit": 0.03,
+  "built": false
+ },
+ "case-asus-asus-tuf-gaming-gt502-dual-chamber-mid-tower-case-white": {
+  "src": "media/products/cutout/CMP-3643E19ECE-1.webp",
+  "w": 1098,
+  "h": 1247,
+  "lit": 0.042,
+  "built": false
+ },
+ "case-be-quiet-be-quiet-pure-base-500dx-mid-tower-case-argb-black": {
+  "src": "media/products/cutout/CMP-1E1B42EA31-1.webp",
+  "w": 440,
+  "h": 636,
+  "lit": 0.038,
+  "built": false
+ },
+ "case-be-quiet-bg073": {
+  "src": "media/products/cutout/CMP-BG073-m3.webp",
+  "w": 1270,
+  "h": 1362,
+  "lit": 0.011,
+  "built": false
+ },
+ "case-be-quiet-bgw67": {
+  "src": "media/products/cutout/CMP-BGW67-5.webp",
+  "w": 1255,
+  "h": 1266,
+  "lit": 0.033,
+  "built": false
+ },
+ "case-be-quiet-bgw85": {
+  "src": "media/products/cutout/CMP-BGW85-3.webp",
+  "w": 1218,
+  "h": 1268,
+  "lit": 0.117,
+  "built": true
+ },
+ "case-be-quiet-bgw86": {
+  "src": "media/products/cutout/CMP-BGW86-3.webp",
+  "w": 1164,
+  "h": 1255,
+  "lit": 0.113,
+  "built": true
+ },
+ "case-cooler-master-cooler-master-haf-700-evo-full-tower-case-with-argb-and-iris": {
+  "src": "media/products/cutout/CMP-319058C1E0-m1.webp",
+  "w": 859,
+  "h": 1129,
+  "lit": 0.04,
+  "built": false
+ },
+ "case-corsair-corsair-3500x-tempered-glass-mid-tower-case-black": {
+  "src": "media/products/cutout/CMP-08351A6B0F-m6.webp",
+  "w": 1024,
+  "h": 885,
+  "lit": 0.0,
+  "built": false
+ },
+ "case-corsair-corsair-3500x-tempered-glass-mid-tower-case-white": {
+  "src": "media/products/cutout/CMP-ADDE587A40-m6.webp",
+  "w": 1020,
+  "h": 885,
+  "lit": 0.0,
+  "built": false
+ },
+ "case-corsair-corsair-4000d-airflow-tempered-glass-mid-tower-atx-case-blac": {
+  "src": "media/products/cutout/CMP-699C0A9DA9-m3.webp",
+  "w": 925,
+  "h": 1400,
+  "lit": 0.011,
+  "built": false
+ },
+ "case-corsair-corsair-4000d-airflow-tempered-glass-mid-tower-atx-case-whit": {
+  "src": "media/products/cutout/CMP-5272E187AD-m1.webp",
+  "w": 824,
+  "h": 1096,
+  "lit": 0.0,
+  "built": false
+ },
+ "case-corsair-corsair-5000d-airflow-tempered-glass-mid-tower-atx-case-blac": {
+  "src": "media/products/cutout/CMP-F042DCEBF8-m6.webp",
+  "w": 1317,
+  "h": 1387,
+  "lit": 0.0,
+  "built": false
+ },
+ "case-corsair-corsair-5000d-airflow-tempered-glass-mid-tower-atx-case-whit": {
+  "src": "media/products/cutout/CMP-D587443D25-m6.webp",
+  "w": 962,
+  "h": 989,
+  "lit": 0.0,
+  "built": false
+ },
+ "case-corsair-corsair-6500x-dual-chamber-mid-tower-case-tempered-glass-bla": {
+  "src": "media/products/cutout/CMP-DD2E867F74-m3.webp",
+  "w": 821,
+  "h": 928,
+  "lit": 0.0,
+  "built": false
+ },
+ "case-corsair-corsair-6500x-dual-chamber-mid-tower-case-tempered-glass-whi": {
+  "src": "media/products/cutout/CMP-08B3DCF31C-m2.webp",
+  "w": 736,
+  "h": 944,
+  "lit": 0.0,
+  "built": false
+ },
+ "case-deepcool-deepcool-ch560-mid-tower-airflow-case-argb-black": {
+  "src": "media/products/cutout/CMP-145A698516-m1.webp",
+  "w": 381,
+  "h": 448,
+  "lit": 0.019,
+  "built": false
+ },
+ "case-deepcool-deepcool-ch560-mid-tower-airflow-case-argb-white": {
+  "src": "media/products/cutout/CMP-3CD87E4E90-m2.webp",
+  "w": 411,
+  "h": 480,
+  "lit": 0.0,
+  "built": false
+ },
+ "case-deepcool-deepcool-ch780-panoramic-full-tower-case-black": {
+  "src": "media/products/cutout/CMP-BCF6C10ED1-m2.webp",
+  "w": 1215,
+  "h": 1395,
+  "lit": 0.056,
+  "built": true
+ },
+ "case-deepcool-deepcool-ch780-panoramic-full-tower-case-white": {
+  "src": "media/products/cutout/CMP-15E2340923-m2.webp",
+  "w": 593,
+  "h": 720,
+  "lit": 0.048,
+  "built": true
+ },
+ "case-fractal-design-fractal-design-pop-air-rgb-mid-tower-case-tempered-glass-bla": {
+  "src": "media/products/cutout/CMP-561588CD21-m5.webp",
+  "w": 1124,
+  "h": 1392,
+  "lit": 0.0,
+  "built": false
+ },
+ "case-gigabyte-gb-ac400g": {
+  "src": "media/products/cutout/CMP-GB-AC400G-m5.webp",
+  "w": 1323,
+  "h": 1192,
+  "lit": 0.548,
+  "built": true
+ },
+ "case-gigabyte-gb-ac500g-st": {
+  "src": "media/products/cutout/CMP-GB-AC500G-ST-1.webp",
+  "w": 724,
+  "h": 942,
+  "lit": 0.012,
+  "built": false
+ },
+ "case-gigabyte-gb-c301g": {
+  "src": "media/products/cutout/CMP-GB-C301G-1.webp",
+  "w": 694,
+  "h": 888,
+  "lit": 0.033,
+  "built": false
+ },
+ "case-gigabyte-gb-c500p-st": {
+  "src": "media/products/cutout/CMP-GB-C500P-ST-1.webp",
+  "w": 930,
+  "h": 1191,
+  "lit": 0.09,
+  "built": true
+ },
+ "case-gigabyte-gb-c500pi-st": {
+  "src": "media/products/cutout/CMP-GB-C500PI-ST-1.webp",
+  "w": 927,
+  "h": 1188,
+  "lit": 0.079,
+  "built": true
+ },
+ "case-gigabyte-gigabyte-c301-glass-white": {
+  "src": "media/products/cutout/CMP-GIGABYTE-C301-GLASS-WHITE-m1.webp",
+  "w": 681,
+  "h": 876,
+  "lit": 0.029,
+  "built": false
+ },
+ "case-hyte-hyte-y70-dual-chamber-mid-tower-case-with-panoramic-glass-an": {
+  "src": "media/products/cutout/CMP-14F4105C2E-a4.webp",
+  "w": 947,
+  "h": 1103,
+  "lit": 0.134,
+  "built": true
+ },
+ "case-hyte-hyte-y70-dual-chamber-mid-tower-case-with-panoramic-glass-an-7b66b3": {
+  "src": "media/products/cutout/CMP-DA6D7B66B3-a6.webp",
+  "w": 1152,
+  "h": 1274,
+  "lit": 0.0,
+  "built": false
+ },
+ "case-lian-li-lian-li-lancool-216-rgb-mid-tower-case-mesh-front-white": {
+  "src": "media/products/cutout/CMP-5E40695E57-a1.webp",
+  "w": 404,
+  "h": 483,
+  "lit": 0.001,
+  "built": false
+ },
+ "case-lian-li-lian-li-o11-vision-mid-tower-case-three-sided-tempered-glass": {
+  "src": "media/products/cutout/CMP-F473F24179-m1.webp",
+  "w": 1238,
+  "h": 1395,
+  "lit": 0.0,
+  "built": false
+ },
+ "case-lian-li-lian-li-o11-vision-mid-tower-case-three-sided-tempered-glass-c7517d": {
+  "src": "media/products/cutout/CMP-BF7FC7517D-m1.webp",
+  "w": 426,
+  "h": 483,
+  "lit": 0.0,
+  "built": false
+ },
+ "case-msi-mag-forge-320r-airflow": {
+  "src": "media/products/cutout/CMP-MAG-FORGE-320R-AIRFLOW-2.webp",
+  "w": 526,
+  "h": 683,
+  "lit": 0.046,
+  "built": true
+ },
+ "case-msi-mag-forge-330r-airflow": {
+  "src": "media/products/cutout/CMP-MAG-FORGE-330R-AIRFLOW-2.webp",
+  "w": 516,
+  "h": 657,
+  "lit": 0.021,
+  "built": false
+ },
+ "case-msi-mag-forge-340r-airflow": {
+  "src": "media/products/cutout/CMP-MAG-FORGE-340R-AIRFLOW-2.webp",
+  "w": 457,
+  "h": 597,
+  "lit": 0.034,
+  "built": false
+ },
+ "case-msi-mag-pano-100r-pz": {
+  "src": "media/products/cutout/CMP-MAG-PANO-100R-PZ-m5.webp",
+  "w": 1280,
+  "h": 1177,
+  "lit": 0.046,
+  "built": true
+ },
+ "case-msi-mag-pano-100r-pz-white": {
+  "src": "media/products/cutout/CMP-MAG-PANO-100R-PZ-WHITE-1.webp",
+  "w": 359,
+  "h": 611,
+  "lit": 0.022,
+  "built": false
+ },
+ "case-msi-mag-pano-110r-pz": {
+  "src": "media/products/cutout/CMP-MAG-PANO-110R-PZ-m5.webp",
+  "w": 1061,
+  "h": 1400,
+  "lit": 0.0,
+  "built": false
+ },
+ "case-msi-mag-pano-110r-pz-white": {
+  "src": "media/products/cutout/CMP-MAG-PANO-110R-PZ-WHITE-m5.webp",
+  "w": 1061,
+  "h": 1400,
+  "lit": 0.0,
+  "built": false
+ },
+ "case-msi-mag-pano-130r-pz": {
+  "src": "media/products/cutout/CMP-MAG-PANO-130R-PZ-m1.webp",
+  "w": 1136,
+  "h": 1328,
+  "lit": 0.001,
+  "built": false
+ },
+ "case-msi-mag-pano-130r-pz-white": {
+  "src": "media/products/cutout/CMP-MAG-PANO-130R-PZ-WHITE-m2.webp",
+  "w": 1239,
+  "h": 1328,
+  "lit": 0.0,
+  "built": false
+ },
+ "case-msi-mag-pano-m100r-pz": {
+  "src": "media/products/cutout/CMP-MAG-PANO-M100R-PZ-WHITE-3.webp",
+  "w": 744,
+  "h": 611,
+  "lit": 0.044,
+  "built": false
+ },
+ "case-msi-mag-pano-m100r-pz-white": {
+  "src": "media/products/cutout/CMP-MAG-PANO-M100R-PZ-WHITE-3.webp",
+  "w": 744,
+  "h": 611,
+  "lit": 0.044,
+  "built": false
+ },
+ "case-msi-mpg-gungnir-300p-airflow": {
+  "src": "media/products/cutout/CMP-MPG-GUNGNIR-300P-AIRFLOW-1.webp",
+  "w": 518,
+  "h": 659,
+  "lit": 0.002,
+  "built": false
+ },
+ "case-msi-mpg-velox-100r-white": {
+  "src": "media/products/cutout/CMP-MPG-VELOX-100R-WHITE-4.webp",
+  "w": 344,
+  "h": 721,
+  "lit": 0.0,
+  "built": false
+ },
+ "case-msi-msi-mag-forge-120a-airflow-mid-tower-case-argb-black": {
+  "src": "media/products/cutout/CMP-8C6B40660E-2.webp",
+  "w": 526,
+  "h": 707,
+  "lit": 0.036,
+  "built": false
+ },
+ "case-nzxt-nzxt-h5-flow-2024-compact-mid-tower-airflow-case-black": {
+  "src": "media/products/cutout/CMP-A1C3EB4B26-a1.webp",
+  "w": 678,
+  "h": 828,
+  "lit": 0.059,
+  "built": true
+ },
+ "case-nzxt-nzxt-h5-flow-2024-compact-mid-tower-airflow-case-white": {
+  "src": "media/products/cutout/CMP-BA57B8FA61-m5.webp",
+  "w": 784,
+  "h": 845,
+  "lit": 0.0,
+  "built": false
+ },
+ "case-nzxt-nzxt-h6-flow-compact-dual-chamber-mid-tower-case-black": {
+  "src": "media/products/cutout/CMP-544D170475-m1.webp",
+  "w": 705,
+  "h": 915,
+  "lit": 0.131,
+  "built": true
+ },
+ "case-nzxt-nzxt-h6-flow-compact-dual-chamber-mid-tower-case-white": {
+  "src": "media/products/cutout/CMP-A96E0011C9-m1.webp",
+  "w": 679,
+  "h": 917,
+  "lit": 0.0,
+  "built": false
+ },
+ "case-nzxt-nzxt-h7-flow-2024-mid-tower-airflow-case-black": {
+  "src": "media/products/cutout/CMP-FE06EBE7AB-m4.webp",
+  "w": 1071,
+  "h": 1386,
+  "lit": 0.0,
+  "built": false
+ },
+ "case-nzxt-nzxt-h7-flow-2024-mid-tower-airflow-case-white": {
+  "src": "media/products/cutout/CMP-37AA50E13A-a1.webp",
+  "w": 643,
+  "h": 827,
+  "lit": 0.0,
+  "built": false
+ },
+ "case-nzxt-nzxt-h9-flow-dual-chamber-mid-tower-case-black": {
+  "src": "media/products/cutout/CMP-CA77CAF9F4-m3.webp",
+  "w": 917,
+  "h": 921,
+  "lit": 0.139,
+  "built": true
+ },
+ "case-nzxt-nzxt-h9-flow-dual-chamber-mid-tower-case-white": {
+  "src": "media/products/cutout/CMP-3C568C63F4-m2.webp",
+  "w": 866,
+  "h": 909,
+  "lit": 0.049,
+  "built": true
+ },
+ "case-thermaltake-thermaltake-ceres-500-tg-argb-mid-tower-case-black": {
+  "src": "media/products/cutout/CMP-CAF0EEA240-m1.webp",
+  "w": 701,
+  "h": 952,
+  "lit": 0.033,
+  "built": false
+ },
+ "_looks": {
+  "Nile at Night": {
+   "src": "media/products/cutout/CMP-BGW85-1.webp",
+   "w": 1245,
+   "h": 1269,
+   "case": "case-be-quiet-bgw85"
+  },
+  "Desert Gold": {
+   "src": "media/products/cutout/CMP-BGW86-3.webp",
+   "w": 1164,
+   "h": 1255,
+   "case": "case-be-quiet-bgw86"
+  },
+  "Alabaster Temple": {
+   "src": "media/products/cutout/CMP-90DC00K3-B09010-1.webp",
+   "w": 930,
+   "h": 1108,
+   "case": "case-asus-90dc00k3-b09010"
+  },
+  "Emerald Field": {
+   "src": "media/products/cutout/CMP-GB-C500P-ST-1.webp",
+   "w": 930,
+   "h": 1191,
+   "case": "case-gigabyte-gb-c500p-st"
+  },
+  "Crimson Dynasty": {
+   "src": "media/products/cutout/CMP-BCF6C10ED1-m2.webp",
+   "w": 1215,
+   "h": 1395,
+   "case": "case-deepcool-deepcool-ch780-panoramic-full-tower-case"
+  },
+  "Moon of Thoth": {
+   "src": "media/products/cutout/CMP-90DC00S3-B19000-1.webp",
+   "w": 1114,
+   "h": 1263,
+   "case": "case-asus-90dc00s3-b19000"
+  }
+ }
+}

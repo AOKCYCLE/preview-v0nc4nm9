@@ -1,13 +1,13 @@
-import { initPage, filmHTML, $, $$, t, tr, Llist, isAr, L, esc, money, taxNote, refreshPrices, mediaHTML, hydrateMedia, productCard, reduceMotion, finePointer, glyph, animateNumber, market, ICON } from './ui.js?v=51a66b6b83';
-import { stageHTML, mountStage } from './photostage.js?v=51a66b6b83';
-import { kaSVG } from './ka.js?v=51a66b6b83';
-import { SERIES, CATEGORIES, PRODUCTS, byTag, byId, seriesProducts, fromPrice, catCount, skuCount } from './catalog.js?v=51a66b6b83';
-import { MARKETS, TRUST, ASSEMBLY_FEE, BRAND, HERO_BANNERS } from './config.js?v=51a66b6b83';
-import { numLocale, getLang } from './i18n.js?v=51a66b6b83';
-import { mountFinder } from './finder.js?v=51a66b6b83';
-import { mountNews } from './news.js?v=51a66b6b83';
-import { PARTS, part, buildTo3D } from './parts.js?v=51a66b6b83';
-import { ACCENT_HEX } from './art.js?v=51a66b6b83';
+import { initPage, filmHTML, $, $$, t, tr, Llist, isAr, L, esc, money, taxNote, refreshPrices, mediaHTML, hydrateMedia, productCard, reduceMotion, finePointer, glyph, animateNumber, market, ICON } from './ui.js?v=37fbb64590';
+import { stageHTML, mountStage } from './photostage.js?v=37fbb64590';
+import { kaSVG } from './ka.js?v=37fbb64590';
+import { SERIES, CATEGORIES, PRODUCTS, byTag, byId, seriesProducts, fromPrice, catCount, skuCount, lookPhoto } from './catalog.js?v=37fbb64590';
+import { MARKETS, TRUST, ASSEMBLY_FEE, BRAND, HERO_BANNERS } from './config.js?v=37fbb64590';
+import { numLocale, getLang } from './i18n.js?v=37fbb64590';
+import { mountFinder } from './finder.js?v=37fbb64590';
+import { mountNews } from './news.js?v=37fbb64590';
+import { PARTS, part, buildTo3D } from './parts.js?v=37fbb64590';
+import { ACCENT_HEX } from './art.js?v=37fbb64590';
 
 initPage();
 const html = document.documentElement;
@@ -65,7 +65,7 @@ function hbStage(i) {
   const s = HERO_BANNERS[i]; if (!s?.stage) return null;
   if (!STAGES.has(s.key)) {
     const cv = $(`[data-hb-3d="${s.key}"]`, hb), p = byId(s.product), build = p?.build || p?.family?.default?.build;
-    STAGES.set(s.key, !cv || !build ? Promise.resolve(null) : import('./pc3d.js?v=51a66b6b83').then(m => m.createStage(cv, {
+    STAGES.set(s.key, !cv || !build ? Promise.resolve(null) : import('./pc3d.js?v=37fbb64590').then(m => m.createStage(cv, {
       mode: 'config', transparent: true, bloom: false, accent: s.stage.accent, glyph: SERIES[p.series]?.glyph || 'ankh',
       config: { ...buildTo3D(build), finish: s.stage.finish, accent: s.stage.accent }, yaw: -.62 }))
       .then(st => { if (s.stage.open) setTimeout(() => st.focus?.('mobo'), 900); return st; })
@@ -120,7 +120,7 @@ hb.addEventListener('touchend', e => {
 const canvas = $('#gpu-canvas'), hbRpm = $('[data-rpm]', hb);
 const hbOnBoost = on => { hbHeld = on; canvas.closest('.hb-visual').classList.toggle('boost', on); };
 const hbOnRpm = v => { if (hbRpm.textContent !== String(v)) hbRpm.textContent = v; };
-const gpuReady = canvas ? import('./gpu3d.js?v=51a66b6b83')
+const gpuReady = canvas ? import('./gpu3d.js?v=37fbb64590')
   .then(m => m.createGPUStage(canvas, { accent: 'ivory', reduceMotion, onBoost: hbOnBoost, onRpm: hbOnRpm }))
   .then(s => { gpu = s; target = 92; if (hbCur === 0 && heroInView) s.resume(); return s; })
   .catch(err => {   // no WebGL: a real graphics-card photo stands in for the live one
@@ -187,7 +187,7 @@ showSeries('anubis', true);
 document.addEventListener('market:change', () => showSeries(cur, true));
 // Warm the render cache for the other series so switching is instant.
 setTimeout(() => PAN.forEach(k => { const h = heroOf(k); if (h.photo) new Image().src = h.photo.angles?.[0]?.src || h.photo.src;
-  else if (!h.video) import('./studio.js?v=51a66b6b83').then(s => s.shot(h.media, 960)); }), 2500);
+  else if (!h.video) import('./studio.js?v=37fbb64590').then(s => s.shot(h.media, 960)); }), 2500);
 
 // ── Featured tabs ───────────────────────────────────────────────────────────
 const featGrid = $('[data-feat-grid]');
@@ -258,7 +258,7 @@ const LOOKS = [
 ];
 const track = $('[data-atelier]');
 track.innerHTML = LOOKS.map((x, i) => `<article class="look tilt" style="--ca:${ACCENT_HEX[x.accent]}">
-  <div class="look-media">${mediaHTML({ kind: 'pc', finish: x.finish, accent: x.accent, glyph: x.glyph, angle: i % 2 ? 'front' : '34' }, { size: 900, alt: x.n })}</div>
+  <div class="look-media">${mediaHTML(lookPhoto(x.n) || { kind: 'pc', finish: x.finish, accent: x.accent, glyph: x.glyph, angle: i % 2 ? 'front' : '34' }, { size: 900, alt: x.n })}</div>
   <div class="look-text"><span class="look-num">${String(i + 1).padStart(2, '0')}</span><h3>${esc(tr(x.n, x.ar))}</h3><p>${esc(tr(x.d, x.dar))}</p>
   <a class="link-arrow" href="configure.html?finish=${x.finish}&accent=${x.accent}&glyph=${x.glyph}">${t('at.build', 'Build this look')} ${ICON.arrow}</a></div></article>`).join('');
 hydrateMedia(track);

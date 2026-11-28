@@ -516,6 +516,8 @@ const AR = {
   // 2026-11-28: category intros told by Ra (catintro.js)
   'ci.hi': "أهلاً، أنا <b>رع</b>!", 'ci.intro': "إليك ما نوفّره باختصار:", 'ci.brands': "العلامات التجارية", 'ci.more': "+{n} أخرى في الفلاتر",
   'ci.count': "{n} طرازاً، كلها متوفرة.", 'ci.help': "ساعدني في الاختيار", 'ci.engineer': "اسأل مهندساً",
+  'ci.t.pcs': "أجهزة ألعاب مُجمَّعة يدوياً", 'ci.l.pcs': "كل جهاز من سِخِم يجمّعه فني واحد، بكابلات مرتبة واختبار تحمّل، من أجهزة الرياضات الإلكترونية بدقة 1080p إلى أجهزة RTX 5090 الرائدة.",
+  'ci.t.ws': "محطات العمل", 'ci.l.ws': "أجهزة للتصميم ثلاثي الأبعاد والفيديو والهندسة والذكاء الاصطناعي المحلي، تُهيَّأ مع مهندس وتُبنى للعمل طوال اليوم.",
   'ci.t.cpu': "معالجات للألعاب والعمل الإبداعي", 'ci.l.cpu': "قلب كل جهاز: معالجات AMD Ryzen وIntel Core المكتبية، من معالجات سداسية النوى الموفّرة إلى رقائق بمستوى محطات العمل.",
   'ci.t.gpu': "بطاقات رسومات للألعاب والذكاء الاصطناعي", 'ci.l.gpu': "أحدث بطاقات GeForce وRadeon من الشركات التي نجمّع بها، لدقة 1440p بمعدل تحديث عالٍ و4K والذكاء الاصطناعي المحلي.",
   'ci.t.mobo': "لوحات أم لكل منصة", 'ci.l.mobo': "لوحات لمنصتي AMD وIntel بكل المقاسات، من Mini-ITX الصغيرة إلى ATX الكاملة مع Wi-Fi وتخزين M.2 سريع.",
@@ -590,7 +592,7 @@ const known = c => LANGS.some(x => x.code === c);
 let lang = known(localStorage.getItem('lang')) ? localStorage.getItem('lang') : 'en';
 let DICT = null;
 if (lang !== 'en' && lang !== 'ar') {
-  DICT = await fetch(new URL(`../../data/i18n/${lang}.json?v=51a66b6b83`, import.meta.url)).then(r => (r.ok ? r.json() : null)).catch(() => null);
+  DICT = await fetch(new URL(`../../data/i18n/${lang}.json?v=37fbb64590`, import.meta.url)).then(r => (r.ok ? r.json() : null)).catch(() => null);
   if (!DICT) lang = 'en';   // no dictionary: stay readable in English
 }
 export const getLang = () => lang;

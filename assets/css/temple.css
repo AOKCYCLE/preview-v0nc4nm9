@@ -184,28 +184,29 @@ body[data-cat="luxury-phones"] .card, body[data-cat="luxury-phones"] .card-media
 .media-img.is-stage img, .card-media .media-img.is-stage img { width: 100%; height: 100%; padding: 0 !important; object-fit: cover; filter: none !important; -webkit-mask-image: none; mask-image: none; }
 .card:hover .card-media .media-img.is-stage img { transform: scale(1.03); filter: none !important; }
 
-/* ── Category intro with Ra (catintro.js): a short guide to the range, told by Ra in a little chat ─────────────── */
-.ci { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 18px 36px; align-items: start; margin: 6px 0 34px;
-  padding: 24px 26px; border: 1px solid var(--line); border-radius: var(--radius); background: linear-gradient(180deg, #12161B, #0D1013); }
-.ci-title { margin: 0 0 8px; font: 600 clamp(20px, 2.1vw, 26px)/1.2 var(--font-display); letter-spacing: -.01em; color: var(--text); }
-.ci-lead { margin: 0; color: var(--text-2); font-size: 14.5px; line-height: 1.6; }
-.ci-chat { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; align-items: start; min-height: 120px; }
-.ci-ra { position: sticky; top: 90px; width: 64px; height: 64px; cursor: pointer; }
-.ci-ra .ka { --ka-size: 64px; width: 64px; height: 64px; }
-.ci-log { display: grid; gap: 7px; align-content: start; }
-.ci-msg { max-width: 100%; font-size: 13.5px; line-height: 1.55; animation: kgIn .35s var(--ease-out, ease) both; }
-.ci-msg b { color: var(--text); }
+/* ── Category intro with Ra (catintro.js): one neat strip of fixed size, like hyperpc.ae (owner, 2026-11-28) — Ra speaks
+   one point at a time in a bubble that never grows; the dots jump between points ─────────────────────────────── */
+.ci { display: flex; align-items: center; gap: 14px; height: 76px; margin: 4px 0 28px; padding: 0 16px 0 10px; overflow: hidden;
+  border: 1px solid var(--line); border-radius: 18px; background: linear-gradient(180deg, #12161B, #0D1013); }
+.ci-ra { flex: none; display: grid; place-items: center; width: 58px; height: 58px; padding: 0; border: 0; background: none; cursor: pointer; }
+.ci-ra .ka { --ka-size: 56px; width: 56px; height: 56px; }
+.ci-bubble { position: relative; flex: 1; min-width: 0; height: 52px; display: flex; align-items: center; padding: 0 14px;
+  border-radius: 14px 14px 14px 4px; background: rgba(242, 240, 234, .06); }
+.ci-line { margin: 0; font: 500 13.5px/1.5 var(--font-ui); color: var(--text-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ci-line.in { animation: ciIn .45s var(--ease-out, ease) both; }
+@keyframes ciIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.ci-line b { color: var(--text); }
 .ci-v { color: var(--lime); text-decoration: none; border-bottom: 1px dashed rgba(var(--lime-rgb), .45); white-space: nowrap; }
 .ci-v:hover { color: var(--lime-2); border-bottom-style: solid; }
 .ci-dot { color: var(--dim); }
-.ci-msg { overflow-wrap: anywhere; }
-.ci-msg small { color: var(--muted); }
-.ci-acts { grid-column: 2; display: flex; flex-wrap: wrap; gap: 8px; padding-inline-start: 76px; }
-.ci-acts[hidden] { display: none; }
-.ci-ghost { display: inline-flex; align-items: center; border-color: var(--line-2); text-decoration: none; }
-@media (max-width: 900px) { .ci { grid-template-columns: minmax(0, 1fr); padding: 18px; } .ci-acts { grid-column: 1; } }
-@media (max-width: 560px) { .ci-chat { grid-template-columns: 48px minmax(0, 1fr); } .ci-ra, .ci-ra .ka { width: 48px; height: 48px; --ka-size: 48px; } .ci-acts { padding-inline-start: 60px; } }
-@media (prefers-reduced-motion: reduce) { .ci-msg { animation: none; } }
+.ci-line small { color: var(--muted); }
+.ci-dots { flex: none; display: flex; gap: 5px; }
+.ci-dots button { width: 6px; height: 6px; padding: 0; border: 0; border-radius: 50%; background: var(--line-2); cursor: pointer; transition: background .3s, transform .3s; }
+.ci-dots button[aria-selected="true"] { background: var(--lime); transform: scale(1.3); }
+.ci-help { flex: none; }
+@media (max-width: 700px) { .ci { height: 96px; gap: 10px; padding: 0 10px 0 6px; } .ci-dots { display: none; } .ci-line { -webkit-line-clamp: 3; font-size: 12.5px; }
+  .ci-bubble { height: 76px; padding: 0 10px; } .ci-help { padding: 6px 10px; font-size: 12px; } .ci-ra, .ci-ra .ka { width: 46px; height: 46px; --ka-size: 46px; } }
+@media (prefers-reduced-motion: reduce) { .ci-line.in { animation: none; } }
 
 /* popular searches live in the store map's last cell (owner, 2026-11-28: "move it into this empty place"): on tablets
    and small laptops it fills the empty spot beside Company; on wide screens the map has five full columns, so the chips
@@ -226,3 +227,21 @@ body[data-cat="luxury-phones"] .card, body[data-cat="luxury-phones"] .card-media
 .cart-empty-acts .btn { width: 100%; justify-content: center; }
 .cart-empty-acts .btn-ghost { border: 1px solid var(--line-2); color: var(--text); background: transparent; }
 .cart-empty-acts .btn-ghost:hover { border-color: rgba(var(--lime-rgb), .55); color: var(--lime); }
+
+/* ── Listing pages (shop.js): 24 a page — four cards a row, six rows — and page numbers (owner, 2026-11-28) ───── */
+.shop .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1100px) { .shop .grid-4 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 860px) { .shop .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.grid.swap { opacity: 0; transform: translateY(8px); }
+.grid { transition: opacity .22s ease, transform .3s var(--ease-out, ease); }
+.load-more { display: grid; justify-items: center; gap: 10px; margin-top: 34px; }
+.pager { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: center; }
+.pgn { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; height: 40px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line-2); background: transparent;
+  font: 600 14px/1 var(--font-ui); color: var(--text-2); cursor: pointer; text-align: center; transition: border-color .2s, color .2s, background .2s; }
+.pgn:hover { border-color: rgba(var(--lime-rgb), .55); color: var(--text); }
+.pgn.on { background: var(--lime); border-color: var(--lime); color: #0B0D10; cursor: default; }
+.pgn-arrow { font-size: 18px; }
+.pgn.off { opacity: .3; cursor: default; }
+.pgn-gap { color: var(--dim); padding: 0 4px; }
+.pgn-info { font: 500 12px var(--font-mono); color: var(--muted); }
+.fam-bar .chip { cursor: pointer; font: inherit; }

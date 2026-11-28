@@ -10,7 +10,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { BRAND } from './config.js?v=51a66b6b83';
+import { BRAND } from './config.js?v=37fbb64590';
 
 // Light colours inside the 3D machines. Deeper than the UI accents (art.js) on purpose: emissive light washes colour
 // toward white, so a mid crimson glows pink and a mid emerald glows mint. These stay crimson, emerald and teal when lit.
@@ -66,6 +66,7 @@ export function drawGlyph(g, type, cx, cy, s, color, lw = 2) {
     case 'moon': g.moveTo(.3, -.3); g.arc(0, -.3, .3, 0, Math.PI * 2); g.moveTo(-.58, -.2); g.quadraticCurveTo(0, .62, .58, -.2); L(0, .2, 0, .9); L(-.26, .9, .26, .9); break;
     case 'was': g.moveTo(0, .9); g.lineTo(0, -.52); g.lineTo(.34, -.74); g.lineTo(.16, -.9); g.moveTo(-.18, .9); g.lineTo(0, .7); g.lineTo(.18, .9); break;
     case 'feather': L(0, .9, 0, -.6); g.moveTo(0, -.6); g.quadraticCurveTo(.34, -.8, .1, -.92); g.moveTo(0, -.5); g.quadraticCurveTo(.36, -.1, 0, .5); g.moveTo(0, -.5); g.quadraticCurveTo(-.36, -.1, 0, .5); break;
+    case 'seshat': L(0, .9, 0, -.12); for (const [x, y] of [[0, -.72], [.24, -.6], [.29, -.35], [.13, -.15], [-.13, -.15], [-.29, -.35], [-.24, -.6]]) L(0, -.42, x, y); g.moveTo(-.42, -.86); g.quadraticCurveTo(0, -.62, .42, -.86); break;
     default: g.ellipse(0, -.42, .22, .3, 0, 0, Math.PI * 2); L(0, -.12, 0, .9); L(-.44, .02, .44, .02);
   }
   g.stroke(); g.restore();

@@ -3,12 +3,14 @@
 // Every point is written from what the shop actually sells (facets.js: brands, sizes, panels, sockets, wattages …), so
 // it is always true and never goes stale; each value is a link that filters the listing. When the intro scrolls into
 // view Ra pops in and the points arrive one by one as chat messages; "Help me choose" opens his full chat (kabot.js).
-import { t, esc, $ } from './ui.js?v=51a66b6b83';
-import { kaSVG } from './ka.js?v=51a66b6b83';
-import { facetsFor, valuesOf, facetLabel, valueLabel, sortValues } from './facets.js?v=51a66b6b83';
+import { t, esc, $ } from './ui.js?v=37fbb64590';
+import { kaSVG } from './ka.js?v=37fbb64590';
+import { facetsFor, valuesOf, facetLabel, valueLabel, sortValues } from './facets.js?v=37fbb64590';
 
 // a title and one line per category, in our own words (the points under them come from the catalogue)
 const HEAD = {
+  'gaming-pcs': [t('ci.t.pcs', 'Gaming PCs, hand-built'), t('ci.l.pcs', 'Every SEKHEM PC is built by one technician, cable-managed and burn-in tested, from 1080p esports machines to RTX 5090 flagships.')],
+  workstations: [t('ci.t.ws', 'Workstations'), t('ci.l.ws', 'Machines for 3D, video, CAD and local AI, configured with an engineer and built to run all day.')],
   processors: [t('ci.t.cpu', 'Processors for gaming and creative work'), t('ci.l.cpu', 'The heart of every build: AMD Ryzen and Intel Core desktop processors, from efficient six-cores to workstation-class chips.')],
   'graphics-cards': [t('ci.t.gpu', 'Graphics cards for gaming and AI'), t('ci.l.gpu', 'The latest GeForce and Radeon cards from the makers we build with, for high-refresh 1440p, 4K and local AI.')],
   motherboards: [t('ci.t.mobo', 'Motherboards for every platform'), t('ci.l.mobo', 'Boards for AMD and Intel in every size, from compact Mini-ITX to full ATX with Wi-Fi and fast M.2 storage.')],
@@ -61,38 +63,43 @@ export function mountIntro(host, cat, list, linkOf, catName) {
     ...pts.map(pointHTML),
     `${esc(t('ci.count', '{n} models, all in stock.', { n: list.length }))} ${esc(t('trust.ship', 'Ready in 3–7 working days · delivered worldwide'))} · ${esc(t('trust.warranty', '1-year warranty, extendable to 3'))}.`,
   ];
+  // owner, 2026-11-28: "clean and neat like HYPERPC, a fixed size" — the category line sits under the title, and Ra
+  // speaks ONE point at a time in a bubble of fixed height that rolls on every few seconds (dots to jump, a pause on
+  // hover); the strip never grows
+  const lead = document.querySelector('[data-shop-lead]');
+  if (lead && !lead.textContent.trim()) lead.textContent = head[1];
   host.innerHTML = `<section class="ci" aria-label="${esc(head[0])}">
-    <div class="ci-text"><h2 class="ci-title">${esc(head[0])}</h2><p class="ci-lead">${esc(head[1])}</p></div>
-    <div class="ci-chat" data-ci-chat>
-      <span class="ci-ra">${kaSVG(64)}</span>
-      <div class="ci-log" data-ci-log role="log" aria-live="polite"></div>
-    </div>
-    <div class="ci-acts" data-ci-acts hidden>
-      <button type="button" class="kg-chip" data-ci-help>${esc(t('ci.help', 'Help me choose'))}</button>
-      <a class="kg-chip ci-ghost" href="contact.html">${esc(t('ci.engineer', 'Ask an engineer'))}</a>
-    </div>
+    <button type="button" class="ci-ra" aria-label="${esc(t('kg.ask', 'Ask Ra'))}">${kaSVG(56)}</button>
+    <div class="ci-bubble"><p class="ci-line" data-ci-line aria-live="polite"></p></div>
+    <div class="ci-dots" role="tablist">${msgs.map((_, i) => `<button type="button" role="tab" aria-label="${i + 1}" data-ci-dot="${i}"></button>`).join('')}</div>
+    <button type="button" class="kg-chip ci-help" data-ci-help>${esc(t('ci.help', 'Help me choose'))}</button>
   </section>`;
-  const log = $('[data-ci-log]', host), acts = $('[data-ci-acts]', host), ra = $('.ci-ra .ka', host);
+  const line = $('[data-ci-line]', host), dots = [...host.querySelectorAll('[data-ci-dot]')], ra = $('.ci-ra .ka', host);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const say = html => { const m = document.createElement('p'); m.className = 'kg-msg ci-msg'; m.innerHTML = html; log.append(m); };
   // Ra's chat answers a category name with its best matches from the catalogue
   const ask = () => { if (window.kaAsk) window.kaAsk(catName); else location.href = 'contact.html'; };
   $('[data-ci-help]', host).addEventListener('click', ask);
-  const play = async () => {
-    if (reduce) { msgs.forEach(say); acts.hidden = false; return; }
-    if (ra) ra.dataset.mood = 'wave';
-    for (const [i, m] of msgs.entries()) {
-      const dots = document.createElement('p'); dots.className = 'kg-msg kg-typing'; dots.innerHTML = '<i></i><i></i><i></i>'; log.append(dots);
-      if (ra) ra.dataset.mood = 'talk';
-      await new Promise(r => setTimeout(r, i === 0 ? 700 : 520 + Math.min(900, m.length * 4)));
-      dots.remove(); say(m);
-    }
-    acts.hidden = false;
-    if (ra) { ra.dataset.mood = 'happy'; setTimeout(() => { if (ra.dataset.mood === 'happy') ra.dataset.mood = 'idle'; }, 1400); }
+  let at = -1, timer = 0, paused = false;
+  const show = i => {
+    at = (i + msgs.length) % msgs.length;
+    line.classList.remove('in'); void line.offsetWidth;
+    line.innerHTML = msgs[at]; line.classList.add('in');
+    dots.forEach((d, k) => d.setAttribute('aria-selected', k === at));
+    if (ra) { ra.dataset.mood = 'talk'; clearTimeout(ra._t); ra._t = setTimeout(() => { if (ra.dataset.mood === 'talk') ra.dataset.mood = 'idle'; }, 1600); }
   };
-  // Ra starts talking when the intro comes into view (once)
-  const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); play(); } }, { threshold: .35 });
+  const next = () => { if (!paused && !document.hidden) show(at + 1); };
+  dots.forEach(d => d.addEventListener('click', () => { show(+d.dataset.ciDot); }));
+  host.addEventListener('pointerenter', () => { paused = true; });
+  host.addEventListener('pointerleave', () => { paused = false; });
+  // Ra starts when the strip comes into view: a wave, then a new point every 5 s
+  const io = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return;
+    io.disconnect(); if (ra) ra.dataset.mood = 'wave';
+    show(0); if (!reduce) timer = setInterval(next, 5200);
+  }, { threshold: .4 });
   io.observe(host);
   // a click on Ra himself: a giggle and the chat opens
   $('.ci-ra', host).addEventListener('click', () => { if (ra) ra.dataset.mood = 'giggle'; setTimeout(ask, 350); });
+  void timer;
 }
+

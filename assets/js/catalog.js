@@ -1,25 +1,33 @@
 // SAMPLE catalog. Real data (8,000+ SKUs) comes from the PIM / supplier feeds — see ARCHITECTURE.md.
 // Prices are AED excluding VAT. Product facts are public manufacturer specs; verify before launch.
-import { PARTS, part, partSpec, buildPrice, buildTo3D, CATALOG, foldDuplicates, fullName, applyRetail } from './parts.js?v=51a66b6b83';
-import { retail } from './pricing.js?v=51a66b6b83';
+import { PARTS, part, partSpec, buildPrice, buildTo3D, CATALOG, foldDuplicates, fullName, applyRetail } from './parts.js?v=37fbb64590';
+import { retail } from './pricing.js?v=37fbb64590';
 const shortCpu = c => fullName(c).split(',')[0].replace(/ Desktop Processor| Processor/, '').replace(/^(AMD|Intel) /, '').replace('Ryzen Threadripper', 'Threadripper');
-import { ASSEMBLY_FEE, WARRANTY_YEARS, BRAND, REMOTE } from './config.js?v=51a66b6b83';
+import { ASSEMBLY_FEE, WARRANTY_YEARS, BRAND, REMOTE } from './config.js?v=37fbb64590';
 // Every item carries the SEKHEM warranty (1 year) by default, whatever the brand offers; 2- and 3-year extensions
 // are SEKHEM's own add-on (warranty.js).
 const WTY_TXT = WARRANTY_YEARS === 1 ? '1 year' : `${WARRANTY_YEARS} years`;
-import { LINEUP, TIERS, variantOf } from './lineup.js?v=51a66b6b83';
-import LUX from './partner-phones.js?v=51a66b6b83';
-import PC_RANGE from './pc-range-data.js?v=51a66b6b83';
-import { overviewOf } from './overview.js?v=51a66b6b83';
+import { LINEUP, TIERS, variantOf } from './lineup.js?v=37fbb64590';
+import LUX from './partner-phones.js?v=37fbb64590';
+import PC_RANGE from './pc-range-data.js?v=37fbb64590';
+import AGENT_RANGE from './agent-range-data.js?v=37fbb64590';   // Seshat, the AI agent computers (tools/catalog/agent_range.py)
+import { overviewOf } from './overview.js?v=37fbb64590';
 export { TIERS, variantOf };
 // Sample/lineup parts that duplicate an imported product are folded into it before anything is listed.
 export const ALIASES = foldDuplicates();
 applyRetail();   // parts carry the shop price from here on (pricing.js); builds keep their net-based prices
 // Real manufacturer photos cut out of their white studio background (tools/catalog/cutouts.py).
-export const CUT = await fetch(new URL('../../data/catalog/assembly.json?v=51a66b6b83', import.meta.url)).then(r => (r.ok ? r.json() : {})).then(j => j.products || {}).catch(() => ({}));
+export const CUT = await fetch(new URL('../../data/catalog/assembly.json?v=37fbb64590', import.meta.url)).then(r => (r.ok ? r.json() : {})).then(j => j.products || {}).catch(() => ({}));
 // Real case photos for the house PCs, workstations and servers (tools/catalog/house_photos.py). Cards show the photo;
 // product pages show only that case's real angles (no film or 3D of another case). A colour with no photo keeps 3D.
-const HOUSE = await fetch(new URL('../../data/catalog/house-photos.json?v=51a66b6b83', import.meta.url)).then(r => (r.ok ? r.json() : {})).then(j => j.pcs || {}).catch(() => ({}));
+const HOUSE = await fetch(new URL('../../data/catalog/house-photos.json?v=37fbb64590', import.meta.url)).then(r => (r.ok ? r.json() : {})).then(j => j.pcs || {}).catch(() => ({}));
+// The built-PC photo of every case a PC stands in, and the home page's six finishes (tools/catalog/pc_photos.py;
+// owner, 2026-11-28: "a clean built PC in every card, lit fans, the same style for all — nothing 3D")
+const PC_PHOTO = await fetch(new URL('../../data/catalog/pc-photos.json?v=37fbb64590', import.meta.url)).then(r => (r.ok ? r.json() : {})).catch(() => ({}));
+const photoMedia = (ph, alt) => ph && { kind: 'img', src: ph.src, alt, cut: true, w: ph.w, h: ph.h };
+export const lookPhoto = name => photoMedia(PC_PHOTO._looks?.[name], name);
+// The chassis named in a house PC's specs is the case in its photos, so text and picture always agree.
+const houseCase = (id, specs) => { const c = HOUSE[id]?.case; if (c && specs && HOUSE[id]?.photos) specs.Chassis = c; return specs; };
 const housePhoto = (id, colour) => {
   const h = HOUSE[id], c = h?.photos?.[/white/i.test(colour || '') ? 'White' : 'Black'];
   if (!c) return null;
@@ -98,6 +106,16 @@ const catOf = p => (p.cat === 'input-audio' || PERIPH_CAT[p.kind] ? PERIPH_CAT[p
 
 // Pre-configured lines. Names are Egyptian deities not used by other PC brands we checked (CLX uses Set/Scarab/Horus/Ra).
 export const SERIES = {
+  // AI agent computers (owner, 2026-11-28; tools/catalog/agent_range.py → agent-range-data.js): gaming PCs and
+  // workstations built to run AI models and agents locally. Seshat: goddess of knowledge, writing and record-keeping.
+  seshat: {
+    name: 'Seshat', ar: 'سِشات', glyph: 'seshat', accent: 'amethyst', cat: 'gaming-pcs',
+    epithet: 'Keeper of knowledge', epithetAr: 'حارسة المعرفة',
+    desc: 'AI agent computers: twelve builds that run large language models and AI agents on your own desk — private, offline, with no per-token fees — from RTX 5060 Ti gaming PCs to dual RTX PRO workstations.',
+    descAr: 'حواسيب وكلاء الذكاء الاصطناعي: اثنا عشر جهازاً تشغّل النماذج اللغوية الكبيرة ووكلاء الذكاء الاصطناعي على مكتبك — بخصوصية ودون اتصال ودون رسوم لكل رمز — من أجهزة ألعاب RTX 5060 Ti إلى محطات عمل بمعالجَي رسومات RTX PRO.',
+    highlights: ['GeForce RTX 5060 Ti to dual RTX PRO 5000 Blackwell', 'Up to 144 GB of graphics memory', 'ASUS ProArt, TUF and ROG builds', 'Local AI · gaming · creative work'],
+    highlightsAr: ['من GeForce RTX 5060 Ti إلى معالجَي RTX PRO 5000 Blackwell', 'حتى 144 غيغابايت من ذاكرة الرسومات', 'تجميعات ASUS ProArt وTUF وROG', 'ذكاء اصطناعي محلي · ألعاب · إبداع'],
+  },
   anubis: {
     name: 'Anubis', ar: 'أنوبيس', glyph: 'ankh', accent: 'gold', cat: 'gaming-pcs',
     epithet: 'Guardian of the threshold', epithetAr: 'حارس العتبة',
@@ -177,9 +195,9 @@ const pcProducts = PC_BUILDS.map(([id, s, name, build, stock, tags]) => {
     dims: P('case').id === 'canopic-itx' ? '330 × 180 × 260 mm' : '500 × 240 × 460 mm',
     warranty: `${WTY_TXT} parts & labour, extendable to 3 years`,
     short: `${P('gpu').chip} · ${shortCpu(P('cpu'))} · ${P('ram').capacity} GB`,
-    specs: { Processor: fullName(P('cpu')), Graphics: fullName(P('gpu')), Memory: fullName(P('ram')), Storage: fullName(P('storage')),
+    specs: houseCase(id, { Processor: fullName(P('cpu')), Graphics: fullName(P('gpu')), Memory: fullName(P('ram')), Storage: fullName(P('storage')),
       Cooling: fullName(P('cooling')), Motherboard: fullName(P('mobo')), Power: fullName(P('psu')),
-      Chassis: P('case').brand === 'house' ? P('case').name : fullName(P('case')), 'Operating system': P('os').name },
+      Chassis: P('case').brand === 'house' ? P('case').name : fullName(P('case')), 'Operating system': P('os').name }),
     media: { kind: 'pc', ...buildTo3D(build), accent: S.accent, glyph: S.glyph },
     photo: housePhoto(id, buildTo3D(build).finish === 'alabaster' ? 'white' : 'black'),
     // Seamless 360° film rendered from turntable.html (see README → Product videos).
@@ -194,7 +212,7 @@ const familyMedia = (f, v) => ({ kind: 'pc', ...buildTo3D(v.build), accent: SERI
 const filmFor = (id, color) => ({ src: `media/video/${id}-${color}-1080.mp4`, poster: `media/video/${id}-${color}.jpg`, master: `media/video/${id}-${color}-4k.mp4` });
 const familyProducts = LINEUP.map(f => {
   const v = f.default, P = k => part(k, v.build[k]);
-  f.variants.forEach(x => { x.media = familyMedia(f, x); x.photo = housePhoto(f.id, x.color); });
+  f.variants.forEach(x => { x.media = familyMedia(f, x); x.photo = housePhoto(f.id, x.color); houseCase(f.id, x.specs); });
   return {
     id: f.id, family: f, sku: v.sku, cat: SERIES[f.series].cat, series: f.series, brand: BRAND.name, name: f.name,
     price: Math.min(...f.variants.map(x => x.price)), fromPrice: f.variants.length > 1, stock: 'in', tags: FAMILY_TAGS[f.id] || [],
@@ -328,23 +346,37 @@ const PC_LINE = new Map();   // model id → every edition (processor × colour)
   const tb = n => (n >= 1 ? `${+n.toFixed(1)} TB` : `${Math.round(n * 1000)} GB`);
   const PLAY = { 6: '4K at ultra settings', 5: '4K at high settings', 4: '1440p at ultra settings', 3: '1440p at high settings', 2: '1080p at ultra settings', 1: '1080p at high settings' };
   const socket = cpu => (/AMD/.test(cpu) ? 'AM5' : /Ultra/.test(cpu) ? 'LGA1851' : 'LGA1700');
-  for (const m of PC_RANGE) {
+  // Seshat (AI agent computers) is built the same way: m.series, m.cat, m.board, m.ai; a case edition is a catalogue
+  // case id, or (a case we don't sell) its maker's photos inline
+  const SESHAT_USE = { 'gaming-pcs': 'and plays at {play}', workstations: 'and carries 3D, simulation and model fine-tuning work' };
+  for (const m of [...PC_RANGE, ...AGENT_RANGE]) {
     const storage = `${m.tbs.map(tb).join(' + ')} NVMe SSD, PCIe ${m.gen}.0`, cooling = m.cooler || 'CPU cooler matched to the processor';
+    const pcCat = m.cat || 'gaming-pcs';
     m.options.forEach((o, oi) => {
-      for (const [colour, caseId] of Object.entries(m.case.editions)) {
-        const cs = cases.get(caseId); if (!cs) continue;
+      for (const [colour, ed] of Object.entries(m.case.editions)) {
+        const cs = typeof ed === 'string' ? cases.get(ed) : ed; if (!cs) continue;
         const psu = o.psu || m.psu, caseName = `${m.case.brand} ${m.case.name}`;
+        const cpuTxt = `${o.cpu}${o.cores ? ` (${o.cores} cores, ${o.threads} threads)` : ''}`, mem = `${m.ram} GB of DDR5${m.speed ? `-${m.speed}` : ''} memory`;
+        const built = `One technician builds it in the ${caseName} (${colour.toLowerCase()}), routes every cable by hand and runs a burn-in test before it ships${m.os ? ', with Windows 11 Pro installed and updated' : ''}.`;
+        const description = m.ai
+          ? `${m.name} is an AI agent computer: the ${cpuTxt} and the ${m.gpu} graphics${m.gpus > 1 ? ' cards' : ' card'} (${m.vram} GB of graphics memory) run large language models and AI agents right on your desk — private, offline and with no per-token fees — ${SESHAT_USE[pcCat].replace('{play}', PLAY[m.rank] || 'high refresh rates')}. ${mem[0].toUpperCase() + mem.slice(1)}, ${storage} and the ${m.board}, cooled by a ${cooling.toLowerCase()}. ${built}`
+          : `${m.name} pairs the ${cpuTxt} with a ${m.gpu} graphics card, ${mem} and ${storage}, cooled by a ${cooling.toLowerCase()}. It is made for ${PLAY[m.rank] || 'high-refresh gaming'}. ${built}`;
         const item = {
           id: `pc-${m.id}-${sl(o.cpu)}-${colour.toLowerCase()}`, sku: `SKH-${m.id.toUpperCase()}-${sl(o.cpu).replace(/^(amd|intel)-/, '').toUpperCase()}-${colour[0]}`,
-          mpn: null, cat: 'gaming-pcs', sub: 'Gaming PCs', kind: 'pc', brand: BRAND.name, name: m.name, price: o.price, priceStatus: 'set', stock: 'in',
-          tags: [], imported: true, review: [], part: null, hs: cat('gaming-pcs')?.hs, warranty: WTY_TXT, source: 'SEKHEM gaming PC range',
-          short: [m.gpu.replace(/ \d+ GB$/, ''), o.cpu.replace(/^(AMD|Intel) /, ''), `${m.ram} GB`].join(' · '),
-          description: `${m.name} pairs the ${o.cpu}${o.cores ? ` (${o.cores} cores, ${o.threads} threads)` : ''} with a ${m.gpu} graphics card, ${m.ram} GB of DDR5${m.speed ? `-${m.speed}` : ''} memory and ${storage}, cooled by a ${cooling.toLowerCase()}. It is made for ${PLAY[m.rank] || 'high-refresh gaming'}. One technician builds it in the ${caseName} (${colour.toLowerCase()}), routes every cable by hand and runs a burn-in test before it ships${m.os ? ', with Windows 11 Pro installed and updated' : ''}.`,
-          specs: { Processor: `${o.cpu}${o.cores ? ` · ${o.cores} cores / ${o.threads} threads` : ''}`, Graphics: m.gpu, Memory: `${m.ram} GB DDR5${m.speed ? `-${m.speed}` : ''}`, Storage: storage,
+          mpn: null, cat: pcCat, sub: pcCat === 'workstations' ? 'Workstations' : 'Gaming PCs', kind: 'pc', brand: BRAND.name, name: m.name, price: o.price, priceStatus: 'set', stock: 'in',
+          tags: [], imported: true, review: [], part: null, hs: cat(pcCat)?.hs, warranty: WTY_TXT, source: m.series ? 'SEKHEM Seshat AI agent computers' : 'SEKHEM gaming PC range',
+          ...(m.series ? { series: m.series } : {}),
+          short: [m.gpu.replace(/ \d+ GB$/, '').replace(/^ASUS /, ''), o.cpu.replace(/^(AMD|Intel) /, ''), `${m.ram} GB`].join(' · '),
+          description,
+          specs: { Processor: `${o.cpu}${o.cores ? ` · ${o.cores} cores / ${o.threads} threads` : ''}`, Graphics: m.gpu, ...(m.gpus > 1 ? { 'Graphics memory': `${m.vram} GB in total` } : {}),
+            Memory: `${m.ram} GB DDR5${m.speed ? `-${m.speed}` : ''}`, Storage: storage, ...(m.board ? { Motherboard: m.board } : {}),
             Cooling: cooling, 'Power supply': psu ? `${psu} W${m.psuGrade ? ` 80 PLUS ${m.psuGrade}` : ''}` : 'Sized to the build', Case: `${caseName} · ${colour}`,
             ...(m.wifi ? { Wireless: 'Wi-Fi + Bluetooth' } : {}), ...(m.os ? { 'Operating system': 'Windows 11 Pro' } : {}),
+            ...(m.ai ? { 'Made for': 'Running AI models and agents locally' } : {}),
             Assembly: 'Hand-built, cable-managed and burn-in tested', Warranty: WTY_TXT },
-          filters: {}, media: cs.media, illustration: false, image: cs.image, gallery: cs.gallery, maker: null,
+          // the case shown built and lit (pc_photos.py) leads the card and the page; the case's other angles follow
+          filters: {}, media: (typeof ed === 'string' && photoMedia(PC_PHOTO[ed], caseName)) || cs.media, illustration: false, image: cs.image,
+          gallery: typeof ed === 'string' && PC_PHOTO[ed] ? [PC_PHOTO[ed].src, ...(cs.gallery || []).filter(g => g !== PC_PHOTO[ed].src)] : cs.gallery, maker: null,
           familyKey: `range:${m.id}:${sl(o.cpu)}`, color: colour, unlisted: oi > 0,
           attrs: { line: m.id, cpu: o.cpu, chip: o.cpu, socket: socket(o.cpu), color: colour, gpuChip: m.chip, cpuBrand: o.brand, cores: o.cores, cooler: cooling, form: m.case.atx ? 'ATX' : 'mATX' },
         };
@@ -462,7 +494,9 @@ const cpuParts = p => { const m = String(p.name).match(/(Core Ultra [3579]|Core 
 // a product with no recorded colour is named for it when it isn't black ("… White", "ICE")
 const colourOf = p => (p.color && !/^multi/i.test(p.color) ? p.color : /\bwhite\b|\bice\b|\bwht\b/i.test(p.name) ? 'White' : p.color ? 'Multi-colour' : 'Black');
 const OPT_DIMS = {
-  cpu: [['series', 'Series', p => cpuParts(p).series], ['model', 'Generation', p => cpuParts(p).model], ['suffix', 'Suffix', p => cpuParts(p).suffix],
+  // one family per processor number (owner, 2026-11-28: "i7 14700K, KF, KS … all the same family"): the suffix is an
+  // option; 3D V-Cache (X3D) is a different chip, so it is its own family
+  cpu: [['series', 'Series', p => cpuParts(p).series], ['model', 'Generation', p => cpuParts(p).model], ['cache', 'Cache', p => (/X3D/i.test(cpuParts(p).suffix || '') ? '3D V-Cache' : 'Standard')], ['suffix', 'Suffix', p => cpuParts(p).suffix],
     ['pack', 'Variant', p => (/^BX|WOF$|BOX$/i.test(p.mpn || '') ? 'Box' : /^CM|MPK$|TRAY/i.test(p.mpn || '') ? 'Tray' : null)]],
   mobo: [['socket', 'Platform', p => (p.attrs.socket ? `${/^AM|sTR/i.test(p.attrs.socket) ? 'AMD' : 'Intel'} ${p.attrs.socket}` : null)], ['chipset', 'Chipset', p => p.attrs.chipset], ['form', 'Form factor', p => p.attrs.form], ['mem', 'Memory', p => p.attrs.mem],
     ['wifi', 'Wi-Fi', p => (p.attrs.wifi == null ? null : p.attrs.wifi ? 'Wi-Fi' : 'No Wi-Fi')], ['colour', 'Colour', colourOf]],
@@ -486,7 +520,7 @@ const OPT_DIMS = {
   chair: [['colour', 'Colour', colourOf]],
   pc: [['cpu', 'Processor', p => p.attrs.cpu], ['colour', 'Colour', colourOf]],
   headset: [['connect', 'Connection', p => p.attrs.connect], ['colour', 'Colour', colourOf]],
-  monitor: [['size', 'Size', p => (p.attrs.size ? `${p.attrs.size}"` : null)], ['res', 'Resolution', p => p.attrs.resolution], ['hz', 'Refresh', p => (p.attrs.refresh ? `${p.attrs.refresh} Hz` : null)], ['panel', 'Panel', p => p.attrs.panel]],
+  monitor: [['size', 'Size', p => (p.attrs.size ? `${p.attrs.size}"` : null)], ['res', 'Resolution', p => p.attrs.resolution], ['hz', 'Refresh', p => (p.attrs.refresh ? `${p.attrs.refresh} Hz` : null)], ['panel', 'Panel', p => p.attrs.panel], ['colour', 'Colour', colourOf]],
   laptop: [['gpu', 'Graphics', p => p.attrs.gpu], ['cpu', 'Processor', p => p.attrs.cpu], ['ram', 'Memory', p => (p.attrs.ram ? `${p.attrs.ram} GB` : null)],
     ['ssd', 'Storage', p => capLabel(p.attrs.ssd)], ['screen', 'Screen', p => (p.attrs.screen ? `${p.attrs.screen}"` : null)]],
 };
@@ -494,7 +528,7 @@ const OPT_DIMS = {
 // 4060 Ti cards only, never a 5060 Ti; a Ryzen 7 9800X3D offers its Box / Tray, a B850 board other B850 boards, DDR5
 // memory other DDR5 kits. These dimensions name the model itself, so they split a line into separate families.
 // Other chips of the same line are one click away in the benchmark (power.js), which opens them through LINE_OF.
-const IDENTITY = { gpu: ['chip'], cpu: ['series', 'model', 'suffix'], mobo: ['socket', 'chipset'], ram: ['type'] };
+const IDENTITY = { gpu: ['chip'], cpu: ['series', 'model', 'cache'], mobo: ['socket', 'chipset'], ram: ['type'] };
 const OPT_FAMILY = new Map();   // edition id → { dims: [{ key, label, values }], members: [{ id, vals, price, media, color }] }
 const LINE_OF = new Map();      // edition id → "kind|brand|line": the maker's model line across chips, speeds and sizes
 (() => {
@@ -632,6 +666,29 @@ if (REMOTE?.overrides && Object.keys(REMOTE.overrides).length) {
   }
   for (let i = PRODUCTS.length - 1; i >= 0; i--) if (PRODUCTS[i].hidden) PRODUCTS.splice(i, 1);
 }
+// Every product's shop number and model number (owner, 2026-11-28: a unique number from 1 — search it, land on the
+// product). The back office writes them (backend/seed.py write_numbers → numbers.json) for every product, the house
+// PCs and the range included; the live feed already carries them for the catalogue, this fills the rest and the
+// static preview.
+{
+  const NUM = await fetch(new URL('../../data/catalog/numbers.json?v=37fbb64590', import.meta.url)).then(r => (r.ok ? r.json() : {})).catch(() => ({}));
+  for (const p of [...PRODUCTS, ...UNLISTED, ...VARIANT_HOME.values()]) {
+    for (const x of [p, ...(p.cv || [])]) {
+      const n = NUM[x.id]; if (!n) continue;
+      if (x.no == null) x.no = n[0];
+      if (!x.model && n[1]) x.model = n[1];
+    }
+  }
+}
+// the product a shop number belongs to (a colour edition answers with its own page)
+export function idOfNumber(n) {
+  for (const p of [...PRODUCTS, ...UNLISTED]) {
+    if (p.no === n) return p.id;
+    const v = p.cv?.find(x => x.no === n); if (v) return v.id;
+  }
+  return null;
+}
+export const NUMBER_QUERY = /^\s*(?:#|sku\s*:?\s*|no\.?\s*)?(\d{1,6})\s*$/i;
 // Parts and peripherals that came without an overview get one written from their own spec table (after the back office's
 // edits, so an overview typed there wins). Gaming PCs and workstations keep their own story sections.
 const STORY_PAGES = new Set(['gaming-pcs', 'workstations']);

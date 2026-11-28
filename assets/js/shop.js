@@ -1,11 +1,13 @@
-import { initPage, $, $$, t, L, Llist, esc, market, productCard, hydrateMedia, refreshPrices, mediaHTML, ICON, glyph, isAr } from './ui.js?v=51a66b6b83';
-import { PRODUCTS, CATEGORIES, GROUPS, SERIES, catsFor, catParam, cat, stressCatalog, seriesProducts, PC_FINDER, pcMatches, pcBuilds, pcEditions, byId, GAME_REQ } from './catalog.js?v=51a66b6b83';
-import { part } from './parts.js?v=51a66b6b83';
-import { familyOf, familyKey, familyCmp } from './families.js?v=51a66b6b83';
-import { search } from './search.js?v=51a66b6b83';
-import { ACCENT_HEX } from './art.js?v=51a66b6b83';
-import { BRAND } from './config.js?v=51a66b6b83';
-import { facetsFor, valuesOf, facetLabel, valueLabel, sortValues, SWATCH, editionColour } from './facets.js?v=51a66b6b83';
+import { initPage, $, $$, t, L, Llist, esc, market, productCard, hydrateMedia, refreshPrices, mediaHTML, ICON, glyph, isAr } from './ui.js?v=37fbb64590';
+import { PRODUCTS, CATEGORIES, GROUPS, SERIES, catsFor, catParam, cat, stressCatalog, seriesProducts, PC_FINDER, pcMatches, pcBuilds, pcEditions, byId, GAME_REQ, idOfNumber, NUMBER_QUERY } from './catalog.js?v=37fbb64590';
+// shop.html?q=416 — a shop number goes straight to its product (the search box does the same)
+{ const m = (new URLSearchParams(location.search).get('q') || '').match(NUMBER_QUERY), id = m && idOfNumber(+m[1]); if (id) location.replace(`product.html?id=${encodeURIComponent(id)}`); }
+import { part } from './parts.js?v=37fbb64590';
+import { familyOf, familyKey, familyCmp } from './families.js?v=37fbb64590';
+import { search } from './search.js?v=37fbb64590';
+import { ACCENT_HEX } from './art.js?v=37fbb64590';
+import { BRAND } from './config.js?v=37fbb64590';
+import { facetsFor, valuesOf, facetLabel, valueLabel, sortValues, SWATCH, editionColour } from './facets.js?v=37fbb64590';
 
 initPage();
 const q = new URLSearchParams(location.search);
@@ -22,7 +24,8 @@ const S = {
   // Attribute facets from the imported catalogue: ?f=Socket~AM5|VRAM~16 GB
   f: (q.get('f') || '').split('|').filter(Boolean).reduce((m, kv) => { const [k, v] = kv.split('~'); if (k && v) (m[k] ||= new Set()).add(v); return m; }, {}),
 };
-const PER = 24; let shown = PER;
+const PER = 24;   // four cards a row, six rows
+let page = Math.max(1, parseInt(q.get('page'), 10) || 1), keepPage = page > 1;   // a shared link opens on its page
 const local = p => (p.price == null ? null : p.price * market().rate * (market().incl ? 1 + market().vat : 1));
 
 function scope() {
@@ -66,6 +69,7 @@ function syncURL() {
   const u = new URLSearchParams(link().split('?')[1] || '');
   if (S.brands.size) u.set('brand', [...S.brands].join(','));
   if (S.min != null) u.set('min', S.min); if (S.max != null) u.set('max', S.max); if (S.stock) u.set('stock', '1');
+  if (page > 1) u.set('page', page);
   const f = Object.entries(S.f).flatMap(([k, set]) => [...set].map(v => `${k}~${v}`)); if (f.length) u.set('f', f.join('|'));
   for (const [k, v] of Object.entries(S.pc)) if (v) u.set(k, v);
   if (S.help) u.set('help', '1');
@@ -94,7 +98,7 @@ function renderHead() {
   if (intro && (plain ? intro.dataset.cat !== S.cat : intro.dataset.cat)) {
     intro.dataset.cat = plain ? S.cat : '';
     if (!plain) intro.innerHTML = '';
-    else import('./catintro.js?v=51a66b6b83').then(m => m.mountIntro(intro, S.cat, SOURCE.filter(p => catsFor(S.cat).includes(p.cat)),
+    else import('./catintro.js?v=37fbb64590').then(m => m.mountIntro(intro, S.cat, SOURCE.filter(p => catsFor(S.cat).includes(p.cat)),
       o => { const u = new URLSearchParams({ cat: S.cat, ...(o.brand ? { brand: o.brand } : {}), ...(o.f ? { f: o.f } : {}) }); return `shop.html?${u}`; }, L(c))).catch(e => console.warn('intro', e));
   }
   document.title = `${S.cat === 'luxury-phones' && c && !s && !S.q ? L(c) : $('[data-shop-title]').textContent} — ${BRAND.name}`;
@@ -225,16 +229,23 @@ function finderCard(p) {
   return productCard({ ...p, pickTier: v.tier, price: v.price, fromPrice: false, short: short || p.short }, { pick: pick || v.color })
     .replaceAll(`product.html?id=${id}"`, `product.html?id=${id}&amp;tier=${encodeURIComponent(v.tier)}&amp;color=${encodeURIComponent(v.color)}"`);
 }
+// Pages (owner, 2026-11-28): every listing is a clean grid of 24 — four cards a row, six rows — with page numbers
+// under it (no endless scrolling, no family headings in "All"). Any filter goes back to page 1.
+function pagerHTML(pages) {
+  if (pages <= 1) return '';
+  const nums = [...new Set([1, page - 1, page, page + 1, pages].filter(n => n >= 1 && n <= pages))].sort((a, b) => a - b);
+  const btn = (n, label = n, cls = '') => `<button type="button" class="pgn${n === page ? ' on' : ''}${cls}" data-page="${n}"${n === page ? ' aria-current="page"' : ''}${label !== n ? ` aria-label="${esc(String(label === '‹' ? t('pg.prev', 'Previous page') : t('pg.next', 'Next page')))}"` : ''}>${label}</button>`;
+  let out = page > 1 ? btn(page - 1, '‹', ' pgn-arrow') : '<span class="pgn pgn-arrow off">‹</span>', last = 0;
+  for (const n of nums) { if (n - last > 1) out += '<span class="pgn-gap">…</span>'; out += btn(n); last = n; }
+  out += page < pages ? btn(page + 1, '›', ' pgn-arrow') : '<span class="pgn pgn-arrow off">›</span>';
+  return `<nav class="pager" aria-label="${t('pg.label', 'Pages')}">${out}</nav>`;
+}
 function renderResults(reset = true) {
   const base = scope(), list = sorted(facet(base)), grid = $('[data-grid]');
-  if (reset) { shown = PER; renderFilters(base); }
-  const from = reset ? 0 : grid.querySelectorAll(':scope > .card').length;
-  // a heading where a new family starts (featured order, whole category): "GeForce RTX 5060 · 24"
-  const heads = grouped() && !S.fam && S.sort === 'featured', count = new Map();
-  if (heads) list.forEach(p => { const k = familyKey(p); count.set(k, (count.get(k) || 0) + 1); });
-  const html = list.slice(from, shown).map((p, i) => { const k = heads && familyKey(p), prev = heads && from + i > 0 && familyKey(list[from + i - 1]), f = k && familyOf(p);
-    return `${k && k !== prev ? `<h3 class="fam-h" id="fam-${esc(k)}"><a href="${link({ fam: k })}">${esc(f.label)}</a><small>${count.get(k)}</small></h3>` : ''}${finderCard(p).replace('style="--ca', `style="--i:${i};--ca`)}`; }).join('');
-  if (reset) grid.innerHTML = html; else grid.insertAdjacentHTML('beforeend', html);
+  if (reset) { if (!keepPage) page = 1; keepPage = false; renderFilters(base); }
+  const pages = Math.max(1, Math.ceil(list.length / PER)); page = Math.min(Math.max(1, page), pages);
+  const html = list.slice((page - 1) * PER, page * PER).map((p, i) => finderCard(p).replace('style="--ca', `style="--i:${i};--ca`)).join('');
+  grid.innerHTML = html;
   hydrateMedia(grid);
   $('[data-count]').textContent = t('shop.count', '{n} products', { n: list.length.toLocaleString() });
   // one click to a whole family: "All · GeForce RTX 5090 · RTX 5080 · …" (counts follow the other filters)
@@ -243,15 +254,12 @@ function renderResults(reset = true) {
     const fams = new Map();
     for (const p of base) { if (!passes(p, 'fam')) continue; const f = familyOf(p); if (f) fams.set(f.key, { ...f, n: (fams.get(f.key)?.n || 0) + 1 }); }
     const items = [...fams.values()].sort(familyCmp);
-    bar.innerHTML = items.length > 1 ? `<a class="chip${S.fam ? '' : ' on'}" href="${link({ fam: '' })}">${t('shop.allFam', 'All')}</a>${items.map(f => `<a class="chip${S.fam === f.key ? ' on' : ''}" href="${link({ fam: f.key })}">${esc(f.label)}<small>${f.n}</small></a>`).join('')}` : '';
+    // the chips filter in place, from the data already loaded: no page load (owner, 2026-11-28)
+    bar.innerHTML = items.length > 1 ? `<button type="button" class="chip${S.fam ? '' : ' on'}" data-fam="">${t('shop.allFam', 'All')}</button>${items.map(f => `<button type="button" class="chip${S.fam === f.key ? ' on' : ''}" data-fam="${esc(f.key)}">${esc(f.label)}<small>${f.n}</small></button>`).join('')}` : '';
   } else bar.innerHTML = '';
   const more = $('[data-more]');
   if (!list.length) more.innerHTML = `<div class="empty">${glyph('eye', { size: 48 })}<p>${t('shop.none', 'Nothing matches these filters.')}</p><a class="btn btn-ghost" href="${link({ q: '', cat: '', series: '' })}">${t('shop.clear', 'Clear all filters')}</a></div>`;
-  else if (shown < list.length) more.innerHTML = `<div class="bar"><i style="transform:scaleX(${shown / list.length})"></i></div><span>${t('shop.showing', 'Showing {a} of {b}', { a: Math.min(shown, list.length).toLocaleString(), b: list.length.toLocaleString() })}</span><button class="btn btn-sm btn-ghost" data-more-btn>${t('shop.more', 'Load more')}</button><span data-sentinel></span>`;
-  else more.innerHTML = list.length > PER ? `<span>${t('shop.end', 'You have seen all {n}.', { n: list.length.toLocaleString() })}</span>` : '';
-  sentinelIO?.disconnect();
-  const sen = $('[data-sentinel]');
-  if (sen) { sentinelIO = new IntersectionObserver(([e]) => { if (e.isIntersecting) { shown += PER; renderResults(false); } }, { rootMargin: '600px' }); sentinelIO.observe(sen); }
+  else more.innerHTML = pagerHTML(pages) + (pages > 1 ? `<span class="pgn-info">${t('shop.showing', 'Showing {a} of {b}', { a: `${((page - 1) * PER + 1).toLocaleString()}–${Math.min(page * PER, list.length).toLocaleString()}`, b: list.length.toLocaleString() })}</span>` : '');
   const chips = [...Object.entries(S.pc).filter(([, v]) => v).map(([k, v]) => [`pc:${k}`, PC_FINDER[k][v][0]]), ...[...S.brands].map(b => [`brand:${b}`, b]), ...Object.entries(S.f).flatMap(([k, set]) => [...set].map(v => [`attr:${k}~${v}`, `${defOf(k) ? facetLabel(defOf(k)) : k}: ${valueLabel(v)}`])), S.min != null && ['min', `≥ ${S.min}`], S.max != null && ['max', `≤ ${S.max}`], S.stock && ['stock', t('stock.in', 'In stock')]].filter(Boolean);
   $('[data-active]').innerHTML = chips.map(([k, l]) => `<button class="chip on" data-rm-filter="${esc(k)}">${esc(l)} ${ICON.close}</button>`).join('');
   syncURL(); refreshPrices(grid);
@@ -281,13 +289,27 @@ let deb;
 $('[data-shop-q]').value = S.q;
 $('[data-shop-q]').addEventListener('input', e => { clearTimeout(deb); deb = setTimeout(() => { S.q = e.target.value.trim(); all(); }, 160); });
 $('[data-sort]').value = S.sort;
+// a page or a family chip: the grid fades out, changes, and fades back in — data already in memory, nothing reloads
+function smooth(change, toTop) {
+  const grid = $('[data-grid]');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { change(); return; }
+  grid.classList.add('swap');
+  setTimeout(() => {
+    change();
+    requestAnimationFrame(() => grid.classList.remove('swap'));
+    if (toTop) { const y = grid.getBoundingClientRect().top + scrollY - 140; if (scrollY > y) scrollTo({ top: y, behavior: 'smooth' }); }
+  }, 180);
+}
 document.addEventListener('click', e => {
+  const pg = e.target.closest('[data-page]');
+  if (pg) { e.preventDefault(); const n = +pg.dataset.page; smooth(() => { page = n; renderResults(false); }, true); return; }
+  const fam = e.target.closest('[data-fam]');
+  if (fam) { e.preventDefault(); if ((fam.dataset.fam || '') === (S.fam || '')) return; smooth(() => { S.fam = fam.dataset.fam || ''; renderResults(); }); return; }
   const el = e.target.closest('[data-rm-filter],[data-more-btn],[data-open-filters],[data-close-filters],[data-all-brands],[data-clear-facet],[data-more-facet]'); if (!el) return;
   if (el.matches('[data-clear-facet]')) { e.preventDefault(); delete S.f[el.dataset.clearFacet]; renderResults(); return; }
   if (el.matches('[data-more-facet]')) { const k = el.dataset.moreFacet; openMore.has(k) ? openMore.delete(k) : openMore.add(k); renderResults(); return; }
   if (el.matches('[data-all-brands]')) { showAllBrands = true; renderResults(); return; }
-  if (el.matches('[data-more-btn]')) { shown += PER; renderResults(false); }
-  else if (el.matches('[data-open-filters]')) $('[data-filters]').classList.add('open');
+  if (el.matches('[data-open-filters]')) $('[data-filters]').classList.add('open');
   else if (el.matches('[data-close-filters]')) $('[data-filters]').classList.remove('open');
   else { const k = el.dataset.rmFilter; if (k.startsWith('pc:')) { S.pc[k.slice(3)] = ''; return all(); } if (k.startsWith('brand:')) S.brands.delete(k.slice(6)); else if (k.startsWith('attr:')) { const [a, v] = k.slice(5).split('~'); S.f[a]?.delete(v); if (!S.f[a]?.size) delete S.f[a]; } else if (k === 'stock') S.stock = false; else S[k] = null; renderResults(); }
 });

@@ -1,7 +1,7 @@
 // Original vector art: brand glyphs, the logo mark, and stylised product illustrations
 // for categories that are not rendered in 3D. No third-party logos or photos.
 
-export const ACCENT_HEX = { gold: '#C8A96E', lapis: '#5F7FC2', emerald: '#2F8A63', teal: '#5FA8A3', crimson: '#A8424C', ivory: '#EDE5D3' };
+export const ACCENT_HEX = { gold: '#C8A96E', lapis: '#5F7FC2', emerald: '#2F8A63', teal: '#5FA8A3', crimson: '#A8424C', ivory: '#EDE5D3', amethyst: '#9B86D6' };
 const hex = a => ACCENT_HEX[a] || a || ACCENT_HEX.gold;
 
 // Glyph paths in a -1..1 box (stroked). Mirrors drawGlyph() in pc3d.js.
@@ -12,6 +12,8 @@ export const GLYPHS = {
   moon:    '<circle cx="0" cy="-.3" r=".3"/><path d="M-.58 -.2Q0 .62 .58 -.2M0 .2V.9M-.26 .9H.26"/>',
   was:     '<path d="M0 .9V-.52L.34 -.74L.16 -.9M-.18 .9L0 .7L.18 .9"/>',
   feather: '<path d="M0 .9V-.6Q.34 -.8 .1 -.92M0 -.5Q.36 -.1 0 .5M0 -.5Q-.36 -.1 0 .5"/>',
+  // Seshat's emblem: a seven-pointed star on a stalk, under a bow
+  seshat:  '<path d="M0 .9V-.12M0 -.42L0 -.72M0 -.42L.24 -.6M0 -.42L.29 -.35M0 -.42L.13 -.15M0 -.42L-.13 -.15M0 -.42L-.29 -.35M0 -.42L-.24 -.6M-.42 -.86Q0 -.62 .42 -.86"/>',
 };
 
 export function glyph(type, { size = 28, stroke = 1.6, cls = '' } = {}) {
