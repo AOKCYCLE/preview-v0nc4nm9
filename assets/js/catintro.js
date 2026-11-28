@@ -3,14 +3,14 @@
 // Every point is written from what the shop actually sells (facets.js: brands, sizes, panels, sockets, wattages …), so
 // it is always true and never goes stale; each value is a link that filters the listing. When the intro scrolls into
 // view Ra pops in and the points arrive one by one as chat messages; "Help me choose" opens his full chat (kabot.js).
-import { t, esc, $ } from './ui.js?v=16aa320078';
-import { kaSVG } from './ka.js?v=16aa320078';
-import { eventGreeting, EVENT } from './events.js?v=16aa320078';
-import { facetsFor, valuesOf, facetLabel, valueLabel, sortValues } from './facets.js?v=16aa320078';
+import { t, esc, $ } from './ui.js?v=63a0d973d9';
+import { kaSVG } from './ka.js?v=63a0d973d9';
+import { eventGreeting, EVENT } from './events.js?v=63a0d973d9';
+import { facetsFor, valuesOf, facetLabel, valueLabel, sortValues } from './facets.js?v=63a0d973d9';
 
 // a title and one line per category, in our own words (the points under them come from the catalogue)
 const HEAD = {
-  'gaming-pcs': [t('ci.t.pcs', 'Gaming PCs, hand-built'), t('ci.l.pcs', 'Every SEKHEM PC is built by one technician, cable-managed and burn-in tested, from 1080p esports machines to RTX 5090 flagships.')],
+  'gaming-pcs': [t('ci.t.pcs', 'Gaming PCs, hand-built'), t('ci.l.pcs', 'Every GILTRO PC is built by one technician, cable-managed and burn-in tested, from 1080p esports machines to RTX 5090 flagships.')],
   workstations: [t('ci.t.ws', 'Workstations'), t('ci.l.ws', 'Machines for 3D, video, CAD and local AI, configured with an engineer and built to run all day.')],
   processors: [t('ci.t.cpu', 'Processors for gaming and creative work'), t('ci.l.cpu', 'The heart of every build: AMD Ryzen and Intel Core desktop processors, from efficient six-cores to workstation-class chips.')],
   'graphics-cards': [t('ci.t.gpu', 'Graphics cards for gaming and AI'), t('ci.l.gpu', 'The latest GeForce and Radeon cards from the makers we build with, for high-refresh 1440p, 4K and local AI.')],
@@ -37,7 +37,7 @@ const HEAD = {
 // very big storage?', 'looking for the best upgrades?'; tell them facts about us; always about the page they're on").
 // Each line names a filter (f) and, optionally, which of its values fit (m). {a} {b} {c} = its most-stocked values,
 // {top} = its biggest; each one is a link that filters the listing. A line whose values the shop doesn't carry is
-// skipped, so Ra never offers what isn't there. Facts about SEKHEM roll in between.
+// skipped, so Ra never offers what isn't there. Facts about GILTRO roll in between.
 const L = (cat, i, f, en, m) => ({ f, m, s: t(`ci.r.${cat}.${i}`, en) });
 const LINES = {
   'gaming-pcs': [L('pcs', 1, 'Storage size', 'Huge game library? 😅 Go for {top} of storage and never uninstall a game again.'),
@@ -89,8 +89,8 @@ const LINES = {
 };
 const PC_CATS = new Set(['gaming-pcs', 'workstations']);
 const FACTS = pc => [
-  pc ? t('ci.f.tech', 'Fun fact: every SEKHEM PC is built start to finish by one technician, then burn-in tested before it ships. 🛠️')
-    : t('ci.f.trust', 'Every part we sell is one we trust in our own builds. If it’s good enough for a SEKHEM PC, it’s good enough for yours. 🛠️'),
+  pc ? t('ci.f.tech', 'Fun fact: every GILTRO PC is built start to finish by one technician, then burn-in tested before it ships. 🛠️')
+    : t('ci.f.trust', 'Every part we sell is one we trust in our own builds. If it’s good enough for a GILTRO PC, it’s good enough for yours. 🛠️'),
   t('ci.f.ship', 'Ready in 3–7 working days and delivered worldwide, tracked and insured. 🌍'),
   t('ci.f.wty', 'One year of warranty on everything, extendable to three, and we deal with the maker for you. 🛡️'),
   pc ? t('ci.f.cfg', 'Want it your way? Change any part in the PC builder and I’ll check it all fits. ✅') : t('ci.f.fit', 'Not sure it fits? The PC builder checks every part against the rest of your build. ✅'),

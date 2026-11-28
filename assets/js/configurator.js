@@ -1,15 +1,15 @@
 // PC builder — three columns: section menu (left), part sections (centre), live summary with 3D (right).
 // Same engine as before: presets/tiers, compatibility with one-click fixes, extras, share links, saved builds.
-import { initPage, $, $$, t, tr, isAr, L, esc, money, taxNote, market, totals, cart, toast, flyToCart, animateNumber, ICON, glyph, refreshPrices, stockLabel, mediaHTML, hydrateMedia, reduceMotion, cardName, CARD_BOX } from './ui.js?v=16aa320078';
-import { STEPS, PARTS, part, partSpec, checkBuild, optionIssue, buildPrice, buildTo3D, canonical, canonicalBuild, fullName, needsVerify, EXTRA_KINDS } from './parts.js?v=16aa320078';
-import { PRODUCTS, byId, SERIES, TIERS, variantOf, PC_FINDER } from './catalog.js?v=16aa320078';
-import { BRAND, OS_LOGOS } from './config.js?v=16aa320078';
-import { kaSVG, setMood, trackEyes, KA_NAME } from './ka.js?v=16aa320078';
-import { WTY_BASE, wtyFee, yearsTxt, wtyGroupHTML, renderWty, wtyCartLine } from './warranty.js?v=16aa320078';
-import { ACCENT_HEX, GLYPHS } from './art.js?v=16aa320078';
-import { sfx, equip, tick, power } from './sfx.js?v=16aa320078';
-import { GPU_PERF } from './power.js?v=16aa320078';
-import { stageHTML, mountStage } from './photostage.js?v=16aa320078';
+import { initPage, $, $$, t, tr, isAr, L, esc, money, taxNote, market, totals, cart, toast, flyToCart, animateNumber, ICON, glyph, refreshPrices, stockLabel, mediaHTML, hydrateMedia, reduceMotion, cardName, CARD_BOX } from './ui.js?v=63a0d973d9';
+import { STEPS, PARTS, part, partSpec, checkBuild, optionIssue, buildPrice, buildTo3D, canonical, canonicalBuild, fullName, needsVerify, EXTRA_KINDS } from './parts.js?v=63a0d973d9';
+import { PRODUCTS, byId, SERIES, TIERS, variantOf, PC_FINDER } from './catalog.js?v=63a0d973d9';
+import { BRAND, OS_LOGOS } from './config.js?v=63a0d973d9';
+import { kaSVG, setMood, trackEyes, KA_NAME } from './ka.js?v=63a0d973d9';
+import { WTY_BASE, wtyFee, yearsTxt, wtyGroupHTML, renderWty, wtyCartLine } from './warranty.js?v=63a0d973d9';
+import { ACCENT_HEX, GLYPHS } from './art.js?v=63a0d973d9';
+import { sfx, equip, tick, power } from './sfx.js?v=63a0d973d9';
+import { GPU_PERF } from './power.js?v=63a0d973d9';
+import { stageHTML, mountStage } from './photostage.js?v=63a0d973d9';
 
 initPage();
 const q = new URLSearchParams(location.search);
@@ -150,7 +150,7 @@ function stagePhoto() {
 
 // ── 3D preview in the summary ───────────────────────────────────────────────
 let stage = null, current = q.get('step') || 'gpu';
-import('./pc3d.js?v=16aa320078')
+import('./pc3d.js?v=63a0d973d9')
   .then(m => m.createStage($('#cfg-canvas'), { mode: 'config', accent: look.accent, glyph: look.glyph, config: buildTo3D(build), yaw: -.55 }))
   .then(s => { stage = s; stage.focus(HARDWARE.includes(current) ? current : null); })
   .catch(err => console.warn('3D preview unavailable', err));
@@ -657,7 +657,7 @@ function kaStart() {
     <div class="ka-replies" data-ka-replies></div></div>`;
   trackEyes(); kaProgress(); setMood('wave', 2400);
   (async () => {
-    if (!await kaSay(t('ka.intro1', 'Hi! I’m Ra, your SEKHEM build guide.'), 'wave', 700)) return;
+    if (!await kaSay(t('ka.intro1', 'Hi! I’m Ra, your GILTRO build guide.'), 'wave', 700)) return;
     if (!await kaSay(t('ka.intro2', 'Tell me a little about how you use your PC, by tapping or typing, and I’ll match you with a build where every part is already checked to fit.'))) return;
     if (!await kaSay(t('ka.askName', 'First, what should I call you?'))) return;
     kaReplies(`<div class="ka-chips"><button class="ka-chip" data-ka-skip>${t('ka.skip', 'Skip')}</button></div>${kaForm(t('ka.ph.name', 'Your first name'))}`); kaFocus();

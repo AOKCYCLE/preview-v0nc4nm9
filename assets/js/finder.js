@@ -1,10 +1,10 @@
-// Home page: "Which SEKHEM is right for you?" (series comparison), "Find your match" quiz, why-us numbers and
+// Home page: "Which GILTRO is right for you?" (series comparison), "Find your match" quiz, why-us numbers and
 // secure-checkout payment chips. Everything is computed from the real builds — no invented FPS figures.
-import { $, $$, t, esc, money, mediaHTML, hydrateMedia, refreshPrices, ICON, glyph, reduceMotion, swapMedia } from './ui.js?v=16aa320078';
-import { PRODUCTS, SERIES, TIERS } from './catalog.js?v=16aa320078';
-import { part, fullName } from './parts.js?v=16aa320078';
-import { PAYMENTS, PAY_MARKS, BRAND, PARTNERS, PARTNER_ICONS } from './config.js?v=16aa320078';
-import { ACCENT_HEX } from './art.js?v=16aa320078';
+import { $, $$, t, esc, money, mediaHTML, hydrateMedia, refreshPrices, ICON, glyph, reduceMotion, swapMedia } from './ui.js?v=63a0d973d9';
+import { PRODUCTS, SERIES, TIERS } from './catalog.js?v=63a0d973d9';
+import { part, fullName } from './parts.js?v=63a0d973d9';
+import { PAYMENTS, PAY_MARKS, BRAND, PARTNERS, PARTNER_ICONS } from './config.js?v=63a0d973d9';
+import { ACCENT_HEX } from './art.js?v=63a0d973d9';
 
 // Business numbers shown on the page — edit to match your operations.
 export const PROMISE = { deliveryDays: '3–7' };   // working days to prepare an order (depends on the build), then transit
@@ -85,7 +85,7 @@ function renderMatch() {
 // ── Partners + payments ───────────────────────────────────────────────────
 // Payment cards open in place (aria-expanded) to show the details — no page jump.
 
-// Card art: SEKHEM's own illustrations (no third-party logos — see PAY_MARKS in config.js for official marks).
+// Card art: GILTRO's own illustrations (no third-party logos — see PAY_MARKS in config.js for official marks).
 const PAY_ART = {
   card: `<svg viewBox="0 0 320 200" aria-hidden="true"><defs>
       <linearGradient id="pa-c1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2A3038"/><stop offset=".55" stop-color="#14181D"/><stop offset="1" stop-color="#0A0C0F"/></linearGradient>
@@ -97,7 +97,7 @@ const PAY_ART = {
     <rect x="46" y="90" width="34" height="26" rx="5" fill="url(#pa-chip)"/><path d="M46 103h34M63 90v26M55 90v26M71 90v26" stroke="rgba(20,24,29,.45)" stroke-width="1"/>
     <g class="pa-acc" fill="none" stroke-width="2.2" stroke-linecap="round"><path d="M96 96a12 12 0 0 1 0 14"/><path d="M103 91a20 20 0 0 1 0 24"/><path d="M110 86a28 28 0 0 1 0 34"/></g>
     <text x="46" y="148" class="pa-num">•••• •••• •••• 2026</text><text x="46" y="174" class="pa-small">CREDIT · DEBIT</text><text x="222" y="174" text-anchor="end" class="pa-small">12/29</text>
-    <text x="222" y="84" text-anchor="end" class="pa-mark">SEKHEM</text></svg>`,
+    <text x="222" y="84" text-anchor="end" class="pa-mark">GILTRO</text></svg>`,
   bank: `<svg viewBox="0 0 320 200" aria-hidden="true"><defs><linearGradient id="pa-b1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#23292F"/><stop offset="1" stop-color="#0C0F12"/></linearGradient></defs>
     <rect x="30" y="34" width="260" height="146" rx="16" fill="url(#pa-b1)" stroke="rgba(242,240,234,.2)"/>
     <g fill="none" stroke="rgba(242,240,234,.85)" stroke-width="2" stroke-linejoin="round"><path d="M56 82l26-14 26 14z"/><path d="M60 86h44M62 112h40M66 88v22M77 88v22M88 88v22M99 88v22"/></g>
@@ -146,7 +146,7 @@ const plus = '<i class="xp-plus" aria-hidden="true"></i>';
 const more = (id, body) => `<div class="xp-more" id="${id}" role="region"><div class="xp-in">${body}</div></div>`;
 const list = pts => `<ul class="xp-list">${pts.map(p => `<li>${ICON.check}<span>${p}</span></li>`).join('')}</ul>`;
 
-// "Our partners" — once on the home page, where the "Why SEKHEM" numbers used to be (owner, 2026-11-27: those four facts
+// "Our partners" — once on the home page, where the "Why GILTRO" numbers used to be (owner, 2026-11-27: those four facts
 // already live in How it works, the service centre, shipping and the payment box below). Brands: config.js PARTNERS.
 function partnersHTML() {
   const src = p => p.src || `${PARTNER_ICONS}${p.icon}.svg`;
@@ -175,7 +175,7 @@ function toggleXp(box, open = box.querySelector('.xp-top').getAttribute('aria-ex
 
 export function mountFinder() {
   const first = $('[data-finder]'); if (!first) return;
-  // "Which SEKHEM" here; "Three questions", partners and payments in the section after the Explore cards (home page),
+  // "Which GILTRO" here; "Three questions", partners and payments in the section after the Explore cards (home page),
   // or right below it when a page has no second section
   const second = $('[data-finder-2]');
   const compare = `<header class="sec-head"><p class="eyebrow">${t('cmp.eyebrow', 'Compare')}</p><h2 class="h-1 ink">${t('cmp.title', 'Which {brand} is right for you?', { brand: BRAND.name })}</h2></header>

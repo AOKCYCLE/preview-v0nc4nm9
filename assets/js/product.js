@@ -1,10 +1,10 @@
-import { initPage, initReveals, filmHTML, $, $$, t, L, esc, money, taxNote, market, mediaHTML, hydrateMedia, productCard, refreshPrices, addProduct, cart, flyToCart, toast, ICON, glyph, stockLabel, animateNumber, isAr, controlled, complianceHTML } from './ui.js?v=16aa320078';
-import { PRODUCTS, byId, cat, GROUPS, SERIES, TIERS, variantOf, PC_FINDER } from './catalog.js?v=16aa320078';
-import { part } from './parts.js?v=16aa320078';
-import { WARRANTY_YEARS, BRAND, BADGES, PARTNER_ICONS } from './config.js?v=16aa320078';
-import { WTY_BASE, WTY_MAX, wtyEligible, wtyFee, yearsTxt, wtyGroupHTML, renderWty, wtyCartLine } from './warranty.js?v=16aa320078';
-import { ACCENT_HEX } from './art.js?v=16aa320078';
-import { promiseHTML, mountPromise } from './kapromise.js?v=16aa320078';
+import { initPage, initReveals, filmHTML, $, $$, t, L, esc, money, taxNote, market, mediaHTML, hydrateMedia, productCard, refreshPrices, addProduct, cart, flyToCart, toast, ICON, glyph, stockLabel, animateNumber, isAr, controlled, complianceHTML } from './ui.js?v=63a0d973d9';
+import { PRODUCTS, byId, cat, GROUPS, SERIES, TIERS, variantOf, PC_FINDER } from './catalog.js?v=63a0d973d9';
+import { part } from './parts.js?v=63a0d973d9';
+import { WARRANTY_YEARS, BRAND, BADGES, PARTNER_ICONS } from './config.js?v=63a0d973d9';
+import { WTY_BASE, WTY_MAX, wtyEligible, wtyFee, yearsTxt, wtyGroupHTML, renderWty, wtyCartLine } from './warranty.js?v=63a0d973d9';
+import { ACCENT_HEX } from './art.js?v=63a0d973d9';
+import { promiseHTML, mountPromise } from './kapromise.js?v=63a0d973d9';
 
 initPage();
 const q = new URLSearchParams(location.search || document.querySelector('meta[name="sekhem-page"]')?.content || '');   // a real product page names its product in a meta tag
@@ -67,7 +67,7 @@ function setView(v) {
   if (v === '3d') {
     main.innerHTML = `<canvas style="position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y"></canvas><span class="g-hint">${t('cfg.drag', 'Drag to rotate')}</span>`;
     const m = curMedia();
-    import('./pc3d.js?v=16aa320078').then(mod => mod.createStage($('canvas', main), { mode: 'config', accent: m.accent, glyph: m.glyph, finish: m.finish, config: m, bg: 0x0b0b0e })).then(st => (live = st));
+    import('./pc3d.js?v=63a0d973d9').then(mod => mod.createStage($('canvas', main), { mode: 'config', accent: m.accent, glyph: m.glyph, finish: m.finish, config: m, bg: 0x0b0b0e })).then(st => (live = st));
   } else { main.innerHTML = viewHTML(v); hydrateMedia(main); }
 }
 

@@ -1,4 +1,4 @@
-// Ra, the SEKHEM mascot, as an offline chat assistant on every page (owner, 2026-11-28: "build him as a chat bot from all
+// Ra, the GILTRO mascot, as an offline chat assistant on every page (owner, 2026-11-28: "build him as a chat bot from all
 // the website's data; whatever I add, he learns; he looks like AI but only talks about our platform: what we have, what
 // we do, products and pricing — and talks about quality, not price; no AI tokens, offline, in every language").
 //
@@ -11,24 +11,24 @@
 // plus a few intents with their own logic: product search, "a PC for <game / resolution> under <budget>", series,
 // categories. Questions he could not answer are kept on this device (localStorage "ka.unanswered") so the owner can see
 // what to teach him next: open the browser console and run kaUnanswered().
-import { $, $$, t, esc, money, mediaHTML, hydrateMedia, ICON } from './ui.js?v=16aa320078';
-import { PRODUCTS, CATEGORIES, SERIES, cat, catCount, catsFor, PC_FINDER, pcMatches, pcBuilds } from './catalog.js?v=16aa320078';
-import { search } from './search.js?v=16aa320078';
-import { kaSVG, setMood, trackEyes } from './ka.js?v=16aa320078';
-import { BRAND, WARRANTY_YEARS, PAYMENTS, MARKETS } from './config.js?v=16aa320078';
-import { PROMISE } from './finder.js?v=16aa320078';
-import { WTY_MAX } from './warranty.js?v=16aa320078';
-import { eventGreeting } from './events.js?v=16aa320078';
+import { $, $$, t, esc, money, mediaHTML, hydrateMedia, ICON } from './ui.js?v=63a0d973d9';
+import { PRODUCTS, CATEGORIES, SERIES, cat, catCount, catsFor, PC_FINDER, pcMatches, pcBuilds } from './catalog.js?v=63a0d973d9';
+import { search } from './search.js?v=63a0d973d9';
+import { kaSVG, setMood, trackEyes } from './ka.js?v=63a0d973d9';
+import { BRAND, WARRANTY_YEARS, PAYMENTS, MARKETS } from './config.js?v=63a0d973d9';
+import { PROMISE } from './finder.js?v=63a0d973d9';
+import { WTY_MAX } from './warranty.js?v=63a0d973d9';
+import { eventGreeting } from './events.js?v=63a0d973d9';
 
-const KB = await fetch(new URL('../../data/ka/knowledge.json?v=16aa320078', import.meta.url)).then(r => (r.ok ? r.json() : { entries: [] })).catch(() => ({ entries: [] }));
+const KB = await fetch(new URL('../../data/ka/knowledge.json?v=63a0d973d9', import.meta.url)).then(r => (r.ok ? r.json() : { entries: [] })).catch(() => ({ entries: [] }));
 // 3. the site's news and blog feed (data/news.json, refreshed by tools/news/fetch_news.py): Ra stays up to date with
 //    every launch, leak and trend the news section carries (owner, 2026-11-28: "learn from the blogs so he's always trendy").
-const NEWS = await fetch(new URL('../../data/news.json?v=16aa320078', import.meta.url)).then(r => (r.ok ? r.json() : { items: [] })).then(j => j.items || []).catch(() => []);
+const NEWS = await fetch(new URL('../../data/news.json?v=63a0d973d9', import.meta.url)).then(r => (r.ok ? r.json() : { items: [] })).then(j => j.items || []).catch(() => []);
 const siteLang = () => document.documentElement.lang || 'en';
 let lang = siteLang();
 const L4 = (o, l = lang) => (typeof o === 'string' ? o : o?.[l] || o?.en || '');
 const UI = {
-  role: { en: 'SEKHEM guide · online', ar: 'دليل سِخِم · متصل', fr: 'Guide SEKHEM · en ligne', es: 'Guía SEKHEM · en línea' },
+  role: { en: 'GILTRO guide · online', ar: 'دليل جيلترو · متصل', fr: 'Guide GILTRO · en ligne', es: 'Guía GILTRO · en línea' },
   ph: { en: 'Ask Ra about PCs, parts, delivery…', ar: 'اسأل رع عن الأجهزة والقطع والتوصيل…', fr: 'Demandez à Ra : PC, pièces, livraison…', es: 'Pregunta a Ra: PC, piezas, envíos…' },
   ask: { en: 'Ask Ra', ar: 'اسأل رع', fr: 'Demander à Ra', es: 'Pregunta a Ra' },
   hello: { en: 'Hey! I’m <b>Ra</b>, the {brand} mascot. Ask me anything about our PCs, parts, delivery or warranty.', ar: 'أهلاً! أنا <b>رع</b>، تميمة {brand}. اسألني أي شيء عن أجهزتنا وقطعنا والتوصيل والضمان.',
@@ -61,7 +61,7 @@ const UI = {
   chips: { recommend: { en: 'Recommend a gaming PC', ar: 'اقترح جهاز ألعاب', fr: 'Conseillez-moi un PC', es: 'Recomiéndame un PC' },
     series: { en: 'Compare your series', ar: 'قارن السلاسل', fr: 'Comparer les séries', es: 'Comparar las series' },
     cats: { en: 'What do you sell?', ar: 'ماذا تبيعون؟', fr: 'Que vendez-vous ?', es: '¿Qué vendéis?' },
-    quality: { en: 'Why SEKHEM?', ar: 'لماذا سِخِم؟', fr: 'Pourquoi SEKHEM ?', es: '¿Por qué SEKHEM?' },
+    quality: { en: 'Why GILTRO?', ar: 'لماذا جيلترو؟', fr: 'Pourquoi GILTRO ?', es: '¿Por qué GILTRO?' },
     delivery: { en: 'Delivery', ar: 'التوصيل', fr: 'Livraison', es: 'Envío' }, warranty: { en: 'Warranty', ar: 'الضمان', fr: 'Garantie', es: 'Garantía' },
     returns: { en: 'Returns', ar: 'الإرجاع', fr: 'Retours', es: 'Devoluciones' }, payment: { en: 'Ways to pay', ar: 'طرق الدفع', fr: 'Paiement', es: 'Formas de pago' },
     configurator: { en: 'Build my own', ar: 'صمّم جهازي', fr: 'Configurer le mien', es: 'Configurar el mío' }, compat: { en: 'Will it fit?', ar: 'هل يتوافق؟', fr: 'Compatible ?', es: '¿Es compatible?' },

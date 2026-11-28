@@ -6,15 +6,15 @@
 //           it idles on a slow turntable. Cards without a straight-on photo float and tilt on their real photo;
 //           processors tilt on their real photo (the maker's box shot) like memory and drives.
 //   right   benchmark bars against the cards / chips around it, plus "value": how much performance the price buys.
-// Graphics and processor figures are SEKHEM estimates compiled from published reviews; memory, SSD and hard-drive bars
+// Graphics and processor figures are GILTRO estimates compiled from published reviews; memory, SSD and hard-drive bars
 // are the makers' rated numbers (speed, timings, MB/s). The page says which, under the bars.
 // Every bar opens that product from the same model line where one exists (an ASUS TUF 4060 Ti opens the ASUS TUF
 // 5090), and the new page lands on this stage, at the same height on screen.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { buildObject } from './pc3d.js?v=16aa320078';
-import { $, $$, t, esc, money, reduceMotion } from './ui.js?v=16aa320078';
-import { PRODUCTS, lineOfId } from './catalog.js?v=16aa320078';
+import { buildObject } from './pc3d.js?v=63a0d973d9';
+import { $, $$, t, esc, money, reduceMotion } from './ui.js?v=63a0d973d9';
+import { PRODUCTS, lineOfId } from './catalog.js?v=63a0d973d9';
 
 // ── Performance (estimates) ─────────────────────────────────────────────────────────────────────────────────────
 // Graphics: relative gaming performance at 1440p, GeForce RTX 5090 = 100.
@@ -216,7 +216,7 @@ const MODES = p => ({
   storage: [['read', t('pw.readS', 'Read')], ['write', t('pw.writeS', 'Write')], ['value', t('pw.value', 'Value')]],
   hdd: [['rate', t('pw.speedS', 'Speed')], ['value', t('pw.value', 'Value')]],
 }[p.kind]);
-const EST = () => ' ' + t('pw.est', 'SEKHEM estimate from published reviews — measured results follow our in-house testing.');
+const EST = () => ' ' + t('pw.est', 'GILTRO estimate from published reviews — measured results follow our in-house testing.');
 const RATED = () => ' ' + t('pw.rated', 'Rated figures from each maker’s spec sheet.');
 const noteFor = (p, mode) => ({
   gpu: () => (mode === 'value' ? t('pw.noteValue', 'Bar length: performance for the price. Other cards show the lowest price we list.')
@@ -275,7 +275,7 @@ export function powerHTML(p, model) {
 
 // ── Real-product solid ──────────────────────────────────────────────────────────────────────────────────────────
 let SPIN = null;
-const spinData = () => (SPIN ||= fetch(new URL('../../data/catalog/spin.json?v=16aa320078', import.meta.url)).then(r => (r.ok ? r.json() : {})).then(j => j.products || {}).catch(() => ({})));
+const spinData = () => (SPIN ||= fetch(new URL('../../data/catalog/spin.json?v=63a0d973d9', import.meta.url)).then(r => (r.ok ? r.json() : {})).then(j => j.products || {}).catch(() => ({})));
 const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.decoding = 'async'; i.onload = () => res(i); i.onerror = rej; i.src = src; });
 
 // the face photo, cropped to the product and laid on the shroud colour (gaps between fan blades read as depth)

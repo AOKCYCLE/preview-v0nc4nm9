@@ -1,5 +1,5 @@
-import { retail } from './pricing.js?v=16aa320078';
-import { REMOTE, API_BASE } from './config.js?v=16aa320078';
+import { retail } from './pricing.js?v=63a0d973d9';
+import { REMOTE, API_BASE } from './config.js?v=63a0d973d9';
 // Component database for the configurator AND the component catalog.
 // Specs are public manufacturer data (approximate); prices are SAMPLE AED net values.
 // In production this comes from the PIM / supplier feed, not a JS file.
@@ -107,7 +107,7 @@ async function loadCatalog() {
     } catch { /* fall back to the file */ }
   }
   try {
-    const r = await fetch(new URL('../../data/catalog/components.json?v=16aa320078', import.meta.url), { cache: 'no-cache' });
+    const r = await fetch(new URL('../../data/catalog/components.json?v=63a0d973d9', import.meta.url), { cache: 'no-cache' });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     return await r.json();
   } catch (err) {
@@ -335,7 +335,7 @@ export function optionIssue(build, cat, id) {
 
 // Shop prices for parts (owner, 2026-11-28: "the configurator should go up when I change the GPU or any item — everything
 // connected"): every part carries the same marked-up price as in the shop (pricing.js), so swapping a part in the builder
-// moves the total by the shop difference. `net` keeps the original price: SEKHEM's own build prices are made from it and
+// moves the total by the shop difference. `net` keeps the original price: GILTRO's own build prices are made from it and
 // do not change. Called once by catalog.js, after the lineup has added its parts.
 let retailed = false;
 export function applyRetail() {

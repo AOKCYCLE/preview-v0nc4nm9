@@ -22,8 +22,8 @@ export const PARTNERS = [
 ];
 
 export const BRAND = {
-  name: 'SEKHEM',            // working name (Ancient Egyptian "power / might"). Rename here only.
-  nameAr: 'سِخِم',
+  name: 'GILTRO',            // the shop's name (owner, 2026-11-29: rebranded from SEKHEM). Rename here only.
+  nameAr: 'جيلترو',
   tagline: 'Power, forged by hand.',
   taglineAr: 'قوّة تُصنع باليد.',
   city: 'Dubai',
@@ -34,7 +34,7 @@ export const BRAND = {
 // Prices in the catalog are stored in AED, excluding VAT.
 export const BASE_CURRENCY = 'AED';
 export let ASSEMBLY_FEE = 349;     // AED net — assembly, cable management, burn-in test
-export let WARRANTY_YEARS = 1;     // standard warranty on SEKHEM systems, parts & labour (confirm with operations)
+export let WARRANTY_YEARS = 1;     // standard warranty on GILTRO systems, parts & labour (confirm with operations)
 // Extended warranty, offered on every electronic product over WARRANTY_MIN_PRICE: the first year is free; 2 years adds
 // 6 % and 3 years adds 12 % of the product's price (a PC build: its full price, extras included).
 export const WARRANTY_EXTEND = [{ years: 2, rate: 0.06 }, { years: 3, rate: 0.12 }];
@@ -82,7 +82,7 @@ export const SHIPPING = {
   prepDays: '3–7',
   // transit = working days from dispatch; who = the carrier used for that lane
   lanes: [
-    { id: 'uae',   where: ['AE'],                   transit: '',    who: 'SEKHEM courier' },
+    { id: 'uae',   where: ['AE'],                   transit: '',    who: 'GILTRO courier' },
     { id: 'oman',  where: ['OM'],                   transit: '2',   who: 'Express road freight' },
     { id: 'gcc-x', where: ['SA', 'KW', 'BH', 'QA'], transit: '2–4', who: 'DHL Express', speed: 'express' },
     { id: 'gcc-e', where: ['SA', 'KW', 'BH', 'QA'], transit: '4–8', who: 'SMSA Express', speed: 'economy' },
@@ -137,7 +137,7 @@ export const HERO_BANNERS = [
 // Home "Explore" cards (owner, 2026-11-28, after porsche.com): four cards the size of the series cards, each a muted,
 // looping film and an Explore link. A YouTube clip plays in YouTube's own player (youtube-nocookie.com), credited to its
 // channel; `start`/`end` cut a part of a long video; `ratio` is the clip's width / height (Shorts are 9 / 16).
-// `film` is one of our own SEKHEM films (media/video/<film>-1080.mp4 + .jpg poster).
+// `film` is one of our own GILTRO films (media/video/<film>-1080.mp4 + .jpg poster).
 // The workstation clip (YANGCOM Korea, a PC builder) and the phone clip (Goldgenie, whose name is engraved on the phone)
 // show other companies' names; the owner chose them (2026-11-28: "I see only 2 videos … try again"). Delete a card's
 // `yt` to show our own `film` instead.
@@ -173,12 +173,12 @@ export const PAYMENTS = [
 ];
 // Official acceptance marks (Visa, Mastercard, Apple Pay, Google Pay …) come from each brand's merchant kit,
 // used under its guidelines. Drop the files in media/pay/ and list them here, e.g. { visa: 'media/pay/visa.svg' };
-// until then the cards use SEKHEM's own illustrations with the names set in type.
+// until then the cards use GILTRO's own illustrations with the names set in type.
 export const PAY_MARKS = {};
 // Operating-system logos in the PC builder. The Windows and Ubuntu logos are trademarks: Microsoft licenses the
 // Windows logo to system builders through their OEM / distributor agreement, Canonical under its trademark policy.
 // With permission, put the official files in media/os/ and list them here, e.g. { 'win11-pro': 'media/os/windows-11.svg' };
-// until then the builder shows SEKHEM's own marks in each brand's colours.
+// until then the builder shows GILTRO's own marks in each brand's colours.
 export const OS_LOGOS = {};
 
 // ── Live settings from the back office (backend/, /api/v1/store/bootstrap) ────────────────────────────────────────────

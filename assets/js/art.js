@@ -20,8 +20,17 @@ export function glyph(type, { size = 28, stroke = 1.6, cls = '' } = {}) {
   return `<svg class="glyph ${cls}" viewBox="-1 -1 2 2" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="${stroke / size * 2}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${GLYPHS[type] || GLYPHS.ankh}</svg>`;
 }
 
-// Placeholder logo mark: a sun rising over a pyramid. Replace with the final identity.
-export const LOGO = `<svg class="logo-mark" viewBox="-1 -1 2 2" width="26" height="26" fill="none" stroke="currentColor" stroke-width=".11" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M-.92 .72H.92M-.66 .72L0 -.12L.66 .72M-.3 .72L0 .34L.3 .72"/><circle cx="0" cy="-.6" r=".2"/></svg>`;
+// The GILTRO mark (owner, 2026-11-29): their gem-shaped G, traced as thin strokes. "Gilt" is a thin layer of gold,
+// so it is drawn as a fine gold line (tools/brand/make_icons.py draws the same G for the icons and the share image).
+export const G_MARK = 'M.94 -.808H-.5L-.865 -.442V-.077L.019 .673M-.231 -.192H.875V.115L.173 .808';
+export const LOGO = `<svg class="logo-mark" viewBox="-1 -1 2 2" width="26" height="26" fill="none" stroke="currentColor" stroke-width=".13" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="8" aria-hidden="true"><path d="${G_MARK}"/></svg>`;
+// The wordmark's O is a power button (owner: "the O as power off"): GILTR + ⏻, read out as the full name.
+export const POWER_O = '<svg class="wm-o" viewBox="-1 -1 2 2" fill="none" stroke="currentColor" stroke-width=".2" aria-hidden="true"><path d="M.447 -.559A.78 .78 0 1 1 -.447 -.559M0 -.92V-.08"/></svg>';
+export function wordmark(name) {
+  const n = String(name || ''), i = n.toUpperCase().lastIndexOf('O'), safe = s => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+  if (i < 0) return safe(n);
+  return `<span class="wm" role="img" aria-label="${safe(n)}"><span aria-hidden="true">${safe(n.slice(0, i))}</span>${POWER_O}<span aria-hidden="true">${safe(n.slice(i + 1))}</span></span>`;
+}
 
 let uid = 0;
 export function productSVG(art, accent) {

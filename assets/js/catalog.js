@@ -1,29 +1,29 @@
 // SAMPLE catalog. Real data (8,000+ SKUs) comes from the PIM / supplier feeds — see ARCHITECTURE.md.
 // Prices are AED excluding VAT. Product facts are public manufacturer specs; verify before launch.
-import { PARTS, part, partSpec, buildPrice, buildTo3D, CATALOG, foldDuplicates, fullName, applyRetail, REPEAT_OF } from './parts.js?v=16aa320078';
-import { retail } from './pricing.js?v=16aa320078';
+import { PARTS, part, partSpec, buildPrice, buildTo3D, CATALOG, foldDuplicates, fullName, applyRetail, REPEAT_OF } from './parts.js?v=63a0d973d9';
+import { retail } from './pricing.js?v=63a0d973d9';
 const shortCpu = c => fullName(c).split(',')[0].replace(/ Desktop Processor| Processor/, '').replace(/^(AMD|Intel) /, '').replace('Ryzen Threadripper', 'Threadripper');
-import { ASSEMBLY_FEE, WARRANTY_YEARS, BRAND, REMOTE } from './config.js?v=16aa320078';
-// Every item carries the SEKHEM warranty (1 year) by default, whatever the brand offers; 2- and 3-year extensions
-// are SEKHEM's own add-on (warranty.js).
+import { ASSEMBLY_FEE, WARRANTY_YEARS, BRAND, REMOTE } from './config.js?v=63a0d973d9';
+// Every item carries the GILTRO warranty (1 year) by default, whatever the brand offers; 2- and 3-year extensions
+// are GILTRO's own add-on (warranty.js).
 const WTY_TXT = WARRANTY_YEARS === 1 ? '1 year' : `${WARRANTY_YEARS} years`;
-import { LINEUP, TIERS, variantOf } from './lineup.js?v=16aa320078';
-import LUX from './partner-phones.js?v=16aa320078';
-import PC_RANGE from './pc-range-data.js?v=16aa320078';
-import AGENT_RANGE from './agent-range-data.js?v=16aa320078';   // Seshat, the AI agent computers (tools/catalog/agent_range.py)
-import { overviewOf } from './overview.js?v=16aa320078';
+import { LINEUP, TIERS, variantOf } from './lineup.js?v=63a0d973d9';
+import LUX from './partner-phones.js?v=63a0d973d9';
+import PC_RANGE from './pc-range-data.js?v=63a0d973d9';
+import AGENT_RANGE from './agent-range-data.js?v=63a0d973d9';   // Seshat, the AI agent computers (tools/catalog/agent_range.py)
+import { overviewOf } from './overview.js?v=63a0d973d9';
 export { TIERS, variantOf };
 // Sample/lineup parts that duplicate an imported product are folded into it before anything is listed.
 export const ALIASES = foldDuplicates();
 applyRetail();   // parts carry the shop price from here on (pricing.js); builds keep their net-based prices
 // Real manufacturer photos cut out of their white studio background (tools/catalog/cutouts.py).
-export const CUT = await fetch(new URL('../../data/catalog/assembly.json?v=16aa320078', import.meta.url)).then(r => (r.ok ? r.json() : {})).then(j => j.products || {}).catch(() => ({}));
+export const CUT = await fetch(new URL('../../data/catalog/assembly.json?v=63a0d973d9', import.meta.url)).then(r => (r.ok ? r.json() : {})).then(j => j.products || {}).catch(() => ({}));
 // Real case photos for the house PCs, workstations and servers (tools/catalog/house_photos.py). Cards show the photo;
 // product pages show only that case's real angles (no film or 3D of another case). A colour with no photo keeps 3D.
-const HOUSE = await fetch(new URL('../../data/catalog/house-photos.json?v=16aa320078', import.meta.url)).then(r => (r.ok ? r.json() : {})).then(j => j.pcs || {}).catch(() => ({}));
+const HOUSE = await fetch(new URL('../../data/catalog/house-photos.json?v=63a0d973d9', import.meta.url)).then(r => (r.ok ? r.json() : {})).then(j => j.pcs || {}).catch(() => ({}));
 // The built-PC photo of every case a PC stands in, and the home page's six finishes (tools/catalog/pc_photos.py;
 // owner, 2026-11-28: "a clean built PC in every card, lit fans, the same style for all — nothing 3D")
-const PC_PHOTO = await fetch(new URL('../../data/catalog/pc-photos.json?v=16aa320078', import.meta.url)).then(r => (r.ok ? r.json() : {})).catch(() => ({}));
+const PC_PHOTO = await fetch(new URL('../../data/catalog/pc-photos.json?v=63a0d973d9', import.meta.url)).then(r => (r.ok ? r.json() : {})).catch(() => ({}));
 const photoMedia = (ph, alt) => ph && { kind: 'img', src: ph.src, alt, cut: true, w: ph.w, h: ph.h };
 export const lookPhoto = name => photoMedia(PC_PHOTO._looks?.[name], name);
 // The chassis named in a house PC's specs is the case in its photos, so text and picture always agree.
@@ -167,7 +167,7 @@ export const SERIES = {
 };
 
 const STOCK = { in: 'in', low: 'low', made: 'made', quote: 'quote' };
-const priceOf = b => Math.ceil((buildPrice(b, {}, true) + ASSEMBLY_FEE) / 100) * 100 - 1;   // SEKHEM builds: net part prices
+const priceOf = b => Math.ceil((buildPrice(b, {}, true) + ASSEMBLY_FEE) / 100) * 100 - 1;   // GILTRO builds: net part prices
 
 // 3D assembly film (turntable.html?film=build): empty case → board, cooler, memory, GPU, radiator, fans → glass → power on.
 const buildFilm = name => ({ src: `media/video/${name}-build-1080.mp4`, poster: `media/video/${name}-build.jpg`, master: `media/video/${name}-build-4k.mp4` });
@@ -335,7 +335,7 @@ const importedAll = CATALOG.products.filter(p => cat(catOf(p))).map(p => {   // 
     gallery: CUT[p.id]?.gallery || p.gallery || [], maker: p.maker?.status === 'ok' ? p.maker : null,
   };
 });
-// ── The SEKHEM gaming PC range (owner, 2026-11-28 · tools/catalog/pc_range.py → pc-range-data.js) ────────────────────────────────
+// ── The GILTRO gaming PC range (owner, 2026-11-28 · tools/catalog/pc_range.py → pc-range-data.js) ────────────────────────────────
 // Each model stands in its own real case and is shown with that case maker's licensed photo; no case is used twice.
 // Black / white are the case's colour editions (swatches on ONE card); AMD / Intel are the "Processor" options on the
 // product page. Only each model's first processor is listed in the shop, the others open from its page.
@@ -364,7 +364,7 @@ const PC_LINE = new Map();   // model id → every edition (processor × colour)
         const item = {
           id: `pc-${m.id}-${sl(o.cpu)}-${colour.toLowerCase()}`, sku: `SKH-${m.id.toUpperCase()}-${sl(o.cpu).replace(/^(amd|intel)-/, '').toUpperCase()}-${colour[0]}`,
           mpn: null, cat: pcCat, sub: pcCat === 'workstations' ? 'Workstations' : 'Gaming PCs', kind: 'pc', brand: BRAND.name, name: m.name, price: o.price, priceStatus: 'set', stock: 'in',
-          tags: [], imported: true, review: [], part: null, hs: cat(pcCat)?.hs, warranty: WTY_TXT, source: m.series ? 'SEKHEM Seshat AI agent computers' : 'SEKHEM gaming PC range',
+          tags: [], imported: true, review: [], part: null, hs: cat(pcCat)?.hs, warranty: WTY_TXT, source: m.series ? 'GILTRO Seshat AI agent computers' : 'GILTRO gaming PC range',
           ...(m.series ? { series: m.series } : {}),
           short: [m.gpu.replace(/ \d+ GB$/, '').replace(/^ASUS /, ''), o.cpu.replace(/^(AMD|Intel) /, ''), `${m.ram} GB`].join(' · '),
           description,
@@ -671,7 +671,7 @@ if (REMOTE?.overrides && Object.keys(REMOTE.overrides).length) {
 // PCs and the range included; the live feed already carries them for the catalogue, this fills the rest and the
 // static preview.
 {
-  const NUM = await fetch(new URL('../../data/catalog/numbers.json?v=16aa320078', import.meta.url)).then(r => (r.ok ? r.json() : {})).catch(() => ({}));
+  const NUM = await fetch(new URL('../../data/catalog/numbers.json?v=63a0d973d9', import.meta.url)).then(r => (r.ok ? r.json() : {})).catch(() => ({}));
   for (const p of [...PRODUCTS, ...UNLISTED, ...VARIANT_HOME.values()]) {
     for (const x of [p, ...(p.cv || [])]) {
       const n = NUM[x.id]; if (!n) continue;

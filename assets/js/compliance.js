@@ -3,9 +3,9 @@
 // Three forms in our own words: company & headquarters, end use & end user, and a GPU & server end-user statement. A
 // submitted form becomes a high-priority helpdesk ticket tagged "compliance" (backend/helpdesk.py → the admin board);
 // on the static preview, with no back office, the customer downloads it as a PDF and emails it to us instead.
-import { initPage, $, $$, t, esc, toast } from './ui.js?v=16aa320078';
-import { BRAND } from './config.js?v=16aa320078';
-import { API_BASE, REMOTE } from './config.js?v=16aa320078';
+import { initPage, $, $$, t, esc, toast } from './ui.js?v=63a0d973d9';
+import { BRAND } from './config.js?v=63a0d973d9';
+import { API_BASE, REMOTE } from './config.js?v=63a0d973d9';
 
 initPage();
 document.title = `${t('cf.title', 'Compliance forms')} — ${BRAND.name}`;
@@ -35,10 +35,10 @@ const FORMS = {
         F('r2', t('cf.hq.r2', 'No person or company owning 10% or more of us, directly or indirectly, is based in a restricted destination.'), 'yesno'),
         F('r3', t('cf.hq.r3', 'We are not on, and are not 50% or more owned by parties on,') + ' ' + LISTS + '.', 'yesno')] },
       { title: t('cf.s.ack', 'Acknowledgements'), fields: [
-        F('a1', t('cf.ack1', 'These statements apply to every order we place for controlled products, and we will tell SEKHEM in writing about any change in our ownership, headquarters or restricted-party status.'), 'check'),
-        F('a2', t('cf.ack2', 'We will keep records of each purchase for at least five years and share them with SEKHEM or the authorities on lawful request.'), 'check'),
-        F('a3', t('cf.ack3', 'SEKHEM may share this information with its suppliers, the makers and government authorities only as export and trade laws require.'), 'check'),
-        F('a4', t('cf.ack4', 'Rules can change the availability of some chips; SEKHEM cannot promise identical replacements for items that become unavailable.'), 'check')] },
+        F('a1', t('cf.ack1', 'These statements apply to every order we place for controlled products, and we will tell GILTRO in writing about any change in our ownership, headquarters or restricted-party status.'), 'check'),
+        F('a2', t('cf.ack2', 'We will keep records of each purchase for at least five years and share them with GILTRO or the authorities on lawful request.'), 'check'),
+        F('a3', t('cf.ack3', 'GILTRO may share this information with its suppliers, the makers and government authorities only as export and trade laws require.'), 'check'),
+        F('a4', t('cf.ack4', 'Rules can change the availability of some chips; GILTRO cannot promise identical replacements for items that become unavailable.'), 'check')] },
       SIGN, { title: t('cf.s.notes', 'Notes (optional)'), fields: [F('notes', t('cf.notes', 'Anything we should know, such as a recent change of headquarters or owners'), 'textarea', { optional: true })] }] },
 
   enduse: { title: t('cf.eu.t', 'End-use & end-user certification'), short: t('cf.eu.s', 'Who will use the hardware, where and for what'),
@@ -54,10 +54,10 @@ const FORMS = {
       { title: t('cf.s.reps', 'Representations'), fields: [
         F('r1', t('cf.eu.r1', 'The products will not be used for nuclear, chemical or biological weapons, missiles or drones capable of delivering them.'), 'yesno'),
         F('r2', t('cf.eu.r2', 'The products will not be used for a military or military-intelligence end use, or by a military end user.'), 'yesno'),
-        F('r3', t('cf.eu.r3', 'The products will not be sold, lent, moved or re-exported to another party or country without SEKHEM’s written consent and any licence the law requires.'), 'yesno'),
+        F('r3', t('cf.eu.r3', 'The products will not be sold, lent, moved or re-exported to another party or country without GILTRO’s written consent and any licence the law requires.'), 'yesno'),
         F('r4', t('cf.eu.r4', 'Neither the buyer nor the end user is on') + ' ' + LISTS + '.', 'yesno')] },
-      { title: t('cf.s.ack', 'Acknowledgements'), fields: [F('a1', t('cf.ack1', 'These statements apply to every order we place for controlled products, and we will tell SEKHEM in writing about any change in our ownership, headquarters or restricted-party status.'), 'check'),
-        F('a3', t('cf.ack3', 'SEKHEM may share this information with its suppliers, the makers and government authorities only as export and trade laws require.'), 'check')] },
+      { title: t('cf.s.ack', 'Acknowledgements'), fields: [F('a1', t('cf.ack1', 'These statements apply to every order we place for controlled products, and we will tell GILTRO in writing about any change in our ownership, headquarters or restricted-party status.'), 'check'),
+        F('a3', t('cf.ack3', 'GILTRO may share this information with its suppliers, the makers and government authorities only as export and trade laws require.'), 'check')] },
       SIGN] },
 
   gpu: { title: t('cf.gpu.t', 'GPU & server end-user statement'), short: t('cf.gpu.s', 'The exact products, quantities and where they will run'),
@@ -72,8 +72,8 @@ const FORMS = {
         F('remoteWho', t('cf.remoteWho', 'If yes: which countries do those users come from'), 'text', { optional: true })] },
       { title: t('cf.s.reps', 'Representations'), fields: [
         F('r1', t('cf.gpu.r1', 'Nobody in a restricted destination will get access to these products, directly or through a cloud or remote service.'), 'yesno'),
-        F('r2', t('cf.gpu.r2', 'We will not resell or transfer these products without telling SEKHEM first and obtaining any licence required.'), 'yesno'),
-        F('r3', t('cf.gpu.r3', 'We agree that SEKHEM or the maker may verify where the products are installed if the law requires it.'), 'yesno')] },
+        F('r2', t('cf.gpu.r2', 'We will not resell or transfer these products without telling GILTRO first and obtaining any licence required.'), 'yesno'),
+        F('r3', t('cf.gpu.r3', 'We agree that GILTRO or the maker may verify where the products are installed if the law requires it.'), 'yesno')] },
       SIGN] },
 };
 
@@ -94,7 +94,7 @@ const formHTML = (fid, f) => `<form class="cf-form" data-form="${fid}" novalidat
   <p class="cf-warn" data-warn hidden></p>
   <label class="cf-check cf-final"><input type="checkbox" name="${fid}-final" required><span>${t('cf.final', 'I confirm the information above is true and complete, and that I am authorised to sign it for the company.')}</span></label>
   <input class="cf-hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-  <div class="cf-actions"><button class="btn btn-gold" type="submit">${t('cf.submit', 'Submit to SEKHEM')}</button><button class="btn btn-ghost" type="button" data-print>${t('cf.pdf', 'Download as PDF')}</button></div></form>`;
+  <div class="cf-actions"><button class="btn btn-gold" type="submit">${t('cf.submit', 'Submit to GILTRO')}</button><button class="btn btn-ghost" type="button" data-print>${t('cf.pdf', 'Download as PDF')}</button></div></form>`;
 
 const WHY = [
   [t('cf.w1.t', 'Why we ask'), t('cf.w1', 'Advanced graphics chips and AI servers are export-controlled: US rules (the Export Administration Regulations) and UAE law limit where they may go and what they may be used for. The makers we buy from require us to know who will use them and how before we supply them.')],

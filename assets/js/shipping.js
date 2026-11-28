@@ -2,9 +2,9 @@
 // order travels (illustrated with Ra), the carriers, duties, where we cannot deliver, and the ways to pay.
 // Every order takes 3–7 working days to prepare (it depends on the build), then the carrier's transit time.
 // Numbers come from config.js (SHIPPING, NO_SHIP) — confirm them with operations before launch.
-import { initPage, $, t, tr, esc, ICON, market, taxNote, countries, currencyName } from './ui.js?v=16aa320078';
-import { BRAND, PAYMENTS, SHIPPING } from './config.js?v=16aa320078';
-import { policyHTML, wakeScenes, F } from './policy.js?v=16aa320078';
+import { initPage, $, t, tr, esc, ICON, market, taxNote, countries, currencyName } from './ui.js?v=63a0d973d9';
+import { BRAND, PAYMENTS, SHIPPING } from './config.js?v=63a0d973d9';
+import { policyHTML, wakeScenes, F } from './policy.js?v=63a0d973d9';
 
 initPage();
 const A = tr;
@@ -66,7 +66,7 @@ const page = {
       A('Delivery cost and any import fees are calculated at checkout.', 'تُحسب تكلفة التوصيل وأي رسوم استيراد عند الدفع.'),
       A('Outside the UAE, local duties, taxes, brokerage or other government fees may be due on arrival. They are paid by the receiver, so please check your country’s rules.', 'خارج الإمارات قد تُستحق رسوم جمركية أو ضرائب أو رسوم تخليص أو رسوم حكومية أخرى عند الوصول، ويدفعها المستلم؛ لذا يرجى مراجعة أنظمة بلدك.')] } },
     { id: 'where', h: A('Where we deliver', 'أين نوصل'), chips: cs.blocked.map(x => x.name), sub: A('Every country in the world, except:', 'كل دول العالم، ما عدا:'),
-      text: A('In line with UAE law, SEKHEM does not sell to or serve countries under OFAC (US Office of Foreign Assets Control) sanctions.', 'التزاماً بقوانين دولة الإمارات، لا تبيع SEKHEM ولا تقدّم خدماتها للدول الخاضعة لعقوبات مكتب مراقبة الأصول الأجنبية الأمريكي (OFAC).') },
+      text: A('In line with UAE law, GILTRO does not sell to or serve countries under OFAC (US Office of Foreign Assets Control) sanctions.', 'التزاماً بقوانين دولة الإمارات، لا تبيع GILTRO ولا تقدّم خدماتها للدول الخاضعة لعقوبات مكتب مراقبة الأصول الأجنبية الأمريكي (OFAC).') },
     { id: 'pay', h: A('Ways to pay', 'طرق الدفع'), chips: PAYMENTS.map(p => t('pay.' + p.key, p.en)) },
   ],
   cta: { h: A('Questions about your delivery?', 'لديك سؤال عن التوصيل؟'), p: A('Our team answers on WhatsApp, phone and email, seven days a week.', 'يجيب فريقنا عبر واتساب والهاتف والبريد طوال أيام الأسبوع.'),

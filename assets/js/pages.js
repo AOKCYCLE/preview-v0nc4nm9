@@ -2,10 +2,10 @@
 // Written in English and Arabic in place (A = tr: other languages translate the English, see i18n.js) and laid out
 // by policy.js — illustrated steps with Ra. Promises here match the rest of the site (config.js); confirm the details
 // with operations before launch.
-import { initPage, $, t, tr, esc, mediaHTML, hydrateMedia, ICON } from './ui.js?v=16aa320078';
-import { PRODUCTS } from './catalog.js?v=16aa320078';
-import { BRAND, WARRANTY_YEARS, WARRANTY_MIN_PRICE } from './config.js?v=16aa320078';
-import { policyHTML, wakeScenes, F } from './policy.js?v=16aa320078';
+import { initPage, $, t, tr, esc, mediaHTML, hydrateMedia, ICON } from './ui.js?v=63a0d973d9';
+import { PRODUCTS } from './catalog.js?v=63a0d973d9';
+import { BRAND, WARRANTY_YEARS, WARRANTY_MIN_PRICE } from './config.js?v=63a0d973d9';
+import { policyHTML, wakeScenes, F } from './policy.js?v=63a0d973d9';
 
 initPage();
 const A = tr;
@@ -29,8 +29,8 @@ const P = {
   warranty: () => ({
     eyebrow: A('Warranty & repairs', 'الضمان والإصلاح'),
     title: A('Covered worldwide, <em class="gold-ink">from day one.</em>', 'مشمول بالضمان حول العالم، <em class="gold-ink">من اليوم الأول.</em>'),
-    lead: F('Every product comes with a {y}-year SEKHEM warranty against defects in materials, design and workmanship. It is valid wherever you are, it can be extended to 3 years when you order, and each product page shows its cover.',
-      'كل منتج يأتي بضمان SEKHEM لمدة سنة ضد عيوب المواد والتصميم والتصنيع. يسري أينما كنت، ويمكن تمديده إلى 3 سنوات عند الطلب، وتظهر تغطية كل منتج في صفحته.', { y: WARRANTY_YEARS }),
+    lead: F('Every product comes with a {y}-year GILTRO warranty against defects in materials, design and workmanship. It is valid wherever you are, it can be extended to 3 years when you order, and each product page shows its cover.',
+      'كل منتج يأتي بضمان GILTRO لمدة سنة ضد عيوب المواد والتصميم والتصنيع. يسري أينما كنت، ويمكن تمديده إلى 3 سنوات عند الطلب، وتظهر تغطية كل منتج في صفحته.', { y: WARRANTY_YEARS }),
     art: ['shield', 'wave'],
     sections: [
       { id: 'claim', h: A('How a claim works', 'كيف يتم طلب الضمان'), journey: [
@@ -54,7 +54,7 @@ const P = {
       { id: 'excluded', h: A('Not covered', 'ما لا يشمله الضمان'), bad: true, list: [
         A('Damage from misuse, or from not following the maker’s instructions', 'الأضرار الناتجة عن سوء الاستخدام أو عدم اتباع تعليمات الشركة المصنعة'),
         A('Liquid spills, drops and accidental damage', 'انسكاب السوائل والسقوط والأضرار العرضية'),
-        A('Repairs or changes made by anyone other than SEKHEM or an approved repairer', 'الإصلاحات أو التعديلات من غير SEKHEM أو مركز صيانة معتمد'),
+        A('Repairs or changes made by anyone other than GILTRO or an approved repairer', 'الإصلاحات أو التعديلات من غير GILTRO أو مركز صيانة معتمد'),
         A('Use the product is not made for, such as graphics cards used for cryptocurrency mining', 'الاستخدام لغير الغرض المصنوع له، مثل استخدام كروت الرسوميات في تعدين العملات الرقمية'),
         A('Normal wear, cosmetic marks and consumables', 'الاستهلاك الطبيعي والخدوش التجميلية والمستهلكات')] },
       { id: 'terms', h: A('Good to know', 'معلومات مهمة'), list: [
@@ -152,7 +152,7 @@ const P = {
         A('If it needs the workshop, bring it in or we collect it.', 'إن احتاج للورشة، أحضره أو نستلمه منك.'),
         A('We diagnose it and quote before we repair anything.', 'نشخّص ونرسل عرض السعر قبل أي إصلاح.'),
         A('Repaired, stress-tested and returned with a report.', 'يُصلح ويُختبر ويُعاد مع تقرير.')] },
-      { id: 'warranty', h: A('Under warranty?', 'ضمن الضمان؟'), text: A('Repairs covered by your SEKHEM warranty cost nothing. For other machines, the diagnosis is quoted first.', 'الإصلاحات المشمولة بضمان سِخِم مجانية. وللأجهزة الأخرى نرسل عرض سعر للتشخيص أولاً.'), link: ['page.html?id=warranty', A('Warranty & service', 'الضمان والخدمة')] },
+      { id: 'warranty', h: A('Under warranty?', 'ضمن الضمان؟'), text: A('Repairs covered by your GILTRO warranty cost nothing. For other machines, the diagnosis is quoted first.', 'الإصلاحات المشمولة بضمان جيلترو مجانية. وللأجهزة الأخرى نرسل عرض سعر للتشخيص أولاً.'), link: ['page.html?id=warranty', A('Warranty & service', 'الضمان والخدمة')] },
     ],
   }),
   modding: () => ({
@@ -186,7 +186,7 @@ const P = {
   about: () => ({
     eyebrow: A('About us', 'من نحن'),
     title: A('Power, <em class="gold-ink">forged by hand.</em>', 'قوّة <em class="gold-ink">تُصنع باليد.</em>'),
-    lead: A('SEKHEM builds gaming PCs, workstations and servers for people everywhere — every one assembled by hand, burn-in tested and delivered to your door, wherever you are.', 'تجمّع SEKHEM أجهزة الألعاب ومحطات العمل والخوادم لعملائها في كل مكان — كل جهاز يُجمَّع يدوياً ويُختبر تحت الضغط ويصل إلى بابك أينما كنت.'),
+    lead: A('GILTRO builds gaming PCs, workstations and servers for people everywhere — every one assembled by hand, burn-in tested and delivered to your door, wherever you are.', 'تجمّع GILTRO أجهزة الألعاب ومحطات العمل والخوادم لعملائها في كل مكان — كل جهاز يُجمَّع يدوياً ويُختبر تحت الضغط ويصل إلى بابك أينما كنت.'),
     art: ['build', 'wave'],
     sections: [
       { id: 'how', h: A('How we build', 'كيف نجمّع'), list: [

@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   SEKHEM design system — obsidian, gold, lapis. Logical properties = native RTL.
+   GILTRO design system — obsidian, gold, lapis. Logical properties = native RTL.
    ═══════════════════════════════════════════════════════════════════════════ */
 @property --sa { syntax: '<color>'; inherits: true; initial-value: #C8A96E; }
 @property --hole { syntax: '<length>'; inherits: false; initial-value: 0px; }
@@ -1002,7 +1002,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .card:hover .card-media .media-img img { transform: translateY(-2.5%) scale(1.035); filter: drop-shadow(0 34px 30px rgba(0, 0, 0, .8)); }
 .card-media .skel { display: none; }
 
-/* ═══ News. The world of SEKHEM (assets/js/news.js) ═══ */
+/* ═══ News. The world of GILTRO (assets/js/news.js) ═══ */
 .nw-head { display: grid; gap: 14px; margin-bottom: 28px; }
 .nw-head h2 { margin: 0; } .nw-dim { color: var(--muted); }
 .nw-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }

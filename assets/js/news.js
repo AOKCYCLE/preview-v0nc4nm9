@@ -1,11 +1,11 @@
-// Home page: "News. The world of SEKHEM" — gaming, hardware and AI headlines (data/news.json, refreshed by serve.py
+// Home page: "News. The world of GILTRO" — gaming, hardware and AI headlines (data/news.json, refreshed by serve.py
 // every 6 hours via tools/news/fetch_news.py). Each card links to the original article; the artwork is our own
 // studio tile with a real product photo that matches the topic, never the publisher's image.
 // Every brand the shop sells has its own stories (fetch_news.py → "brands"): the brand row filters the cards, and a
 // story about a brand is illustrated with one of that brand's own products.
-import { $, esc, isAr, t } from './ui.js?v=16aa320078';
-import { PRODUCTS, CUT } from './catalog.js?v=16aa320078';
-import { BRAND } from './config.js?v=16aa320078';
+import { $, esc, isAr, t } from './ui.js?v=63a0d973d9';
+import { PRODUCTS, CUT } from './catalog.js?v=63a0d973d9';
+import { BRAND } from './config.js?v=63a0d973d9';
 
 const TABS = [['all', 'Recommended', 'nw.rec'], ['gaming', 'Gaming', 'nw.gaming'], ['hardware', 'Hardware', 'nw.hardware'], ['ai', 'AI', 'nw.ai'], ['latest', 'All news', 'nw.latest']];
 const TILE = { gaming: ['#2a2418', '#C8A96E'], hardware: ['#1d1f24', '#D9DBE0'], ai: ['#16241f', '#2F8A63'] };

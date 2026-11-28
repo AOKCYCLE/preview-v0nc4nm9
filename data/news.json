@@ -1,6 +1,39 @@
 {
- "updated": "2026-11-28T18:17:20+00:00",
+ "updated": "2026-11-28T21:13:55+00:00",
  "items": [
+  {
+   "title": "Rockstar knows GTA 6 players might 'reject' the morality system, but believes it 'changes what GTA can be'",
+   "url": "https://www.pcgamer.com/games/grand-theft-auto/rockstar-knows-gta-6-players-might-reject-the-morality-system-but-believes-it-changes-what-gta-can-be/",
+   "source": "PC Gamer",
+   "date": "2026-11-28T20:46:21+00:00",
+   "blurb": "Rockstar North co-studio head Rob Nelson said it was designed for players who choose to engage with it.",
+   "tags": [
+    "gaming"
+   ],
+   "brands": []
+  },
+  {
+   "title": "\"EA's always wanted everything to be a live service\": BioWare vet Mark Darrah on EA treating the Mass Effect dev as \"just an afterthought\"",
+   "url": "https://www.rockpapershotgun.com/eas-always-wanted-everything-to-be-a-live-service-bioware-vet-mark-darrah-on-ea-treating-the-mass-effect-dev-as-just-an-afterthought",
+   "source": "Rock Paper Shotgun",
+   "date": "2026-11-28T18:53:00+00:00",
+   "blurb": "BioWare are obviously predominantly known and loved for their single-player RPG output, given that that's where their origins lie and they found their greatest strengths…",
+   "tags": [
+    "gaming"
+   ],
+   "brands": []
+  },
+  {
+   "title": "GTA 6 money glitch earns you $1M in 5 minutes, but it's so easy it'll probably be fixed soon",
+   "url": "https://www.pcgamer.com/games/grand-theft-auto/new-gta-6-money-glitch-stash-bag-dupe/",
+   "source": "PC Gamer",
+   "date": "2026-11-28T18:29:10+00:00",
+   "blurb": "Try it while you can.",
+   "tags": [
+    "gaming"
+   ],
+   "brands": []
+  },
   {
    "title": "Every GTA game that never came to PC, ranked",
    "url": "https://www.pcgamer.com/games/grand-theft-auto/every-gta-game-that-never-came-to-pc-ranked/",
@@ -232,19 +265,6 @@
    "brands": []
   },
   {
-   "title": "The better version of the wireless headset I love is $40 off right now",
-   "url": "https://www.pcgamer.com/hardware/the-better-version-of-the-wireless-headset-i-love-is-usd40-off-right-now/",
-   "source": "PC Gamer",
-   "date": "2026-11-28T00:01:20+00:00",
-   "blurb": "I don't see much talk about Sony's new-ish gaming cans, but they're quite good.",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [
-    "Sony"
-   ]
-  },
-  {
    "title": "Revopoint Launches MIRACO 2 on Kickstarter: Scan in One, Create with Agents",
    "url": "https://www.techpowerup.com/354886/revopoint-launches-miraco-2-on-kickstarter-scan-in-one-create-with-agents",
    "source": "TechPowerUp",
@@ -374,17 +394,6 @@
    ]
   },
   {
-   "title": "\"Does changing where games run cross a legal line?\" Microsoft-owned Github ask in now-deleted post celebrating GTA 6's effect on PC…",
-   "url": "https://www.rockpapershotgun.com/does-changing-where-games-run-cross-a-legal-line-microsoft-owned-github-ask-in-now-deleted-post-celebrating-gta-6s-effect-on-pc-port-focused-ps5-emulator",
-   "source": "Rock Paper Shotgun",
-   "date": "2026-11-27T11:27:40+00:00",
-   "blurb": "'Yay, GTA 6 is out on consoles and lots of people are playing it' is a fairly harmless thing to say. Unless you're, I dunno, a development platform mentioning that in a…",
-   "tags": [
-    "gaming"
-   ],
-   "brands": []
-  },
-  {
    "title": "Xbox Game Pass Kicks Off December With Horror, Cozy Adventures, And More",
    "url": "https://www.gamespot.com/articles/xbox-game-pass-kicks-off-december-with-horror-cozy-adventures-and-more/",
    "source": "GameSpot",
@@ -407,17 +416,6 @@
    "brands": [
     "AMD"
    ]
-  },
-  {
-   "title": "Witcher 3 Remastered patch has lighting fixes, sign nerfs, and gets rid of a nasty werewolf bug",
-   "url": "https://www.pcgamer.com/games/the-witcher/witcher-3-remastered-patch-has-lighting-fixes-sign-nerfs-and-gets-rid-of-a-nasty-werewolf-bug/",
-   "source": "PC Gamer",
-   "date": "2026-11-27T04:27:55+00:00",
-   "blurb": "Turns out they weren't meant to be that hard to kill after all.",
-   "tags": [
-    "gaming"
-   ],
-   "brands": []
   },
   {
    "title": "How To Play Bloodborne On PC – Lantern Engine Setup & Optimization Guide",
@@ -570,6 +568,19 @@
    "blurb": "A new fan-made multiplayer mod for The Last of Us Part II Remastered has launched on PC just months after Sony shut down a similar community project. Known as Twelve…",
    "tags": [
     "hardware"
+   ],
+   "brands": [
+    "Sony"
+   ]
+  },
+  {
+   "title": "PlayStation 6 Controller Could Get a Dedicated Graphics Settings Button, but Sony’s Patented Tech Would Also Adjust Settings Automatically…",
+   "url": "https://wccftech.com/playstation-6-controller-graphics-settings-button-adjust-settings-automatically-every-frame/",
+   "source": "Wccftech",
+   "date": "2026-11-23T10:56:22+00:00",
+   "blurb": "With the PlayStation 5's DualSense controller, Sony Interactive Entertainment focused on improving immersion via adaptive triggers and haptic feedback, but for future…",
+   "tags": [
+    "gaming"
    ],
    "brands": [
     "Sony"

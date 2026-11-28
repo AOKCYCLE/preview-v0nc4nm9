@@ -1,12 +1,12 @@
 // Product catalogue (catalog.html), opened from "Catalog" in the main menu (owner, 2026-11-28: "like the HYPERPC catalogue
 // page, but Ra is there, with lots of animation to guide the customer and a small chat: 'Hey, I'm Ra…'").
-// Two doors (Components · Accessories), then every category as a tile with a real product photo, and Ra, the SEKHEM
+// Two doors (Components · Accessories), then every category as a tile with a real product photo, and Ra, the GILTRO
 // mascot, as a live guide: he greets, asks what you are shopping for, marks the categories that fit, and tells you what is
 // inside any category you point at. Styles: obsidian.css → "Catalogue page".
-import { eventGreeting, EVENT } from './events.js?v=16aa320078';
-import { initPage, initReveals, $, $$, t, L, esc, money, mediaHTML, hydrateMedia, ICON, reduceMotion } from './ui.js?v=16aa320078';
-import { PRODUCTS, CATEGORIES, cat, catCount } from './catalog.js?v=16aa320078';
-import { kaSVG, setMood, trackEyes } from './ka.js?v=16aa320078';
+import { eventGreeting, EVENT } from './events.js?v=63a0d973d9';
+import { initPage, initReveals, $, $$, t, L, esc, money, mediaHTML, hydrateMedia, ICON, reduceMotion } from './ui.js?v=63a0d973d9';
+import { PRODUCTS, CATEGORIES, cat, catCount } from './catalog.js?v=63a0d973d9';
+import { kaSVG, setMood, trackEyes } from './ka.js?v=63a0d973d9';
 
 initPage();
 
@@ -22,7 +22,7 @@ const FACE = { 'graphics-cards': 'gpu-asus-asus-rog-astral-geforce-rtx-5090', mo
   'gaming-chairs': 'chair-asus-90gc00d0-msg010', headsets: 'headset-asus-90yh04j0-bhua00',
   // the ROG water-block kit's own fittings photo (its first photo is the retail box)
   'liquid-cooling': { kind: 'img', src: 'media/products/cutout/CMP-90RC00V0-M0UAY0-5.webp', cut: true, w: 802, h: 633 },
-  // no licensed photo exists for these yet: an original SEKHEM illustration on the same stage
+  // no licensed photo exists for these yet: an original GILTRO illustration on the same stage
   processors: 'art:cpu', accessories: 'art:mat' };
 // original illustrations, drawn flat and tilted into the same three-quarter view as the product photos
 const ART = {
@@ -92,7 +92,7 @@ $('[data-catalog]').innerHTML = `<div class="container cat-page">
 </div>
 <aside class="kg" data-kg aria-label="${t('kg.label', 'Ra, your guide')}">
   <div class="kg-panel" role="log" aria-live="polite">
-    <header class="kg-head"><span class="kg-av">${kaSVG(44)}</span><div class="kg-id"><b>Ra</b><small><i class="ka-dot"></i>${t('kg.role', 'SEKHEM guide · online')}</small></div>
+    <header class="kg-head"><span class="kg-av">${kaSVG(44)}</span><div class="kg-id"><b>Ra</b><small><i class="ka-dot"></i>${t('kg.role', 'GILTRO guide · online')}</small></div>
       <button class="kg-min" type="button" data-kg-min aria-label="${t('kg.min', 'Minimise')}">${ICON.close}</button></header>
     <div class="kg-log" data-kg-log></div>
     <div class="kg-chips" data-kg-chips></div>
@@ -100,7 +100,7 @@ $('[data-catalog]').innerHTML = `<div class="container cat-page">
   <button class="kg-fab" type="button" data-kg-fab aria-label="${t('kg.ask', 'Ask Ra')}">${kaSVG(58)}<span>${t('kg.ask', 'Ask Ra')}</span></button>
 </aside>`;
 hydrateMedia($('[data-catalog]')); initReveals($('[data-catalog]')); trackEyes();
-document.title = `${t('cat.eyebrow', 'Product catalogue')} — SEKHEM`;
+document.title = `${t('cat.eyebrow', 'Product catalogue')} — GILTRO`;
 
 // ── Ra, the guide ──────────────────────────────────────────────────────────────────────────────────────────────
 const kg = $('[data-kg]'), log = $('[data-kg-log]', kg), chips = $('[data-kg-chips]', kg);
@@ -212,7 +212,7 @@ async function welcome() {
   if (welcomed) return; welcomed = true;
   await wait(400); kg.classList.add('in'); setMood('wave', 1800); await wait(500);
   await EVENT; if (eventGreeting()) await say(esc(eventGreeting()), { mood: 'happy' });   // the occasion's greeting first
-  await say(t('kg.hello', 'Hey! I’m <b>Ra</b>, the SEKHEM mascot. I’m here to help you find the right parts.'), { mood: 'happy' });
+  await say(t('kg.hello', 'Hey! I’m <b>Ra</b>, the GILTRO mascot. I’m here to help you find the right parts.'), { mood: 'happy' });
   await say(t('kg.who', 'First, so I can point you the right way: which one sounds like you?'));
   offerWho();
 }

@@ -4,7 +4,7 @@
 const v = (p, k) => { const x = p.specs?.[k]; return x == null || x === '' ? '' : String(x); };
 const list = (s, and = 'and') => { const a = String(s).split(/\s*,\s*/).filter(Boolean); return a.length > 1 ? `${a.slice(0, -1).join(', ')} ${and} ${a[a.length - 1]}` : a[0] || ''; };
 const lower = s => (s && !/^[A-Z0-9]{2,}/.test(s) ? s[0].toLowerCase() + s.slice(1) : s);
-const named = p => (!p.brand || p.brand === 'SEKHEM' || p.name.toLowerCase().startsWith(p.brand.toLowerCase()) ? p.name : `${p.brand} ${p.name}`);
+const named = p => (!p.brand || p.brand === 'GILTRO' || p.name.toLowerCase().startsWith(p.brand.toLowerCase()) ? p.name : `${p.brand} ${p.name}`);
 const sentence = s => s.replace(/\s+/g, ' ').replace(/\s+([,.])/g, '$1').trim();
 
 const WRITERS = {
