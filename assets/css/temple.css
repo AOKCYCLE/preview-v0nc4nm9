@@ -245,3 +245,27 @@ body[data-cat="luxury-phones"] .card, body[data-cat="luxury-phones"] .card-media
 .pgn-gap { color: var(--dim); padding: 0 4px; }
 .pgn-info { font: 500 12px var(--font-mono); color: var(--muted); }
 .fam-bar .chip { cursor: pointer; font: inherit; }
+
+/* ── Ra stands beside the category title, holding his speech bubble up like a sign (owner, 2026-11-28) ─────── */
+.page-hero:has(.ci-stand) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 470px); column-gap: clamp(24px, 4vw, 64px); align-items: end; }
+.page-hero:has(.ci-stand) > :not([data-cat-intro]) { grid-column: 1; }
+.page-hero [data-cat-intro] { grid-column: 2; grid-row: 1 / span 3; align-self: end; }
+.ci.ci-stand { position: relative; display: block; height: 200px; margin: 0; padding: 0; overflow: visible; border: 0; background: none; box-shadow: none; }
+.ci-stand .ci-ra { position: absolute; left: 0; bottom: 0; width: 120px; height: 128px; }
+.ci-stand .ci-ra .ka { --ka-size: 120px; width: 120px; height: 128px; }
+.ci-stand .ci-bubble { position: absolute; left: 96px; right: 0; top: 0; height: 128px; flex: none; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 8px;
+  padding: 14px 16px 10px 18px; border-radius: 22px; border: 1px solid var(--line-2); background: linear-gradient(180deg, #1C2026, #121519); box-shadow: 0 24px 50px -24px rgba(0, 0, 0, .9); }
+.ci-stand .ci-bubble::after { content: ''; position: absolute; left: 26px; bottom: -8px; width: 14px; height: 14px; transform: rotate(45deg);
+  background: #121519; border-right: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); }   /* the tail, pointing down at Ra */
+.ci-stand .ci-pole { position: absolute; left: 73px; bottom: 24px; width: 3px; height: 62px; border-radius: 3px; transform-origin: 50% 100%; transform: rotate(40deg);
+  background: linear-gradient(180deg, #F6D98E, #A9782A); box-shadow: 0 0 10px rgba(246, 217, 142, .25); }   /* from Ra's hand up to the bubble */
+.ci-stand .ci-line { align-self: center; font-size: 14.5px; line-height: 1.5; color: var(--text); -webkit-line-clamp: 3; }
+.ci-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ci-stand .ci-help { min-height: 30px; padding: 4px 12px; font-size: 12px; }
+@media (max-width: 980px) {
+  .page-hero:has(.ci-stand) { display: block; }
+  .ci.ci-stand { height: 150px; margin-top: 18px; }
+  .ci-stand .ci-ra { width: 92px; height: 98px; } .ci-stand .ci-ra .ka { --ka-size: 92px; width: 92px; height: 98px; }
+  .ci-stand .ci-bubble { left: 104px; height: auto; bottom: 12px; }
+  .ci-stand .ci-pole, .ci-stand .ci-bubble::after { display: none; }
+}

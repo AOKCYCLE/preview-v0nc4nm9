@@ -1,29 +1,29 @@
 // SAMPLE catalog. Real data (8,000+ SKUs) comes from the PIM / supplier feeds — see ARCHITECTURE.md.
 // Prices are AED excluding VAT. Product facts are public manufacturer specs; verify before launch.
-import { PARTS, part, partSpec, buildPrice, buildTo3D, CATALOG, foldDuplicates, fullName, applyRetail } from './parts.js?v=60b9955818';
-import { retail } from './pricing.js?v=60b9955818';
+import { PARTS, part, partSpec, buildPrice, buildTo3D, CATALOG, foldDuplicates, fullName, applyRetail, REPEAT_OF } from './parts.js?v=10da9685a0';
+import { retail } from './pricing.js?v=10da9685a0';
 const shortCpu = c => fullName(c).split(',')[0].replace(/ Desktop Processor| Processor/, '').replace(/^(AMD|Intel) /, '').replace('Ryzen Threadripper', 'Threadripper');
-import { ASSEMBLY_FEE, WARRANTY_YEARS, BRAND, REMOTE } from './config.js?v=60b9955818';
+import { ASSEMBLY_FEE, WARRANTY_YEARS, BRAND, REMOTE } from './config.js?v=10da9685a0';
 // Every item carries the SEKHEM warranty (1 year) by default, whatever the brand offers; 2- and 3-year extensions
 // are SEKHEM's own add-on (warranty.js).
 const WTY_TXT = WARRANTY_YEARS === 1 ? '1 year' : `${WARRANTY_YEARS} years`;
-import { LINEUP, TIERS, variantOf } from './lineup.js?v=60b9955818';
-import LUX from './partner-phones.js?v=60b9955818';
-import PC_RANGE from './pc-range-data.js?v=60b9955818';
-import AGENT_RANGE from './agent-range-data.js?v=60b9955818';   // Seshat, the AI agent computers (tools/catalog/agent_range.py)
-import { overviewOf } from './overview.js?v=60b9955818';
+import { LINEUP, TIERS, variantOf } from './lineup.js?v=10da9685a0';
+import LUX from './partner-phones.js?v=10da9685a0';
+import PC_RANGE from './pc-range-data.js?v=10da9685a0';
+import AGENT_RANGE from './agent-range-data.js?v=10da9685a0';   // Seshat, the AI agent computers (tools/catalog/agent_range.py)
+import { overviewOf } from './overview.js?v=10da9685a0';
 export { TIERS, variantOf };
 // Sample/lineup parts that duplicate an imported product are folded into it before anything is listed.
 export const ALIASES = foldDuplicates();
 applyRetail();   // parts carry the shop price from here on (pricing.js); builds keep their net-based prices
 // Real manufacturer photos cut out of their white studio background (tools/catalog/cutouts.py).
-export const CUT = await fetch(new URL('../../data/catalog/assembly.json?v=60b9955818', import.meta.url)).then(r => (r.ok ? r.json() : {})).then(j => j.products || {}).catch(() => ({}));
+export const CUT = await fetch(new URL('../../data/catalog/assembly.json?v=10da9685a0', import.meta.url)).then(r => (r.ok ? r.json() : {})).then(j => j.products || {}).catch(() => ({}));
 // Real case photos for the house PCs, workstations and servers (tools/catalog/house_photos.py). Cards show the photo;
 // product pages show only that case's real angles (no film or 3D of another case). A colour with no photo keeps 3D.
-const HOUSE = await fetch(new URL('../../data/catalog/house-photos.json?v=60b9955818', import.meta.url)).then(r => (r.ok ? r.json() : {})).then(j => j.pcs || {}).catch(() => ({}));
+const HOUSE = await fetch(new URL('../../data/catalog/house-photos.json?v=10da9685a0', import.meta.url)).then(r => (r.ok ? r.json() : {})).then(j => j.pcs || {}).catch(() => ({}));
 // The built-PC photo of every case a PC stands in, and the home page's six finishes (tools/catalog/pc_photos.py;
 // owner, 2026-11-28: "a clean built PC in every card, lit fans, the same style for all — nothing 3D")
-const PC_PHOTO = await fetch(new URL('../../data/catalog/pc-photos.json?v=60b9955818', import.meta.url)).then(r => (r.ok ? r.json() : {})).catch(() => ({}));
+const PC_PHOTO = await fetch(new URL('../../data/catalog/pc-photos.json?v=10da9685a0', import.meta.url)).then(r => (r.ok ? r.json() : {})).catch(() => ({}));
 const photoMedia = (ph, alt) => ph && { kind: 'img', src: ph.src, alt, cut: true, w: ph.w, h: ph.h };
 export const lookPhoto = name => photoMedia(PC_PHOTO._looks?.[name], name);
 // The chassis named in a house PC's specs is the case in its photos, so text and picture always agree.
@@ -671,7 +671,7 @@ if (REMOTE?.overrides && Object.keys(REMOTE.overrides).length) {
 // PCs and the range included; the live feed already carries them for the catalogue, this fills the rest and the
 // static preview.
 {
-  const NUM = await fetch(new URL('../../data/catalog/numbers.json?v=60b9955818', import.meta.url)).then(r => (r.ok ? r.json() : {})).catch(() => ({}));
+  const NUM = await fetch(new URL('../../data/catalog/numbers.json?v=10da9685a0', import.meta.url)).then(r => (r.ok ? r.json() : {})).catch(() => ({}));
   for (const p of [...PRODUCTS, ...UNLISTED, ...VARIANT_HOME.values()]) {
     for (const x of [p, ...(p.cv || [])]) {
       const n = NUM[x.id]; if (!n) continue;
@@ -698,7 +698,8 @@ if (REMOTE?.numbers) for (const p of [...PRODUCTS, ...UNLISTED, ...VARIANT_HOME.
 export const byNumber = n => { n = +n; return PRODUCTS.find(p => p.no === n) || PRODUCTS.find(p => p.cv?.some(v => v.no === n)) || UNLISTED.find(p => p.no === n) || null; };
 // Old links to a sample component that was folded into an imported product (e.g. cpu-r7-9800x3d) still resolve.
 const PART_PREFIX = { cpu: 'cpu', mobo: 'mobo', ram: 'ram', gpu: 'gpu', storage: 'storage', cooling: 'cooling', psu: 'psu', case: 'case' };
-export const byId = id => PRODUCTS.find(p => p.id === id) || VARIANT_HOME.get(id) || UNLISTED.find(p => p.id === id) || (() => {
+// a repeated product that left the shop (parts.js REPEAT_OF) opens the one that stayed
+export const byId = id => (REPEAT_OF[id] ? byId(REPEAT_OF[id]) : null) || PRODUCTS.find(p => p.id === id) || VARIANT_HOME.get(id) || UNLISTED.find(p => p.id === id) || (() => {
   const k = Object.keys(PART_PREFIX).find(k => id?.startsWith(k + '-')); const to = k && ALIASES[k]?.[id.slice(k.length + 1)];
   return to ? PRODUCTS.find(p => p.id === to) : undefined;
 })();

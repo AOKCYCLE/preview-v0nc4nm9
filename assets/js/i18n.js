@@ -538,6 +538,22 @@ const AR = {
   'ci.t.set': "أطقم لوحة مفاتيح وفأرة", 'ci.l.set': "لوحة مفاتيح وفأرة متطابقتان في علبة واحدة.",
   'ci.t.hs': "سماعات الألعاب", 'ci.l.hs': "صوت واضح وميكروفون واضح، سلكياً أو لاسلكياً.",
   'ci.t.chair': "كراسي الألعاب", 'ci.l.chair': "كراسٍ مصممة للجلسات الطويلة.",
+  'kg.gamer': "🎮 أنا لاعب",
+  'kg.gamerSay': "لاعب، رائع! لنحصل لك على إطارات أكثر.",
+  'kg.ai': "🤖 مهتم بالذكاء الاصطناعي",
+  'kg.aiSay': "الذكاء الاصطناعي، ممتاز! ذاكرة الفيديو ستكون أفضل صديق لنا.",
+  'kg.creator': "🎨 أنا مصمم",
+  'kg.creatorSay': "مبدع! لنجعل المونتاج والرندر أسرع.",
+  'kg.who': "أولاً، لأوجّهك بالشكل الصحيح: أيّ واحد يشبهك؟",
+  'kg.noThanks': "لا شكراً",
+  'kg.thanks': "هذا كل شيء، شكراً",
+  'kg.bye': "لا مشكلة! إلى اللقاء 👋 سأكون هنا في الزاوية إن احتجتني.",
+  'kg.back': "أهلاً بعودتك! 😊 أيّ واحد يشبهك؟",
+  'kg.aiBuild': "للذكاء الاصطناعي، ذاكرة الفيديو هي الأهم: ابدأ بكرت الشاشة، ثم ذاكرة كبيرة ومزوّد طاقة قوي.",
+  'kg.aiUp': "ذاكرة فيديو ورام أكبر تتيح تشغيل نماذج أكبر، وقرص SSD سريع يحمّلها أسرع.",
+  'kg.crBuild': "للمونتاج والرندر، أنوية المعالج والذاكرة هي الأهم، ثم كرت شاشة قوي وتخزين سريع.",
+  'kg.crUp': "ذاكرة أكبر وSSD أسرع يصنعان أكبر فرق في المونتاج، وكرت شاشة جديد يسرّع الرندر.",
+  'kg.crSetup': "الشاشة الحادة بألوان دقيقة هي أفضل أداة للمبدع. إليك الشاشات ولوحات المفاتيح والفئران.",
   'kg.ask1': "ماذا تبحث عنه اليوم؟",
   'cfg.work': "مُجمِّع محطات العمل",
   'cfg.vPhoto': "صورة حقيقية",
@@ -592,7 +608,7 @@ const known = c => LANGS.some(x => x.code === c);
 let lang = known(localStorage.getItem('lang')) ? localStorage.getItem('lang') : 'en';
 let DICT = null;
 if (lang !== 'en' && lang !== 'ar') {
-  DICT = await fetch(new URL(`../../data/i18n/${lang}.json?v=60b9955818`, import.meta.url)).then(r => (r.ok ? r.json() : null)).catch(() => null);
+  DICT = await fetch(new URL(`../../data/i18n/${lang}.json?v=10da9685a0`, import.meta.url)).then(r => (r.ok ? r.json() : null)).catch(() => null);
   if (!DICT) lang = 'en';   // no dictionary: stay readable in English
 }
 export const getLang = () => lang;

@@ -6,29 +6,29 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { buildObject } from './pc3d.js?v=60b9955818';
-import { initPage, $, $$, t, esc, money, taxNote, mediaHTML, hydrateMedia, productCard, refreshPrices, cart, flyToCart, toast, ICON, stockLabel, reduceMotion, colourName } from './ui.js?v=60b9955818';
-import { PRODUCTS, byId, cat, GROUPS, optionsFor, optionPick, COLOUR_HEX } from './catalog.js?v=60b9955818';
-import { BRAND } from './config.js?v=60b9955818';
-import { numLocale } from './i18n.js?v=60b9955818';
-import { familyOf, familyKey } from './families.js?v=60b9955818';
+import { buildObject } from './pc3d.js?v=10da9685a0';
+import { initPage, $, $$, t, esc, money, taxNote, mediaHTML, hydrateMedia, productCard, refreshPrices, cart, flyToCart, toast, ICON, stockLabel, reduceMotion, colourName, cardName } from './ui.js?v=10da9685a0';
+import { PRODUCTS, byId, cat, GROUPS, optionsFor, optionPick, COLOUR_HEX } from './catalog.js?v=10da9685a0';
+import { BRAND } from './config.js?v=10da9685a0';
+import { numLocale } from './i18n.js?v=10da9685a0';
+import { familyOf, familyKey } from './families.js?v=10da9685a0';
 
 // A video poster that fails to load falls back to the video's own thumbnail (data-fallback). One listener instead of
 // inline onerror attributes, so the page's Content-Security-Policy can forbid inline script.
 document.addEventListener('error', e => { const img = e.target; if (img?.tagName === 'IMG' && img.dataset.fallback) { const f = img.dataset.fallback; delete img.dataset.fallback; img.src = f; } }, true);
-import { WTY_BASE, wtyEligible, wtyFee, yearsTxt, wtyGroupHTML, renderWty, wtyCartLine } from './warranty.js?v=60b9955818';
-import { hasPower, powerHTML, mountPower } from './power.js?v=60b9955818';
+import { WTY_BASE, wtyEligible, wtyFee, yearsTxt, wtyGroupHTML, renderWty, wtyCartLine } from './warranty.js?v=10da9685a0';
+import { hasPower, powerHTML, mountPower } from './power.js?v=10da9685a0';
 
 initPage();
 const q = new URLSearchParams(location.search);
 let P = byId(q.get('id'));   // switches in place when a spec option is picked (same model family, same category)
 const C = cat(P.cat);
 // Official brand videos (data/catalog/videos.json — uploader verified as the brand's own channel).
-const VIDEOS = await fetch(new URL('../../data/catalog/videos.json?v=60b9955818', import.meta.url)).then(r => (r.ok ? r.json() : { videos: [] })).catch(() => ({ videos: [] }));
+const VIDEOS = await fetch(new URL('../../data/catalog/videos.json?v=10da9685a0', import.meta.url)).then(r => (r.ok ? r.json() : { videos: [] })).catch(() => ({ videos: [] }));
 const videoHit = (v, name) => (v.pattern ? new RegExp(v.pattern, 'i').test(name) : name.toUpperCase().includes(v.match.toUpperCase()));
 const videosFor = p => VIDEOS.videos.find(v => videoHit(v, p.name))?.items || [];
 // Which official videos passed the premium gate (tools/catalog/video_quality.py: 1080p+ brand files, HD YouTube).
-const VQ = await fetch(new URL('../../data/catalog/video-quality.json?v=60b9955818', import.meta.url)).then(r => (r.ok ? r.json() : {})).catch(() => ({}));
+const VQ = await fetch(new URL('../../data/catalog/video-quality.json?v=10da9685a0', import.meta.url)).then(r => (r.ok ? r.json() : {})).catch(() => ({}));
 const canEmbed = window.top === window;   // embedded players are blocked inside sandboxed previews; link out there
 let V = P.cv ? P.cv.find(v => v.id === q.get('id')) || P.cv[0] : null;   // selected colour edition
 const cur = () => ({ ...P, ...(V || {}) });
@@ -189,8 +189,12 @@ function hologram(scene, holder, radius) {
       const e = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry, 28), line); e.raycast = () => {}; m.add(e);
     }
   }
-  // the projector: rings and a soft disc under the model, and a faint beam rising into it
-  const base = new THREE.Group(); base.position.y = -radius * .95;
+  const proj = holoBase(scene, radius, -radius * .95);
+  return { tick: t => { u.uTime.value = t; proj.tick(t); }, dispose() { proj.dispose(); mat.dispose(); line.dispose(); } };
+}
+// the projector: rings and a soft disc under the model, and a faint beam rising into it
+function holoBase(scene, radius, y) {
+  const base = new THREE.Group(); base.position.y = y;
   const ringMat = new THREE.MeshBasicMaterial({ color: 0x5fe8ff, transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
   for (const [r0, r1] of [[.78, .8], [.9, .905], [1.02, 1.03]]) { const g = new THREE.Mesh(new THREE.RingGeometry(radius * r0, radius * r1, 96), ringMat); g.rotation.x = -Math.PI / 2; base.add(g); }
   const discTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); const r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
@@ -203,7 +207,64 @@ function hologram(scene, holder, radius) {
       fragmentShader: 'varying float vY; void main(){ gl_FragColor = vec4(0.37, 0.91, 1.0, (1.0 - vY) * 0.07); }' }));
   beam.position.y = radius * .95; base.add(beam);
   scene.add(base);
-  return { tick: t => { u.uTime.value = t; ringMat.opacity = .45 + Math.sin(t * 2) * .1; }, dispose() { scene.remove(base); mat.dispose(); line.dispose(); ringMat.dispose(); discTex.dispose(); } };
+  return { tick: t => { ringMat.opacity = .45 + Math.sin(t * 2) * .1; }, dispose() { scene.remove(base); ringMat.dispose(); discTex.dispose(); } };
+}
+
+// ── Photo hologram (owner, 2026-11-28: "the hologram on ALL these products, nothing missed", a holographic elephant
+// as the reference). Products we have no 3D model for — monitors, mice, keyboards, headsets, chairs, paste, accessories
+// — are projected from their own cut-out photos: the picture turns to light (cyan to lime, brightest where the product
+// is), scan lines run through it, a sweep band rises, a faint second layer behind gives it depth, and it floats and
+// sways over the same projector base. Every angle we have plays in turn, each one scanned in from the bottom.
+// Drag to turn it.
+const PHOTO_HOLO_FS = `uniform sampler2D uA; uniform sampler2D uB; uniform float uMix; uniform float uTime; uniform float uGhost; varying vec2 vUv;
+  void main() { vec4 a = texture2D(uA, vUv), b = texture2D(uB, vUv);
+    float reveal = step(vUv.y, uMix); vec4 c = mix(a, b, reveal);
+    float lum = dot(c.rgb, vec3(.299, .587, .114));
+    float scan = .72 + .28 * sin(vUv.y * 460.0 - uTime * 6.0);
+    float band = 1.0 - smoothstep(0.0, .05, abs(fract(vUv.y * .6 - uTime * .15) - .5));
+    float edge = (uMix > 0.0 && uMix < 1.0) ? 1.0 - smoothstep(0.0, .012, abs(vUv.y - uMix)) : 0.0;
+    vec3 tint = mix(vec3(.37, .91, 1.0), vec3(.72, .95, .29), vUv.y * .7);
+    vec3 col = tint * (.3 + lum * 1.5) + tint * band * .4 + vec3(.8, 1.0, 1.0) * edge;
+    float al = c.a * (.32 + lum * .8) * scan * (.93 + .07 * sin(uTime * 23.0)) + c.a * band * .18 + edge * .7 * max(a.a, b.a);
+    gl_FragColor = vec4(col, clamp(al * uGhost, 0.0, 1.0)); }`;
+function photoHologram(canvas, srcs) {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(28, 1, .1, 100); cam.position.set(0, .35, 6.2); cam.lookAt(0, .1, 0);
+  const loader = new THREE.TextureLoader(), texs = srcs.slice(0, 6).map((s, i) => { const tx = loader.load(s, i ? undefined : x => fit(x)); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4; return tx; });
+  const u = { uA: { value: texs[0] }, uB: { value: texs[0] }, uMix: { value: 1 }, uTime: { value: 0 }, uGhost: { value: 1 } };
+  const vs = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
+  const mat = new THREE.ShaderMaterial({ uniforms: u, vertexShader: vs, fragmentShader: PHOTO_HOLO_FS, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending });
+  const ghostMat = mat.clone(); ghostMat.uniforms = { ...u, uGhost: { value: .35 } };
+  const geo = new THREE.PlaneGeometry(1, 1), group = new THREE.Group();
+  const front = new THREE.Mesh(geo, mat), back = new THREE.Mesh(geo, ghostMat); back.position.z = -.12; back.scale.setScalar(1.015);
+  group.add(back, front); scene.add(group);
+  const proj = holoBase(scene, 1.25, -1.22);
+  // size the plane to the photo's shape (taller than wide stays tall), never wider than the stage
+  function fit(tx) { const im = tx.image; if (!im?.width) return; const ar = im.width / im.height, h = Math.min(2.1, 2.6 / ar), w = h * ar; front.scale.set(w, h, 1); back.scale.set(w * 1.015, h * 1.015, 1); group.position.y = -1.22 + h / 2 + .12; }
+  let at = 0, since = 0, alive = true, visible = true, yaw = 0, yawTo = 0, drag = null;
+  canvas.addEventListener('pointerdown', e => { drag = e.clientX; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', e => { if (drag == null) return; yawTo = Math.max(-1.1, Math.min(1.1, yawTo + (e.clientX - drag) / 180)); drag = e.clientX; });
+  canvas.addEventListener('pointerup', () => { drag = null; });
+  const resize = () => { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
+  const ro = new ResizeObserver(resize); ro.observe(canvas);
+  const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting)); io.observe(canvas);
+  let last = performance.now();
+  (function loop(now) {
+    if (!alive) return; requestAnimationFrame(loop); if (!visible) return;
+    const t = (now || performance.now()) / 1000, dt = Math.min(.1, ((now || performance.now()) - last) / 1000); last = now || performance.now();
+    u.uTime.value = t; proj.tick(t);
+    // next angle every 4.5 s, scanned in from the bottom over 1.2 s
+    since += dt;
+    if (texs.length > 1 && !reduceMotion && since > 4.5 && u.uMix.value >= 1) { since = 0; u.uA.value = texs[at]; at = (at + 1) % texs.length; u.uB.value = texs[at]; u.uMix.value = 0; }
+    if (u.uMix.value < 1) { u.uMix.value = Math.min(1, u.uMix.value + dt / 1.2); if (u.uMix.value >= 1) { u.uA.value = texs[at]; fit(texs[at]); } }
+    if (drag == null && !reduceMotion) yawTo *= .985;
+    yaw += (yawTo - yaw) * .12;
+    group.rotation.y = yaw + (reduceMotion ? 0 : Math.sin(t * .55) * .32);
+    group.position.y += reduceMotion ? 0 : Math.sin(t * 1.3) * .0009;
+    renderer.render(scene, cam);
+  })();
+  resize();
+  return { dispose() { alive = false; ro.disconnect(); io.disconnect(); proj.dispose(); texs.forEach(x => x.dispose()); geo.dispose(); mat.dispose(); ghostMat.dispose(); renderer.dispose(); } };
 }
 
 // ── 3D viewer (drag to rotate, angle presets, exploded parts) ─────────────────────────────────────────────
@@ -278,6 +339,18 @@ const specOf = () => { const p = cur(); const m = p.media?.kind && p.media.kind 
 // "Select generation / chipset / capacity / wattage…": every spec this model comes in, each with its price.
 // A combination that doesn't exist is greyed and jumps to the nearest real product; the page switches in place.
 const OPT_PICTURE = new Set(['pack', 'ver']);   // Box/Tray or a revision: show the product photo on the option
+// "Other RTX 5090 cards" (owner, 2026-11-28: "when I open a GPU like the 5090, why doesn't it give me the other options
+// inside?"): every other card with the same graphics chip, any brand or series, with its photo and price, cheapest first.
+const escRx = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const mateName = (m, chip) => cardName(m).replace(new RegExp(`\\s*(?:GeForce\\s+|Radeon\\s+)?${escRx(chip)}\\b`, 'i'), '').replace(/\s*\d+\s?GB\b/i, '').replace(/\b\d+G\b|\bGDDR\d+X?\b|\bEdition\b/gi, '').replace(/\s{2,}/g, ' ').trim() || m.brand;
+function chipMatesHTML(p) {
+  const chip = p.kind === 'gpu' && p.attrs?.chip; if (!chip) return '';
+  const mates = PRODUCTS.filter(x => x.kind === 'gpu' && x.id !== p.id && !(p.cv || []).some(v => v.id === x.id) && x.attrs?.chip === chip && x.price != null)
+    .sort((a, b) => a.price - b.price).slice(0, 10);
+  if (!mates.length) return '';
+  return `<div class="cp-opt-g cp-mates"><p class="cp-opt-h">${t('opt.sameChip', 'Other {chip} cards', { chip: esc(chip) })}</p>
+    <div class="cp-opt-row">${mates.map(m => `<a class="cp-opt cp-mate" href="product.html?id=${encodeURIComponent(m.id)}" title="${esc(m.name)}">${m.media?.kind === 'img' ? `<span class="cp-opt-img">${mediaHTML(m.media, { size: 120, alt: '' })}</span>` : ''}<b>${esc(mateName(m, chip))}</b><small>${m.price != null ? money(m.price) : ''}</small></a>`).join('')}</div></div>`;
+}
 function optionsHTML(p) {
   const fam = optionsFor(p.id); if (!fam) return '';
   const me = fam.members.find(m => m.id === p.id); if (!me) return '';
@@ -382,7 +455,7 @@ function render() {
         <p class="cp-sub">${esc(sub)}</p>
         <p class="cp-ids">${p.no ? `<span>${t('card.sku', 'SKU')}: <b>${p.no}</b></span>` : ''}${p.model ? `<span>${t('cp.modelNo', 'Model')}: <a href="shop.html?q=${encodeURIComponent(p.model)}" title="${t('cp.findModel', 'Find everything with this model number')}">${esc(p.model)}</a></span>` : ''}${p.mpn ? `<span>${t('cp.partNo', 'Part no.')}: ${esc(p.mpn)}</span>` : ''}${p.no ? '' : `<span>SKU: <b>${esc(p.sku)}</b></span>`}</p>
         <div class="cp-rule"></div>
-        ${optionsHTML(p)}
+        ${optionsHTML(p)}${chipMatesHTML(p)}
         ${P.cv && !optionsFor(p.id)?.dims.some(dm => dm.key === 'colour') ? `<div class="cp-row"><span>${t('pdp.color', 'Colour')}</span><div class="cp-pills" role="radiogroup">${P.cv.map(v => `<button class="cp-pill" role="radio" aria-checked="${v.id === p.id}" data-cv="${esc(v.id)}"><i style="--c1:${v.hex[0]};--c2:${v.hex[1]}"></i>${esc(v.color)}</button>`).join('')}</div></div>` : ''}
         ${wtyOn(p) ? wtyGroupHTML('cp-wty') : ''}
         <div class="cp-price">${p.price != null ? `<strong data-cp-total data-price="${p.price + wtyNow(p)}">${money(p.price + wtyNow(p))}</strong>` : `<strong>${t('price.quote', 'Price on request')}</strong>`}<small>${taxNote()}</small><small class="cp-wty-note" data-cp-wty-note hidden></small></div>
@@ -411,7 +484,11 @@ function render() {
           <p class="muted">${t('cp.exText', 'Scroll to separate the parts. Drag to turn it.')}</p>
           <div class="cp-meter"><i data-ex-bar></i></div><p class="cp-small" data-ex-count></p></div>
         <canvas data-ex-canvas aria-label="${esc(model)} — exploded view"></canvas>
-      </div></section>` : ''}
+      </div></section>` : photos.length ? `<section class="cp-holo" data-holo-sec>
+        <div class="cp-explode-copy"><p class="eyebrow">${t('cp.holoEyebrow', 'Hologram')}</p>
+          <h2 class="h-2 ink">${esc(model)}, ${noStop(t('cp.holoTitle', 'in light'))}</h2>
+          <p class="muted">${t('cp.holoText', 'Every angle we have, projected one after another. Drag to turn it.')}</p></div>
+        <canvas data-holo-canvas aria-label="${esc(model)} — hologram"></canvas></section>` : ''}
 
     <section class="cp-overview">
       <p class="eyebrow">${t('cp.overview', 'Overview')}</p>
@@ -435,7 +512,7 @@ function render() {
     ${relatedHTML(p)}
   </div>`;
   hydrateMedia($('#main')); refreshPrices($('#main'));
-  mount3D();
+  mount3D(); mountHolo();
   mountPower(p, { spec: specOf() });
   if (wtyOn(p)) { renderWty($('.cp-buy'), p.price, wtyYears); paintPrice(p); }
 }
@@ -501,6 +578,15 @@ function mount3D() {
     const n = ex.parts(); $('[data-ex-count]').textContent = n > 1 ? t('cp.exCount', '{n} parts', { n }) : '';
     onScroll();
   }
+}
+// the photo hologram for products without a 3D model: their own cut-out photos, every angle
+let holo = null;
+function mountHolo() {
+  holo?.dispose(); holo = null;
+  const c = $('[data-holo-canvas]'), p = cur(); if (!c) return;
+  const srcs = [...new Set([...(p.gallery || []), p.media?.kind === 'img' && !p.media.placeholder ? p.media.src : null].filter(Boolean))];
+  if (!srcs.length) { c.closest('[data-holo-sec]')?.remove(); return; }
+  try { holo = photoHologram(c, srcs); } catch (e) { console.warn('hologram unavailable', e); c.closest('[data-holo-sec]')?.remove(); }
 }
 function onScroll() {
   const sec = $('[data-explode-sec]'); if (!sec || !ex) return;

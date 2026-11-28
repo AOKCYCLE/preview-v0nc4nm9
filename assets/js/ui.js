@@ -1,12 +1,12 @@
 // Shared site chrome + motion system: header/mega menu, footer, market & currency, cart,
 // search, page transitions, word reveals, tilt cards, lazy 3D product media.
-import { BRAND, MARKETS, DEFAULT_MARKET, PAYMENTS, TABBY, NO_SHIP, CURRENCIES, COUNTRY_CURRENCY, PARTNER_ICONS } from './config.js?v=60b9955818';
-import { t, tr, tx, getLang, setLang, applyI18n, numLocale, langInfo, LANGS } from './i18n.js?v=60b9955818';
-import { CATEGORIES, GROUPS, SERIES, PRODUCTS, byId, byNumber, idOfNumber, NUMBER_QUERY, seriesProducts, fromPrice, cat, catCount, PC_FINDER, pcMatches, TIERS } from './catalog.js?v=60b9955818';
-import { glyph, LOGO, productSVG, phoneArt, ACCENT_HEX } from './art.js?v=60b9955818';
-import { search } from './search.js?v=60b9955818';
-import { REMOTE } from './config.js?v=60b9955818';
-import { track } from './track.js?v=60b9955818';
+import { BRAND, MARKETS, DEFAULT_MARKET, PAYMENTS, TABBY, NO_SHIP, CURRENCIES, COUNTRY_CURRENCY, PARTNER_ICONS } from './config.js?v=10da9685a0';
+import { t, tr, tx, getLang, setLang, applyI18n, numLocale, langInfo, LANGS } from './i18n.js?v=10da9685a0';
+import { CATEGORIES, GROUPS, SERIES, PRODUCTS, byId, byNumber, idOfNumber, NUMBER_QUERY, seriesProducts, fromPrice, cat, catCount, PC_FINDER, pcMatches, TIERS } from './catalog.js?v=10da9685a0';
+import { glyph, LOGO, productSVG, phoneArt, ACCENT_HEX } from './art.js?v=10da9685a0';
+import { search } from './search.js?v=10da9685a0';
+import { REMOTE } from './config.js?v=10da9685a0';
+import { track } from './track.js?v=10da9685a0';
 
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -166,7 +166,7 @@ const mio = new IntersectionObserver(entries => entries.forEach(async e => {
   if (!e.isIntersecting) return; mio.unobserve(e.target);
   const el = e.target, { size, ...spec } = JSON.parse(el.dataset.shot);
   try {
-    studio ||= await import('./studio.js?v=60b9955818');
+    studio ||= await import('./studio.js?v=10da9685a0');
     const url = await studio.shot(spec, size);
     const img = new Image(); img.alt = el.getAttribute('aria-label') || ''; img.src = url;
     await img.decode().catch(() => {});
@@ -193,7 +193,7 @@ const STUDIO = {
 const studioOf = c => STUDIO[c] || ['#2A2D34', '#7D828E'];
 // Card titles follow one pattern — brand + model (+ colour edition) — so every card carries the same amount of detail;
 // the spec line underneath holds cores, clocks, capacities and the rest. Full names stay on the product page.
-const TYPE_WORDS = /\s+(?:(?:E-ATX|ATX|Micro-ATX|Mini-ITX|mATX|ITX|Dual-Chamber|Mid-Tower|Full-Tower|Mini-Tower|Super-Tower|Compact|Internal|External|Portable|High-Performance)\s+)*(?:Desktop Processor|Processor|Graphics Card|Video Card|Gaming Laptop|Creator Laptop|Laptop|Notebook|Motherboard|(?:Midi|Micro|Mini|Mid|Full|Super)[- ]Tower|Tower|(?:PC |Computer )?Case|Chassis|All-in-One CPU Liquid Cooler|All-in-One Liquid Cooler|CPU Liquid Cooler|Liquid Cooler|CPU Air Cooler|CPU Cooler|Air Cooler|Power Supply|PSU|Solid State Drive|SSD|Hard Drive|Gaming Monitor|Monitor|Gaming Mouse|Wireless Mouse|Mouse|Gaming Keyboard|Mechanical Keyboard|Keyboard|Gaming Headset|Wireless Headset|Headset|Gaming Chair|Case Fans?|Fan Pack|Thermal Paste|Thermal Compound|Memory Kit|Desktop Memory|Memory|RAM)\b.*$/i;
+const TYPE_WORDS = /\s+(?:(?:E-ATX|ATX|Micro-ATX|Mini-ITX|mATX|ITX|Dual-Chamber|Mid-Tower|Full-Tower|Mini-Tower|Super-Tower|Compact|Internal|External|Portable|High-Performance)\s+)*(?:Desktop Processor|Processor|Graphics Card|Video Card|Gaming Laptop|Creator Laptop|Laptop|Notebook|Motherboard|(?:Midi|Micro|Mini|Mid|Full|Super)[- ]Tower|Tower|(?:PC |Computer )?Case|Chassis|All-in-One CPU Liquid Cooler|All-in-One Liquid Cooler|CPU Liquid Cooler|Liquid Cooler|CPU Air Cooler|CPU Cooler|Air Cooler|Power Supply|PSU|Solid State Drive|SSD|Hard Drive|Gaming Monitor|Monitor|Gaming Mouse|Wireless Mouse|Mouse|Gaming Keyboard|Mechanical Keyboard|Keyboard|Gaming Headset|Wireless Headset|Headset|Gaming Chair|Case Fans?|Fan Pack|Thermal Paste|Thermal Compound|Thermal Grease|Heat ?sink Compound|Memory Kit|Desktop Memory|Memory|RAM)\b.*$/i;
 const COLOURS = /^(black|white|snow|silver|grey|gray|pink|red|blue|green|purple|gold|brown|orange|yellow|turquoise|graphite|navy|beige|midnight|ice|frost)(\s*\/\s*\w+)?$/i;
 const TRAIL = /\s+(?:Multiplatform|Multi-Platform|Wireless|Wired|Bluetooth|Active Noise-?Cancell?ing|Noise-?Cancell?ing|ANC|PlayStation|Xbox|PC|for|and|with|Professional|GDDR\dX?|ECC|80\s?PLUS(?:\s(?:Bronze|Silver|Gold|Platinum|Titanium|Standard))?|ATX\s?3\.\d|Fully Modular|Semi-Modular|Modular|Intel LGA\d+|AMD AM\d|LGA\d+|AM\d|sTR5|Edition\sGaming)$/i;
 // two products of one category must never share a card title: colour, then pack size, tell them apart
@@ -207,6 +207,11 @@ export function cardName(p) {
     if (col && !new RegExp(`\\b${col}\\b`, 'i').test(s)) s +=` · ${col[0].toUpperCase()}${col.slice(1).toLowerCase()}`;
     if (p.attrs?.qty > 1 && !/pack/i.test(s)) s += ` · ${p.attrs.qty}-pack`;
     if (p.attrs?.grams && !/\d\s?g\b/i.test(s)) s += ` · ${p.attrs.grams} g`;   // thermal paste: 3 g and 20 g of one compound
+    // what really tells them apart (owner, 2026-11-28): wattage, the console a headset is for, wired or wireless, memory speed
+    if (p.attrs?.watt && !/\d\s?W\b/i.test(s)) s += ` · ${p.attrs.watt} W`;
+    if (p.attrs?.platform && !s.includes(p.attrs.platform)) s += ` · ${p.attrs.platform}`;
+    if (p.attrs?.connect && !new RegExp(p.attrs.connect, 'i').test(s)) s += ` · ${p.attrs.connect}`;
+    if (p.kind === 'ram' && p.attrs?.speed && !s.includes(String(p.attrs.speed))) s += ` · ${p.attrs.speed} MT/s`;
     const lay = String(p.name).match(/\s-\s(?:KM\d+\s-\s)?([A-Z][\w-]+(?:\s\w+)?)\s*(?:\(|$)/)?.[1] || p.attrs?.layout;
     if (/^(keyboard|combo)$/.test(p.kind) && lay && !s.includes(lay)) s += ` · ${lay}`;
   }
@@ -217,7 +222,8 @@ function baseName(p) {
   const segs = String(p.name).split(/,\s+/), colour = segs.length > 1 && COLOURS.test(segs.at(-1).trim()) ? segs.at(-1).trim() : '';
   let s = segs[0].split(/\s+[-–|]\s+|\s+\((?=\d|[A-Z]{2})/)[0];
   if (p.kind === 'gpu' && /GeForce|Radeon|Arc/i.test(s))   // 'ASUS Dual RTX3050-O6G NVIDIA GeForce RTX 3050 6 GB' -> 'ASUS Dual GeForce RTX 3050 6 GB'
-    s = s.replace(/\s(?=[A-Z0-9]*\d)(?=[A-Z0-9]*[A-Z])[A-Z0-9]+-[A-Z0-9-]+(?=\s)/g, '').replace(/\b(NVIDIA|AMD)\s+(?=GeForce|Radeon)/g, '');
+    s = s.replace(/\s(?=[A-Z0-9]*\d)(?=[A-Z0-9]*[A-Z])[A-Z0-9]+-[A-Z0-9-]+(?=\s)/g, '').replace(/\b(NVIDIA|AMD)\s+(?=GeForce|Radeon)/g, '')
+        .replace(/\s\d{1,2}G\b(?=.*\b\d+\s?GB\b)/i, '').replace(/\s(?:NVIDIA|AMD)(?=\s+\d+\s?GB\b)/, '');   // 'Radeon RX 7600 OC 8G AMD 8 GB' -> 'Radeon RX 7600 OC 8 GB'
   if (p.kind === 'ram') s = s.replace(/\s+(?:Desktop\s+)?(?:RAM|Memory(?: Kit)?)\b/i, '');   // keep the capacity: it is the product
   else if (p.kind === 'mobo') s = s.replace(/\s+(?:Intel|AMD)\s+(?:[A-Z]\d{3}\w*|Socket)\b.*$/i, '').replace(TYPE_WORDS, '');   // the platform is in the spec line
   else if (p.kind === 'storage') s = s.replace(/\s+(?:M\.2|PCI(?:e| Express)|Internal|SATA)\b.*$/i, '').replace(TYPE_WORDS, '');
@@ -255,7 +261,8 @@ function cardEditions(p) {
   });
 }
 // the shop's product number (the SKU a customer reads out) and the short model code, under every product title
-export const idsHTML = q => (q.no || q.model ? `<p class="card-ids" data-ids>${q.no ? `<span>${t('card.sku', 'SKU')} <b>${q.no}</b></span>` : ''}${q.model ? `<span title="${esc(q.model)}">${t('card.model', 'Model')} <b>${esc(q.model)}</b></span>` : ''}</p>` : '');
+// cards show the model only; the SKU (shop number) is on the product page (owner, 2026-11-28) — searching it still opens the product
+export const idsHTML = q => (q.model ? `<p class="card-ids" data-ids><span title="${esc(q.model)}">${t('card.model', 'Model')} <b>${esc(q.model)}</b></span></p>` : '');
 const shortOf = p => String(p.short || '').split(' · ').filter(x => x && !/^(TBC|to be confirmed|n\/a)$/i.test(x.trim())).join(' · ');
 const priceHTML = (price, from, was) => (price == null ? `<span class="quote">${t('price.quote', 'Price on request')}</span>`
   : `${from ? `<small class="from">${t('pan.from', 'From')}</small>` : ''}<span data-price="${price}">${money(price)}</span>${was ? `<s data-price="${was}">${money(was)}</s>` : ''}`);
@@ -301,7 +308,7 @@ function readyMedia(media, size, alt, frameBox = 1) {
   el.dataset.h = 1;
   const ready = (async () => {
     const { size: s, ...spec } = JSON.parse(el.dataset.shot);
-    studio ||= await import('./studio.js?v=60b9955818');
+    studio ||= await import('./studio.js?v=10da9685a0');
     const img = new Image(); img.alt = alt || ''; img.src = await studio.shot(spec, s); await img.decode().catch(() => {});
     el.append(img); el.classList.add('loaded');
   })().catch(() => el.classList.add('failed'));
@@ -655,7 +662,7 @@ export function renderCart() {
         <button type="button" class="btn btn-ghost" data-cart-help data-cart-ra-mood="wave">${t('cart.help', 'Help me choose, Ra')}</button>
       </div></div>`;
     foot.innerHTML = '';
-    import('./ka.js?v=60b9955818').then(({ kaSVG }) => {   // loaded on demand: ka.js itself imports this file
+    import('./ka.js?v=10da9685a0').then(({ kaSVG }) => {   // loaded on demand: ka.js itself imports this file
       const spot = $('[data-cart-ra]', body); if (!spot || spot.firstChild) return;
       spot.innerHTML = kaSVG(132); const ra = $('.ka', spot); if (!ra) return;
       ra.dataset.mood = 'sad';
@@ -893,7 +900,7 @@ function bindGlobal() {
       toast(t('toast.added', 'Added to cart: {name}', { name: p.name }));
     }
     else if (el.matches('[data-toast]')) { e.preventDefault(); toast(el.dataset.toast); }
-    else if (el.matches('[data-checkout]')) { e.preventDefault(); closeLayers(); import('./checkout.js?v=60b9955818').then(m => m.openCheckout()).catch(err => { console.error(err); toast(t('co.fail', 'The checkout could not open. Please try again.')); }); }
+    else if (el.matches('[data-checkout]')) { e.preventDefault(); closeLayers(); import('./checkout.js?v=10da9685a0').then(m => m.openCheckout()).catch(err => { console.error(err); toast(t('co.fail', 'The checkout could not open. Please try again.')); }); }
     else if (el.matches('[data-acc]')) { const open = el.getAttribute('aria-expanded') === 'true'; if (el.closest('[data-acc-single]')) $$('[data-acc]', el.closest('[data-acc-single]')).forEach(b => b.setAttribute('aria-expanded', 'false')); el.setAttribute('aria-expanded', String(!open)); }
     else if (el.matches('[data-qty]')) { const it = items.find(i => i.key === el.dataset.qty); it && cart.setQty(it.key, it.qty + +el.dataset.d); }
     else if (el.matches('[data-rm]')) cart.remove(el.dataset.rm);
@@ -941,9 +948,9 @@ export function initPage() {
   track('page_view');
   const pid = /product\.html$/.test(location.pathname) && new URLSearchParams(location.search).get('id'); if (pid) track('product_view', { product: pid });
   // motion layer (GSAP + ScrollTrigger + Lenis, React Bits ports) starts once the page script has rendered its content
-  if (window.gsap) import('./motion.js?v=60b9955818').then(m => setTimeout(m.initMotion, 0)).catch(e => console.warn('motion', e));
+  if (window.gsap) import('./motion.js?v=10da9685a0').then(m => setTimeout(m.initMotion, 0)).catch(e => console.warn('motion', e));
   // Ra, the offline chat assistant (kabot.js): every page but the catalogue and the PC builder, which have Ra built in
-  if (!document.body.matches('.page-catalog, .page-cfg')) setTimeout(() => import('./kabot.js?v=60b9955818').then(m => m.mountKa()).catch(e => console.warn('Ra', e)), 1200);
+  if (!document.body.matches('.page-catalog, .page-cfg')) setTimeout(() => import('./kabot.js?v=10da9685a0').then(m => m.mountKa()).catch(e => console.warn('Ra', e)), 1200);
 }
 
 export { t, tr, L as loc, glyph, CATEGORIES, SERIES, PRODUCTS, byId, fromPrice };

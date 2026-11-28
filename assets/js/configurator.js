@@ -1,14 +1,14 @@
 // PC builder — three columns: section menu (left), part sections (centre), live summary with 3D (right).
 // Same engine as before: presets/tiers, compatibility with one-click fixes, extras, share links, saved builds.
-import { initPage, $, $$, t, tr, isAr, L, esc, money, taxNote, market, totals, cart, toast, flyToCart, animateNumber, ICON, glyph, refreshPrices, stockLabel, mediaHTML, hydrateMedia, reduceMotion } from './ui.js?v=60b9955818';
-import { STEPS, PARTS, part, partSpec, checkBuild, optionIssue, buildPrice, buildTo3D, canonical, canonicalBuild, fullName, needsVerify, EXTRA_KINDS } from './parts.js?v=60b9955818';
-import { PRODUCTS, byId, SERIES, TIERS, variantOf, PC_FINDER } from './catalog.js?v=60b9955818';
-import { BRAND, OS_LOGOS } from './config.js?v=60b9955818';
-import { kaSVG, setMood, trackEyes, KA_NAME } from './ka.js?v=60b9955818';
-import { WTY_BASE, wtyFee, yearsTxt, wtyGroupHTML, renderWty, wtyCartLine } from './warranty.js?v=60b9955818';
-import { ACCENT_HEX, GLYPHS } from './art.js?v=60b9955818';
-import { sfx, equip, tick, power } from './sfx.js?v=60b9955818';
-import { stageHTML, mountStage } from './photostage.js?v=60b9955818';
+import { initPage, $, $$, t, tr, isAr, L, esc, money, taxNote, market, totals, cart, toast, flyToCart, animateNumber, ICON, glyph, refreshPrices, stockLabel, mediaHTML, hydrateMedia, reduceMotion, cardName, CARD_BOX } from './ui.js?v=10da9685a0';
+import { STEPS, PARTS, part, partSpec, checkBuild, optionIssue, buildPrice, buildTo3D, canonical, canonicalBuild, fullName, needsVerify, EXTRA_KINDS } from './parts.js?v=10da9685a0';
+import { PRODUCTS, byId, SERIES, TIERS, variantOf, PC_FINDER } from './catalog.js?v=10da9685a0';
+import { BRAND, OS_LOGOS } from './config.js?v=10da9685a0';
+import { kaSVG, setMood, trackEyes, KA_NAME } from './ka.js?v=10da9685a0';
+import { WTY_BASE, wtyFee, yearsTxt, wtyGroupHTML, renderWty, wtyCartLine } from './warranty.js?v=10da9685a0';
+import { ACCENT_HEX, GLYPHS } from './art.js?v=10da9685a0';
+import { sfx, equip, tick, power } from './sfx.js?v=10da9685a0';
+import { stageHTML, mountStage } from './photostage.js?v=10da9685a0';
 
 initPage();
 const q = new URLSearchParams(location.search);
@@ -32,7 +32,8 @@ if (GLYPHS[q.get('glyph')]) look.glyph = q.get('glyph');
 
 // ── Names / helpers ─────────────────────────────────────────────────────────
 const brandName = p => (p.brand === 'house' ? BRAND.name : p.brand === '—' ? '' : p.brand);
-const nameOf = p => (!p ? '' : p.brand === 'house' ? `${BRAND.name} ${p.name}` : fullName(p));
+// Part names: the same clean title as the catalogue card (brand + model), so the builder and the shop read alike.
+const nameOf = p => { if (!p) return ''; if (p.brand === 'house') return `${BRAND.name} ${p.name}`; const pr = byId(p.id); return pr?.imported ? cardName(pr) : fullName(p); };
 const stepName = id => { const s = STEPS.find(x => x.id === id); return s ? tr(s.en, s.ar) : id; };
 const modified = () => JSON.stringify(build) !== JSON.stringify(presetBuild());
 const presetName = () => `${byId(presetId).name}${presetVar && presetVar.tier !== 'std' ? ' ' + TIERS[presetVar.tier] : ''}${presetVar?.color === 'white' ? ' · ' + t('pdp.white', 'White') : ''}`;
@@ -128,7 +129,7 @@ function stagePhoto() {
 
 // ── 3D preview in the summary ───────────────────────────────────────────────
 let stage = null, current = q.get('step') || 'gpu';
-import('./pc3d.js?v=60b9955818')
+import('./pc3d.js?v=10da9685a0')
   .then(m => m.createStage($('#cfg-canvas'), { mode: 'config', accent: look.accent, glyph: look.glyph, config: buildTo3D(build), yaw: -.55 }))
   .then(s => { stage = s; stage.focus(HARDWARE.includes(current) ? current : null); })
   .catch(err => console.warn('3D preview unavailable', err));
@@ -189,7 +190,7 @@ function rowHTML(k, p, res, sel) {
   const d = p.price - (sel?.price || 0), prod = productOf(k, p);
   return `<div class="cx-opt${on ? ' on' : ''}${issue ? ' dim' : ''}" role="radio" aria-checked="${on}" tabindex="0" data-step="${k}" data-id="${esc(p.id)}">
     <span class="cx-radio" aria-hidden="true"></span>
-    <span class="cx-thumb${k === 'os' ? ' cx-thumb-os' : ''}">${k === 'os' ? osMark(p.id, 40) : ui(k).view === 'grid' && mediaOf(k, p) ? mediaHTML(mediaOf(k, p), { size: 260, alt: '' }) : ''}</span>
+    <span class="cx-thumb${k === 'os' ? ' cx-thumb-os' : ''}">${k === 'os' ? osMark(p.id, 40) : ui(k).view === 'grid' && mediaOf(k, p) ? mediaHTML(mediaOf(k, p), { size: 260, alt: '', box: CARD_BOX }) : ''}</span>
     <span class="cx-opt-main"><b>${esc(nameOf(p))}</b><small>${esc(partSpec(k, p))}${needsVerify(p) ? ` · <em class="cx-verify">${t('cfg.verifyBadge', 'Specs to verify')}</em>` : ''}${p.src === 'catalog' ? ` · ${stockLabel(p.stock || 'ask')}` : ''}</small>
       ${issue ? `<small class="cx-warn">⚠ ${esc(issueText(issue))}</small>` : ''}</span>
     ${prod ? `<a class="cx-info" href="product.html?id=${encodeURIComponent(prod.id)}" target="_blank" rel="noopener" aria-label="${t('cx.info', 'Product details')}" data-stop>i</a>` : '<span></span>'}
@@ -227,7 +228,7 @@ function renderExtras() {
   sel.innerHTML = Object.entries(extras).map(([id, n]) => { const p = part('extras', id); return p ? `<div class="cx-xrow"><span>${esc(nameOf(p))}</span><span class="qty"><button data-x-dec="${esc(id)}" aria-label="−">−</button><b>${n}</b><button data-x-inc="${esc(id)}" aria-label="+">+</button><button data-x-rm="${esc(id)}" aria-label="${t('cfg.remove', 'Remove')}">${ICON.trash}</button></span><span data-price="${p.price * n}">${money(p.price * n)}</span></div>` : ''; }).join('');
   const list = PARTS.extras.filter(p => !extras[p.id] && (!xui.group || p.kind === xui.group) && (!xui.q || matches(xui.q, p, 'extras'))).sort((a, b) => a.price - b.price);
   box.innerHTML = list.slice(0, xui.shown).map(p => { const prod = byId(p.id); return `<div class="cx-opt" role="button" tabindex="0" data-x-add="${esc(p.id)}"><span class="cx-radio plus" aria-hidden="true">+</span>
-    <span class="cx-thumb">${prod?.media ? mediaHTML(prod.media, { size: 260, alt: '' }) : ''}</span><span class="cx-opt-main"><b>${esc(nameOf(p))}</b><small>${esc(partSpec('extras', p))}</small></span><span></span>
+    <span class="cx-thumb">${prod?.media ? mediaHTML(prod.media, { size: 260, alt: '', box: CARD_BOX }) : ''}</span><span class="cx-opt-main"><b>${esc(nameOf(p))}</b><small>${esc(partSpec('extras', p))}</small></span><span></span>
     <span class="cx-delta">+ <span data-price="${p.price}">${money(p.price)}</span></span></div>`; }).join('');
   $('[data-extras-more]').innerHTML = list.length > xui.shown ? `<button class="cx-showmore" data-more-x>${t('cx.showMore', 'Show {n} more', { n: Math.min(PAGE * 2, list.length - xui.shown) })}</button>` : '';
   hydrateMedia(box); refreshPrices(sel); refreshPrices(box);
@@ -434,7 +435,7 @@ function renderPick(res) {
     <div class="st-cards">${list.map(p => {
       const on = p.id === build[k], d = p.price - (sel?.price || 0), m = mediaOf(k, p);
       return `<button class="st-card${on ? ' on' : ''}" data-pick="${k}:${esc(p.id)}" aria-pressed="${on}">${p.id === rec ? `<span class="st-rec">${t('st.rec', 'Recommended')}</span>` : ''}
-        <span class="st-card-m">${k === 'os' ? osMark(p.id, 58) : m ? mediaHTML(m, { size: 260, alt: '' }) : svg(ICONS[k], 34)}</span>
+        <span class="st-card-m">${k === 'os' ? osMark(p.id, 58) : m ? mediaHTML(m, { size: 260, alt: '', box: CARD_BOX }) : svg(ICONS[k], 34)}</span>
         <b>${esc(nameOf(p))}</b><small>${esc(partSpec(k, p))}</small>
         <em>${on ? t('st.sel', 'Selected') : `${d >= 0 ? '+' : '−'}<span data-price="${Math.abs(d)}">${money(Math.abs(d))}</span>`}</em></button>`; }).join('')}
       ${more > 0 ? `<a class="st-card st-card-more" href="#cx-${k}" data-st-all="${k}"><b>+${more}</b><small>${t('st.more', 'more options')}</small></a>` : ''}</div>`;

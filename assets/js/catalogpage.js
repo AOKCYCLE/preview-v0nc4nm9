@@ -3,9 +3,9 @@
 // Two doors (Components · Accessories), then every category as a tile with a real product photo, and Ra, the SEKHEM
 // mascot, as a live guide: he greets, asks what you are shopping for, marks the categories that fit, and tells you what is
 // inside any category you point at. Styles: obsidian.css → "Catalogue page".
-import { initPage, initReveals, $, $$, t, L, esc, money, mediaHTML, hydrateMedia, ICON, reduceMotion } from './ui.js?v=60b9955818';
-import { PRODUCTS, CATEGORIES, cat, catCount } from './catalog.js?v=60b9955818';
-import { kaSVG, setMood, trackEyes } from './ka.js?v=60b9955818';
+import { initPage, initReveals, $, $$, t, L, esc, money, mediaHTML, hydrateMedia, ICON, reduceMotion } from './ui.js?v=10da9685a0';
+import { PRODUCTS, CATEGORIES, cat, catCount } from './catalog.js?v=10da9685a0';
+import { kaSVG, setMood, trackEyes } from './ka.js?v=10da9685a0';
 
 initPage();
 
@@ -110,6 +110,22 @@ const INTENTS = {
   cool: [t('kg.cool', 'Cooling and looks'), t('kg.coolSay', 'Cooler, quieter and better looking: CPU coolers, liquid cooling, fans and showcase cases.'), ['cooling', 'liquid-cooling', 'case-fans', 'cases']],
   browse: [t('kg.browse', 'Just browsing'), t('kg.browseSay', 'Take your time. Point at any category and I’ll tell you what’s inside.'), []],
 };
+// Ra asks who you are first (owner, 2026-11-28: gamer, AI, designer), and each answer changes what he points at next.
+const WHO = {
+  gamer: [t('kg.gamer', '🎮 I’m a gamer'), t('kg.gamerSay', 'A gamer, nice! Let’s get you more frames.')],
+  ai: [t('kg.ai', '🤖 I’m into AI'), t('kg.aiSay', 'AI, great! Video memory will be our best friend.')],
+  creator: [t('kg.creator', '🎨 I’m a designer'), t('kg.creatorSay', 'A creator! Let’s make your timeline and renders fly.')],
+  browse: [t('kg.browse', 'Just browsing'), t('kg.browseSay', 'Take your time. Point at any category and I’ll tell you what’s inside.')],
+};
+const FOR = {   // what Ra says and marks for each shopping goal, per kind of customer (others use INTENTS)
+  ai: { build: [t('kg.aiBuild', 'For AI, video memory is king: start with the graphics card, then plenty of memory and a strong power supply.'), ['graphics-cards', 'memory', 'processors', 'power-supplies']],
+    upgrade: [t('kg.aiUp', 'More video memory and RAM let you run bigger models, and a fast SSD loads them quicker.'), ['graphics-cards', 'memory', 'storage']] },
+  creator: { build: [t('kg.crBuild', 'For editing and rendering, processor cores and memory matter most, then a strong graphics card and fast storage.'), ['processors', 'memory', 'graphics-cards', 'storage']],
+    upgrade: [t('kg.crUp', 'More memory and a faster SSD make the biggest difference to editing, and a new graphics card speeds up rendering.'), ['memory', 'storage', 'graphics-cards']],
+    setup: [t('kg.crSetup', 'A sharp, colour-accurate monitor is a creator’s best tool. Here are monitors, keyboards and mice.'), ['monitors', 'keyboards', 'mice']] },
+};
+const GOALS = ['build', 'upgrade', 'setup', 'cool'];
+let who = '', engaged = false;
 let busy = Promise.resolve(), hoverTimer = 0, lastHover = '';
 const wait = ms => new Promise(r => setTimeout(r, reduceMotion ? 0 : ms));
 function say(html, { me = false, mood = 'talk' } = {}) {
@@ -125,8 +141,20 @@ function say(html, { me = false, mood = 'talk' } = {}) {
   });
   return busy;
 }
-function offer(keys) {
-  chips.innerHTML = keys.map(k => `<button type="button" class="kg-chip" data-kg-i="${k}">${esc(INTENTS[k][0])}</button>`).join('');
+function offer(keys, byeLabel) {
+  chips.innerHTML = keys.map(k => `<button type="button" class="kg-chip" data-kg-i="${k}">${esc(INTENTS[k][0])}</button>`).join('')
+    + (byeLabel ? `<button type="button" class="kg-chip kg-chip-soft" data-kg-who="bye">${esc(byeLabel)}</button>` : '');
+}
+function offerWho() {
+  chips.innerHTML = Object.keys(WHO).map(k => `<button type="button" class="kg-chip" data-kg-who="${k}">${esc(WHO[k][0])}</button>`).join('')
+    + `<button type="button" class="kg-chip kg-chip-soft" data-kg-who="bye">${esc(t('kg.noThanks', 'No thanks'))}</button>`;
+}
+// "No thanks": Ra says bye, waves, and the chat slips into the corner button
+function bye() {
+  say(t('kg.bye', 'No problem! Bye for now 👋 I’ll be right here in the corner if you need me.'), { mood: 'wave' }).then(async () => {
+    await wait(1400); kg.classList.add('leaving'); await wait(480); kg.classList.remove('leaving');
+    kg.classList.add('min'); setMood('idle'); engaged = false; syncAway(); chips.innerHTML = '';
+  });
 }
 function mark(list) {
   $$('.ct.ka-pick').forEach(el => el.classList.remove('ka-pick'));
@@ -135,14 +163,25 @@ function mark(list) {
   if (first) { const r = first.getBoundingClientRect(); if (r.top < 80 || r.bottom > innerHeight - 40) first.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' }); }
 }
 chips.addEventListener('click', e => {
+  engaged = true; syncAway();
+  const w = e.target.closest('[data-kg-who]');
+  if (w) {
+    const k = w.dataset.kgWho; chips.innerHTML = '';
+    say(esc(k === 'bye' ? w.textContent : WHO[k][0]), { me: true });
+    if (k === 'bye') return bye();
+    who = k === 'browse' ? '' : k;
+    say(esc(WHO[k][1]), { mood: 'happy' }).then(() => (k === 'browse' ? null : say(t('kg.ask1', 'What are you shopping for today?'))))
+      .then(() => offer(GOALS, t('kg.noThanks', 'No thanks')));
+    return;
+  }
   const b = e.target.closest('[data-kg-i]'); if (!b) return;
-  const [label, line, list, cta] = INTENTS[b.dataset.kgI];
+  const key = b.dataset.kgI, [label, line0, list0, cta] = INTENTS[key], [line, list] = FOR[who]?.[key] || [line0, list0];
   chips.innerHTML = '';
   say(esc(label), { me: true });
   say(esc(line), { mood: 'happy' }).then(() => {
     mark(list);
     if (cta) say(`<a class="kg-link" href="${cta[0]}">${esc(cta[1])} ${ICON.arrow}</a>`, { mood: 'wave' });
-    offer(Object.keys(INTENTS).filter(k => k !== b.dataset.kgI).slice(0, 3));
+    offer(GOALS.filter(k => k !== key).slice(0, 3), t('kg.thanks', 'That’s all, thanks'));
   });
 });
 // point at a category: Ra tells you what is inside (a short pause first, so sweeping the mouse doesn't flood the chat)
@@ -156,14 +195,25 @@ document.addEventListener('pointerover', e => {
       from: Number.isFinite(from) ? t('kg.from', ', from {p}', { p: money(from) }) : '' }), { mood: 'wow' });
   }, 700);
 });
-$('[data-kg-min]', kg).addEventListener('click', () => { kg.classList.add('min'); setMood('idle'); });
-$('[data-kg-fab]', kg).addEventListener('click', () => { kg.classList.remove('min'); setMood('wave', 1600); });
+$('[data-kg-min]', kg).addEventListener('click', () => { kg.classList.add('min'); setMood('idle'); engaged = false; syncAway(); });
+$('[data-kg-fab]', kg).addEventListener('click', () => {
+  kg.classList.remove('min'); engaged = true; syncAway(); setMood('wave', 1600);
+  if (!welcomed) welcome(); else if (!chips.children.length) { say(t('kg.back', 'Welcome back! 😊 Which one sounds like you?')); offerWho(); }
+});
 if (matchMedia('(max-width: 720px)').matches) kg.classList.add('min');
 
-// the welcome: Ra pops in, waves, introduces himself and asks what you are shopping for
-(async () => {
-  await wait(700); kg.classList.add('in'); setMood('wave', 1800); await wait(500);
+// One Ra at a time (owner, 2026-11-28): while the big Ra in the header is on screen, the chat stays hidden. When he
+// scrolls out of view Ra "moves" to the corner and greets you; scroll back up and the chat steps aside again
+// (unless you're in the middle of talking to him).
+let heroIn = false, welcomed = false;
+function syncAway() { kg.classList.toggle('ra-away', heroIn && !engaged); }
+async function welcome() {
+  if (welcomed) return; welcomed = true;
+  await wait(400); kg.classList.add('in'); setMood('wave', 1800); await wait(500);
   await say(t('kg.hello', 'Hey! I’m <b>Ra</b>, the SEKHEM mascot. I’m here to help you find the right parts.'), { mood: 'happy' });
-  await say(t('kg.ask1', 'What are you shopping for today?'));
-  offer(['build', 'upgrade', 'setup', 'cool', 'browse']);
-})();
+  await say(t('kg.who', 'First, so I can point you the right way: which one sounds like you?'));
+  offerWho();
+}
+const hero = $('.cat-ka');
+if (hero) new IntersectionObserver(([e]) => { heroIn = e.isIntersecting && e.target.getClientRects().length > 0; syncAway(); if (!heroIn) welcome(); }, { threshold: .15 }).observe(hero);
+else welcome();

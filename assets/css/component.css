@@ -157,3 +157,10 @@
 .cp-official .cp-of-sec p { font-size: 15px; line-height: 1.6; text-wrap: pretty; }
 .cp-drawing svg { display: block; margin-inline: auto; }
 .cp-official p { margin: 0; line-height: 1.65; color: var(--text-2, #C7C7CC); } .cp-bullet { padding-left: 16px; position: relative; } .cp-bullet::before { content: "◆"; position: absolute; left: 0; color: var(--gold); font-size: 9px; top: 6px; }
+
+/* photo hologram (products without a 3D model): copy beside a dark projection stage */
+.cp-holo { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 32px; align-items: center; min-height: min(72vh, 640px); padding: clamp(16px, 3vw, 32px); border-radius: 24px;
+  background: radial-gradient(60% 70% at 70% 75%, rgba(95, 232, 255, .08), transparent 70%), #07090B; border: 1px solid var(--line); }
+.cp-holo canvas { width: 100%; height: min(64vh, 580px); cursor: grab; touch-action: pan-y; }
+.cp-holo canvas:active { cursor: grabbing; }
+@media (max-width: 860px) { .cp-holo { grid-template-columns: 1fr; } .cp-holo canvas { height: 380px; } }

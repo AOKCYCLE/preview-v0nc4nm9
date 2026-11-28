@@ -11,18 +11,18 @@
 // plus a few intents with their own logic: product search, "a PC for <game / resolution> under <budget>", series,
 // categories. Questions he could not answer are kept on this device (localStorage "ka.unanswered") so the owner can see
 // what to teach him next: open the browser console and run kaUnanswered().
-import { $, $$, t, esc, money, mediaHTML, hydrateMedia, ICON } from './ui.js?v=60b9955818';
-import { PRODUCTS, CATEGORIES, SERIES, cat, catCount, catsFor, PC_FINDER, pcMatches, pcBuilds } from './catalog.js?v=60b9955818';
-import { search } from './search.js?v=60b9955818';
-import { kaSVG, setMood, trackEyes } from './ka.js?v=60b9955818';
-import { BRAND, WARRANTY_YEARS, PAYMENTS, MARKETS } from './config.js?v=60b9955818';
-import { PROMISE } from './finder.js?v=60b9955818';
-import { WTY_MAX } from './warranty.js?v=60b9955818';
+import { $, $$, t, esc, money, mediaHTML, hydrateMedia, ICON } from './ui.js?v=10da9685a0';
+import { PRODUCTS, CATEGORIES, SERIES, cat, catCount, catsFor, PC_FINDER, pcMatches, pcBuilds } from './catalog.js?v=10da9685a0';
+import { search } from './search.js?v=10da9685a0';
+import { kaSVG, setMood, trackEyes } from './ka.js?v=10da9685a0';
+import { BRAND, WARRANTY_YEARS, PAYMENTS, MARKETS } from './config.js?v=10da9685a0';
+import { PROMISE } from './finder.js?v=10da9685a0';
+import { WTY_MAX } from './warranty.js?v=10da9685a0';
 
-const KB = await fetch(new URL('../../data/ka/knowledge.json?v=60b9955818', import.meta.url)).then(r => (r.ok ? r.json() : { entries: [] })).catch(() => ({ entries: [] }));
+const KB = await fetch(new URL('../../data/ka/knowledge.json?v=10da9685a0', import.meta.url)).then(r => (r.ok ? r.json() : { entries: [] })).catch(() => ({ entries: [] }));
 // 3. the site's news and blog feed (data/news.json, refreshed by tools/news/fetch_news.py): Ra stays up to date with
 //    every launch, leak and trend the news section carries (owner, 2026-11-28: "learn from the blogs so he's always trendy").
-const NEWS = await fetch(new URL('../../data/news.json?v=60b9955818', import.meta.url)).then(r => (r.ok ? r.json() : { items: [] })).then(j => j.items || []).catch(() => []);
+const NEWS = await fetch(new URL('../../data/news.json?v=10da9685a0', import.meta.url)).then(r => (r.ok ? r.json() : { items: [] })).then(j => j.items || []).catch(() => []);
 const siteLang = () => document.documentElement.lang || 'en';
 let lang = siteLang();
 const L4 = (o, l = lang) => (typeof o === 'string' ? o : o?.[l] || o?.en || '');
@@ -68,6 +68,48 @@ const UI = {
     news: { en: 'What’s new?', ar: 'ما الجديد؟', fr: 'Quoi de neuf ?', es: '¿Qué hay de nuevo?' },
     price: { en: 'About pricing', ar: 'عن الأسعار', fr: 'Les prix', es: 'Precios' } },
 };
+// Ra's guided start (owner, 2026-11-28): he first asks who you are (gamer, AI, designer) and each answer leads to its
+// own next questions, ending in a short list of PCs that fit. "No thanks" gets a friendly bye and Ra slips away.
+const GQ = {
+  who: { en: 'First, so I can point you the right way: which one sounds like you?', ar: 'أولاً، لأوجّهك بالشكل الصحيح: أيّ واحد يشبهك؟', fr: 'D’abord, pour bien vous orienter : lequel vous ressemble ?', es: 'Primero, para orientarte bien: ¿cuál eres tú?' },
+  gamer: { en: 'A gamer, nice! 🎮 What do you play most?', ar: 'لاعب، رائع! 🎮 ماذا تلعب أكثر؟', fr: 'Un joueur, super ! 🎮 À quoi jouez-vous le plus ?', es: '¡Un jugador, genial! 🎮 ¿A qué juegas más?' },
+  screen: { en: 'And which screen do you play on?', ar: 'وعلى أي شاشة تلعب؟', fr: 'Et sur quel écran jouez-vous ?', es: '¿Y en qué pantalla juegas?' },
+  ai: { en: 'AI, great! 🤖 What will you run on it?', ar: 'الذكاء الاصطناعي، ممتاز! 🤖 ماذا ستشغّل عليه؟', fr: 'L’IA, excellent ! 🤖 Qu’allez-vous faire tourner ?', es: '¡IA, genial! 🤖 ¿Qué vas a ejecutar?' },
+  creator: { en: 'A creator! 🎨 What do you make most?', ar: 'مبدع! 🎨 ماذا تصنع أكثر؟', fr: 'Un créatif ! 🎨 Que créez-vous surtout ?', es: '¡Un creativo! 🎨 ¿Qué creas más?' },
+  budget: { en: 'Last one: roughly how much would you like to spend?', ar: 'آخر سؤال: كم تريد أن تنفق تقريباً؟', fr: 'Dernière question : quel budget environ ?', es: 'Última: ¿cuánto quieres gastar más o menos?' },
+  team: { en: 'For a team, a GPU server is the way: one machine everyone shares. Here are ours:', ar: 'للفريق، الخادم هو الحل: جهاز واحد يشاركه الجميع. هذه خوادمنا:', fr: 'Pour une équipe, un serveur GPU partagé est idéal. Voici les nôtres :', es: 'Para un equipo, lo mejor es un servidor GPU compartido. Estos son los nuestros:' },
+  browse: { en: 'Take your time! Ask me anything, or try one of these:', ar: 'خذ وقتك! اسألني أي شيء، أو جرّب أحد هذه:', fr: 'Prenez votre temps ! Posez-moi une question ou essayez :', es: '¡Tómate tu tiempo! Pregúntame lo que quieras o prueba:' },
+  next: { en: 'Want to fine-tune one in the PC builder, or start over?', ar: 'هل تريد تعديل أحدها في مُجمِّع الأجهزة، أم نبدأ من جديد؟', fr: 'On en ajuste un dans le configurateur, ou on recommence ?', es: '¿Ajustamos uno en el configurador o empezamos de nuevo?' },
+  bye: { en: 'No problem! Bye for now 👋 I’ll be right here in the corner if you need me.', ar: 'لا مشكلة! إلى اللقاء 👋 سأكون هنا في الزاوية إن احتجتني.', fr: 'Pas de souci ! À bientôt 👋 Je reste dans le coin si besoin.', es: '¡Sin problema! Hasta luego 👋 Estaré aquí en la esquina si me necesitas.' },
+  back: { en: 'Welcome back! 😊 Which one sounds like you?', ar: 'أهلاً بعودتك! 😊 أيّ واحد يشبهك؟', fr: 'Re-bonjour ! 😊 Lequel vous ressemble ?', es: '¡Hola de nuevo! 😊 ¿Cuál eres tú?' },
+};
+const GO = {   // the answer buttons
+  gamer: { en: '🎮 I’m a gamer', ar: '🎮 أنا لاعب', fr: '🎮 Je suis joueur', es: '🎮 Soy jugador' },
+  ai: { en: '🤖 I’m into AI', ar: '🤖 مهتم بالذكاء الاصطناعي', fr: '🤖 L’IA m’intéresse', es: '🤖 Me interesa la IA' },
+  creator: { en: '🎨 I’m a designer', ar: '🎨 أنا مصمم', fr: '🎨 Je suis designer', es: '🎨 Soy diseñador' },
+  browse: { en: 'Just looking', ar: 'أتصفح فقط', fr: 'Je regarde', es: 'Solo miro' },
+  bye: { en: 'No thanks', ar: 'لا شكراً', fr: 'Non merci', es: 'No, gracias' },
+  thanks: { en: 'That’s all, thanks', ar: 'هذا كل شيء، شكراً', fr: 'C’est tout, merci', es: 'Eso es todo, gracias' },
+  restart: { en: 'Start over', ar: 'ابدأ من جديد', fr: 'Recommencer', es: 'Empezar de nuevo' },
+  esports: { en: 'Fast shooters (CS2, Valorant)', ar: 'ألعاب تصويب سريعة (CS2، فالورانت)', fr: 'FPS compétitifs (CS2, Valorant)', es: 'Shooters rápidos (CS2, Valorant)' },
+  aaa: { en: 'Big open worlds (Cyberpunk, GTA)', ar: 'عوالم مفتوحة كبيرة (Cyberpunk، GTA)', fr: 'Grands mondes ouverts (Cyberpunk, GTA)', es: 'Mundos abiertos (Cyberpunk, GTA)' },
+  stream: { en: 'I play and stream', ar: 'ألعب وأبث مباشرة', fr: 'Je joue et je streame', es: 'Juego y hago streaming' },
+  mix: { en: 'A bit of everything', ar: 'قليل من كل شيء', fr: 'Un peu de tout', es: 'Un poco de todo' },
+  fhd: '1080p', qhd: '1440p', uhd: '4K', unsure: { en: 'Not sure', ar: 'لست متأكداً', fr: 'Je ne sais pas', es: 'No lo sé' },
+  llm: { en: 'Local AI chatbots (LLMs)', ar: 'روبوتات محادثة محلية (LLM)', fr: 'Chatbots IA en local (LLM)', es: 'Chatbots de IA locales (LLM)' },
+  imagegen: { en: 'Image & video generation', ar: 'توليد الصور والفيديو', fr: 'Génération d’images et de vidéos', es: 'Generar imágenes y vídeo' },
+  train: { en: 'Training my own models', ar: 'تدريب نماذجي الخاصة', fr: 'Entraîner mes modèles', es: 'Entrenar mis modelos' },
+  team: { en: 'A server for my team', ar: 'خادم لفريقي', fr: 'Un serveur pour mon équipe', es: 'Un servidor para mi equipo' },
+  video: { en: 'Video editing', ar: 'مونتاج الفيديو', fr: 'Montage vidéo', es: 'Edición de vídeo' },
+  render3d: { en: '3D & rendering', ar: 'ثلاثي الأبعاد والرندر', fr: '3D et rendu', es: '3D y render' },
+  photo: { en: 'Photo & graphic design', ar: 'الصور والتصميم الجرافيكي', fr: 'Photo et graphisme', es: 'Foto y diseño gráfico' },
+  upTo: { en: 'Up to {p}', ar: 'حتى {p}', fr: 'Jusqu’à {p}', es: 'Hasta {p}' },
+  best: { en: 'Only the best', ar: 'الأفضل فقط', fr: 'Le meilleur', es: 'Solo lo mejor' },
+};
+const WHO = ['gamer', 'ai', 'creator', 'browse', 'bye'];
+const BUDGETS = { b1: 10000, b2: 20000, b3: 40000, b4: 0 };   // AED; 0 = only the best
+const NEXT_Q = { gamer: ['esports', 'aaa', 'stream', 'mix'], ai: ['llm', 'imagegen', 'train', 'team'], creator: ['video', 'render3d', 'photo'] };
+
 const fill = s => String(s).replace(/\{(\w+)\}/g, (_, k) => ({
   brand: BRAND.name, warranty: WARRANTY_YEARS, warrantyMax: WTY_MAX, returns: 14, days: PROMISE.deliveryDays, countries: Object.keys(MARKETS).length,
   payments: PAYMENTS.map(p => t('pay.' + p.key, p.en)).join(', '), phone: BRAND.phone, email: BRAND.email,
@@ -114,6 +156,26 @@ function recommendPCs(q) {
   list = list.sort((a, b) => (budget ? Math.abs(budget * .85 - a.price) - Math.abs(budget * .85 - b.price) : a.price - b.price)).slice(0, 3);
   return { html: `${L4(exact ? UI.pcs : UI.nopc)}<div class="kb-list">${list.map(productLine).join('')}</div>${budget ? `<p class="kb-note">${L4(UI.quality)}</p>` : ''}`,
     links: [[`shop.html?cat=${work ? 'workstations' : 'gaming-pcs'}${res === '4k' ? '&task=4k' : res === '2k' ? '&task=2k' : ''}${budget ? `&under=${[10000, 15000, 20000, 25000, 30000, 60000].find(v => v >= budget) || ''}` : ''}`, work ? 'Workstations' : 'Gaming PCs'], ['configure.html', t('nav.configure', 'Configure')]] };
+}
+// the end of the guided questions: up to three PCs for that person and budget
+function guided(s) {
+  const top = s.budget === 0, budget = s.budget || null, gamer = s.who === 'gamer';
+  const need = gamer ? ({ fhd: 1, qhd: 3, uhd: 5, unsure: 2 }[s.res] || 2) + (s.play === 'aaa' || s.play === 'stream' ? 1 : 0) : s.who === 'ai' ? 4 : 3;
+  const prefer = gamer ? 'gaming-pcs' : 'workstations';   // AI and creators: workstations first, then the strongest gaming PCs
+  const pool = PRODUCTS.filter(p => (gamer ? p.cat === 'gaming-pcs' : ['workstations', 'gaming-pcs'].includes(p.cat)) && p.price != null);
+  const fits = p => pcBuilds(p).some(b => b.rank >= Math.min(need, 5) && (!budget || b.price <= budget));
+  let list = pool.filter(fits); const exact = list.length > 0;
+  if (!exact) list = pool.filter(p => !budget || p.price <= budget * 1.25);
+  if (!list.length) list = pool.slice();
+  const score = p => (p.cat !== prefer ? 1e9 : 0) + (top ? -p.price : budget ? Math.abs(budget * .85 - p.price) : p.price);
+  list = list.sort((a, b) => score(a) - score(b)).slice(0, 3);
+  const under = budget && [10000, 15000, 20000, 25000, 30000, 60000].find(v => v >= budget);
+  return { html: `${L4(exact ? UI.pcs : UI.nopc)}<div class="kb-list">${list.map(productLine).join('')}</div><p class="kb-note">${L4(UI.quality)}</p>`,
+    links: [[`shop.html?cat=${prefer}${under ? `&under=${under}` : ''}`, gamer ? 'Gaming PCs' : 'Workstations'], ['configure.html', t('nav.configure', 'Configure')]] };
+}
+function serversAnswer() {
+  const list = PRODUCTS.filter(p => p.cat === 'servers').slice(0, 3);
+  return { html: `${L4(GQ.team)}<div class="kb-list">${list.map(productLine).join('')}</div>`, links: [['shop.html?cat=servers', 'Servers'], ['contact.html', L4(UI.chips.contact)]], go: ['restart', 'thanks'] };
 }
 function seriesAnswer(q) {
   const ks = Object.keys(SERIES).filter(k => new RegExp(`\\b${k}\\b`, 'i').test(q));
@@ -224,13 +286,35 @@ function reply(r) {
     const dots = push('<i></i><i></i><i></i>'); dots.classList.add('kg-typing'); setMood('think'); await wait(520); dots.remove();
     const links = (r.links || []).map(([h, l]) => `<a class="kg-link" href="${esc(h)}">${esc(l)} ${ICON.arrow}</a>`).join('');
     push(`${r.html}${links ? `<div class="kb-links">${links}</div>` : ''}`); setMood(r.chips?.includes('contact') ? 'oops' : 'happy', 1200);
-    $('[data-kb-chips]', box).innerHTML = (r.chips || []).slice(0, 4).map(id => `<button type="button" class="kg-chip" data-kb-chip="${id}">${esc(chipLabel(id))}</button>`).join('');
+    $('[data-kb-chips]', box).innerHTML = r.go
+      ? r.go.map(id => `<button type="button" class="kg-chip${id === 'bye' || id === 'thanks' ? ' kg-chip-soft' : ''}" data-kb-go="${id}">${esc(goLabel(id))}</button>`).join('')
+      : (r.chips || []).slice(0, 4).map(id => `<button type="button" class="kg-chip" data-kb-chip="${id}">${esc(chipLabel(id))}</button>`).join('');
   });
 }
 function ask(q) {
   q = String(q || '').trim(); if (!q) return;
   $('[data-kb-chips]', box).innerHTML = ''; busy = busy.then(() => push(esc(q), true)); reply(answer(q));
 }
+const goLabel = id => (id in BUDGETS ? (BUDGETS[id] ? L4(GO.upTo).replace('{p}', money(BUDGETS[id])) : L4(GO.best)) : L4(GO[id]));
+let gs = {};
+function go(id) {
+  $('[data-kb-chips]', box).innerHTML = ''; busy = busy.then(() => push(esc(goLabel(id)), true));
+  if (id === 'bye' || id === 'thanks') return bye();
+  if (id === 'restart') { gs = {}; return reply({ html: L4(GQ.who), go: WHO }); }
+  if (id === 'browse') return reply({ html: L4(GQ.browse), chips: ['recommend', 'cats', 'news', 'quality'] });
+  if (NEXT_Q[id]) { gs = { who: id }; return reply({ html: L4(GQ[id]), go: NEXT_Q[id] }); }
+  if (NEXT_Q.gamer.includes(id)) { gs.play = id; return reply({ html: L4(GQ.screen), go: ['fhd', 'qhd', 'uhd', 'unsure'] }); }
+  if (id === 'team') return reply(serversAnswer());
+  if (id in BUDGETS) { gs.budget = BUDGETS[id]; reply(guided(gs)); return reply({ html: L4(GQ.next), go: ['restart', 'thanks'] }); }
+  gs[gs.who === 'gamer' ? 'res' : 'use'] = id;   // the screen (gamers) or what they run / make (AI, creators)
+  return reply({ html: L4(GQ.budget), go: Object.keys(BUDGETS) });
+}
+// "No thanks": Ra says bye, waves, and the chat slips away into the corner button
+function bye() {
+  reply({ html: L4(GQ.bye) });
+  busy = busy.then(async () => { setMood('wave', 1800); await wait(1500); box.classList.add('leaving'); await wait(480); box.classList.remove('leaving'); minimise(); });
+}
+let minimise = () => {};
 export function mountKa() {
   if (document.body.matches('.page-catalog, .page-cfg') || $('[data-kb]')) return;   // those pages have Ra built in
   box = document.createElement('aside'); box.className = 'kg kb min'; box.dataset.kb = ''; box.setAttribute('aria-label', 'Ra');
@@ -242,27 +326,45 @@ export function mountKa() {
   </div>
   <button class="kg-fab" type="button" data-kb-fab aria-label="${esc(L4(UI.ask))}">${kaSVG(58)}<span>${esc(L4(UI.ask))}</span></button>
   <div class="kb-peek" data-kb-peek role="status" hidden><span class="kb-peek-av">${kaSVG(52)}</span>
-    <div class="kb-peek-t"><b>Ra</b><small><i class="ka-dot"></i>${esc(L4(UI.peekRole))}</small><p>${fill(L4(UI.peek))}</p>
-      <span class="kb-peek-btns"><button type="button" class="kg-chip" data-kb-peek-yes>${esc(L4(UI.peekYes))}</button><button type="button" class="kb-peek-no" data-kb-peek-no>${esc(L4(UI.later))}</button></span></div>
+    <div class="kb-peek-t"><b>Ra</b><small><i class="ka-dot"></i>${esc(L4(UI.peekRole))}</small><p data-kb-peek-say>${fill(L4(UI.peek))}</p>
+      <span class="kb-peek-btns"><button type="button" class="kg-chip" data-kb-peek-yes>${esc(L4(UI.peekYes))}</button><button type="button" class="kb-peek-no" data-kb-peek-bye>${esc(L4(GO.bye))}</button></span></div>
     <button type="button" class="kb-peek-x" data-kb-peek-no aria-label="${esc(L4(UI.later))}">${ICON.close}</button></div>`;
   document.body.append(box); log = $('[data-kb-log]', box); trackEyes();
   let greeted = false;
-  const open = () => { box.classList.remove('min'); box.classList.add('in'); setMood('wave', 1500); $('input', box).focus({ preventScroll: true });
-    if (!greeted) { greeted = true; reply({ html: fill(L4(UI.hello)), chips: ['recommend', 'news', 'quality', 'delivery'] }); } };
+  // guide: Ra opens with "which one sounds like you?"; kaAsk (a question from a page button) skips it and answers
+  const open = (guide = true) => { box.classList.remove('min', 'ra-away'); box.classList.add('in'); setMood('wave', 1500); $('input', box).focus({ preventScroll: true });
+    if (!greeted) { greeted = true; reply({ html: fill(L4(UI.hello)) }); if (guide) reply({ html: L4(GQ.who), go: WHO }); }
+    else if (guide && !$('[data-kb-chips]', box).children.length) reply({ html: L4(GQ.back), go: WHO }); };
+  minimise = () => { box.classList.add('min'); setMood('idle'); syncAway(); };
   $('[data-kb-fab]', box).addEventListener('click', () => { open(); $('[data-kb-peek]', box)?.classList.remove('on'); });
-  $('[data-kb-min]', box).addEventListener('click', () => { box.classList.add('min'); setMood('idle'); });
+  $('[data-kb-min]', box).addEventListener('click', minimise);
   $('[data-kb-form]', box).addEventListener('submit', e => { e.preventDefault(); const i = $('input', box); ask(i.value); i.value = ''; });
-  box.addEventListener('click', e => { const c = e.target.closest('[data-kb-chip]'); if (c) ask(CHIP_Q[c.dataset.kbChip] || KB.entries.find(x => x.id === c.dataset.kbChip)?.keys?.[0] || c.textContent); });
-  window.kaAsk = q => { open(); ask(q); };
+  box.addEventListener('click', e => {
+    const g = e.target.closest('[data-kb-go]'); if (g) return go(g.dataset.kbGo);
+    const c = e.target.closest('[data-kb-chip]'); if (c) ask(CHIP_Q[c.dataset.kbChip] || KB.entries.find(x => x.id === c.dataset.kbChip)?.keys?.[0] || c.textContent); });
+  window.kaAsk = q => { open(false); ask(q); };
+
+  // One Ra at a time (owner, 2026-11-28): while Ra is already on the page (a category's intro strip, the empty cart,
+  // the catalogue header) the corner Ra steps aside, and comes back when that one scrolls away. An open chat stays.
+  const HERE = '.ci-ra, .cart-ra, .cat-ka, [data-ra-here]', inView = new Set(), watched = new WeakSet();
+  const syncAway = () => box.classList.toggle('ra-away', inView.size > 0 && box.classList.contains('min'));
+  const io = new IntersectionObserver(es => { es.forEach(e => (e.isIntersecting && e.target.getClientRects().length ? inView.add(e.target) : inView.delete(e.target))); syncAway(); }, { threshold: .2 });
+  const watch = () => { $$(HERE).forEach(el => { if (!watched.has(el)) { watched.add(el); io.observe(el); } }); inView.forEach(el => { if (!el.isConnected) inView.delete(el); }); syncAway(); };
+  let raf = 0; new MutationObserver(() => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; watch(); }); }).observe(document.body, { childList: true, subtree: true });
+  watch();
+
   // a visitor who stays a while meets Ra: he waves and introduces himself (once per visit; never while the chat is open)
   const peek = $('[data-kb-peek]', box), PEEK_AFTER = 20000;
-  const hidePeek = () => { peek.classList.remove('on'); setTimeout(() => { peek.hidden = true; }, 400); try { sessionStorage.setItem('ka.peek', '1'); } catch {} };
+  const hidePeek = () => { peek.classList.remove('on'); setTimeout(() => { peek.hidden = true; peek.classList.remove('bye'); }, 400); try { sessionStorage.setItem('ka.peek', '1'); } catch {} };
   $('[data-kb-peek-yes]', box).addEventListener('click', () => { hidePeek(); open(); });
   $$('[data-kb-peek-no]', box).forEach(b => b.addEventListener('click', hidePeek));
-  peek.addEventListener('click', e => { if (!e.target.closest('button')) { hidePeek(); open(); } });
+  // "No thanks" in the bubble: Ra says bye and waves, then the bubble fades away
+  $('[data-kb-peek-bye]', box).addEventListener('click', () => {
+    $('[data-kb-peek-say]', box).innerHTML = L4(GQ.bye); peek.classList.add('bye'); setMood('wave', 1800); setTimeout(hidePeek, 1900); });
+  peek.addEventListener('click', e => { if (!e.target.closest('button') && !peek.classList.contains('bye')) { hidePeek(); open(); } });
   let seen = false; try { seen = sessionStorage.getItem('ka.peek') === '1'; } catch {}
   if (!seen) setTimeout(() => {
-    if (!box.classList.contains('min') || document.hidden) return;
+    if (!box.classList.contains('min') || box.classList.contains('ra-away') || document.hidden) return;
     peek.hidden = false; requestAnimationFrame(() => peek.classList.add('on')); box.classList.add('peeking'); setMood('wave', 2200);
     setTimeout(() => { if (peek.classList.contains('on')) hidePeek(); box.classList.remove('peeking'); }, 16000);
   }, PEEK_AFTER);

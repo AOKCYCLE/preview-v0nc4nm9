@@ -1,5 +1,5 @@
-import { retail } from './pricing.js?v=60b9955818';
-import { REMOTE, API_BASE } from './config.js?v=60b9955818';
+import { retail } from './pricing.js?v=10da9685a0';
+import { REMOTE, API_BASE } from './config.js?v=10da9685a0';
 // Component database for the configurator AND the component catalog.
 // Specs are public manufacturer data (approximate); prices are SAMPLE AED net values.
 // In production this comes from the PIM / supplier feed, not a JS file.
@@ -107,7 +107,7 @@ async function loadCatalog() {
     } catch { /* fall back to the file */ }
   }
   try {
-    const r = await fetch(new URL('../../data/catalog/components.json?v=60b9955818', import.meta.url), { cache: 'no-cache' });
+    const r = await fetch(new URL('../../data/catalog/components.json?v=10da9685a0', import.meta.url), { cache: 'no-cache' });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     return await r.json();
   } catch (err) {
@@ -116,6 +116,45 @@ async function loadCatalog() {
   }
 }
 export const CATALOG = await loadCatalog();
+
+// Repeated products (owner, 2026-11-28: "delete any product repeated … leave the best one"). Graphics cards are where
+// the maker lists one card several times: "Dual RX7600-O8G", "-O8G-V2" and "-O8G-EVO" are the same card, same specs,
+// same price. Two cards of one brand whose names match once the part code (its chip and memory are already in the
+// name) and the OC / EVO / V2 tags are left out, with the same specs and price, are one product; the best one stays
+// (a real photo first, then the fuller description, then the factory-overclocked edition, then the older listing) and
+// the others leave the shop, the builder and search. Their old links open the one that stays (REPEAT_OF).
+// Only graphics cards: in other categories the code is the model itself (B650-A ≠ B650E-F, ZOWIE EC3 ≠ U2), and BTF
+// cards (connectors on the back) are a different card.
+export const REPEAT_OF = {};
+(() => {
+  const SKIP = new Set(['ean', 'mpn', 'sku', 'length', 'weight', 'depth', 'code', 'part']);
+  const key = p => [p.brand, /\bBTF\b/i.test(p.name),
+    String(p.name).toLowerCase().replace(/\b[a-z0-9]*(?:rtx|rx|gtx|arc)[a-z0-9]*\d[a-z0-9]*(?:-[a-z0-9]+)+\b/g, ' ').replace(/\b(oc|evo|v\d)\b/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim(),
+    JSON.stringify(Object.entries(p.attrs || {}).filter(([k]) => !SKIP.has(k)).sort()), p.price ?? ''].join('|');
+  const score = p => (p.image && !p.image.placeholder ? 8 : 0) + (String(p.description || '').length > 200 ? 2 : 0) + (/-O\d+G|\bOC\b/i.test(p.name) ? 1 : 0) - (p.number || 0) / 1e6;
+  const groups = new Map();
+  for (const p of CATALOG.products) if (p.kind === 'gpu') { const k = key(p); (groups.get(k) || groups.set(k, []).get(k)).push(p); }
+  for (const g of groups.values()) if (g.length > 1) {
+    const [best, ...rest] = g.sort((a, b) => score(b) - score(a));
+    rest.forEach(p => { REPEAT_OF[p.id] = best.id; });
+  }
+  // the same card listed twice: once from the maker's data feed (with its part number) and once from an older
+  // hand-entered page without one ("ASUS TUF Gaming GeForce RTX 5090 32GB GDDR7 OC Edition"): brand, chip, memory,
+  // OC or not, colour and series words all match → the listing with the part number stays
+  const CODE = /\b[a-z0-9]*(?:rtx|rx|gtx|arc)[a-z0-9]*\d[a-z0-9]*(?:-[a-z0-9]+)+\b/g;
+  const GENERIC = /\b(nvidia|amd|intel|geforce|radeon|graphics|card|edition|gddr\d+x?|\d+\s?gb|\d+g|oc|soc|gaming|white|black)\b/g;
+  const twin = p => { const a = p.attrs || {}, chipW = String(a.chip || '').toLowerCase().split(/\s+/);
+    // a part code keeps its edition words ("-COD-BO7", "-LC") — only the chip, memory and plain tags drop out
+    const words = String(p.name).toLowerCase().replace(CODE, m => ' ' + m.split('-').filter(s => !/(rtx|rx|gtx|arc)\d|^o?\d+g$|^(gaming|white|black|evo|v\d|a|oc)$/.test(s)).join(' ') + ' ').replace(GENERIC, ' ').split(/[^a-z0-9!]+/).filter(w => w && !chipW.includes(w) && w !== String(p.brand).toLowerCase());
+    return [p.brand, a.chip, a.vram, /-O\d+G|\bS?OC\b/i.test(p.name), /white/i.test(p.name + ' ' + (a.color || '')), /\bBTF\b/i.test(p.name), [...new Set(words)].sort().join(' ')].join('|'); };
+  const byTwin = new Map();
+  for (const p of CATALOG.products) if (p.kind === 'gpu' && !REPEAT_OF[p.id]) { const k = twin(p); (byTwin.get(k) || byTwin.set(k, []).get(k)).push(p); }
+  for (const g of byTwin.values()) {
+    const withPart = g.filter(p => p.mpn).sort((a, b) => score(b) - score(a)); if (!withPart.length) continue;
+    g.filter(p => !p.mpn).forEach(p => { REPEAT_OF[p.id] = withPart[0].id; });
+  }
+  CATALOG.products = CATALOG.products.filter(p => !REPEAT_OF[p.id]);
+})();
 export const EXTRA_KINDS = { fan: 'Case fans', loop: 'Liquid cooling', paste: 'Thermal paste', accessory: 'Accessories' };
 PARTS.extras = [];
 const STEP_OF = { cpu: 'cpu', mobo: 'mobo', ram: 'ram', gpu: 'gpu', storage: 'storage', cooler: 'cooling', psu: 'psu', case: 'case',
