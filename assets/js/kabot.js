@@ -11,18 +11,18 @@
 // plus a few intents with their own logic: product search, "a PC for <game / resolution> under <budget>", series,
 // categories. Questions he could not answer are kept on this device (localStorage "ka.unanswered") so the owner can see
 // what to teach him next: open the browser console and run kaUnanswered().
-import { $, $$, t, esc, money, mediaHTML, hydrateMedia, ICON } from './ui.js?v=37fbb64590';
-import { PRODUCTS, CATEGORIES, SERIES, cat, catCount, catsFor, PC_FINDER, pcMatches, pcBuilds } from './catalog.js?v=37fbb64590';
-import { search } from './search.js?v=37fbb64590';
-import { kaSVG, setMood, trackEyes } from './ka.js?v=37fbb64590';
-import { BRAND, WARRANTY_YEARS, PAYMENTS, MARKETS } from './config.js?v=37fbb64590';
-import { PROMISE } from './finder.js?v=37fbb64590';
-import { WTY_MAX } from './warranty.js?v=37fbb64590';
+import { $, $$, t, esc, money, mediaHTML, hydrateMedia, ICON } from './ui.js?v=60b9955818';
+import { PRODUCTS, CATEGORIES, SERIES, cat, catCount, catsFor, PC_FINDER, pcMatches, pcBuilds } from './catalog.js?v=60b9955818';
+import { search } from './search.js?v=60b9955818';
+import { kaSVG, setMood, trackEyes } from './ka.js?v=60b9955818';
+import { BRAND, WARRANTY_YEARS, PAYMENTS, MARKETS } from './config.js?v=60b9955818';
+import { PROMISE } from './finder.js?v=60b9955818';
+import { WTY_MAX } from './warranty.js?v=60b9955818';
 
-const KB = await fetch(new URL('../../data/ka/knowledge.json?v=37fbb64590', import.meta.url)).then(r => (r.ok ? r.json() : { entries: [] })).catch(() => ({ entries: [] }));
+const KB = await fetch(new URL('../../data/ka/knowledge.json?v=60b9955818', import.meta.url)).then(r => (r.ok ? r.json() : { entries: [] })).catch(() => ({ entries: [] }));
 // 3. the site's news and blog feed (data/news.json, refreshed by tools/news/fetch_news.py): Ra stays up to date with
 //    every launch, leak and trend the news section carries (owner, 2026-11-28: "learn from the blogs so he's always trendy").
-const NEWS = await fetch(new URL('../../data/news.json?v=37fbb64590', import.meta.url)).then(r => (r.ok ? r.json() : { items: [] })).then(j => j.items || []).catch(() => []);
+const NEWS = await fetch(new URL('../../data/news.json?v=60b9955818', import.meta.url)).then(r => (r.ok ? r.json() : { items: [] })).then(j => j.items || []).catch(() => []);
 const siteLang = () => document.documentElement.lang || 'en';
 let lang = siteLang();
 const L4 = (o, l = lang) => (typeof o === 'string' ? o : o?.[l] || o?.en || '');

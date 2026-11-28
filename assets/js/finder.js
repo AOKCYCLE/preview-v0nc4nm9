@@ -1,10 +1,10 @@
 // Home page: "Which SEKHEM is right for you?" (series comparison), "Find your match" quiz, why-us numbers and
 // secure-checkout payment chips. Everything is computed from the real builds — no invented FPS figures.
-import { $, $$, t, esc, money, mediaHTML, hydrateMedia, refreshPrices, ICON, glyph, reduceMotion, swapMedia } from './ui.js?v=37fbb64590';
-import { PRODUCTS, SERIES, TIERS } from './catalog.js?v=37fbb64590';
-import { part, fullName } from './parts.js?v=37fbb64590';
-import { PAYMENTS, PAY_MARKS, BRAND, PARTNERS, PARTNER_ICONS } from './config.js?v=37fbb64590';
-import { ACCENT_HEX } from './art.js?v=37fbb64590';
+import { $, $$, t, esc, money, mediaHTML, hydrateMedia, refreshPrices, ICON, glyph, reduceMotion, swapMedia } from './ui.js?v=60b9955818';
+import { PRODUCTS, SERIES, TIERS } from './catalog.js?v=60b9955818';
+import { part, fullName } from './parts.js?v=60b9955818';
+import { PAYMENTS, PAY_MARKS, BRAND, PARTNERS, PARTNER_ICONS } from './config.js?v=60b9955818';
+import { ACCENT_HEX } from './art.js?v=60b9955818';
 
 // Business numbers shown on the page — edit to match your operations.
 export const PROMISE = { deliveryDays: '3–7' };   // working days to prepare an order (depends on the build), then transit

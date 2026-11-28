@@ -1,7 +1,7 @@
 // Customer pages served by the back office: the order page (status, items, how to pay), the satisfaction rating from
 // helpdesk e-mails, and the contact form (becomes a helpdesk ticket). Each needs the API; a static copy explains that.
-import { initPage, t, esc, toast } from './ui.js?v=37fbb64590';
-import { API_BASE, REMOTE, BRAND } from './config.js?v=37fbb64590';
+import { initPage, t, esc, toast } from './ui.js?v=60b9955818';
+import { API_BASE, REMOTE, BRAND } from './config.js?v=60b9955818';
 
 initPage();
 const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = new URL('../css/checkout.css', import.meta.url).href; document.head.append(css);
