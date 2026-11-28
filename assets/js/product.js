@@ -1,10 +1,10 @@
-import { initPage, initReveals, filmHTML, $, $$, t, L, esc, money, taxNote, market, mediaHTML, hydrateMedia, productCard, refreshPrices, addProduct, cart, flyToCart, toast, ICON, glyph, stockLabel, animateNumber, isAr } from './ui.js?v=c8ebbb45a6';
-import { PRODUCTS, byId, cat, GROUPS, SERIES, TIERS, variantOf, PC_FINDER } from './catalog.js?v=c8ebbb45a6';
-import { part } from './parts.js?v=c8ebbb45a6';
-import { WARRANTY_YEARS, BRAND, BADGES, PARTNER_ICONS } from './config.js?v=c8ebbb45a6';
-import { WTY_BASE, WTY_MAX, wtyEligible, wtyFee, yearsTxt, wtyGroupHTML, renderWty, wtyCartLine } from './warranty.js?v=c8ebbb45a6';
-import { ACCENT_HEX } from './art.js?v=c8ebbb45a6';
-import { promiseHTML, mountPromise } from './kapromise.js?v=c8ebbb45a6';
+import { initPage, initReveals, filmHTML, $, $$, t, L, esc, money, taxNote, market, mediaHTML, hydrateMedia, productCard, refreshPrices, addProduct, cart, flyToCart, toast, ICON, glyph, stockLabel, animateNumber, isAr } from './ui.js?v=51a66b6b83';
+import { PRODUCTS, byId, cat, GROUPS, SERIES, TIERS, variantOf, PC_FINDER } from './catalog.js?v=51a66b6b83';
+import { part } from './parts.js?v=51a66b6b83';
+import { WARRANTY_YEARS, BRAND, BADGES, PARTNER_ICONS } from './config.js?v=51a66b6b83';
+import { WTY_BASE, WTY_MAX, wtyEligible, wtyFee, yearsTxt, wtyGroupHTML, renderWty, wtyCartLine } from './warranty.js?v=51a66b6b83';
+import { ACCENT_HEX } from './art.js?v=51a66b6b83';
+import { promiseHTML, mountPromise } from './kapromise.js?v=51a66b6b83';
 
 initPage();
 const q = new URLSearchParams(location.search);
@@ -67,7 +67,7 @@ function setView(v) {
   if (v === '3d') {
     main.innerHTML = `<canvas style="position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y"></canvas><span class="g-hint">${t('cfg.drag', 'Drag to rotate')}</span>`;
     const m = curMedia();
-    import('./pc3d.js?v=c8ebbb45a6').then(mod => mod.createStage($('canvas', main), { mode: 'config', accent: m.accent, glyph: m.glyph, finish: m.finish, config: m, bg: 0x0b0b0e })).then(st => (live = st));
+    import('./pc3d.js?v=51a66b6b83').then(mod => mod.createStage($('canvas', main), { mode: 'config', accent: m.accent, glyph: m.glyph, finish: m.finish, config: m, bg: 0x0b0b0e })).then(st => (live = st));
   } else { main.innerHTML = viewHTML(v); hydrateMedia(main); }
 }
 
@@ -121,7 +121,7 @@ $('[data-pdp]').innerHTML = `
   <div class="buy">
     <p class="eyebrow">${s ? `${glyph(s.glyph, { size: 16 })}${esc(L(s, 'name'))} · ${esc(L(s, 'epithet'))}` : esc(p.brand)}</p>
     <h1>${esc(p.name)} <span class="tier-name" data-tier-name></span></h1>
-    <div class="buy-meta"><span>${t('cp.modelNo', 'Model')}: <a href="shop.html?q=${encodeURIComponent(p.name)}">${esc(p.name)}</a></span><span>SKU: <b data-sku>${esc(variant?.sku || p.sku)}</b></span><span class="stock stock-${p.stock}">${stockLabel(p.stock)}</span>${p.limited ? `<span>${t('pdp.limited', 'Limited to {n} pieces', { n: p.limited })}</span>` : ''}</div>
+    <div class="buy-meta"><span>${t('cp.modelNo', 'Model')}: <a href="shop.html?q=${encodeURIComponent(p.model || p.name)}">${esc(p.model || p.name)}</a></span>${p.no ? `<span>${t('card.sku', 'SKU')}: <b>${p.no}</b></span>` : ''}<span>${p.no ? t('pdp.code', 'Code') : 'SKU'}: <b data-sku>${esc(variant?.sku || p.sku)}</b></span><span class="stock stock-${p.stock}">${stockLabel(p.stock)}</span>${p.limited ? `<span>${t('pdp.limited', 'Limited to {n} pieces', { n: p.limited })}</span>` : ''}</div>
     ${fam ? '' : `<p class="lead">${esc(p.short)}</p>`}
     ${isBuild ? priceHTML : ''}
     ${famBlock()}
@@ -309,10 +309,10 @@ $('[data-sections]').innerHTML = `
   ${buildSection()}
   <section><header class="sec-head"><p class="eyebrow">${fam || p.build ? t('pdp.use', 'Intended use') : t('pdp.why', 'Why buy here')}</p><h2 class="h-2 ink" data-split>${esc(fam ? L(s, 'desc') : p.name)}</h2></header>
     <div class="story story-4" data-stagger>${STORY.map(([g, h, d]) => `<article>${glyph(g, { size: 30 })}<h3>${h}</h3><p>${d}</p></article>`).join('')}</div></section>
-  ${p.imported ? `<section><header class="sec-head"><p class="eyebrow">${t('pdp.desc', 'Description')}</p></header>
+  ${p.imported || (p.description && !isPC && !p.build && p.kind !== 'pc') ? `<section><header class="sec-head"><p class="eyebrow">${t('pdp.desc', 'Description')}</p></header>
     <p class="pdp-desc" data-desc>${esc(p.description)}</p>
     ${p.part ? `<p style="margin-top:18px"><a class="btn btn-ghost" data-use-in-builder href="configure.html?b=${p.part.cat === 'extras' ? '' : `${p.part.cat}:${encodeURIComponent(p.part.id)}`}${p.part.cat === 'extras' ? `&x=${encodeURIComponent(p.part.id)}*1` : ''}&step=${p.part.cat}">${t('pdp.useBuilder', 'Use in PC builder')} ${ICON.arrow}</a></p>` : ''}
-    <p class="pdp-note" data-pdp-note>${[p.illustration ? t('pdp.noteImg', 'Image: illustration — product photo coming soon.') : '', p.priceStatus === 'estimate' ? t('pdp.notePrice', 'Price is an estimate and will be confirmed at order.') : '', p.review.some(r => r.startsWith('specs to verify')) ? t('pdp.noteSpecs', 'Some specifications are still being verified with the manufacturer.') : ''].filter(Boolean).join(' ')}</p></section>` : ''}
+    <p class="pdp-note" data-pdp-note>${[p.illustration ? t('pdp.noteImg', 'Image: illustration — product photo coming soon.') : '', p.priceStatus === 'estimate' ? t('pdp.notePrice', 'Price is an estimate and will be confirmed at order.') : '', p.review?.some(r => r.startsWith('specs to verify')) ? t('pdp.noteSpecs', 'Some specifications are still being verified with the manufacturer.') : ''].filter(Boolean).join(' ')}</p></section>` : ''}
   <section><header class="sec-head"><p class="eyebrow">${t('pdp.specs', 'Specifications')}</p></header><dl class="spec-list" data-specs></dl></section>
   ${promiseHTML(!!(fam || p.build || p.kind === 'pc'))}
   ${pairs.length && p.price ? `<section><header class="sec-head"><p class="eyebrow">${t('pdp.fbt', 'Frequently bought together')}</p></header>

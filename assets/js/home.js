@@ -1,13 +1,13 @@
-import { initPage, filmHTML, $, $$, t, tr, Llist, isAr, L, esc, money, taxNote, refreshPrices, mediaHTML, hydrateMedia, productCard, reduceMotion, finePointer, glyph, animateNumber, market, ICON } from './ui.js?v=c8ebbb45a6';
-import { stageHTML, mountStage } from './photostage.js?v=c8ebbb45a6';
-import { kaSVG } from './ka.js?v=c8ebbb45a6';
-import { SERIES, CATEGORIES, PRODUCTS, byTag, byId, seriesProducts, fromPrice, catCount, skuCount } from './catalog.js?v=c8ebbb45a6';
-import { MARKETS, TRUST, ASSEMBLY_FEE, BRAND, HERO_BANNERS } from './config.js?v=c8ebbb45a6';
-import { numLocale } from './i18n.js?v=c8ebbb45a6';
-import { mountFinder } from './finder.js?v=c8ebbb45a6';
-import { mountNews } from './news.js?v=c8ebbb45a6';
-import { PARTS, part, buildTo3D } from './parts.js?v=c8ebbb45a6';
-import { ACCENT_HEX } from './art.js?v=c8ebbb45a6';
+import { initPage, filmHTML, $, $$, t, tr, Llist, isAr, L, esc, money, taxNote, refreshPrices, mediaHTML, hydrateMedia, productCard, reduceMotion, finePointer, glyph, animateNumber, market, ICON } from './ui.js?v=51a66b6b83';
+import { stageHTML, mountStage } from './photostage.js?v=51a66b6b83';
+import { kaSVG } from './ka.js?v=51a66b6b83';
+import { SERIES, CATEGORIES, PRODUCTS, byTag, byId, seriesProducts, fromPrice, catCount, skuCount } from './catalog.js?v=51a66b6b83';
+import { MARKETS, TRUST, ASSEMBLY_FEE, BRAND, HERO_BANNERS } from './config.js?v=51a66b6b83';
+import { numLocale, getLang } from './i18n.js?v=51a66b6b83';
+import { mountFinder } from './finder.js?v=51a66b6b83';
+import { mountNews } from './news.js?v=51a66b6b83';
+import { PARTS, part, buildTo3D } from './parts.js?v=51a66b6b83';
+import { ACCENT_HEX } from './art.js?v=51a66b6b83';
 
 initPage();
 const html = document.documentElement;
@@ -24,7 +24,9 @@ const tick = () => { shown += (target - shown) * .07; count.textContent = Math.r
 requestAnimationFrame(tick); setTimeout(() => (target = Math.max(target, 68)), 400);
 
 const hb = $('[data-hero]'), SLIDE_MS = 7000;
-const hbFill = (s, x) => t(x[0], x[1], { n: catCount(s.count).toLocaleString(numLocale()) });
+// a slide edited in the back office may carry its own text per language ([key, English, {ar, fr, es}])
+const hbFill = (s, x) => { const n = catCount(s.count).toLocaleString(numLocale()), own = x[2]?.[getLang()];
+  return own ? own.replace(/\{n\}/g, n) : t(x[0] ?? x[1], x[1], { n }); };
 const SWATCHES = [['ivory', '#EDE5D3'], ['emerald', '#2FA36F'], ['lapis', '#5B7BD0'], ['crimson', '#C43A4A']];
 // The set every banner model stands in (owner, 2026-11-28: "super premium banners like HYPERPC, and I can colour them
 // in 3D"): a dark textured wall washed in the chosen light colour, a top spotlight and a plinth — all CSS, all original.
@@ -50,7 +52,9 @@ hb.innerHTML = `<div class="hb-track">${HERO_BANNERS.map((s, i) => `<article cla
       <div class="hero-ctas hb-ctas"><a class="btn btn-gold magnetic" href="${esc(s.href)}"${hbOff(i)}><span>${hbFill(s, s.cta)}</span>${ICON.arrow}</a>
         <a class="btn btn-ghost" href="configure.html"${hbOff(i)}>${t('cta.configure', 'Configure your PC')}</a></div></div>
     <div class="hb-visual${s.live ? ' hb-live' : ''}">${slideVisual(s, i)}</div></article>`).join('')}</div>
-  <div class="hb-tabs" role="tablist" aria-label="${t('hb.tabs', 'Featured')}">${HERO_BANNERS.map((s, i) => `<button type="button" role="tab" aria-selected="${!i}" data-hb-tab="${i}"><span>${hbFill(s, s.tab)}</span><i><b></b></i></button>`).join('')}</div>`;
+  <button type="button" class="hb-arrow hb-prev" data-hb-step="-1" aria-label="${t('hb.prev', 'Previous slide')}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button type="button" class="hb-arrow hb-next" data-hb-step="1" aria-label="${t('hb.next', 'Next slide')}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <div class="hb-tabs hb-dots" role="tablist" aria-label="${t('hb.tabs', 'Featured')}">${HERO_BANNERS.map((s, i) => `<button type="button" role="tab" aria-selected="${!i}" data-hb-tab="${i}" aria-label="${i + 1} / ${HERO_BANNERS.length}: ${esc(hbFill(s, s.tab).replace(/<[^>]+>/g, ''))}"><i><b></b></i></button>`).join('')}</div>`;
 hydrateMedia(hb);
 
 const hbSlides = $$('.hb-slide', hb), hbTabs = $$('[data-hb-tab]', hb);
@@ -61,7 +65,7 @@ function hbStage(i) {
   const s = HERO_BANNERS[i]; if (!s?.stage) return null;
   if (!STAGES.has(s.key)) {
     const cv = $(`[data-hb-3d="${s.key}"]`, hb), p = byId(s.product), build = p?.build || p?.family?.default?.build;
-    STAGES.set(s.key, !cv || !build ? Promise.resolve(null) : import('./pc3d.js?v=c8ebbb45a6').then(m => m.createStage(cv, {
+    STAGES.set(s.key, !cv || !build ? Promise.resolve(null) : import('./pc3d.js?v=51a66b6b83').then(m => m.createStage(cv, {
       mode: 'config', transparent: true, bloom: false, accent: s.stage.accent, glyph: SERIES[p.series]?.glyph || 'ankh',
       config: { ...buildTo3D(build), finish: s.stage.finish, accent: s.stage.accent }, yaw: -.62 }))
       .then(st => { if (s.stage.open) setTimeout(() => st.focus?.('mobo'), 900); return st; })
@@ -82,6 +86,7 @@ function hbGo(i) {
 }
 hb.addEventListener('click', e => {
   const tb = e.target.closest('[data-hb-tab]'); if (tb) return hbGo(+tb.dataset.hbTab);
+  const step = e.target.closest('[data-hb-step]'); if (step) return hbGo(hbCur + +step.dataset.hbStep);
   const sw = e.target.closest('[data-hb-light]');
   if (sw) {
     const key = sw.dataset.hbFor, row = sw.parentElement;
@@ -115,7 +120,7 @@ hb.addEventListener('touchend', e => {
 const canvas = $('#gpu-canvas'), hbRpm = $('[data-rpm]', hb);
 const hbOnBoost = on => { hbHeld = on; canvas.closest('.hb-visual').classList.toggle('boost', on); };
 const hbOnRpm = v => { if (hbRpm.textContent !== String(v)) hbRpm.textContent = v; };
-const gpuReady = canvas ? import('./gpu3d.js?v=c8ebbb45a6')
+const gpuReady = canvas ? import('./gpu3d.js?v=51a66b6b83')
   .then(m => m.createGPUStage(canvas, { accent: 'ivory', reduceMotion, onBoost: hbOnBoost, onRpm: hbOnRpm }))
   .then(s => { gpu = s; target = 92; if (hbCur === 0 && heroInView) s.resume(); return s; })
   .catch(err => {   // no WebGL: a real graphics-card photo stands in for the live one
@@ -182,7 +187,7 @@ showSeries('anubis', true);
 document.addEventListener('market:change', () => showSeries(cur, true));
 // Warm the render cache for the other series so switching is instant.
 setTimeout(() => PAN.forEach(k => { const h = heroOf(k); if (h.photo) new Image().src = h.photo.angles?.[0]?.src || h.photo.src;
-  else if (!h.video) import('./studio.js?v=c8ebbb45a6').then(s => s.shot(h.media, 960)); }), 2500);
+  else if (!h.video) import('./studio.js?v=51a66b6b83').then(s => s.shot(h.media, 960)); }), 2500);
 
 // ── Featured tabs ───────────────────────────────────────────────────────────
 const featGrid = $('[data-feat-grid]');
@@ -303,7 +308,7 @@ $('[data-faq]').innerHTML = FAQ.map(([q, qa, a, aa], i) => `<div class="acc">
 
 hydrateMedia(); refreshPrices();
 
-// ── How it works: Ka flies the four steps (owner, 2026-11-28: "one character, the more we scroll the more he flies and
+// ── How it works: Ra flies the four steps (owner, 2026-11-28: "one character, the more we scroll the more he flies and
 //    interacts"). Scrolling through the section carries him along the line; he banks into the turn, lands on each
 //    step with a hop and a line of his own, and the step he is on lights up. Reduced motion: he simply sits on step one.
 {

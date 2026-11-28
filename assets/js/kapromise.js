@@ -1,10 +1,10 @@
-// "Our promise" on every product page, presented by Ka, SEKHEM's mascot (owner, 2026-11-28: "more premium, with my
-// mascot, and use his move animation"). Ka walks along a rail above the four promises, stops at each one, hops and
-// explains it in a speech bubble; the customer can point at (or tap, or tab to) any promise and Ka walks over to it.
-// Only facts the rest of the site already states (config.js · pages.js). Styles: obsidian.css → "Ka promise".
-import { $, $$, t, esc, glyph, reduceMotion } from './ui.js?v=c8ebbb45a6';
-import { kaSVG, setMood, trackEyes } from './ka.js?v=c8ebbb45a6';
-import { WARRANTY_YEARS } from './config.js?v=c8ebbb45a6';
+// "Our promise" on every product page, presented by Ra, SEKHEM's mascot (owner, 2026-11-28: "more premium, with my
+// mascot, and use his move animation"). Ra walks along a rail above the four promises, stops at each one, hops and
+// explains it in a speech bubble; the customer can point at (or tap, or tab to) any promise and Ra walks over to it.
+// Only facts the rest of the site already states (config.js · pages.js). Styles: obsidian.css → "Ra promise".
+import { $, $$, t, esc, glyph, reduceMotion } from './ui.js?v=51a66b6b83';
+import { kaSVG, setMood, trackEyes } from './ka.js?v=51a66b6b83';
+import { WARRANTY_YEARS } from './config.js?v=51a66b6b83';
 
 const items = pc => [
   pc ? { ic: 'ankh', b: String(WARRANTY_YEARS), l: t('pdp.pr1b', 'Year warranty, extendable to 3'), say: t('kp.say1', 'Parts and labour are covered for a year. Add up to two more years at checkout.') }
@@ -20,7 +20,7 @@ export function promiseHTML(pc) {
   return `<section class="kp-sec" data-kp aria-labelledby="kp-h">
     <div class="kp">
       <header class="kp-head"><p class="eyebrow">${t('pdp.promise', 'Our promise')}</p>
-        <h2 class="h-2 ink" id="kp-h">${t('kp.title', 'Ka checks every order against four promises.')}</h2></header>
+        <h2 class="h-2 ink" id="kp-h">${t('kp.title', 'Ra checks every order against four promises.')}</h2></header>
       <div class="kp-rail" data-kp-rail aria-hidden="true">
         <div class="kp-ka" data-kp-ka>${kaSVG(124)}<p class="kp-say" data-kp-say></p></div>
         <i class="kp-track"></i><i class="kp-glow" data-kp-glow></i>
@@ -37,7 +37,7 @@ export function mountPromise(root = document) {
   let at = -1, tour = null, user = false, typing = 0;
   trackEyes();
 
-  const type = text => {           // the bubble writes itself, like Ka speaking
+  const type = text => {           // the bubble writes itself, like Ra speaking
     clearInterval(typing); say.classList.add('on');
     if (reduceMotion) { say.textContent = text; return; }
     let n = 0; say.textContent = ''; setMood('talk');
@@ -65,7 +65,7 @@ export function mountPromise(root = document) {
   addEventListener('resize', () => { const i = at; at = -1; if (i >= 0) { ka.style.setProperty('--dur', '0s'); go(i); } }, { passive: true });
 
   go(0);
-  // In view for the first time: Ka waves, then walks the four promises once (unless the customer takes over).
+  // In view for the first time: Ra waves, then walks the four promises once (unless the customer takes over).
   new IntersectionObserver(([en], io) => {
     if (!en.isIntersecting) return; io.disconnect();
     if (reduceMotion) return;

@@ -1,6 +1,6 @@
 // Client-side search with typo tolerance, synonyms and Arabic aliases.
 // Production: Meilisearch / Algolia / OpenSearch with the same synonym lists (see ARCHITECTURE.md).
-import { CATEGORIES } from './catalog.js?v=c8ebbb45a6';
+import { CATEGORIES } from './catalog.js?v=51a66b6b83';
 
 const SYN = {
   gpu: ['graphics', 'rtx', 'radeon', 'geforce'], graphics: ['gpu'], vga: ['gpu', 'graphics'],
@@ -42,7 +42,7 @@ function doc(p) {
   let d = index.get(p);
   if (!d) {
     const c = CATEGORIES.find(c => c.id === p.cat);
-    const text = norm([p.name, p.brand, p.sku, p.cat, c?.en, p.series, p.short, ...Object.values(p.specs || {}), ...(p.colors || []).map(x => x.n)].join(' '));
+    const text = norm([p.name, p.brand, p.sku, p.model, p.cat, c?.en, p.series, p.short, ...Object.values(p.specs || {}), ...(p.colors || []).map(x => x.n)].join(' '));
     d = { text, words: [...new Set(text.split(' '))], name: norm(p.name) };
     index.set(p, d);
   }
@@ -61,7 +61,11 @@ function scoreToken(tok, d) {
   return best;
 }
 
+// The shop's product number (its SKU): "3", "#3", "SKU 3" or "No. 3" finds exactly that product.
+const NUMBER = /^(?:#|sku\s*:?\s*|no\.?\s*)?(\d{1,6})$/i;
 export function search(query, items, limit = Infinity) {
+  const n = String(query || '').trim().match(NUMBER)?.[1];
+  if (n) { const hit = items.filter(p => p.no === +n || p.cv?.some(v => v.no === +n)); if (hit.length) return hit.slice(0, limit); }
   const raw = norm(query).split(' ').filter(Boolean).map(t => AR[t] || t);
   if (!raw.length) return items.slice(0, limit);
   const out = [];

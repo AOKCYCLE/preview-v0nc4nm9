@@ -1,11 +1,11 @@
 // Product catalogue (catalog.html), opened from "Catalog" in the main menu (owner, 2026-11-28: "like the HYPERPC catalogue
-// page, but Ka is there, with lots of animation to guide the customer and a small chat: 'Hey, I'm Ka…'").
-// Two doors (Components · Accessories), then every category as a tile with a real product photo, and Ka, the SEKHEM
+// page, but Ra is there, with lots of animation to guide the customer and a small chat: 'Hey, I'm Ra…'").
+// Two doors (Components · Accessories), then every category as a tile with a real product photo, and Ra, the SEKHEM
 // mascot, as a live guide: he greets, asks what you are shopping for, marks the categories that fit, and tells you what is
 // inside any category you point at. Styles: obsidian.css → "Catalogue page".
-import { initPage, initReveals, $, $$, t, L, esc, money, mediaHTML, hydrateMedia, ICON, reduceMotion } from './ui.js?v=c8ebbb45a6';
-import { PRODUCTS, CATEGORIES, cat, catCount } from './catalog.js?v=c8ebbb45a6';
-import { kaSVG, setMood, trackEyes } from './ka.js?v=c8ebbb45a6';
+import { initPage, initReveals, $, $$, t, L, esc, money, mediaHTML, hydrateMedia, ICON, reduceMotion } from './ui.js?v=51a66b6b83';
+import { PRODUCTS, CATEGORIES, cat, catCount } from './catalog.js?v=51a66b6b83';
+import { kaSVG, setMood, trackEyes } from './ka.js?v=51a66b6b83';
 
 initPage();
 
@@ -67,7 +67,7 @@ const faceHTML = (id, size) => { const f = face(id); return f?.kind === 'art' ? 
 const tile = (id, i) => `<a class="ct" href="shop.html?cat=${id}" data-ct="${id}" style="--i:${i}">
   <span class="ct-media">${faceHTML(id, 420)}</span><i class="ct-floor" aria-hidden="true"></i>
   <b class="ct-name">${esc(L(cat(id)))}</b><small class="ct-n">${t('cat.count', '{n} products', { n: catCount(id) })}</small>
-  <span class="ct-pick" aria-hidden="true">${t('kg.pick', 'Ka’s pick')}</span></a>`;
+  <span class="ct-pick" aria-hidden="true">${t('kg.pick', 'Ra’s pick')}</span></a>`;
 const door = (href, kicker, title, list) => `<a class="cd" href="${href}">
   <span class="cd-k">${kicker}</span><b class="cd-t">${title}</b><span class="cd-more">${t('cat.more', 'Learn more')} ${ICON.arrow}</span>
   <span class="cd-art"><i class="cd-floor" aria-hidden="true"></i>${list.slice(0, 3).map((id, i) => `<span class="cd-m cd-m${i} cd-k-${id}">${faceHTML(id, 480)}</span>`).join('')}</span></a>`;
@@ -77,8 +77,8 @@ $('[data-catalog]').innerHTML = `<div class="container cat-page">
   <header class="cat-hero">
     <div class="cat-hero-copy"><p class="eyebrow">${t('cat.eyebrow', 'Product catalogue')}</p>
       <h1 class="h-1 ink" data-split>${t('cat.title', 'Every part. <em class="gold-ink">One place.</em>')}</h1>
-      <p class="lead">${t('cat.lead', 'Every component and accessory we sell, from the brands we build with. Not sure where to start? Ka will walk you through it.')}</p></div>
-    <div class="cat-ka" aria-hidden="true"><i class="cat-ka-ring"></i><i class="cat-ka-ring r2"></i>${kaSVG(170)}<span class="cat-ka-say">${t('kg.hi', 'Hey, I’m Ka!')}</span></div>
+      <p class="lead">${t('cat.lead', 'Every component and accessory we sell, from the brands we build with. Not sure where to start? Ra will walk you through it.')}</p></div>
+    <div class="cat-ka" aria-hidden="true"><i class="cat-ka-ring"></i><i class="cat-ka-ring r2"></i>${kaSVG(170)}<span class="cat-ka-say">${t('kg.hi', 'Hey, I’m Ra!')}</span></div>
   </header>
   <div class="cd-row">${door('#hardware', t('cat.computer', 'Computer'), t('cat.components', 'Components'), ['graphics-cards', 'cases', 'memory'])}
     ${door('#peripherals', t('cat.periphery', 'Periphery'), t('cat.accessories', 'Accessories'), ['monitors', 'keyboards', 'mice'])}</div>
@@ -89,19 +89,19 @@ $('[data-catalog]').innerHTML = `<div class="container cat-page">
     <p class="muted">${t('cat.perLead', 'Monitors, keyboards, mice, headsets and chairs to match the machine.')}</p></header>
     <div class="ct-grid" data-stagger>${per.map(tile).join('')}</div></section>
 </div>
-<aside class="kg" data-kg aria-label="${t('kg.label', 'Ka, your guide')}">
+<aside class="kg" data-kg aria-label="${t('kg.label', 'Ra, your guide')}">
   <div class="kg-panel" role="log" aria-live="polite">
-    <header class="kg-head"><span class="kg-av">${kaSVG(44)}</span><div class="kg-id"><b>Ka</b><small><i class="ka-dot"></i>${t('kg.role', 'SEKHEM guide · online')}</small></div>
+    <header class="kg-head"><span class="kg-av">${kaSVG(44)}</span><div class="kg-id"><b>Ra</b><small><i class="ka-dot"></i>${t('kg.role', 'SEKHEM guide · online')}</small></div>
       <button class="kg-min" type="button" data-kg-min aria-label="${t('kg.min', 'Minimise')}">${ICON.close}</button></header>
     <div class="kg-log" data-kg-log></div>
     <div class="kg-chips" data-kg-chips></div>
   </div>
-  <button class="kg-fab" type="button" data-kg-fab aria-label="${t('kg.ask', 'Ask Ka')}">${kaSVG(58)}<span>${t('kg.ask', 'Ask Ka')}</span></button>
+  <button class="kg-fab" type="button" data-kg-fab aria-label="${t('kg.ask', 'Ask Ra')}">${kaSVG(58)}<span>${t('kg.ask', 'Ask Ra')}</span></button>
 </aside>`;
 hydrateMedia($('[data-catalog]')); initReveals($('[data-catalog]')); trackEyes();
 document.title = `${t('cat.eyebrow', 'Product catalogue')} — SEKHEM`;
 
-// ── Ka, the guide ──────────────────────────────────────────────────────────────────────────────────────────────
+// ── Ra, the guide ──────────────────────────────────────────────────────────────────────────────────────────────
 const kg = $('[data-kg]'), log = $('[data-kg-log]', kg), chips = $('[data-kg-chips]', kg);
 const INTENTS = {
   build: [t('kg.build', 'Building a new PC'), t('kg.buildSay', 'Great choice. Start with the graphics card and the processor: they decide everything else. I’ve marked the four parts that matter most.'), ['graphics-cards', 'processors', 'motherboards', 'memory'], ['configure.html', t('kg.buildCta', 'Build it with me in the PC builder')]],
@@ -145,7 +145,7 @@ chips.addEventListener('click', e => {
     offer(Object.keys(INTENTS).filter(k => k !== b.dataset.kgI).slice(0, 3));
   });
 });
-// point at a category: Ka tells you what is inside (a short pause first, so sweeping the mouse doesn't flood the chat)
+// point at a category: Ra tells you what is inside (a short pause first, so sweeping the mouse doesn't flood the chat)
 document.addEventListener('pointerover', e => {
   const el = e.target.closest?.('[data-ct]'); if (!el || el.dataset.ct === lastHover) return;
   clearTimeout(hoverTimer);
@@ -160,10 +160,10 @@ $('[data-kg-min]', kg).addEventListener('click', () => { kg.classList.add('min')
 $('[data-kg-fab]', kg).addEventListener('click', () => { kg.classList.remove('min'); setMood('wave', 1600); });
 if (matchMedia('(max-width: 720px)').matches) kg.classList.add('min');
 
-// the welcome: Ka pops in, waves, introduces himself and asks what you are shopping for
+// the welcome: Ra pops in, waves, introduces himself and asks what you are shopping for
 (async () => {
   await wait(700); kg.classList.add('in'); setMood('wave', 1800); await wait(500);
-  await say(t('kg.hello', 'Hey! I’m <b>Ka</b>, the SEKHEM mascot. I’m here to help you find the right parts.'), { mood: 'happy' });
+  await say(t('kg.hello', 'Hey! I’m <b>Ra</b>, the SEKHEM mascot. I’m here to help you find the right parts.'), { mood: 'happy' });
   await say(t('kg.ask1', 'What are you shopping for today?'));
   offer(['build', 'upgrade', 'setup', 'cool', 'browse']);
 })();

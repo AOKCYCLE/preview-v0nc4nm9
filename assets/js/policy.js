@@ -1,8 +1,8 @@
-// Policy pages (shipping, warranty, returns and the other info pages): one premium layout, illustrated by Ka — the
-// SEKHEM guide (ka.js) — acting out each step next to an original prop drawn in the house style. Ka's mood changes
+// Policy pages (shipping, warranty, returns and the other info pages): one premium layout, illustrated by Ra — the
+// SEKHEM guide (ka.js) — acting out each step next to an original prop drawn in the house style. Ra's mood changes
 // as each scene scrolls into view (and again on hover), so every step feels alive without moving the text.
-import { $, $$, t, tr, esc, ICON, reduceMotion } from './ui.js?v=c8ebbb45a6';
-import { kaSVG, trackEyes } from './ka.js?v=c8ebbb45a6';
+import { $, $$, t, tr, esc, ICON, reduceMotion } from './ui.js?v=51a66b6b83';
+import { kaSVG, trackEyes } from './ka.js?v=51a66b6b83';
 
 // A sentence in English + Arabic with {placeholders} filled after translation (so the English stays one fixed text)
 export const F = (en, ar, p = {}) => tr(en, ar).replace(/\{(\w+)\}/g, (_, k) => p[k] ?? '');
@@ -63,7 +63,7 @@ const PROPS = {
     <path d="M88 48l-6 10 8 6-6 12" stroke="${L}" stroke-width="2.6"/><path d="M116 14l4 10M128 26l-10 2M126 12l-8 8" stroke="${L}" stroke-width="2"/>`),
 };
 
-// A scene: prop + Ka. The mood plays when it scrolls into view.
+// A scene: prop + Ra. The mood plays when it scrolls into view.
 export function scene(prop, mood = 'happy', size = 'md') {
   return `<figure class="pa pa-${size}" data-pa="${esc(mood)}" aria-hidden="true"><span class="pa-glow"></span><span class="pa-prop">${PROPS[prop] || ''}</span><span class="pa-ka">${kaSVG(size === 'lg' ? 104 : 72)}</span></figure>`;
 }
@@ -83,7 +83,7 @@ export function wakeScenes(root = document) {
 // ── Page ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 // page = { eyebrow, title, lead, art: [prop, mood], sections: [...], cta: { h, p, href, label } }
 // section kinds: list · steps · text (+ link) · journey (illustrated steps) · cards (illustrated answers) · note
-// (a callout with Ka) · chips · contact (pass `contact` html) · html (anything else, pre-rendered)
+// (a callout with Ra) · chips · contact (pass `contact` html) · html (anything else, pre-rendered)
 export function policyHTML(page, { contact = '' } = {}) {
   const body = s => s.html ? s.html
     : s.contact ? contact

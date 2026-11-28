@@ -161,3 +161,68 @@ body[data-cat="luxury-phones"] .card, body[data-cat="luxury-phones"] .card-media
 .lux-foot em { font: italic 500 16px var(--font-display); color: var(--champagne-2); }
 .brand-row span { font: 500 italic 18px var(--font-display); color: var(--champagne-2); border-color: rgba(var(--acc-rgb),  .25); }
 .phones-glow { background: radial-gradient(closest-side, rgba(var(--acc-rgb),  .16), transparent) !important; }
+
+/* ── Product cards like hyperpc.ae (owner, 2026-11-28: "all my processor picture boxes oriented like this; any item I
+   have should have an in stock option"): components and accessories share one landscape frame with the product centred
+   at the same visual size (ui.js fitStyle, CARD_BOX), and every card says its availability at the top left. ─────── */
+.card-wide .card-media { aspect-ratio: 16 / 10; }
+.card-wide .card-media .media-img { box-sizing: border-box; padding-top: 12px; }
+.card-stock { position: absolute; top: 19px; inset-inline-start: 22px; z-index: 3; pointer-events: none;
+  font: 500 12px/1 var(--font-ui); letter-spacing: .01em; color: var(--text-2); text-shadow: 0 1px 8px rgba(0, 0, 0, .8); }
+.card-stock::before { width: 8px; height: 8px; }
+.card-stock.stock-in::before { background: var(--lime) !important; box-shadow: 0 0 0 3px rgba(var(--lime-rgb), .14) !important; }
+.card-stock.stock-out::before { background: #E5484D !important; box-shadow: none !important; }
+.card-stock:empty { display: none; }
+.card .card-tags { inset-inline-start: auto; inset-inline-end: 16px; top: 15px; }
+@media (max-width: 560px) { .card-stock { top: 15px; inset-inline-start: 16px; font-size: 11px; } .card-stock::before { width: 7px; height: 7px; } }
+/* the results column never grows to fit a long row of filter chips (it scrolls instead): without this the grid became
+   wider than the window on 1000–1300 px screens and every card was blown up to one giant picture */
+.shop { grid-template-columns: 260px minmax(0, 1fr); }
+@media (max-width: 980px) { .shop { grid-template-columns: minmax(0, 1fr); } }   /* the filters become a drawer (main.css) */
+/* a maker's studio shot on its own dark stage (AMD processor boxes, catalog.js → stage): full-frame, like amd.com */
+.media-img.is-stage { padding: 0 !important; background: #141414; }
+.media-img.is-stage img, .card-media .media-img.is-stage img { width: 100%; height: 100%; padding: 0 !important; object-fit: cover; filter: none !important; -webkit-mask-image: none; mask-image: none; }
+.card:hover .card-media .media-img.is-stage img { transform: scale(1.03); filter: none !important; }
+
+/* ── Category intro with Ra (catintro.js): a short guide to the range, told by Ra in a little chat ─────────────── */
+.ci { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 18px 36px; align-items: start; margin: 6px 0 34px;
+  padding: 24px 26px; border: 1px solid var(--line); border-radius: var(--radius); background: linear-gradient(180deg, #12161B, #0D1013); }
+.ci-title { margin: 0 0 8px; font: 600 clamp(20px, 2.1vw, 26px)/1.2 var(--font-display); letter-spacing: -.01em; color: var(--text); }
+.ci-lead { margin: 0; color: var(--text-2); font-size: 14.5px; line-height: 1.6; }
+.ci-chat { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; align-items: start; min-height: 120px; }
+.ci-ra { position: sticky; top: 90px; width: 64px; height: 64px; cursor: pointer; }
+.ci-ra .ka { --ka-size: 64px; width: 64px; height: 64px; }
+.ci-log { display: grid; gap: 7px; align-content: start; }
+.ci-msg { max-width: 100%; font-size: 13.5px; line-height: 1.55; animation: kgIn .35s var(--ease-out, ease) both; }
+.ci-msg b { color: var(--text); }
+.ci-v { color: var(--lime); text-decoration: none; border-bottom: 1px dashed rgba(var(--lime-rgb), .45); white-space: nowrap; }
+.ci-v:hover { color: var(--lime-2); border-bottom-style: solid; }
+.ci-dot { color: var(--dim); }
+.ci-msg { overflow-wrap: anywhere; }
+.ci-msg small { color: var(--muted); }
+.ci-acts { grid-column: 2; display: flex; flex-wrap: wrap; gap: 8px; padding-inline-start: 76px; }
+.ci-acts[hidden] { display: none; }
+.ci-ghost { display: inline-flex; align-items: center; border-color: var(--line-2); text-decoration: none; }
+@media (max-width: 900px) { .ci { grid-template-columns: minmax(0, 1fr); padding: 18px; } .ci-acts { grid-column: 1; } }
+@media (max-width: 560px) { .ci-chat { grid-template-columns: 48px minmax(0, 1fr); } .ci-ra, .ci-ra .ka { width: 48px; height: 48px; --ka-size: 48px; } .ci-acts { padding-inline-start: 60px; } }
+@media (prefers-reduced-motion: reduce) { .ci-msg { animation: none; } }
+
+/* popular searches live in the store map's last cell (owner, 2026-11-28: "move it into this empty place"): on tablets
+   and small laptops it fills the empty spot beside Company; on wide screens the map has five full columns, so the chips
+   run in a row under them */
+.foot-map .foot-popular { margin: 0; padding: 0; border: 0; align-content: start; gap: 0; }
+.foot-map .foot-popular h4 { margin: 0 0 12px; font: 600 13px/18px var(--font-ui); letter-spacing: 0; text-transform: none; color: var(--text); }
+.foot-map .foot-chips { gap: 6px; }
+.foot-map .foot-chips .chip { height: 30px; padding: 0 12px; font-size: 12px; }
+@media (min-width: 1181px) { .foot-map .foot-popular { grid-column: 1 / -1; padding-top: 8px; } }
+
+/* the empty cart: Ra, a little sad, and two clean ways forward (ui.js renderCart) */
+.cart-empty { gap: 10px; padding: 48px 10px 30px; }
+.cart-ra { display: grid; place-items: center; width: 132px; height: 132px; margin-bottom: 4px; }
+.cart-ra .ka { --ka-size: 132px; width: 132px; height: 132px; }
+.cart-empty-t { margin: 0; font: 600 19px/1.3 var(--font-display); color: var(--text); }
+.cart-empty-s { margin: 0 0 10px; max-width: 280px; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.cart-empty-acts { display: grid; gap: 10px; width: min(300px, 100%); }
+.cart-empty-acts .btn { width: 100%; justify-content: center; }
+.cart-empty-acts .btn-ghost { border: 1px solid var(--line-2); color: var(--text); background: transparent; }
+.cart-empty-acts .btn-ghost:hover { border-color: rgba(var(--lime-rgb), .55); color: var(--lime); }

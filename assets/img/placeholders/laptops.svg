@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Product illustration placeholder">
+<defs><radialGradient id="g" cx=".5" cy=".42" r=".6"><stop offset="0" stop-color="#e3b65a" stop-opacity=".16"/><stop offset="1" stop-color="#e3b65a" stop-opacity="0"/></radialGradient></defs>
+
+<g fill="none" stroke="#e3b65a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity=".9"><rect x="100" y="62" width="200" height="132" rx="8"/><rect x="116" y="78" width="168" height="100" rx="3"/><path d="M70 214h260l-18 26H88z"/><path d="M180 227h40"/></g>
+<!-- placeholder:laptops — replace this file, or add media/products/SKU.webp for one product -->
+</svg>

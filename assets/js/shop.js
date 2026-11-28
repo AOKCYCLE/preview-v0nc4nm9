@@ -1,18 +1,18 @@
-import { initPage, $, $$, t, L, Llist, esc, market, productCard, hydrateMedia, refreshPrices, mediaHTML, ICON, glyph, isAr } from './ui.js?v=c8ebbb45a6';
-import { PRODUCTS, CATEGORIES, GROUPS, SERIES, catsFor, cat, stressCatalog, seriesProducts, PC_FINDER, pcMatches, pcBuilds, pcEditions, byId, GAME_REQ } from './catalog.js?v=c8ebbb45a6';
-import { part } from './parts.js?v=c8ebbb45a6';
-import { familyOf, familyKey, familyCmp } from './families.js?v=c8ebbb45a6';
-import { search } from './search.js?v=c8ebbb45a6';
-import { ACCENT_HEX } from './art.js?v=c8ebbb45a6';
-import { BRAND } from './config.js?v=c8ebbb45a6';
-import { facetsFor, valuesOf, facetLabel, valueLabel, sortValues, SWATCH, editionColour } from './facets.js?v=c8ebbb45a6';
+import { initPage, $, $$, t, L, Llist, esc, market, productCard, hydrateMedia, refreshPrices, mediaHTML, ICON, glyph, isAr } from './ui.js?v=51a66b6b83';
+import { PRODUCTS, CATEGORIES, GROUPS, SERIES, catsFor, catParam, cat, stressCatalog, seriesProducts, PC_FINDER, pcMatches, pcBuilds, pcEditions, byId, GAME_REQ } from './catalog.js?v=51a66b6b83';
+import { part } from './parts.js?v=51a66b6b83';
+import { familyOf, familyKey, familyCmp } from './families.js?v=51a66b6b83';
+import { search } from './search.js?v=51a66b6b83';
+import { ACCENT_HEX } from './art.js?v=51a66b6b83';
+import { BRAND } from './config.js?v=51a66b6b83';
+import { facetsFor, valuesOf, facetLabel, valueLabel, sortValues, SWATCH, editionColour } from './facets.js?v=51a66b6b83';
 
 initPage();
 const q = new URLSearchParams(location.search);
 const stress = Math.min(20000, +q.get('stress') || 0);
 const SOURCE = stress ? stressCatalog(stress) : PRODUCTS;
 const S = {
-  cat: q.get('cat') === 'input-audio' ? 'peripherals' : q.get('cat') || '', series: q.get('series') || '', q: q.get('q') || '',
+  cat: q.get('cat') === 'input-audio' ? 'peripherals' : catParam(q.get('cat')), series: q.get('series') || '', q: q.get('q') || '',
   brands: new Set((q.get('brand') || '').split(',').filter(Boolean)),
   min: q.get('min') ? +q.get('min') : null, max: q.get('max') ? +q.get('max') : null,
   stock: q.get('stock') === '1', sort: q.get('sort') || 'featured', for: q.get('for') || '', fam: q.get('fam') || '',
@@ -89,6 +89,14 @@ function renderHead() {
   if (stress) lead = t('shop.stress', 'Stress test: {n} demo SKUs generated in the browser to prove the catalog stays fast at real-world scale.', { n: SOURCE.length.toLocaleString() });
   if (S.help) lead = '';
   $('[data-shop-eyebrow]').textContent = eyebrow; $('[data-shop-title]').innerHTML = title; $('[data-shop-lead]').textContent = lead;
+  // a plain category page opens with Ra's short guide to the range (catintro.js); mounted once per category
+  const intro = $('[data-cat-intro]'), plain = S.cat && c && !s && !S.q && !S.help && !finder.length && !GROUPS[S.cat];
+  if (intro && (plain ? intro.dataset.cat !== S.cat : intro.dataset.cat)) {
+    intro.dataset.cat = plain ? S.cat : '';
+    if (!plain) intro.innerHTML = '';
+    else import('./catintro.js?v=51a66b6b83').then(m => m.mountIntro(intro, S.cat, SOURCE.filter(p => catsFor(S.cat).includes(p.cat)),
+      o => { const u = new URLSearchParams({ cat: S.cat, ...(o.brand ? { brand: o.brand } : {}), ...(o.f ? { f: o.f } : {}) }); return `shop.html?${u}`; }, L(c))).catch(e => console.warn('intro', e));
+  }
   document.title = `${S.cat === 'luxury-phones' && c && !s && !S.q ? L(c) : $('[data-shop-title]').textContent} — ${BRAND.name}`;
   const sep = '<span aria-hidden="true">/</span>';
   const crumbs = [`<a href="index.html">${t('crumb.home', 'Home')}</a>`, `<a href="shop.html">${t('shop.eyebrow', 'Shop')}</a>`];

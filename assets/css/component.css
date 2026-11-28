@@ -134,7 +134,7 @@
 .tc-specs svg { grid-row: span 2; align-self: center; opacity: .8; }
 .tc-specs dt { font-size: 12px; } .tc-specs dd { margin: 0; color: var(--text); font-size: 13.5px; overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: reduce) { .tier-card { animation: none; } }
-/* Real photos (Icecat) + 3D modes */
+/* Real photos (maker) + 3D modes */
 .cp-photo { position: absolute; inset: 6%; width: 88%; height: 88%; object-fit: contain; border-radius: 12px; background: #fff; padding: 4%; box-sizing: border-box;
   box-shadow: 0 30px 80px -40px rgba(var(--acc-rgb), .45); }
 .cp-photo.swap { animation: photoIn .45s var(--ease, ease); }

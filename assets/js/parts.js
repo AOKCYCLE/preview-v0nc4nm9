@@ -1,4 +1,5 @@
-import { retail } from './pricing.js?v=c8ebbb45a6';
+import { retail } from './pricing.js?v=51a66b6b83';
+import { REMOTE, API_BASE } from './config.js?v=51a66b6b83';
 // Component database for the configurator AND the component catalog.
 // Specs are public manufacturer data (approximate); prices are SAMPLE AED net values.
 // In production this comes from the PIM / supplier feed, not a JS file.
@@ -97,8 +98,16 @@ export const PARTS = {
 // ── Imported component catalogue (data/catalog/components.json, built by tools/catalog/import_catalog.py) ──
 // Every imported product becomes a configurator option here, so the shop and the PC builder use the same data.
 async function loadCatalog() {
+  // The back office serves the live catalogue (prices, stock, visibility and new products from the admin); a static copy
+  // of the site falls back to the bundled file.
+  if (REMOTE) {
+    try {
+      const r = await fetch(API_BASE + 'store/catalog', { cache: 'no-cache', credentials: 'same-origin' });
+      if (r.ok) return await r.json();
+    } catch { /* fall back to the file */ }
+  }
   try {
-    const r = await fetch(new URL('../../data/catalog/components.json?v=c8ebbb45a6', import.meta.url), { cache: 'no-cache' });
+    const r = await fetch(new URL('../../data/catalog/components.json?v=51a66b6b83', import.meta.url), { cache: 'no-cache' });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     return await r.json();
   } catch (err) {
@@ -116,7 +125,9 @@ for (const p of CATALOG.products) {
   if (!step || !p.configurator || p.price == null) continue;
   const a = p.attrs || {};
   const n = v => (v === undefined ? null : v);
-  const base = { id: p.id, brand: p.brand, name: p.name, price: p.price, src: 'catalog', image: p.image, stock: p.stock || 'ask', review: p.review || [] };
+  const base = { id: p.id, brand: p.brand, name: p.name, price: p.price, src: 'catalog', image: p.image, stock: p.stock || 'in', review: p.review || [] };
+  // a shop price from the back office (the owner's price or a promotion) replaces the mark-up rule; builds keep the net
+  if (p.shop_price != null) Object.assign(base, { net: p.price, price: p.shop_price, was: p.was ?? null });
   const map = {
     cpu: () => ({ socket: a.socket, cores: a.cores, threads: a.threads, boost: a.boost, power: n(a.power), memory: a.memory, generation: a.generation }),
     mobo: () => ({ socket: a.socket, chipset: a.chipset, form: a.form, mem: a.mem, slots: n(a.slots), maxMem: n(a.maxMem), m2: n(a.m2), gen5: n(a.gen5) }),

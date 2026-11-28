@@ -1,37 +1,37 @@
-// Ka, the SEKHEM mascot, as an offline chat assistant on every page (owner, 2026-11-28: "build him as a chat bot from all
+// Ra, the SEKHEM mascot, as an offline chat assistant on every page (owner, 2026-11-28: "build him as a chat bot from all
 // the website's data; whatever I add, he learns; he looks like AI but only talks about our platform: what we have, what
 // we do, products and pricing — and talks about quality, not price; no AI tokens, offline, in every language").
 //
-// How Ka "knows" things — no AI service, nothing leaves the browser:
+// How Ra "knows" things — no AI service, nothing leaves the browser:
 //   1. data/ka/knowledge.json — answers written by the owner (company, quality, warranty, delivery, payment …) in
-//      en / ar / fr / es. Add an entry and Ka uses it on the next page load.
+//      en / ar / fr / es. Add an entry and Ra uses it on the next page load.
 //   2. the live catalogue (catalog.js) — every product, price, category, series and PC filter on the site. Add a product
-//      and Ka can find, compare and recommend it at once.
+//      and Ra can find, compare and recommend it at once.
 // Understanding = normalised words + synonyms in four languages, scored against both sources (a small search engine),
 // plus a few intents with their own logic: product search, "a PC for <game / resolution> under <budget>", series,
 // categories. Questions he could not answer are kept on this device (localStorage "ka.unanswered") so the owner can see
 // what to teach him next: open the browser console and run kaUnanswered().
-import { $, $$, t, esc, money, mediaHTML, hydrateMedia, ICON } from './ui.js?v=c8ebbb45a6';
-import { PRODUCTS, CATEGORIES, SERIES, cat, catCount, catsFor, PC_FINDER, pcMatches, pcBuilds } from './catalog.js?v=c8ebbb45a6';
-import { search } from './search.js?v=c8ebbb45a6';
-import { kaSVG, setMood, trackEyes } from './ka.js?v=c8ebbb45a6';
-import { BRAND, WARRANTY_YEARS, PAYMENTS, MARKETS } from './config.js?v=c8ebbb45a6';
-import { PROMISE } from './finder.js?v=c8ebbb45a6';
-import { WTY_MAX } from './warranty.js?v=c8ebbb45a6';
+import { $, $$, t, esc, money, mediaHTML, hydrateMedia, ICON } from './ui.js?v=51a66b6b83';
+import { PRODUCTS, CATEGORIES, SERIES, cat, catCount, catsFor, PC_FINDER, pcMatches, pcBuilds } from './catalog.js?v=51a66b6b83';
+import { search } from './search.js?v=51a66b6b83';
+import { kaSVG, setMood, trackEyes } from './ka.js?v=51a66b6b83';
+import { BRAND, WARRANTY_YEARS, PAYMENTS, MARKETS } from './config.js?v=51a66b6b83';
+import { PROMISE } from './finder.js?v=51a66b6b83';
+import { WTY_MAX } from './warranty.js?v=51a66b6b83';
 
-const KB = await fetch(new URL('../../data/ka/knowledge.json?v=c8ebbb45a6', import.meta.url)).then(r => (r.ok ? r.json() : { entries: [] })).catch(() => ({ entries: [] }));
-// 3. the site's news and blog feed (data/news.json, refreshed by tools/news/fetch_news.py): Ka stays up to date with
+const KB = await fetch(new URL('../../data/ka/knowledge.json?v=51a66b6b83', import.meta.url)).then(r => (r.ok ? r.json() : { entries: [] })).catch(() => ({ entries: [] }));
+// 3. the site's news and blog feed (data/news.json, refreshed by tools/news/fetch_news.py): Ra stays up to date with
 //    every launch, leak and trend the news section carries (owner, 2026-11-28: "learn from the blogs so he's always trendy").
-const NEWS = await fetch(new URL('../../data/news.json?v=c8ebbb45a6', import.meta.url)).then(r => (r.ok ? r.json() : { items: [] })).then(j => j.items || []).catch(() => []);
+const NEWS = await fetch(new URL('../../data/news.json?v=51a66b6b83', import.meta.url)).then(r => (r.ok ? r.json() : { items: [] })).then(j => j.items || []).catch(() => []);
 const siteLang = () => document.documentElement.lang || 'en';
 let lang = siteLang();
 const L4 = (o, l = lang) => (typeof o === 'string' ? o : o?.[l] || o?.en || '');
 const UI = {
   role: { en: 'SEKHEM guide · online', ar: 'دليل سِخِم · متصل', fr: 'Guide SEKHEM · en ligne', es: 'Guía SEKHEM · en línea' },
-  ph: { en: 'Ask Ka about PCs, parts, delivery…', ar: 'اسأل كا عن الأجهزة والقطع والتوصيل…', fr: 'Demandez à Ka : PC, pièces, livraison…', es: 'Pregunta a Ka: PC, piezas, envíos…' },
-  ask: { en: 'Ask Ka', ar: 'اسأل كا', fr: 'Demander à Ka', es: 'Pregunta a Ka' },
-  hello: { en: 'Hey! I’m <b>Ka</b>, the {brand} mascot. Ask me anything about our PCs, parts, delivery or warranty.', ar: 'أهلاً! أنا <b>كا</b>، تميمة {brand}. اسألني أي شيء عن أجهزتنا وقطعنا والتوصيل والضمان.',
-    fr: 'Bonjour ! Je suis <b>Ka</b>, la mascotte {brand}. Posez-moi vos questions sur nos PC, pièces, livraison ou garantie.', es: '¡Hola! Soy <b>Ka</b>, la mascota de {brand}. Pregúntame por nuestros PC, piezas, envíos o garantía.' },
+  ph: { en: 'Ask Ra about PCs, parts, delivery…', ar: 'اسأل رع عن الأجهزة والقطع والتوصيل…', fr: 'Demandez à Ra : PC, pièces, livraison…', es: 'Pregunta a Ra: PC, piezas, envíos…' },
+  ask: { en: 'Ask Ra', ar: 'اسأل رع', fr: 'Demander à Ra', es: 'Pregunta a Ra' },
+  hello: { en: 'Hey! I’m <b>Ra</b>, the {brand} mascot. Ask me anything about our PCs, parts, delivery or warranty.', ar: 'أهلاً! أنا <b>رع</b>، تميمة {brand}. اسألني أي شيء عن أجهزتنا وقطعنا والتوصيل والضمان.',
+    fr: 'Bonjour ! Je suis <b>Ra</b>, la mascotte {brand}. Posez-moi vos questions sur nos PC, pièces, livraison ou garantie.', es: '¡Hola! Soy <b>Ra</b>, la mascota de {brand}. Pregúntame por nuestros PC, piezas, envíos o garantía.' },
   found: { en: 'Here’s what I found in our catalogue:', ar: 'هذا ما وجدته في كتالوجنا:', fr: 'Voici ce que j’ai trouvé dans notre catalogue :', es: 'Esto es lo que encontré en nuestro catálogo:' },
   more: { en: 'See all {n} results', ar: 'عرض كل النتائج ({n})', fr: 'Voir les {n} résultats', es: 'Ver los {n} resultados' },
   pcs: { en: 'These builds fit what you asked for. Each one is hand-assembled and burn-in tested:', ar: 'هذه الأجهزة تناسب طلبك، وكل واحد مجمّع يدوياً ومختبر تحت الضغط:',
@@ -51,10 +51,10 @@ const UI = {
     es: 'Solo sé de {brand}: PC, estaciones, servidores, piezas, envíos, garantía y pagos. Prueba una de estas preguntas.' },
   from: { en: 'from', ar: 'من', fr: 'dès', es: 'desde' },
   peekRole: { en: 'Your AI mascot · online', ar: 'تميمتك الذكية · متصل', fr: 'Votre mascotte IA · en ligne', es: 'Tu mascota IA · en línea' },
-  peek: { en: 'Hey, I’m <b>Ka</b>! I’m the {brand} AI mascot, and your new best friend here. Want me to help you find the perfect build?',
-    ar: 'أهلاً، أنا <b>كا</b>! تميمة {brand} الذكية وصديقك الجديد هنا. هل تريد أن أساعدك في إيجاد الجهاز المثالي؟',
-    fr: 'Salut, je suis <b>Ka</b> ! La mascotte IA de {brand}, et votre nouveau meilleur ami ici. On cherche ensemble la config parfaite ?',
-    es: '¡Hola, soy <b>Ka</b>! La mascota IA de {brand} y tu nuevo mejor amigo aquí. ¿Te ayudo a encontrar el equipo perfecto?' },
+  peek: { en: 'Hey, I’m <b>Ra</b>! I’m the {brand} AI mascot, and your new best friend here. Want me to help you find the perfect build?',
+    ar: 'أهلاً، أنا <b>رع</b>! تميمة {brand} الذكية وصديقك الجديد هنا. هل تريد أن أساعدك في إيجاد الجهاز المثالي؟',
+    fr: 'Salut, je suis <b>Ra</b> ! La mascotte IA de {brand}, et votre nouveau meilleur ami ici. On cherche ensemble la config parfaite ?',
+    es: '¡Hola, soy <b>Ra</b>! La mascota IA de {brand} y tu nuevo mejor amigo aquí. ¿Te ayudo a encontrar el equipo perfecto?' },
   peekYes: { en: 'Yes, help me', ar: 'نعم، ساعدني', fr: 'Oui, aidez-moi', es: 'Sí, ayúdame' },
   later: { en: 'Later', ar: 'لاحقاً', fr: 'Plus tard', es: 'Luego' },
   chips: { recommend: { en: 'Recommend a gaming PC', ar: 'اقترح جهاز ألعاب', fr: 'Conseillez-moi un PC', es: 'Recomiéndame un PC' },
@@ -232,17 +232,17 @@ function ask(q) {
   $('[data-kb-chips]', box).innerHTML = ''; busy = busy.then(() => push(esc(q), true)); reply(answer(q));
 }
 export function mountKa() {
-  if (document.body.matches('.page-catalog, .page-cfg') || $('[data-kb]')) return;   // those pages have Ka built in
-  box = document.createElement('aside'); box.className = 'kg kb min'; box.dataset.kb = ''; box.setAttribute('aria-label', 'Ka');
+  if (document.body.matches('.page-catalog, .page-cfg') || $('[data-kb]')) return;   // those pages have Ra built in
+  box = document.createElement('aside'); box.className = 'kg kb min'; box.dataset.kb = ''; box.setAttribute('aria-label', 'Ra');
   box.innerHTML = `<div class="kg-panel" role="log" aria-live="polite">
-    <header class="kg-head"><span class="kg-av">${kaSVG(44)}</span><div class="kg-id"><b>Ka</b><small><i class="ka-dot"></i>${esc(L4(UI.role))}</small></div>
+    <header class="kg-head"><span class="kg-av">${kaSVG(44)}</span><div class="kg-id"><b>Ra</b><small><i class="ka-dot"></i>${esc(L4(UI.role))}</small></div>
       <button class="kg-min" type="button" data-kb-min aria-label="${t('kg.min', 'Minimise')}">${ICON.close}</button></header>
     <div class="kg-log" data-kb-log></div><div class="kg-chips" data-kb-chips></div>
     <form class="kb-form" data-kb-form><input type="text" maxlength="200" autocomplete="off" placeholder="${esc(L4(UI.ph))}" aria-label="${esc(L4(UI.ph))}"><button type="submit" aria-label="Send">${ICON.arrow}</button></form>
   </div>
   <button class="kg-fab" type="button" data-kb-fab aria-label="${esc(L4(UI.ask))}">${kaSVG(58)}<span>${esc(L4(UI.ask))}</span></button>
   <div class="kb-peek" data-kb-peek role="status" hidden><span class="kb-peek-av">${kaSVG(52)}</span>
-    <div class="kb-peek-t"><b>Ka</b><small><i class="ka-dot"></i>${esc(L4(UI.peekRole))}</small><p>${fill(L4(UI.peek))}</p>
+    <div class="kb-peek-t"><b>Ra</b><small><i class="ka-dot"></i>${esc(L4(UI.peekRole))}</small><p>${fill(L4(UI.peek))}</p>
       <span class="kb-peek-btns"><button type="button" class="kg-chip" data-kb-peek-yes>${esc(L4(UI.peekYes))}</button><button type="button" class="kb-peek-no" data-kb-peek-no>${esc(L4(UI.later))}</button></span></div>
     <button type="button" class="kb-peek-x" data-kb-peek-no aria-label="${esc(L4(UI.later))}">${ICON.close}</button></div>`;
   document.body.append(box); log = $('[data-kb-log]', box); trackEyes();
@@ -254,7 +254,7 @@ export function mountKa() {
   $('[data-kb-form]', box).addEventListener('submit', e => { e.preventDefault(); const i = $('input', box); ask(i.value); i.value = ''; });
   box.addEventListener('click', e => { const c = e.target.closest('[data-kb-chip]'); if (c) ask(CHIP_Q[c.dataset.kbChip] || KB.entries.find(x => x.id === c.dataset.kbChip)?.keys?.[0] || c.textContent); });
   window.kaAsk = q => { open(); ask(q); };
-  // a visitor who stays a while meets Ka: he waves and introduces himself (once per visit; never while the chat is open)
+  // a visitor who stays a while meets Ra: he waves and introduces himself (once per visit; never while the chat is open)
   const peek = $('[data-kb-peek]', box), PEEK_AFTER = 20000;
   const hidePeek = () => { peek.classList.remove('on'); setTimeout(() => { peek.hidden = true; }, 400); try { sessionStorage.setItem('ka.peek', '1'); } catch {} };
   $('[data-kb-peek-yes]', box).addEventListener('click', () => { hidePeek(); open(); });

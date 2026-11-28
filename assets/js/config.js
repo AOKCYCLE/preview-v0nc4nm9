@@ -33,42 +33,43 @@ export const BRAND = {
 
 // Prices in the catalog are stored in AED, excluding VAT.
 export const BASE_CURRENCY = 'AED';
-export const ASSEMBLY_FEE = 349;     // AED net — assembly, cable management, burn-in test
-export const WARRANTY_YEARS = 1;     // standard warranty on SEKHEM systems, parts & labour (confirm with operations)
+export let ASSEMBLY_FEE = 349;     // AED net — assembly, cable management, burn-in test
+export let WARRANTY_YEARS = 1;     // standard warranty on SEKHEM systems, parts & labour (confirm with operations)
 // Extended warranty, offered on every electronic product over WARRANTY_MIN_PRICE: the first year is free; 2 years adds
 // 6 % and 3 years adds 12 % of the product's price (a PC build: its full price, extras included).
 export const WARRANTY_EXTEND = [{ years: 2, rate: 0.06 }, { years: 3, rate: 0.12 }];
-export const WARRANTY_MIN_PRICE = 500;   // AED, catalogue price before VAT
+export let WARRANTY_MIN_PRICE = 500;   // AED, catalogue price before VAT
 // Not electronic, or priced by quote — no warranty choice on these categories.
 export const WARRANTY_SKIP = ['gaming-chairs', 'cases', 'thermal-paste', 'accessories', 'servers'];
 // Tabby instalments: off — the payment methods are cards, bank transfer, crypto, Apple Pay and Google Pay.
 // Set to true (with a Tabby merchant account) and the "4 interest-free payments" lines return in the GCC markets.
-export const TABBY = false;
+export let TABBY = false;
 
-// rate = units of local currency per 1 AED (illustrative — wire to a live FX feed in production).
+// rate = units of local currency per 1 AED: the market rate + a safety margin, refreshed every 6 h by backend/fx.py
+// (these are the last values copied for the static preview; the live site reads them from the back office).
 // AED is pegged at 3.6725 per USD.
 // vat = rate applied at checkout. incl = whether shelf prices include tax in that market.
 // ship / freeShip are AED net. eta = working days from order to door: 3–7 to prepare (depends on the build) plus
 // the carrier's transit time for that market (SHIPPING below).
 export const MARKETS = {
   AE: { name: 'United Arab Emirates', ar: 'الإمارات', cur: 'AED', rate: 1,       vat: 0.05, incl: true,  tax: 'VAT', ship: 0,   freeShip: 0,    eta: '3–7', tabby: true },
-  SA: { name: 'Saudi Arabia',         ar: 'السعودية', cur: 'SAR', rate: 1.0211,  vat: 0.15, incl: true,  tax: 'VAT', ship: 120, freeShip: 3000, eta: '5–11', tabby: true },
-  KW: { name: 'Kuwait',               ar: 'الكويت',   cur: 'KWD', rate: 0.08359, vat: 0,    incl: true,  tax: '',    ship: 150, freeShip: 3000, eta: '5–11', tabby: true },
-  QA: { name: 'Qatar',                ar: 'قطر',      cur: 'QAR', rate: 0.99115, vat: 0,    incl: true,  tax: '',    ship: 150, freeShip: 3000, eta: '5–11' },
-  BH: { name: 'Bahrain',              ar: 'البحرين',  cur: 'BHD', rate: 0.10238, vat: 0.10, incl: true,  tax: 'VAT', ship: 150, freeShip: 3000, eta: '5–11' },
-  OM: { name: 'Oman',                 ar: 'عُمان',    cur: 'OMR', rate: 0.10470, vat: 0.05, incl: true,  tax: 'VAT', ship: 150, freeShip: 3000, eta: '5–9' },
-  EG: { name: 'Egypt',                ar: 'مصر',      cur: 'EGP', rate: 12.93,   vat: 0.14, incl: true,  tax: 'VAT', ship: 300, freeShip: 6000, eta: '5–13' },
-  GB: { name: 'United Kingdom',       ar: 'المملكة المتحدة', cur: 'GBP', rate: 0.2069, vat: 0.20, incl: true, tax: 'VAT', ship: 450, freeShip: 8000, eta: '5–13' },
-  US: { name: 'United States',        ar: 'الولايات المتحدة', cur: 'USD', rate: 0.27229, vat: 0, incl: false, tax: 'Sales tax', ship: 450, freeShip: 8000, eta: '5–13' },
-  CA: { name: 'Canada',               ar: 'كندا',     cur: 'CAD', rate: 0.3812,  vat: 0,    incl: false, tax: 'GST/HST', ship: 500, freeShip: 8000, eta: '5–13' },
-  AU: { name: 'Australia',            ar: 'أستراليا', cur: 'AUD', rate: 0.4166,  vat: 0.10, incl: true,  tax: 'GST', ship: 550, freeShip: 8000, eta: '5–13' },
+  SA: { name: 'Saudi Arabia',         ar: 'السعودية', cur: 'SAR', rate: 1.0365,  vat: 0.15, incl: true,  tax: 'VAT', ship: 120, freeShip: 3000, eta: '5–11', tabby: true },
+  KW: { name: 'Kuwait',               ar: 'الكويت',   cur: 'KWD', rate: 0.086317, vat: 0,    incl: true,  tax: '',    ship: 150, freeShip: 3000, eta: '5–11', tabby: true },
+  QA: { name: 'Qatar',                ar: 'قطر',      cur: 'QAR', rate: 1.0061, vat: 0,    incl: true,  tax: '',    ship: 150, freeShip: 3000, eta: '5–11' },
+  BH: { name: 'Bahrain',              ar: 'البحرين',  cur: 'BHD', rate: 0.10392, vat: 0.10, incl: true,  tax: 'VAT', ship: 150, freeShip: 3000, eta: '5–11' },
+  OM: { name: 'Oman',                 ar: 'عُمان',    cur: 'OMR', rate: 0.10627, vat: 0.05, incl: true,  tax: 'VAT', ship: 150, freeShip: 3000, eta: '5–9' },
+  EG: { name: 'Egypt',                ar: 'مصر',      cur: 'EGP', rate: 16.122,   vat: 0.14, incl: true,  tax: 'VAT', ship: 300, freeShip: 6000, eta: '5–13' },
+  GB: { name: 'United Kingdom',       ar: 'المملكة المتحدة', cur: 'GBP', rate: 0.21401, vat: 0.20, incl: true, tax: 'VAT', ship: 450, freeShip: 8000, eta: '5–13' },
+  US: { name: 'United States',        ar: 'الولايات المتحدة', cur: 'USD', rate: 0.27638, vat: 0, incl: false, tax: 'Sales tax', ship: 450, freeShip: 8000, eta: '5–13' },
+  CA: { name: 'Canada',               ar: 'كندا',     cur: 'CAD', rate: 0.39949,  vat: 0,    incl: false, tax: 'GST/HST', ship: 500, freeShip: 8000, eta: '5–13' },
+  AU: { name: 'Australia',            ar: 'أستراليا', cur: 'AUD', rate: 0.42178,  vat: 0.10, incl: true,  tax: 'GST', ship: 550, freeShip: 8000, eta: '5–13' },
   // Anywhere else in the world: priced in USD, import duties and taxes due on arrival (illustrative shipping).
-  WW: { name: 'Rest of the world',    ar: 'باقي دول العالم', cur: 'USD', rate: 0.27229, vat: 0, incl: false, tax: 'Import duties', ship: 650, freeShip: 10000, eta: '5–13' },
+  WW: { name: 'Rest of the world',    ar: 'باقي دول العالم', cur: 'USD', rate: 0.27638, vat: 0, incl: false, tax: 'Import duties', ship: 650, freeShip: 10000, eta: '5–13' },
   // Russia: high-end GPUs/CPUs are export-controlled (US/EU/UK). Keep disabled until legal sign-off.
   RU: { name: 'Russia',               ar: 'روسيا',    cur: 'RUB', rate: 21.78,   vat: 0.22, incl: true,  tax: 'VAT', ship: 600, freeShip: 0,    eta: '—', restricted: true },
 };
 
-export const DEFAULT_MARKET = 'AE';
+export let DEFAULT_MARKET = 'AE';
 
 // ── Where we deliver ─────────────────────────────────────────────────────────────────────────────────────────────
 // Every country in the world except these (the owner's list). Russia stays paused above until legal sign-off on
@@ -93,11 +94,11 @@ export const SHIPPING = {
 // Prices are shown in any of these; tax and delivery still follow the delivery country. rate = units per 1 AED
 // (illustrative — wire to a live FX feed in production). Names come from the browser in the reader's language.
 export const CURRENCIES = {
-  AED: 1, USD: 0.27229, EUR: 0.2342, GBP: 0.2069, SAR: 1.0211, KWD: 0.08359, QAR: 0.99115, BHD: 0.10238, OMR: 0.1047,
-  EGP: 12.93, JOD: 0.1931, IQD: 356.7, MAD: 2.505, TRY: 11.44, INR: 23.96, PKR: 76.5, BDT: 33.22, LKR: 81.7,
-  CNY: 1.933, HKD: 2.118, JPY: 40.84, KRW: 381.2, SGD: 0.354, MYR: 1.144, IDR: 4493, PHP: 15.79, THB: 8.85,
-  AUD: 0.4166, NZD: 0.4684, CAD: 0.3812, CHF: 0.2178, SEK: 2.587, NOK: 2.75, DKK: 1.743, PLN: 0.9939,
-  ZAR: 4.765, NGN: 408.4, KES: 35.13, BRL: 1.47, MXN: 5.038,
+  AED: 1, USD: 0.27638, EUR: 0.25624, GBP: 0.21401, SAR: 1.0365, KWD: 0.086317, QAR: 1.0061, BHD: 0.10392, OMR: 0.10627,
+  EGP: 16.122, JOD: 0.19596, IQD: 436.97, MAD: 2.8109, TRY: 14.932, INR: 26.203, PKR: 79.841, BDT: 35.84, LKR: 95.969,
+  CNY: 1.871, HKD: 2.1638, JPY: 44.74, KRW: 374.45, SGD: 0.36192, MYR: 1.1559, IDR: 5188.6, PHP: 17.976, THB: 9.5684,
+  AUD: 0.42178, NZD: 0.51288, CAD: 0.39949, CHF: 0.23445, SEK: 2.8741, NOK: 2.7447, DKK: 1.9125, PLN: 1.1445,
+  ZAR: 4.9161, NGN: 407.73, KES: 37.228, BRL: 1.5966, MXN: 5.5587,
 };
 // The currency a country starts in (anything not listed starts in US dollars).
 const EURO = 'AT BE CY DE EE ES FI FR GR HR IE IT LT LU LV MT NL PT SI SK AD MC SM VA ME XK';
@@ -157,3 +158,40 @@ export const PAY_MARKS = {};
 // With permission, put the official files in media/os/ and list them here, e.g. { 'win11-pro': 'media/os/windows-11.svg' };
 // until then the builder shows SEKHEM's own marks in each brand's colours.
 export const OS_LOGOS = {};
+
+// ── Live settings from the back office (backend/, /api/v1/store/bootstrap) ────────────────────────────────────────────
+// The values above are the defaults the site ships with. When the shop runs with its back office, the owner's saved
+// settings, hero banners, categories and changes to the site's own products arrive here before any page module runs
+// (top-level await), and are merged into the exports above. On a static copy (GitHub Pages) there is no API: the request
+// fails fast and the defaults stay. `REMOTE` carries the rest for catalog.js.
+export const API_BASE = new URL('../../api/v1/', import.meta.url).href;
+export const REMOTE = await (async () => {
+  if (globalThis.SEKHEM_SNAPSHOT || !/^https?:$/.test(globalThis.location?.protocol || '')) return null;
+  if (globalThis.document?.querySelector('meta[name="sekhem-static"]')) return null;   // published static copy (build_public.py)
+  try {
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 2500);
+    const r = await fetch(API_BASE + 'store/bootstrap', { signal: ctl.signal, credentials: 'same-origin' });
+    clearTimeout(timer);
+    return r.ok && /json/.test(r.headers.get('content-type') || '') ? await r.json() : null;
+  } catch { return null; }
+})();
+if (REMOTE?.settings) {
+  const s = REMOTE.settings, swap = (arr, next) => { if (Array.isArray(next)) arr.splice(0, arr.length, ...next); };
+  if (s.brand) Object.assign(BRAND, s.brand);
+  if (s.markets) { for (const k of Object.keys(MARKETS)) if (!(k in s.markets)) delete MARKETS[k]; Object.assign(MARKETS, s.markets); }
+  if (s.currencies) Object.assign(CURRENCIES, s.currencies);
+  swap(NO_SHIP, s.no_ship);
+  if (s.shipping) Object.assign(SHIPPING, s.shipping);
+  if (s.warranty) {
+    WARRANTY_YEARS = s.warranty.years ?? WARRANTY_YEARS; WARRANTY_MIN_PRICE = s.warranty.min_price ?? WARRANTY_MIN_PRICE;
+    swap(WARRANTY_EXTEND, s.warranty.extend); swap(WARRANTY_SKIP, s.warranty.skip);
+  }
+  if (s.store) {
+    ASSEMBLY_FEE = s.store.assembly_fee ?? ASSEMBLY_FEE; TABBY = s.store.tabby ?? TABBY;
+    if (s.store.default_market && MARKETS[s.store.default_market]) DEFAULT_MARKET = s.store.default_market;
+  }
+  swap(PAYMENTS, s.payments);
+  swap(TRUST, s.trust);
+}
+// Hero banners: the owner's four slots (texts per language, picture or live 3D stage, order, schedule).
+if (REMOTE?.banners_managed && REMOTE.banners?.length) HERO_BANNERS.splice(0, HERO_BANNERS.length, ...REMOTE.banners);   // all switched off → the defaults stay

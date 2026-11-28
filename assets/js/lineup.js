@@ -3,8 +3,13 @@
 //   2) product families with tiers + colours for the catalog / StarForge-style product page.
 // House names are our own; component names are public facts. Part prices are estimates used only
 // for configurator deltas — the family/variant price comes from the reference list.
-import RAW from './lineup-data.js?v=c8ebbb45a6';
-import { PARTS } from './parts.js?v=c8ebbb45a6';
+import RAW from './lineup-data.js?v=51a66b6b83';
+import { PARTS } from './parts.js?v=51a66b6b83';
+
+// makers whose name is two words ("Lian Li SP750" is made by Lian Li, not "Lian")
+const TWO_WORD = /^(Lian Li|be quiet!|Cooler Master|Fractal Design|Thermal Grizzly|Western Digital|Team Group|Silicon Power)\s+/i;
+const maker = n => n.match(TWO_WORD)?.[1] || n.split(' ')[0];
+const model = n => (TWO_WORD.test(n) ? n.replace(TWO_WORD, '') : n.replace(/^\S+\s*/, ''));
 
 export const FAMILIES = {
   'play/1': { id: 'anubis-1', series: 'anubis', name: 'Anubis I' },
@@ -57,19 +62,19 @@ function moboPart(s) {
 }
 function ramPart(s) {
   const b = brk(s), cap = +(s.match(/^(\d+)GB/) || [])[1] || 32, sticks = +(b.match(/(\d)x/) || [])[1] || 2, speed = +(b.match(/(\d{4})MHz/) || [])[1] || 6000;
-  const name = bare(s).replace(/^\d+GB\s*/, ''), brand = name.split(' ')[0];
+  const name = bare(s).replace(/^\d+GB\s*/, ''), brand = maker(name);
   const price = Math.round((cap <= 16 ? 279 : cap <= 32 ? 449 : cap <= 64 ? 849 : 1399) * (/DOMINATOR/.test(s) ? 1.2 : 1) * (speed >= 6400 ? 1.08 : 1));
-  return add('ram', { id: `lx-${slug(s.replace(/\[|\]/g, ''))}`, brand, name: `${name.replace(/^\S+\s*/, '')} ${cap} GB (${sticks}×${cap / sticks}) DDR5-${speed}`, type: 'DDR5', sticks, capacity: cap, speed, price });
+  return add('ram', { id: `lx-${slug(s.replace(/\[|\]/g, ''))}`, brand, name: `${model(name)} ${cap} GB (${sticks}×${cap / sticks}) DDR5-${speed}`, type: 'DDR5', sticks, capacity: cap, speed, price });
 }
 const GPU_BASE = { '5060': [1299, 180, 2.45], '5060 Ti': [1899, 180, 2.5], '5070': [2399, 250, 2.75], '5070 Ti': [3499, 300, 3.05], '5080': [4999, 360, 3.2], '5090': [9499, 575, 3.5] };
 function gpuPart(s) {
   const m = s.match(/RTX (50[6-9]0)( Ti)?/); if (!m) return null;
-  const chip = m[1] + (m[2] || ''), [base, power, len] = GPU_BASE[chip], name = bare(s), brand = name.split(' ')[0];
+  const chip = m[1] + (m[2] || ''), [base, power, len] = GPU_BASE[chip], name = bare(s), brand = maker(name);
   const line = (name.match(/ASTRAL|STRIX|TUF|PRIME|EAGLE|AERO|OC/) || ['STD'])[0];
   const existing = PARTS.gpu.find(p => p.chip === `RTX ${chip}` && p.brand === brand && p.name.toUpperCase().includes(line)); if (existing) return existing;
   const k = { ASTRAL: 1.22, STRIX: 1.12, TUF: 1.05 }[line] || 1;
   const L = { ASTRAL: .08, STRIX: .05, TUF: .02 }[line] || 0;
-  return add('gpu', { id: `lx-${slug(name)}`, brand, name: name.replace(/^\S+\s*/, ''), chip: `RTX ${chip}`, vram: +(brk(s).match(/(\d+)GB/) || [])[1] || 16,
+  return add('gpu', { id: `lx-${slug(name)}`, brand, name: model(name), chip: `RTX ${chip}`, vram: +(brk(s).match(/(\d+)GB/) || [])[1] || 16,
     length: Math.round((len + L) * 100), slots: chip === '5090' ? 3.5 : 3, power, price: Math.round(base * k) });
 }
 function ssdPart(s) {
@@ -87,13 +92,13 @@ function coolPart(s) {
     const lvl = (s.match(/Level (I+)/) || [])[1] || 'I';
     return add('cooling', { id: `lx-loop-${lvl.length}`, brand: 'house', name: `Custom hardline loop · Level ${lvl}`, type: 'aio', rad: 360, rating: 450, sockets: ['AM5', 'LGA1700', 'LGA1851'], price: [0, 6999, 9499, 12999][lvl.length] });
   }
-  return add('cooling', { id: `lx-${slug(name)}`, brand: name.split(' ')[0], name: name.replace(/^\S+\s*/, ''), type: 'aio', rad: 360, rating: /LE360/.test(s) ? 260 : 300,
+  return add('cooling', { id: `lx-${slug(name)}`, brand: maker(name), name: model(name), type: 'aio', rad: 360, rating: /LE360/.test(s) ? 260 : 300,
     sockets: ['AM5', 'LGA1700', 'LGA1851'], price: /LE360/.test(s) ? 349 : /RYUO/.test(s) ? 1099 : 899 });
 }
 function psuPart(s) {
   const watt = +(s.match(/^(\d+)W/) || [])[1] || 850, name = bare(s).replace(/^\d+W\s*/, ''), grade = (brk(s) || (s.match(/PLATINUM|Titanium/i) || [''])[0]).replace('80+ ', '');
   const price = Math.round(watt * (/Bronze/i.test(grade) ? .45 : /Gold/i.test(grade) ? .65 : .9));
-  return add('psu', { id: `lx-${slug(s)}`, brand: name.split(' ')[0], name: `${name.replace(/^\S+\s*/, '')} ${watt} W ${grade}`.trim(), watt, form: 'ATX', price });
+  return add('psu', { id: `lx-${slug(s)}`, brand: maker(name), name: `${model(name)} ${watt} W ${grade}`.trim(), watt, form: 'ATX', price });
 }
 // Case clearances are approximate (manufacturer spec sheets should replace these).
 const CASES = {

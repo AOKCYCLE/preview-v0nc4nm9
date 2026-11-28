@@ -1,14 +1,14 @@
 // PC builder — three columns: section menu (left), part sections (centre), live summary with 3D (right).
 // Same engine as before: presets/tiers, compatibility with one-click fixes, extras, share links, saved builds.
-import { initPage, $, $$, t, tr, isAr, L, esc, money, taxNote, market, totals, cart, toast, flyToCart, animateNumber, ICON, glyph, refreshPrices, stockLabel, mediaHTML, hydrateMedia, reduceMotion } from './ui.js?v=c8ebbb45a6';
-import { STEPS, PARTS, part, partSpec, checkBuild, optionIssue, buildPrice, buildTo3D, canonical, canonicalBuild, fullName, needsVerify, EXTRA_KINDS } from './parts.js?v=c8ebbb45a6';
-import { PRODUCTS, byId, SERIES, TIERS, variantOf, PC_FINDER } from './catalog.js?v=c8ebbb45a6';
-import { BRAND, OS_LOGOS } from './config.js?v=c8ebbb45a6';
-import { kaSVG, setMood, trackEyes, KA_NAME } from './ka.js?v=c8ebbb45a6';
-import { WTY_BASE, wtyFee, yearsTxt, wtyGroupHTML, renderWty, wtyCartLine } from './warranty.js?v=c8ebbb45a6';
-import { ACCENT_HEX, GLYPHS } from './art.js?v=c8ebbb45a6';
-import { sfx, equip, tick, power } from './sfx.js?v=c8ebbb45a6';
-import { stageHTML, mountStage } from './photostage.js?v=c8ebbb45a6';
+import { initPage, $, $$, t, tr, isAr, L, esc, money, taxNote, market, totals, cart, toast, flyToCart, animateNumber, ICON, glyph, refreshPrices, stockLabel, mediaHTML, hydrateMedia, reduceMotion } from './ui.js?v=51a66b6b83';
+import { STEPS, PARTS, part, partSpec, checkBuild, optionIssue, buildPrice, buildTo3D, canonical, canonicalBuild, fullName, needsVerify, EXTRA_KINDS } from './parts.js?v=51a66b6b83';
+import { PRODUCTS, byId, SERIES, TIERS, variantOf, PC_FINDER } from './catalog.js?v=51a66b6b83';
+import { BRAND, OS_LOGOS } from './config.js?v=51a66b6b83';
+import { kaSVG, setMood, trackEyes, KA_NAME } from './ka.js?v=51a66b6b83';
+import { WTY_BASE, wtyFee, yearsTxt, wtyGroupHTML, renderWty, wtyCartLine } from './warranty.js?v=51a66b6b83';
+import { ACCENT_HEX, GLYPHS } from './art.js?v=51a66b6b83';
+import { sfx, equip, tick, power } from './sfx.js?v=51a66b6b83';
+import { stageHTML, mountStage } from './photostage.js?v=51a66b6b83';
 
 initPage();
 const q = new URLSearchParams(location.search);
@@ -128,7 +128,7 @@ function stagePhoto() {
 
 // ── 3D preview in the summary ───────────────────────────────────────────────
 let stage = null, current = q.get('step') || 'gpu';
-import('./pc3d.js?v=c8ebbb45a6')
+import('./pc3d.js?v=51a66b6b83')
   .then(m => m.createStage($('#cfg-canvas'), { mode: 'config', accent: look.accent, glyph: look.glyph, config: buildTo3D(build), yaw: -.55 }))
   .then(s => { stage = s; stage.focus(HARDWARE.includes(current) ? current : null); })
   .catch(err => console.warn('3D preview unavailable', err));
@@ -441,8 +441,8 @@ function renderPick(res) {
   hydrateMedia(box); refreshPrices(box);
 }
 
-// ── Guided: Ka, the build guide (assets/js/ka.js) — a short, friendly chat. Every answer is tapped or typed right inside
-//    the chat (nothing hidden below the stage); Ka reacts, sums up, lets you change anything, then assembles the build on
+// ── Guided: Ra, the build guide (assets/js/ka.js) — a short, friendly chat. Every answer is tapped or typed right inside
+//    the chat (nothing hidden below the stage); Ra reacts, sums up, lets you change anything, then assembles the build on
 //    stage and says why it fits. Scripted on this page: nothing typed here is sent anywhere.
 const SCREEN = { 1: '1080p', 3: '1440p', 5: '4K' };
 const GQ = [
@@ -536,7 +536,7 @@ function kaStart() {
     <div class="ka-replies" data-ka-replies></div></div>`;
   trackEyes(); kaProgress(); setMood('wave', 2400);
   (async () => {
-    if (!await kaSay(t('ka.intro1', 'Hi! I’m Ka, your SEKHEM build guide.'), 'wave', 700)) return;
+    if (!await kaSay(t('ka.intro1', 'Hi! I’m Ra, your SEKHEM build guide.'), 'wave', 700)) return;
     if (!await kaSay(t('ka.intro2', 'Tell me a little about how you use your PC, by tapping or typing, and I’ll match you with a build where every part is already checked to fit.'))) return;
     if (!await kaSay(t('ka.askName', 'First, what should I call you?'))) return;
     kaReplies(`<div class="ka-chips"><button class="ka-chip" data-ka-skip>${t('ka.skip', 'Skip')}</button></div>${kaForm(t('ka.ph.name', 'Your first name'))}`); kaFocus();
@@ -698,7 +698,7 @@ function studioClick(e) {
   return false;
 }
 
-// typed replies to Ka
+// typed replies to Ra
 document.addEventListener('submit', e => {
   const f = e.target.closest?.('[data-ka-form]'); if (!f) return; e.preventDefault();
   const i = f.querySelector('input'), v = i.value.trim(); if (!v) return; i.value = ''; kaTyped(v);

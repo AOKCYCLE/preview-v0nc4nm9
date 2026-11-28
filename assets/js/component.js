@@ -6,24 +6,29 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { buildObject } from './pc3d.js?v=c8ebbb45a6';
-import { initPage, $, $$, t, esc, money, taxNote, mediaHTML, hydrateMedia, productCard, refreshPrices, cart, flyToCart, toast, ICON, stockLabel, reduceMotion, colourName } from './ui.js?v=c8ebbb45a6';
-import { PRODUCTS, byId, cat, GROUPS, optionsFor, optionPick, COLOUR_HEX } from './catalog.js?v=c8ebbb45a6';
-import { BRAND } from './config.js?v=c8ebbb45a6';
-import { familyOf, familyKey } from './families.js?v=c8ebbb45a6';
-import { WTY_BASE, wtyEligible, wtyFee, yearsTxt, wtyGroupHTML, renderWty, wtyCartLine } from './warranty.js?v=c8ebbb45a6';
-import { hasPower, powerHTML, mountPower } from './power.js?v=c8ebbb45a6';
+import { buildObject } from './pc3d.js?v=51a66b6b83';
+import { initPage, $, $$, t, esc, money, taxNote, mediaHTML, hydrateMedia, productCard, refreshPrices, cart, flyToCart, toast, ICON, stockLabel, reduceMotion, colourName } from './ui.js?v=51a66b6b83';
+import { PRODUCTS, byId, cat, GROUPS, optionsFor, optionPick, COLOUR_HEX } from './catalog.js?v=51a66b6b83';
+import { BRAND } from './config.js?v=51a66b6b83';
+import { numLocale } from './i18n.js?v=51a66b6b83';
+import { familyOf, familyKey } from './families.js?v=51a66b6b83';
+
+// A video poster that fails to load falls back to the video's own thumbnail (data-fallback). One listener instead of
+// inline onerror attributes, so the page's Content-Security-Policy can forbid inline script.
+document.addEventListener('error', e => { const img = e.target; if (img?.tagName === 'IMG' && img.dataset.fallback) { const f = img.dataset.fallback; delete img.dataset.fallback; img.src = f; } }, true);
+import { WTY_BASE, wtyEligible, wtyFee, yearsTxt, wtyGroupHTML, renderWty, wtyCartLine } from './warranty.js?v=51a66b6b83';
+import { hasPower, powerHTML, mountPower } from './power.js?v=51a66b6b83';
 
 initPage();
 const q = new URLSearchParams(location.search);
 let P = byId(q.get('id'));   // switches in place when a spec option is picked (same model family, same category)
 const C = cat(P.cat);
 // Official brand videos (data/catalog/videos.json — uploader verified as the brand's own channel).
-const VIDEOS = await fetch(new URL('../../data/catalog/videos.json?v=c8ebbb45a6', import.meta.url)).then(r => (r.ok ? r.json() : { videos: [] })).catch(() => ({ videos: [] }));
+const VIDEOS = await fetch(new URL('../../data/catalog/videos.json?v=51a66b6b83', import.meta.url)).then(r => (r.ok ? r.json() : { videos: [] })).catch(() => ({ videos: [] }));
 const videoHit = (v, name) => (v.pattern ? new RegExp(v.pattern, 'i').test(name) : name.toUpperCase().includes(v.match.toUpperCase()));
 const videosFor = p => VIDEOS.videos.find(v => videoHit(v, p.name))?.items || [];
 // Which official videos passed the premium gate (tools/catalog/video_quality.py: 1080p+ brand files, HD YouTube).
-const VQ = await fetch(new URL('../../data/catalog/video-quality.json?v=c8ebbb45a6', import.meta.url)).then(r => (r.ok ? r.json() : {})).catch(() => ({}));
+const VQ = await fetch(new URL('../../data/catalog/video-quality.json?v=51a66b6b83', import.meta.url)).then(r => (r.ok ? r.json() : {})).catch(() => ({}));
 const canEmbed = window.top === window;   // embedded players are blocked inside sandboxed previews; link out there
 let V = P.cv ? P.cv.find(v => v.id === q.get('id')) || P.cv[0] : null;   // selected colour edition
 const cur = () => ({ ...P, ...(V || {}) });
@@ -86,8 +91,25 @@ function dims(p) {
       add(t('cp.maxGpu', 'Max GPU length'), a.maxGpu ? `${a.maxGpu} mm` : null, t('cp.mfr', 'manufacturer spec'));
       add(t('cp.maxCooler', 'Max CPU cooler height'), a.maxCooler ? `${a.maxCooler} mm` : null, t('cp.mfr', 'manufacturer spec'));
       add(t('cp.maxRad', 'Largest radiator'), a.rads?.length ? `${Math.max(...a.rads)} mm` : t('cp.none', 'None'), t('cp.mfr', 'manufacturer spec'));
-      add(t('cp.ext', 'External dimensions'), t('cp.tbc', 'To be confirmed'), t('cp.verify', 'check the spec sheet')); break;
+      if (!p.size?.w) add(t('cp.ext', 'External dimensions'), t('cp.tbc', 'To be confirmed'), t('cp.verify', 'check the spec sheet')); break;
     case 'fan': add(t('cp.frame', 'Frame'), `${a.size} × ${a.size} mm`, t('cp.fanStd', 'fan size standard')); break;
+  }
+  // the maker's own size and weight, and the box it ships in — the same numbers the admin edits and the courier is
+  // quoted on (backend/shipping.py: billed weight = the greater of the packed weight and L × W × H ÷ 5000)
+  const n = x => (Math.round(x * 10) / 10).toLocaleString(numLocale());
+  const s = p.size || {};
+  // the safe zone, same rule as backend/shipping.py: +2 cm on each side and +5 % weight (min 0.1 kg). The API sends it
+  // already applied (padded); the static catalogue holds the maker's real box, so it is applied here.
+  const sh = p.ship && (p.ship.padded ? p.ship : { ...p.ship, box: p.ship.box?.map(x => x + 2), kg: p.ship.kg ? p.ship.kg + Math.max(.1, p.ship.kg * .05) : 0 });
+  if (s.w && s.d && s.h) add(t('cp.prodSize', 'Product size (W × D × H)'), `${n(s.w)} × ${n(s.d)} × ${n(s.h)} cm`, t('cp.mfr', 'manufacturer spec'));
+  if (s.kg) add(t('cp.weight', 'Weight'), s.kg < 1 ? `${Math.round(s.kg * 1000)} g` : `${n(s.kg)} kg`, t('cp.mfr', 'manufacturer spec'));
+  if (sh?.box) {
+    const src = { maker: t('cp.shipMaker', 'maker’s packaging data'), product: t('cp.shipEst', 'estimated from the product size'),
+      category: t('cp.shipTypical', 'typical box, approximate'), admin: t('cp.shipChecked', 'checked by our team') }[sh.source] || '';
+    add(t('cp.shipBox', 'Shipping box (L × W × H)'), `${sh.box.map(n).join(' × ')} cm`, src);
+    if (sh.kg) add(t('cp.shipKg', 'Packed weight'), `${n(sh.kg)} kg`, src);
+    const vol = sh.box[0] * sh.box[1] * sh.box[2] / 5000, billed = Math.max(sh.kg || 0, vol);
+    add(t('cp.shipBilled', 'Shipping weight'), `${n(billed)} kg`, t('cp.shipRule', 'what couriers bill: the packed or the volumetric weight, whichever is greater'));
   }
   return out;
 }
@@ -227,10 +249,10 @@ function optionsHTML(p) {
 }
 
 // ── Official videos, premium only ─────────────────────────────────────────────────────────────────────────
-// Sources: the brand's verified YouTube channel (data/catalog/videos.json) and the maker's own videos via Icecat.
+// Sources: the brand's verified YouTube channel (data/catalog/videos.json) and the maker's own videos (data sheet).
 // Only videos that passed the premium gate are shown (1080p+ files with a real cover frame, HD YouTube). A product
 // without one borrows the video of another spec of the same model (same line, same look) — never a search page.
-const fromIcecat = (ic, title) => (ic?.videos || []).map(v => (v.youtube ? { yt: v.youtube, title: v.title || title } : v.url ? { mp4: v.url, title: v.title || title } : null)).filter(Boolean);
+const fromMaker = (ic, title) => (ic?.videos || []).map(v => (v.youtube ? { yt: v.youtube, title: v.title || title } : v.url ? { mp4: v.url, title: v.title || title } : null)).filter(Boolean);
 function videoList(p) {
   const out = [], seen = new Set();
   const add = (v, sibling) => {
@@ -240,12 +262,12 @@ function videoList(p) {
     seen.add(k); out.push({ ...v, sibling, poster: v.yt ? `https://i.ytimg.com/vi/${v.yt}/maxresdefault.jpg` : VQ.mp4[v.mp4].poster });
   };
   videosFor(p).forEach(v => add({ yt: v.id, title: v.title, by: v.channel }));
-  fromIcecat(p.icecat, p.name).forEach(v => add(v));
+  fromMaker(p.maker, p.name).forEach(v => add(v));
   if (!out.length) for (const m of optionsFor(p.id)?.members || []) {
     if (m.id === p.id) continue;
     const x = byId(m.id), ed = x?.cv?.find(c => c.id === m.id) || x; if (!ed) continue;
     videosFor(ed).forEach(v => add({ yt: v.id, title: v.title, by: v.channel }, true));
-    fromIcecat(ed.icecat, ed.name).forEach(v => add(v, true));
+    fromMaker(ed.maker, ed.name).forEach(v => add(v, true));
     if (out.length >= 3) break;
   }
   return out.slice(0, 3);
@@ -253,7 +275,7 @@ function videoList(p) {
 function videoSection(p, model) {
   const vids = videoList(p); if (!vids.length) return '';
   const card = (v, i) => `<button type="button" class="cp-vcard${i === 0 ? ' vlead' : ''}" data-vid="${v.yt ? `yt:${esc(v.yt)}` : `mp4:${esc(v.mp4)}`}" aria-label="${t('cp.play', 'Play')}: ${esc(v.title)}">
-      <img src="${esc(v.poster)}" alt="" loading="lazy" decoding="async"${v.yt ? ` onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${esc(v.yt)}/hqdefault.jpg'"` : ''}>
+      <img src="${esc(v.poster)}" alt="" loading="lazy" decoding="async"${v.yt ? ` data-fallback="https://i.ytimg.com/vi/${esc(v.yt)}/hqdefault.jpg"` : ''}>
       <span class="cp-vplay" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M8 5.2v13.6L19 12z" fill="currentColor"/></svg></span>
       <span class="cp-vcap"><b>${esc(v.title)}</b><small>${esc(v.by || p.brand)} · ${v.yt ? t('cp.vYt', 'Official channel · HD') : t('cp.vFile', 'Official film · 1080p')}${v.sibling ? ` · ${t('cp.vLine', 'same model line')}` : ''}</small></span></button>`;
   return `<section class="cp-vids"><header class="cp-video-head"><p class="eyebrow">${t('cp.officialVideo', 'Official video')}</p><h2 class="h-2 ink">${esc(model)}, ${t('cp.byMaker', 'from {brand}', { brand: esc(p.brand) })}</h2></header>
@@ -291,7 +313,7 @@ function render() {
   let md = document.querySelector('meta[name="description"]'); if (!md) { md = document.createElement('meta'); md.name = 'description'; document.head.append(md); }
   md.content = (p.overview || p.description || model).slice(0, 300);
   const d = dims(p), kn = keyNumbers(p), contents = box(p), res = resources(p, model);
-  const ic = p.icecat?.status === 'ok' ? p.icecat : null, photos = p.gallery || [];
+  const ic = p.maker?.status === 'ok' ? p.maker : null, photos = p.gallery || [];
   // 3D stays available next to real photos: real photos switch the card image to 'img', so rebuild the 3D spec from the kind.
   const spec3D = p.media?.kind && p.media.kind !== 'img' ? p.media : MEDIA_3D[p.kind]?.(p);
   const is3D = !!spec3D;
@@ -314,7 +336,7 @@ function render() {
         <p class="cp-brand">${esc(p.brand)}</p>
         <h1 class="cp-model">${esc(model)}</h1>
         <p class="cp-sub">${esc(sub)}</p>
-        <p class="cp-ids">${p.mpn ? `<span>${t('cp.modelNo', 'Model')}: <a href="shop.html?q=${encodeURIComponent(p.mpn)}" title="${t('cp.findModel', 'Find everything with this model number')}">${esc(p.mpn)}</a></span>` : ''}<span>SKU: <b>${esc(p.sku)}</b></span></p>
+        <p class="cp-ids">${p.no ? `<span>${t('card.sku', 'SKU')}: <b>${p.no}</b></span>` : ''}${p.model ? `<span>${t('cp.modelNo', 'Model')}: <a href="shop.html?q=${encodeURIComponent(p.model)}" title="${t('cp.findModel', 'Find everything with this model number')}">${esc(p.model)}</a></span>` : ''}${p.mpn ? `<span>${t('cp.partNo', 'Part no.')}: ${esc(p.mpn)}</span>` : ''}${p.no ? '' : `<span>SKU: <b>${esc(p.sku)}</b></span>`}</p>
         <div class="cp-rule"></div>
         ${optionsHTML(p)}
         ${P.cv && !optionsFor(p.id)?.dims.some(dm => dm.key === 'colour') ? `<div class="cp-row"><span>${t('pdp.color', 'Colour')}</span><div class="cp-pills" role="radiogroup">${P.cv.map(v => `<button class="cp-pill" role="radio" aria-checked="${v.id === p.id}" data-cv="${esc(v.id)}"><i style="--c1:${v.hex[0]};--c2:${v.hex[1]}"></i>${esc(v.color)}</button>`).join('')}</div></div>` : ''}

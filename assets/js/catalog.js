@@ -1,24 +1,25 @@
 // SAMPLE catalog. Real data (8,000+ SKUs) comes from the PIM / supplier feeds — see ARCHITECTURE.md.
 // Prices are AED excluding VAT. Product facts are public manufacturer specs; verify before launch.
-import { PARTS, part, partSpec, buildPrice, buildTo3D, CATALOG, foldDuplicates, fullName, applyRetail } from './parts.js?v=c8ebbb45a6';
-import { retail } from './pricing.js?v=c8ebbb45a6';
+import { PARTS, part, partSpec, buildPrice, buildTo3D, CATALOG, foldDuplicates, fullName, applyRetail } from './parts.js?v=51a66b6b83';
+import { retail } from './pricing.js?v=51a66b6b83';
 const shortCpu = c => fullName(c).split(',')[0].replace(/ Desktop Processor| Processor/, '').replace(/^(AMD|Intel) /, '').replace('Ryzen Threadripper', 'Threadripper');
-import { ASSEMBLY_FEE, WARRANTY_YEARS, BRAND } from './config.js?v=c8ebbb45a6';
+import { ASSEMBLY_FEE, WARRANTY_YEARS, BRAND, REMOTE } from './config.js?v=51a66b6b83';
 // Every item carries the SEKHEM warranty (1 year) by default, whatever the brand offers; 2- and 3-year extensions
 // are SEKHEM's own add-on (warranty.js).
 const WTY_TXT = WARRANTY_YEARS === 1 ? '1 year' : `${WARRANTY_YEARS} years`;
-import { LINEUP, TIERS, variantOf } from './lineup.js?v=c8ebbb45a6';
-import LUX from './partner-phones.js?v=c8ebbb45a6';
-import PC_RANGE from './pc-range-data.js?v=c8ebbb45a6';
+import { LINEUP, TIERS, variantOf } from './lineup.js?v=51a66b6b83';
+import LUX from './partner-phones.js?v=51a66b6b83';
+import PC_RANGE from './pc-range-data.js?v=51a66b6b83';
+import { overviewOf } from './overview.js?v=51a66b6b83';
 export { TIERS, variantOf };
 // Sample/lineup parts that duplicate an imported product are folded into it before anything is listed.
 export const ALIASES = foldDuplicates();
 applyRetail();   // parts carry the shop price from here on (pricing.js); builds keep their net-based prices
 // Real manufacturer photos cut out of their white studio background (tools/catalog/cutouts.py).
-export const CUT = await fetch(new URL('../../data/catalog/assembly.json?v=c8ebbb45a6', import.meta.url)).then(r => (r.ok ? r.json() : {})).then(j => j.products || {}).catch(() => ({}));
+export const CUT = await fetch(new URL('../../data/catalog/assembly.json?v=51a66b6b83', import.meta.url)).then(r => (r.ok ? r.json() : {})).then(j => j.products || {}).catch(() => ({}));
 // Real case photos for the house PCs, workstations and servers (tools/catalog/house_photos.py). Cards show the photo;
 // product pages show only that case's real angles (no film or 3D of another case). A colour with no photo keeps 3D.
-const HOUSE = await fetch(new URL('../../data/catalog/house-photos.json?v=c8ebbb45a6', import.meta.url)).then(r => (r.ok ? r.json() : {})).then(j => j.pcs || {}).catch(() => ({}));
+const HOUSE = await fetch(new URL('../../data/catalog/house-photos.json?v=51a66b6b83', import.meta.url)).then(r => (r.ok ? r.json() : {})).then(j => j.pcs || {}).catch(() => ({}));
 const housePhoto = (id, colour) => {
   const h = HOUSE[id], c = h?.photos?.[/white/i.test(colour || '') ? 'White' : 'Black'];
   if (!c) return null;
@@ -68,9 +69,29 @@ export const GROUPS = {
   peripherals: { en: 'Peripherals', ar: 'الملحقات' },
 };
 
+// Categories from the back office: names (EN/AR), order, visibility, new categories and sub-categories. A hidden category
+// takes its products off the shop. Without the back office the list above stays as it is.
+if (REMOTE?.categories?.length) {
+  const known = new Map(CATEGORIES.map(c => [c.id, c]));
+  const next = REMOTE.categories.filter(rc => rc.visible).map(rc => Object.assign(known.get(rc.id) || { id: rc.id, media: rc.media || { kind: 'img', src: 'assets/img/placeholders/pc-accessories.svg', placeholder: true } },
+    { en: rc.en, ar: rc.ar || known.get(rc.id)?.ar || rc.en, group: GROUPS[rc.group] ? rc.group : known.get(rc.id)?.group || 'components', hs: rc.hs || known.get(rc.id)?.hs || '', parent: rc.parent || null, seo: rc.seo }));
+  if (next.length) CATEGORIES.splice(0, CATEGORIES.length, ...next);
+}
 export const cat = id => CATEGORIES.find(c => c.id === id);
 const CAT_ALIAS = { 'input-audio': ['mice', 'keyboards', 'headsets', 'keyboard-mouse-sets'] };   // the old combined page
 export const catsFor = param => GROUPS[param] ? CATEGORIES.filter(c => c.group === param).map(c => c.id) : CAT_ALIAS[param] || [param];
+// Short or old names people type or link to (?cat=gpus, ?cat=ram) open the right category; an unknown one opens the whole shop
+// instead of an empty page.
+const CAT_SHORT = { gpu: 'graphics-cards', gpus: 'graphics-cards', 'graphics-card': 'graphics-cards', cpu: 'processors', cpus: 'processors',
+  ram: 'memory', mobo: 'motherboards', mobos: 'motherboards', motherboard: 'motherboards', ssd: 'storage', ssds: 'storage', psu: 'power-supplies',
+  psus: 'power-supplies', 'power-supply': 'power-supplies', cooler: 'cooling', coolers: 'cooling', aio: 'liquid-cooling', fans: 'case-fans',
+  paste: 'thermal-paste', case: 'cases', chairs: 'gaming-chairs', chair: 'gaming-chairs', monitor: 'monitors', mouse: 'mice', keyboard: 'keyboards',
+  headset: 'headsets', pcs: 'gaming-pcs', 'gaming-pc': 'gaming-pcs', phones: 'luxury-phones', smartphones: 'luxury-phones', server: 'servers' };
+export const catParam = param => {
+  if (!param || GROUPS[param] || CAT_ALIAS[param] || CATEGORIES.some(c => c.id === param)) return param || '';
+  const short = CAT_SHORT[String(param).toLowerCase()];
+  return short && CATEGORIES.some(c => c.id === short) ? short : '';
+};
 // imported peripherals arrive as one 'input-audio' feed; each kind gets its own category
 const PERIPH_CAT = { mouse: 'mice', keyboard: 'keyboards', headset: 'headsets', combo: 'keyboard-mouse-sets' };
 const catOf = p => (p.cat === 'input-audio' || PERIPH_CAT[p.kind] ? PERIPH_CAT[p.kind] || (/headset|headphone/i.test(p.name) ? 'headsets' : /keyboard/i.test(p.name) ? 'keyboards' : 'mice') : p.cat);
@@ -176,7 +197,7 @@ const familyProducts = LINEUP.map(f => {
   f.variants.forEach(x => { x.media = familyMedia(f, x); x.photo = housePhoto(f.id, x.color); });
   return {
     id: f.id, family: f, sku: v.sku, cat: SERIES[f.series].cat, series: f.series, brand: BRAND.name, name: f.name,
-    price: Math.min(...f.variants.map(x => x.price)), fromPrice: f.variants.length > 1, stock: 'made', tags: FAMILY_TAGS[f.id] || [],
+    price: Math.min(...f.variants.map(x => x.price)), fromPrice: f.variants.length > 1, stock: 'in', tags: FAMILY_TAGS[f.id] || [],
     build: v.build, tier: v.tier, color: v.color, hs: '8471.41', warranty: `${WTY_TXT} parts & labour, extendable to 3 years`,
     short: `${P('gpu').chip} · ${shortCpu(P('cpu')).replace(/\(F\)/, 'F')} · ${P('ram').capacity} GB`,
     specs: v.specs, media: v.media, photo: v.photo,
@@ -188,7 +209,7 @@ const familyProducts = LINEUP.map(f => {
 // Partner luxury phones (data supplied by the partner; see partner-phones.js for the feed format).
 const luxProducts = LUX.items.map(x => ({
   id: x.id, sku: x.sku, cat: 'luxury-phones', brand: LUX.partner, name: `${x.device} · ${x.edition}`, edition: x.edition, device: x.device,
-  collection: x.collection, for: x.for || [], price: x.price, stock: x.limited ? 'low' : 'made', tags: x.tags || [], hs: '8517.13', warranty: WTY_TXT,
+  collection: x.collection, for: x.for || [], price: x.price, stock: 'in', tags: x.tags || [], hs: '8517.13', warranty: WTY_TXT,
   short: `${x.collection} · ${x.materials.join(', ')}${x.limited ? ` · ${x.limited} pieces` : ''}`, limited: x.limited,
   specs: { Device: x.device, Edition: x.edition, Collection: x.collection, Materials: x.materials.join(', '), ...(x.limited ? { 'Limited to': `${x.limited} pieces` } : {}), Storage: x.storage.join(' / ') },
   storage: x.storage.map((s, i) => ({ s, add: i * 900 })), colors: [{ n: x.edition, c1: x.c1, c2: x.c2 }],
@@ -197,10 +218,10 @@ const luxProducts = LUX.items.map(x => ({
 }));
 
 const serverProducts = [
-  { id: 'ptah-r2', sku: 'SKH-PTAH-R2', cat: 'servers', series: 'ptah', brand: BRAND.name, name: 'Ptah R2 · 2U dual-GPU node', price: null, stock: 'quote', tags: [],
+  { id: 'ptah-r2', sku: 'SKH-PTAH-R2', cat: 'servers', series: 'ptah', brand: BRAND.name, name: 'Ptah R2 · 2U dual-GPU node', price: null, stock: 'in', tags: [],
     short: '2U · up to 2 GPUs · EPYC 9005', hs: '8471.50', weight: '28 kg', dims: '2U · 870 mm deep', warranty: WTY_TXT,
     specs: { Processor: 'AMD EPYC 9005 series', Graphics: 'Up to 2 × RTX PRO 6000 Blackwell', Memory: 'Up to 1.5 TB DDR5 ECC', 'Form factor': '2U rack' }, media: { kind: 'server', u: 2 }, photo: housePhoto('ptah-r2') },
-  { id: 'ptah-r4', sku: 'SKH-PTAH-R4', cat: 'servers', series: 'ptah', brand: BRAND.name, name: 'Ptah R4 · 4U 8-GPU AI server', price: null, stock: 'quote', tags: ['new'],
+  { id: 'ptah-r4', sku: 'SKH-PTAH-R4', cat: 'servers', series: 'ptah', brand: BRAND.name, name: 'Ptah R4 · 4U 8-GPU AI server', price: null, stock: 'in', tags: ['new'],
     short: '4U · up to 8 GPUs · dual socket', hs: '8471.50', weight: '52 kg', dims: '4U · 900 mm deep', warranty: WTY_TXT,
     specs: { Processor: 'Dual AMD EPYC 9005 or Intel Xeon 6', Graphics: 'Up to 8 × RTX PRO 6000 Blackwell', Memory: 'Up to 3 TB DDR5 ECC', 'Form factor': '4U rack' }, media: { kind: 'server', u: 4 }, photo: housePhoto('ptah-r4') },
 ];
@@ -213,7 +234,7 @@ const PART_MEDIA = {
   storage: () => ({ kind: 'ssd' }), cooling: p => p.type === 'aio' ? { kind: 'aio', rad: p.rad } : { kind: 'air', height: p.height / 100 },
   psu: () => ({ kind: 'psu' }), case: p => ({ kind: 'case', finish: p.finish }),
 };
-const STOCK_CYCLE = ['in', 'in', 'low', 'in', 'in', 'made'];
+const STOCK_CYCLE = ['in'];   // owner, 2026-11-28: every item shows In stock
 const componentProducts = Object.entries(PART_CAT).flatMap(([k, c]) => PARTS[k].filter(p => p.src !== 'catalog').map((p, i) => ({
   id: `${k}-${p.id}`, sku: `CMP-${p.id.toUpperCase()}`, cat: c, brand: p.brand === 'house' ? BRAND.name : p.brand, name: p.name,
   price: p.price, was: retail(p.was, k, p.chip || p.name), net: p.net,   // PARTS already carry the shop price
@@ -245,6 +266,8 @@ export const COLOUR_HEX = { Black: ['#2a2a30', '#0b0b0d'], White: ['#f4f3f0', '#
 const finishOf = c => (/white/i.test(c || '') ? 'alabaster' : 'obsidian');
 function importedMedia(p) {
   const a = p.attrs || {};
+  // a maker's studio shot on its own dark stage (the AMD processor boxes): shown full-frame, never cut out
+  if (p.image?.stage && !p.image.placeholder) return { kind: 'img', src: p.image.src, alt: p.name, stage: true };
   // a maker shot that is a whole scene (a desk, a coloured wall) would be the one boxed card in a row: show the
   // product's illustration instead, so every card is a product standing on the same stage (card_quality.py → "scene")
   if (!p.image?.placeholder && !CUT[p.id]?.scene) { const c = CUT[p.id], k = c?.card || c;
@@ -274,17 +297,24 @@ function baseMedia(p, a) {
     default: return { kind: 'img', src: p.image.src, placeholder: true };
   }
 }
+// Pictures managed in the back office replace the automatic cut-outs for that product.
+for (const p of CATALOG.products) if (p.images_custom) delete CUT[p.id];
+const LANG = (() => { try { return localStorage.getItem('lang') || 'en'; } catch { return 'en'; } })();
 const importedAll = CATALOG.products.filter(p => cat(catOf(p))).map(p => {   // unrecognised ("unsorted") rows stay off the site
   const step = STEP_OF_KIND[p.kind], inCfg = p.configurator && p.price != null && step && part(step, p.id);
   return {
-    id: p.id, sku: p.sku, mpn: p.mpn, cat: catOf(p), sub: p.sub, kind: p.kind, brand: p.brand, name: p.name, price: retail(p.price, p.kind, p.attrs?.chip || p.name), net: p.price,
-    priceStatus: p.price_status, stock: p.stock || 'ask', tags: [], imported: true, review: p.review || [],
+    id: p.id, sku: p.sku, mpn: p.mpn, cat: catOf(p), sub: p.sub, kind: p.kind, brand: p.brand, name: p.translations?.[LANG]?.name || p.name,
+    price: p.shop_price !== undefined ? p.shop_price : retail(p.price, p.kind, p.attrs?.chip || p.name), was: p.was ?? null, promo: p.promo || null, net: p.price,
+    priceStatus: p.price_status, stock: p.stock || 'in', tags: p.tags || [], imported: true, review: p.review || [], stockQty: p.stock_qty ?? null, seo: p.seo || null,
+    no: p.number ?? null, model: p.model || '', ...(p.unlisted ? { unlisted: true } : {}),
+    size: p.size || null, ship: p.ship || null,   // product size and its shipping box (backend/shipping.py — the courier's numbers)
     part: inCfg ? { cat: step, id: p.id } : null, short: inCfg ? partSpec(step, part(step, p.id)) : Object.values(p.specs).slice(0, 2).join(' · '),
-    hs: cat(p.cat)?.hs, warranty: WTY_TXT, description: p.description, title: p.title, overview: p.overview, copy: p.copy, image: p.image, source: p.source,
+    hs: cat(p.cat)?.hs, warranty: WTY_TXT, description: p.translations?.[LANG]?.description || p.description, title: p.translations?.[LANG]?.name || p.title,
+    overview: p.translations?.[LANG]?.overview || p.overview, copy: p.copy, image: p.image, source: p.source, related: p.related || [], accessories: p.accessories || [],
     specs: { Brand: p.brand, ...(p.mpn ? { 'Model number': p.mpn } : {}), SKU: p.sku, ...p.specs },
     filters: p.filters || {}, media: importedMedia(p), illustration: !!p.image?.placeholder || !!CUT[p.id]?.scene,
     familyKey: p.family, color: p.color || p.attrs?.color || null, attrs: p.attrs || {},
-    gallery: CUT[p.id]?.gallery || p.gallery || [], icecat: p.icecat?.status === 'ok' ? p.icecat : null,
+    gallery: CUT[p.id]?.gallery || p.gallery || [], maker: p.maker?.status === 'ok' ? p.maker : null,
   };
 });
 // ── The SEKHEM gaming PC range (owner, 2026-11-28 · tools/catalog/pc_range.py → pc-range-data.js) ────────────────────────────────
@@ -306,7 +336,7 @@ const PC_LINE = new Map();   // model id → every edition (processor × colour)
         const psu = o.psu || m.psu, caseName = `${m.case.brand} ${m.case.name}`;
         const item = {
           id: `pc-${m.id}-${sl(o.cpu)}-${colour.toLowerCase()}`, sku: `SKH-${m.id.toUpperCase()}-${sl(o.cpu).replace(/^(amd|intel)-/, '').toUpperCase()}-${colour[0]}`,
-          mpn: null, cat: 'gaming-pcs', sub: 'Gaming PCs', kind: 'pc', brand: BRAND.name, name: m.name, price: o.price, priceStatus: 'set', stock: 'ask',
+          mpn: null, cat: 'gaming-pcs', sub: 'Gaming PCs', kind: 'pc', brand: BRAND.name, name: m.name, price: o.price, priceStatus: 'set', stock: 'in',
           tags: [], imported: true, review: [], part: null, hs: cat('gaming-pcs')?.hs, warranty: WTY_TXT, source: 'SEKHEM gaming PC range',
           short: [m.gpu.replace(/ \d+ GB$/, ''), o.cpu.replace(/^(AMD|Intel) /, ''), `${m.ram} GB`].join(' · '),
           description: `${m.name} pairs the ${o.cpu}${o.cores ? ` (${o.cores} cores, ${o.threads} threads)` : ''} with a ${m.gpu} graphics card, ${m.ram} GB of DDR5${m.speed ? `-${m.speed}` : ''} memory and ${storage}, cooled by a ${cooling.toLowerCase()}. It is made for ${PLAY[m.rank] || 'high-refresh gaming'}. One technician builds it in the ${caseName} (${colour.toLowerCase()}), routes every cable by hand and runs a burn-in test before it ships${m.os ? ', with Windows 11 Pro installed and updated' : ''}.`,
@@ -314,7 +344,7 @@ const PC_LINE = new Map();   // model id → every edition (processor × colour)
             Cooling: cooling, 'Power supply': psu ? `${psu} W${m.psuGrade ? ` 80 PLUS ${m.psuGrade}` : ''}` : 'Sized to the build', Case: `${caseName} · ${colour}`,
             ...(m.wifi ? { Wireless: 'Wi-Fi + Bluetooth' } : {}), ...(m.os ? { 'Operating system': 'Windows 11 Pro' } : {}),
             Assembly: 'Hand-built, cable-managed and burn-in tested', Warranty: WTY_TXT },
-          filters: {}, media: cs.media, illustration: false, image: cs.image, gallery: cs.gallery, icecat: null,
+          filters: {}, media: cs.media, illustration: false, image: cs.image, gallery: cs.gallery, maker: null,
           familyKey: `range:${m.id}:${sl(o.cpu)}`, color: colour, unlisted: oi > 0,
           attrs: { line: m.id, cpu: o.cpu, chip: o.cpu, socket: socket(o.cpu), color: colour, gpuChip: m.chip, cpuBrand: o.brand, cores: o.cores, cooler: cooling, form: m.case.atx ? 'ATX' : 'mATX' },
         };
@@ -389,7 +419,7 @@ const COLOUR_WORD = /^(black|white|ice|snow|wht|blk|grey|gray|silver|pink|jade|c
 const DIGIT = /\d/;
 const GENERIC_WORD = /^(of|the|for|and|with|to|in|by|new|series|kit)$/i;
 const VERSION_WORD = /^(V\d+|EVO|BTF|SFF|LP|MKII|X3D|AI|TOP|MAX|SLIM|DUO|II|III|IV|PLUS|PRO|ELITE|HERO|EXTREME|APEX)$/i;
-// Kingston FURY codes: KF560C36BBEAK2-32 (Icecat writes …K2/32) → after line+colour letters, "E" = AMD EXPO, none = Intel XMP
+// Kingston FURY codes: KF560C36BBEAK2-32 (some data sheets write …K2/32) → after line+colour letters, "E" = AMD EXPO, none = Intel XMP
 const ramProfile = p => { if (/EXPO/i.test(p.name)) return 'AMD EXPO'; if (/XMP/i.test(p.name)) return 'Intel XMP';
   const m = String(p.mpn || '').match(/^KF\d{3}C\d{2}([A-Z]+?)(?:K\d)?(?:[-/]|$)/i); return m ? (m[1].slice(2).toUpperCase().includes('E') ? 'AMD EXPO' : 'Intel XMP') : null; };
 const LINE = {
@@ -583,6 +613,32 @@ const builderOnly = p => p.part?.cat === 'ram';
 export const PRODUCTS = [...familyProducts, ...pcProducts, ...serverProducts, ...luxProducts, ...importedProducts.filter(p => !p.unlisted), ...componentProducts.filter(p => !builderOnly(p)), ...otherProducts];
 // a range model's other processors are not listed on their own, but their pages and links still open
 const UNLISTED = [...importedProducts.filter(p => p.unlisted), ...componentProducts.filter(builderOnly)];
+// Changes to the site's own products from the back office (house PCs, the PC range, phones, sample parts): price where
+// the product has one price, stock, texts, specs, home-page tags and visibility. Hidden ones leave the shop lists.
+if (REMOTE?.overrides && Object.keys(REMOTE.overrides).length) {
+  const ov = REMOTE.overrides;
+  for (const p of [...PRODUCTS, ...UNLISTED, ...VARIANT_HOME.values()]) {
+    const o = ov[p.id]; if (!o) continue;
+    if (o.price != null && !(p.family?.variants?.length > 1) && !(p.variants?.length > 1)) { p.price = o.price; p.was = o.was ?? null; }
+    if (o.stock) p.stock = o.stock;
+    if (o.ship) p.ship = o.ship;
+    for (const k of ['name', 'title', 'overview', 'description']) if (o[k]) p[k] = o[k];
+    const tr = o.translations?.[LANG]; if (tr) { for (const k of ['name', 'overview', 'description']) if (tr[k]) p[k] = tr[k]; }
+    if (o.specs) p.specs = { ...p.specs, ...o.specs };
+    if (o.tags) p.tags = o.tags;
+    if (o.gallery?.length && !p.family) p.gallery = o.gallery;
+    if (o.related) p.related = o.related;
+    if (o.hidden) p.hidden = true;
+  }
+  for (let i = PRODUCTS.length - 1; i >= 0; i--) if (PRODUCTS[i].hidden) PRODUCTS.splice(i, 1);
+}
+// Parts and peripherals that came without an overview get one written from their own spec table (after the back office's
+// edits, so an overview typed there wins). Gaming PCs and workstations keep their own story sections.
+const STORY_PAGES = new Set(['gaming-pcs', 'workstations']);
+for (const p of [...PRODUCTS, ...UNLISTED]) if (!p.overview && !p.description && !STORY_PAGES.has(p.cat) && p.kind !== 'pc' && p.specs) { p.description = overviewOf(p); p.autoOverview = true; }
+// The shop's product numbers (the SKU a customer reads out) and short model codes for the site's own products.
+if (REMOTE?.numbers) for (const p of [...PRODUCTS, ...UNLISTED, ...VARIANT_HOME.values()]) { const n = REMOTE.numbers[p.id]; if (n) { p.no = n[0]; if (n[1] && !p.model) p.model = n[1]; } }
+export const byNumber = n => { n = +n; return PRODUCTS.find(p => p.no === n) || PRODUCTS.find(p => p.cv?.some(v => v.no === n)) || UNLISTED.find(p => p.no === n) || null; };
 // Old links to a sample component that was folded into an imported product (e.g. cpu-r7-9800x3d) still resolve.
 const PART_PREFIX = { cpu: 'cpu', mobo: 'mobo', ram: 'ram', gpu: 'gpu', storage: 'storage', cooling: 'cooling', psu: 'psu', case: 'case' };
 export const byId = id => PRODUCTS.find(p => p.id === id) || VARIANT_HOME.get(id) || UNLISTED.find(p => p.id === id) || (() => {

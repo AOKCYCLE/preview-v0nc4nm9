@@ -12,9 +12,9 @@
 // 5090), and the new page lands on this stage, at the same height on screen.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { buildObject } from './pc3d.js?v=c8ebbb45a6';
-import { $, $$, t, esc, money, reduceMotion } from './ui.js?v=c8ebbb45a6';
-import { PRODUCTS, lineOfId } from './catalog.js?v=c8ebbb45a6';
+import { buildObject } from './pc3d.js?v=51a66b6b83';
+import { $, $$, t, esc, money, reduceMotion } from './ui.js?v=51a66b6b83';
+import { PRODUCTS, lineOfId } from './catalog.js?v=51a66b6b83';
 
 // ── Performance (estimates) ─────────────────────────────────────────────────────────────────────────────────────
 // Graphics: relative gaming performance at 1440p, GeForce RTX 5090 = 100.
@@ -63,7 +63,7 @@ const driveModel = p => (p.brand === 'Samsung' && SAMSUNG_CODE[String(p.name).ma
   .replace(/\s+/g, ' ').trim() || p.name;
 
 // ── Quick specs ─────────────────────────────────────────────────────────────────────────────────────────────────
-const icRow = (p, ...names) => { for (const n of names) for (const g of p.icecat?.specs || []) for (const [k, v] of g.rows) if (k === n && v) return String(v); return null; };
+const icRow = (p, ...names) => { for (const n of names) for (const g of p.maker?.specs || []) for (const [k, v] of g.rows) if (k === n && v) return String(v); return null; };
 const num = s => { const m = String(s ?? '').replace(/,/g, '').match(/\d+(\.\d+)?/); return m ? +m[0] : null; };
 function quick(p) {
   const a = p.attrs || {}, out = [];
@@ -275,7 +275,7 @@ export function powerHTML(p, model) {
 
 // ── Real-product solid ──────────────────────────────────────────────────────────────────────────────────────────
 let SPIN = null;
-const spinData = () => (SPIN ||= fetch(new URL('../../data/catalog/spin.json?v=c8ebbb45a6', import.meta.url)).then(r => (r.ok ? r.json() : {})).then(j => j.products || {}).catch(() => ({})));
+const spinData = () => (SPIN ||= fetch(new URL('../../data/catalog/spin.json?v=51a66b6b83', import.meta.url)).then(r => (r.ok ? r.json() : {})).then(j => j.products || {}).catch(() => ({})));
 const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.decoding = 'async'; i.onload = () => res(i); i.onerror = rej; i.src = src; });
 
 // the face photo, cropped to the product and laid on the shroud colour (gaps between fan blades read as depth)
