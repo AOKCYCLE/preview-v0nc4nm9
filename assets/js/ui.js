@@ -1,12 +1,12 @@
 // Shared site chrome + motion system: header/mega menu, footer, market & currency, cart,
 // search, page transitions, word reveals, tilt cards, lazy 3D product media.
-import { BRAND, MARKETS, DEFAULT_MARKET, PAYMENTS, TABBY, NO_SHIP, CURRENCIES, COUNTRY_CURRENCY, PARTNER_ICONS } from './config.js?v=34357db8ac';
-import { t, tr, tx, getLang, setLang, applyI18n, numLocale, langInfo, LANGS } from './i18n.js?v=34357db8ac';
-import { CATEGORIES, GROUPS, SERIES, PRODUCTS, byId, byNumber, idOfNumber, NUMBER_QUERY, seriesProducts, fromPrice, cat, catCount, PC_FINDER, pcMatches, TIERS } from './catalog.js?v=34357db8ac';
-import { glyph, LOGO, productSVG, phoneArt, ACCENT_HEX } from './art.js?v=34357db8ac';
-import { search } from './search.js?v=34357db8ac';
-import { REMOTE } from './config.js?v=34357db8ac';
-import { track } from './track.js?v=34357db8ac';
+import { BRAND, MARKETS, DEFAULT_MARKET, PAYMENTS, TABBY, NO_SHIP, CURRENCIES, COUNTRY_CURRENCY, PARTNER_ICONS } from './config.js?v=16aa320078';
+import { t, tr, tx, getLang, setLang, applyI18n, numLocale, langInfo, LANGS } from './i18n.js?v=16aa320078';
+import { CATEGORIES, GROUPS, SERIES, PRODUCTS, byId, byNumber, idOfNumber, NUMBER_QUERY, seriesProducts, fromPrice, cat, catCount, PC_FINDER, pcMatches, TIERS } from './catalog.js?v=16aa320078';
+import { glyph, LOGO, productSVG, phoneArt, ACCENT_HEX } from './art.js?v=16aa320078';
+import { search } from './search.js?v=16aa320078';
+import { REMOTE } from './config.js?v=16aa320078';
+import { track } from './track.js?v=16aa320078';
 
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -166,7 +166,7 @@ const mio = new IntersectionObserver(entries => entries.forEach(async e => {
   if (!e.isIntersecting) return; mio.unobserve(e.target);
   const el = e.target, { size, ...spec } = JSON.parse(el.dataset.shot);
   try {
-    studio ||= await import('./studio.js?v=34357db8ac');
+    studio ||= await import('./studio.js?v=16aa320078');
     const url = await studio.shot(spec, size);
     const img = new Image(); img.alt = el.getAttribute('aria-label') || ''; img.src = url;
     await img.decode().catch(() => {});
@@ -276,6 +276,12 @@ function cardEditions(p) {
 }
 // the shop's product number (the SKU a customer reads out) and the short model code, under every product title
 // cards show the model only; the SKU (shop number) is on the product page (owner, 2026-11-28) — searching it still opens the product
+// Compliance forms (compliance.html): advanced GPUs, AI servers and workstations are export-controlled, so business
+// buyers may be asked for three short certifications. A quiet notice on those pages and in the cart (owner, 2026-11-28).
+const PRO_GPU = /\b(RTX\s*PRO|RTX\s*A\d{3,4}|RTX\s*\d{4}\s*Ada|A100|A800|H100|H200|H800|H20|B100|B200|B300|GB200|L4|L40S?|Instinct|MI\d{3}|Tesla|Quadro|Radeon\s*PRO)\b/i;
+export const controlled = p => !!p && (['servers', 'workstations'].includes(p.cat) || (p.cat === 'graphics-cards' && PRO_GPU.test(`${p.name} ${p.chip || ''}`)));
+export const complianceHTML = (lead = t('cf.n.lead', 'Buying for a business?')) => `<p class="cf-notice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3 4 6v6c0 4.6 3.4 8.4 8 9 4.6-.6 8-4.4 8-9V6l-8-3Z"/><path d="m8.5 12 2.4 2.4 4.6-4.8"/></svg>
+  <span><b>${lead}</b> ${t('cf.n.text', 'Advanced GPUs and servers are export-controlled, so we may ask for three short compliance forms before we ship.')} <a href="compliance.html">${t('cf.n.link', 'See the forms')}</a></span></p>`;
 export const idsHTML = q => (q.model ? `<p class="card-ids" data-ids><span title="${esc(q.model)}">${t('card.model', 'Model')} <b>${esc(q.model)}</b></span></p>` : '');
 const shortOf = p => String(p.short || '').split(' · ').filter(x => x && !/^(TBC|to be confirmed|n\/a)$/i.test(x.trim())).join(' · ');
 const priceHTML = (price, from, was) => (price == null ? `<span class="quote">${t('price.quote', 'Price on request')}</span>`
@@ -322,7 +328,7 @@ function readyMedia(media, size, alt, frameBox = 1) {
   el.dataset.h = 1;
   const ready = (async () => {
     const { size: s, ...spec } = JSON.parse(el.dataset.shot);
-    studio ||= await import('./studio.js?v=34357db8ac');
+    studio ||= await import('./studio.js?v=16aa320078');
     const img = new Image(); img.alt = alt || ''; img.src = await studio.shot(spec, s); await img.decode().catch(() => {});
     el.append(img); el.classList.add('loaded');
   })().catch(() => el.classList.add('failed'));
@@ -524,7 +530,7 @@ function renderFooter() {
     [group(t('foot.company', 'Company'), [['page.html?id=about', t('foot.aboutUs', 'About us')], [REMOTE ? 'contact.html' : 'page.html?id=about#contact', t('foot.contact', 'Contact')],
         ['index.html#atelier', t('foot.atelier', 'Custom atelier')], ['index.html#news', t('foot.news', 'News')]]),
      group(t('foot.business', 'For business'), [['page.html?id=business', t('foot.corporate', 'Corporate orders')], ['page.html?id=business#esports', t('foot.clubs', 'Game clubs & esports')],
-        ['page.html?id=business#servers', t('nav.servers', 'Servers & AI')]])],
+        ['page.html?id=business#servers', t('nav.servers', 'Servers & AI')], ['compliance.html', t('foot.compliance', 'Compliance forms')]])],
   ];
   f.innerHTML = `<div class="container">
     <div class="foot-top">
@@ -533,9 +539,11 @@ function renderFooter() {
         <p>${tr(BRAND.tagline, BRAND.taglineAr)} ${t('foot.about', 'Hand-built PCs, workstations and servers, delivered worldwide — plus the components, phones and gear around them.')}</p>
         <form class="news" data-newsletter><label class="sr-only" for="nl">${t('foot.email', 'Email address')}</label>
           <input id="nl" type="email" required placeholder="${t('foot.email', 'Email address')}"><button class="btn btn-sm btn-gold">${t('foot.subscribe', 'Subscribe')}</button></form>
+        <!-- popular searches fill the space under the brand (owner, 2026-11-28) -->
+        <div class="foot-popular"><h4>${t('search.popular', 'Popular searches')}</h4><div class="foot-chips">${popularSearches().map(q => `<a class="chip" href="shop.html?q=${encodeURIComponent(q)}">${esc(q)}</a>`).join('')}</div></div>
       </div>
       <nav class="foot-map" aria-label="${t('foot.sitemap', 'Site map')}">${cols.map(c => `<div class="foot-col">${c.join('')}</div>`).join('')}
-        <div class="foot-col foot-popular"><h4>${t('search.popular', 'Popular searches')}</h4><div class="foot-chips">${popularSearches().map(q => `<a class="chip" href="shop.html?q=${encodeURIComponent(q)}">${esc(q)}</a>`).join('')}</div></div></nav>
+</nav>
     </div>
     <div class="foot-pay">${PAYMENTS.map(p => `<span class="pill">${t('pay.' + p.key, p.en)}</span>`).join('')}</div>
     <div class="foot-bottom">
@@ -676,7 +684,7 @@ export function renderCart() {
         <button type="button" class="btn btn-ghost" data-cart-help data-cart-ra-mood="wave">${t('cart.help', 'Help me choose, Ra')}</button>
       </div></div>`;
     foot.innerHTML = '';
-    import('./ka.js?v=34357db8ac').then(({ kaSVG }) => {   // loaded on demand: ka.js itself imports this file
+    import('./ka.js?v=16aa320078').then(({ kaSVG }) => {   // loaded on demand: ka.js itself imports this file
       const spot = $('[data-cart-ra]', body); if (!spot || spot.firstChild) return;
       spot.innerHTML = kaSVG(132); const ra = $('.ka', spot); if (!ra) return;
       ra.dataset.mood = 'sad';
@@ -699,6 +707,8 @@ export function renderCart() {
       <strong data-price="${i.price * i.qty}">${money(i.price * i.qty)}</strong></div>`).join('');
   const m = market(), tt = totals(cart.subtotal());
   const left = m.freeShip ? Math.max(0, m.freeShip - tt.sub) : 0;
+  // several graphics cards, or any server, workstation or professional GPU: the business may need the compliance forms
+  const gpus = items.reduce((n, i) => n + (byId(i.id)?.cat === 'graphics-cards' ? i.qty : 0), 0), needsForms = gpus >= 3 || items.some(i => controlled(byId(i.id)));
   foot.innerHTML = `
     ${m.freeShip ? `<div class="ship-bar"><span>${left ? t('cart.toFree', '{x} away from free delivery', { x: money(left) }) : t('cart.free', 'Free insured delivery unlocked')}</span><i style="--p:${Math.min(1, tt.sub / m.freeShip)}"></i></div>` : ''}
     <dl class="totals">
@@ -708,6 +718,7 @@ export function renderCart() {
       <dt class="grand">${t('cart.total', 'Total')}</dt><dd class="grand">${money(tt.total, { tax: false })}</dd>
     </dl>
     ${m.incl && m.vat ? `<p class="muted small">${t('cart.vatIncl', 'Includes {tax} of {x}', { tax: m.tax, x: money(tt.tax, { tax: false }) })}</p>` : ''}
+    ${needsForms ? complianceHTML(t('cf.n.cart', 'Ordering for a business?')) : ''}
     ${m.tabby ? `<p class="tabby">${t('cart.tabby', 'or 4 interest-free payments of {x} with Tabby', { x: money(tt.total / 4, { tax: false }) })}</p>` : ''}
     <button class="btn btn-gold btn-block" ${REMOTE ? 'data-checkout' : `data-toast="${t('toast.checkout', 'Checkout connects to card, bank transfer, crypto, Apple Pay and Google Pay in production.')}"`}>${t('cart.checkout', 'Secure checkout')} ${ICON.arrow}</button>`;
   hydrateMedia(body);
@@ -914,7 +925,7 @@ function bindGlobal() {
       toast(t('toast.added', 'Added to cart: {name}', { name: p.name }));
     }
     else if (el.matches('[data-toast]')) { e.preventDefault(); toast(el.dataset.toast); }
-    else if (el.matches('[data-checkout]')) { e.preventDefault(); closeLayers(); import('./checkout.js?v=34357db8ac').then(m => m.openCheckout()).catch(err => { console.error(err); toast(t('co.fail', 'The checkout could not open. Please try again.')); }); }
+    else if (el.matches('[data-checkout]')) { e.preventDefault(); closeLayers(); import('./checkout.js?v=16aa320078').then(m => m.openCheckout()).catch(err => { console.error(err); toast(t('co.fail', 'The checkout could not open. Please try again.')); }); }
     else if (el.matches('[data-acc]')) { const open = el.getAttribute('aria-expanded') === 'true'; if (el.closest('[data-acc-single]')) $$('[data-acc]', el.closest('[data-acc-single]')).forEach(b => b.setAttribute('aria-expanded', 'false')); el.setAttribute('aria-expanded', String(!open)); }
     else if (el.matches('[data-qty]')) { const it = items.find(i => i.key === el.dataset.qty); it && cart.setQty(it.key, it.qty + +el.dataset.d); }
     else if (el.matches('[data-rm]')) cart.remove(el.dataset.rm);
@@ -957,7 +968,7 @@ export function initPage() {
   // today's occasion, if any: Ra's outfit, the logo, the snow (all automatic). A ?event= preview is kept for the visit
   // right away, before a page rewrites its address.
   try { const ev = new URLSearchParams(location.search).get('event'); if (ev) sessionStorage.setItem('sekhem.event', ev); } catch { /* private mode */ }
-  import('./events.js?v=34357db8ac').catch(() => {});
+  import('./events.js?v=16aa320078').catch(() => {});
   applyI18n();
   // brand name has one source of truth (config.js BRAND.name): page titles and [data-brand] text follow it
   document.title = document.title.split('SEKHEM').join(BRAND.name); $$('[data-brand]').forEach(el => (el.textContent = BRAND.name));
@@ -966,9 +977,9 @@ export function initPage() {
   track('page_view');
   const pid = /product\.html$/.test(location.pathname) && new URLSearchParams(location.search).get('id'); if (pid) track('product_view', { product: pid });
   // motion layer (GSAP + ScrollTrigger + Lenis, React Bits ports) starts once the page script has rendered its content
-  if (window.gsap) import('./motion.js?v=34357db8ac').then(m => setTimeout(m.initMotion, 0)).catch(e => console.warn('motion', e));
+  if (window.gsap) import('./motion.js?v=16aa320078').then(m => setTimeout(m.initMotion, 0)).catch(e => console.warn('motion', e));
   // Ra, the offline chat assistant (kabot.js): every page but the catalogue and the PC builder, which have Ra built in
-  if (!document.body.matches('.page-catalog, .page-cfg')) setTimeout(() => import('./kabot.js?v=34357db8ac').then(m => m.mountKa()).catch(e => console.warn('Ra', e)), 1200);
+  if (!document.body.matches('.page-catalog, .page-cfg')) setTimeout(() => import('./kabot.js?v=16aa320078').then(m => m.mountKa()).catch(e => console.warn('Ra', e)), 1200);
 }
 
 export { t, tr, L as loc, glyph, CATEGORIES, SERIES, PRODUCTS, byId, fromPrice };

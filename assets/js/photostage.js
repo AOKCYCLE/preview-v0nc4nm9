@@ -2,7 +2,7 @@
 // photos, never a render: the picture tilts toward the pointer with a moving highlight, floats gently, stands on a
 // reflective floor, and dragging (or the arrow keys) turns it through the maker's real angles of the same case.
 // Used by the home page series showcase. Styles: obsidian.css → "Photo stage".
-import { t, esc, reduceMotion } from './ui.js?v=34357db8ac';
+import { t, esc, reduceMotion } from './ui.js?v=16aa320078';
 
 // a url() inside a custom property resolves against the stylesheet that uses it, so the mask gets a full address
 const abs = src => new URL(src, document.baseURI).href;

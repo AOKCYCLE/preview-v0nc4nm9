@@ -1,9 +1,9 @@
 // GPU server configurator — same three-column layout as the PC builder (configurator.css): section menu, part
 // sections with a 3D picture of the selected part and option rows, sticky live summary with the 3D server.
-import { initPage, $, $$, t, esc, money, taxNote, mediaHTML, hydrateMedia, refreshPrices, toast, ICON, reduceMotion, animateNumber } from './ui.js?v=34357db8ac';
-import { CHASSIS, CPUS, DIMMS, GPUS, DRIVES, NICS, SUPPORT, DEFAULT, PRESETS, find, check, price } from './server-parts.js?v=34357db8ac';
-import { BRAND } from './config.js?v=34357db8ac';
-import { sfx, equip, tick } from './sfx.js?v=34357db8ac';
+import { initPage, $, $$, t, esc, money, taxNote, mediaHTML, hydrateMedia, refreshPrices, toast, ICON, reduceMotion, animateNumber, complianceHTML } from './ui.js?v=16aa320078';
+import { CHASSIS, CPUS, DIMMS, GPUS, DRIVES, NICS, SUPPORT, DEFAULT, PRESETS, find, check, price } from './server-parts.js?v=16aa320078';
+import { BRAND } from './config.js?v=16aa320078';
+import { sfx, equip, tick } from './sfx.js?v=16aa320078';
 
 initPage();
 const q = new URLSearchParams(location.search);
@@ -128,7 +128,7 @@ function render() {
   </div>
   <section class="srv-quote" id="srv-quote">
     <div><p class="eyebrow">${t('srv.q', 'Configure & quote')}</p><h2 class="h-2 ink">${t('srv.qTitle', 'Get a quote within one business day.')}</h2>
-      <p class="muted">${t('srv.qText', 'Send this configuration to our engineers. They confirm availability, lead time and the final price.')}</p></div>
+      <p class="muted">${t('srv.qText', 'Send this configuration to our engineers. They confirm availability, lead time and the final price.')}</p>${complianceHTML(t('cf.n.srv', 'Before we ship.'))}</div>
     <form class="srv-form" data-quote novalidate>
       <label>${t('srv.fName', 'Name')}<input id="q-name" name="name" required autocomplete="name"></label>
       <label>${t('srv.fCompany', 'Company')}<input id="q-company" name="company" autocomplete="organization"></label>

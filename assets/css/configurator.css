@@ -137,3 +137,32 @@
 .st-card .st-card-m .media-img img[style*="--fw"], .cx-opts.grid .cx-thumb .media-img img[style*="--fw"] { width: calc(var(--fw) * .9); height: calc(var(--fh) * .9);
   -webkit-mask-image: var(--mask, none); mask-image: var(--mask, none); }
 .st-card b, .cx-opt-main b { overflow-wrap: anywhere; }
+
+/* Personalization: cables and glass engraving next to lighting and the pump glyph */
+.cx-pers { margin-top: 18px; }
+.cx-pers-opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; margin-top: 8px; }
+.cx-pers-opt { display: grid; gap: 3px; padding: 11px 13px; border-radius: 12px; border: 1px solid var(--line); background: rgba(242, 240, 234, .02); text-align: start; color: var(--text); cursor: pointer;
+  transition: border-color .25s, background-color .25s; }
+.cx-pers-opt b { font: 600 13px/1.25 var(--font-ui); } .cx-pers-opt small { font: 500 12px var(--font-ui); color: var(--muted); }
+.cx-pers-opt:hover { border-color: var(--line-2); }
+.cx-pers-opt[aria-checked="true"] { border-color: var(--lime); background: rgba(var(--lime-rgb), .07); }
+.cx-pers-text { margin-top: 10px; width: min(320px, 100%); padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line-2); background: #0D1013; color: var(--text); font: 500 14px var(--font-ui); }
+
+/* Full specification sheet */
+.ss { position: fixed; inset: 0; z-index: 400; display: grid; place-items: center; padding: 20px; background: rgba(4, 5, 7, .72); backdrop-filter: blur(6px); opacity: 0; transition: opacity .3s var(--ease-out); }
+.ss.in { opacity: 1; }
+.ss-panel { width: min(960px, 100%); max-height: min(88vh, 1000px); overflow: auto; padding: clamp(20px, 3vw, 36px); border-radius: 20px; border: 1px solid var(--line-2);
+  background: linear-gradient(180deg, #15181C, #0E1013); box-shadow: 0 40px 90px -30px rgba(0, 0, 0, .9); transform: translateY(14px); transition: transform .35s var(--ease-out); scrollbar-width: thin; }
+.ss.in .ss-panel { transform: none; }
+.ss-head { display: flex; justify-content: space-between; align-items: start; gap: 16px; margin-bottom: 8px; }
+.ss-head h2 { margin: 4px 0 0; font: 600 clamp(20px, 2.2vw, 28px)/1.15 var(--font-display); color: var(--text); }
+.ss-x { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; color: var(--muted); } .ss-x:hover { color: var(--text); background: rgba(242, 240, 234, .06); }
+.ss-g h3 { margin: 22px 0 0; padding-bottom: 10px; border-bottom: 1px solid var(--lime); font: 600 19px var(--font-display); color: var(--text); }
+.ss-row { display: grid; grid-template-columns: minmax(150px, .38fr) minmax(0, 1fr); gap: 16px; padding: 13px 0; border-bottom: 1px solid var(--line); align-items: start; }
+.ss-k { display: flex; align-items: center; gap: 12px; font: 600 11.5px/1.3 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.ss-k svg { flex: none; color: var(--muted); }
+.ss-v { display: grid; gap: 3px; font: 500 14.5px/1.4 var(--font-ui); color: var(--text); }
+.ss-v small { font: 500 12px var(--font-ui); color: var(--muted); }
+.ss-foot { display: flex; justify-content: space-between; align-items: baseline; margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line-2); font: 600 14px var(--font-ui); color: var(--muted); }
+.ss-foot b { font: 700 24px var(--font-display); color: var(--text); }
+@media (max-width: 640px) { .ss { padding: 0; place-items: end stretch; } .ss-panel { max-height: 92vh; border-radius: 20px 20px 0 0; } .ss-row { grid-template-columns: 1fr; gap: 4px; } }

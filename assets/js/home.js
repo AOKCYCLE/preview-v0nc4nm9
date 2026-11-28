@@ -1,13 +1,13 @@
-import { initPage, filmHTML, $, $$, t, tr, Llist, isAr, L, esc, money, taxNote, refreshPrices, mediaHTML, hydrateMedia, productCard, reduceMotion, finePointer, glyph, animateNumber, market, ICON } from './ui.js?v=34357db8ac';
-import { stageHTML, mountStage } from './photostage.js?v=34357db8ac';
-import { kaSVG } from './ka.js?v=34357db8ac';
-import { SERIES, CATEGORIES, PRODUCTS, byTag, byId, seriesProducts, fromPrice, catCount, skuCount, lookPhoto } from './catalog.js?v=34357db8ac';
-import { MARKETS, TRUST, ASSEMBLY_FEE, BRAND, HERO_BANNERS } from './config.js?v=34357db8ac';
-import { numLocale, getLang } from './i18n.js?v=34357db8ac';
-import { mountFinder } from './finder.js?v=34357db8ac';
-import { mountNews } from './news.js?v=34357db8ac';
-import { PARTS, part, buildTo3D } from './parts.js?v=34357db8ac';
-import { ACCENT_HEX } from './art.js?v=34357db8ac';
+import { initPage, filmHTML, $, $$, t, tr, Llist, isAr, L, esc, money, taxNote, refreshPrices, mediaHTML, hydrateMedia, productCard, reduceMotion, finePointer, glyph, animateNumber, market, ICON } from './ui.js?v=16aa320078';
+import { stageHTML, mountStage } from './photostage.js?v=16aa320078';
+import { kaSVG } from './ka.js?v=16aa320078';
+import { SERIES, CATEGORIES, PRODUCTS, byTag, byId, seriesProducts, fromPrice, catCount, skuCount, lookPhoto } from './catalog.js?v=16aa320078';
+import { MARKETS, TRUST, ASSEMBLY_FEE, BRAND, HERO_BANNERS, REELS } from './config.js?v=16aa320078';
+import { numLocale, getLang } from './i18n.js?v=16aa320078';
+import { mountFinder } from './finder.js?v=16aa320078';
+import { mountNews } from './news.js?v=16aa320078';
+import { PARTS, part, buildTo3D } from './parts.js?v=16aa320078';
+import { ACCENT_HEX } from './art.js?v=16aa320078';
 
 initPage();
 const html = document.documentElement;
@@ -65,7 +65,7 @@ function hbStage(i) {
   const s = HERO_BANNERS[i]; if (!s?.stage) return null;
   if (!STAGES.has(s.key)) {
     const cv = $(`[data-hb-3d="${s.key}"]`, hb), p = byId(s.product), build = p?.build || p?.family?.default?.build;
-    STAGES.set(s.key, !cv || !build ? Promise.resolve(null) : import('./pc3d.js?v=34357db8ac').then(m => m.createStage(cv, {
+    STAGES.set(s.key, !cv || !build ? Promise.resolve(null) : import('./pc3d.js?v=16aa320078').then(m => m.createStage(cv, {
       mode: 'config', transparent: true, bloom: false, accent: s.stage.accent, glyph: SERIES[p.series]?.glyph || 'ankh',
       config: { ...buildTo3D(build), finish: s.stage.finish, accent: s.stage.accent }, yaw: -.62 }))
       .then(st => { if (s.stage.open) setTimeout(() => st.focus?.('mobo'), 900); return st; })
@@ -120,7 +120,7 @@ hb.addEventListener('touchend', e => {
 const canvas = $('#gpu-canvas'), hbRpm = $('[data-rpm]', hb);
 const hbOnBoost = on => { hbHeld = on; canvas.closest('.hb-visual').classList.toggle('boost', on); };
 const hbOnRpm = v => { if (hbRpm.textContent !== String(v)) hbRpm.textContent = v; };
-const gpuReady = canvas ? import('./gpu3d.js?v=34357db8ac')
+const gpuReady = canvas ? import('./gpu3d.js?v=16aa320078')
   .then(m => m.createGPUStage(canvas, { accent: 'ivory', reduceMotion, onBoost: hbOnBoost, onRpm: hbOnRpm }))
   .then(s => { gpu = s; target = 92; if (hbCur === 0 && heroInView) s.resume(); return s; })
   .catch(err => {   // no WebGL: a real graphics-card photo stands in for the live one
@@ -187,7 +187,120 @@ showSeries('anubis', true);
 document.addEventListener('market:change', () => showSeries(cur, true));
 // Warm the render cache for the other series so switching is instant.
 setTimeout(() => PAN.forEach(k => { const h = heroOf(k); if (h.photo) new Image().src = h.photo.angles?.[0]?.src || h.photo.src;
-  else if (!h.video) import('./studio.js?v=34357db8ac').then(s => s.shot(h.media, 960)); }), 2500);
+  else if (!h.video) import('./studio.js?v=16aa320078').then(s => s.shot(h.media, 960)); }), 2500);
+
+// ── Film cards (owner, 2026-11-28, after porsche.com): the four series and four "Explore" films ──────────────────────
+// Large dark cards: a muted, looping film fills each (our own SEKHEM films; a YouTube clip plays in YouTube's own player
+// and is credited to its channel), the name on top, a tag and one line at the foot, and the whole card is the way in.
+// Films load and play only while their card is on screen, and pause when it leaves.
+const FILM = { anubis: 'anubis-2-black', osiris: 'osiris-3-black', amun: 'amun-2-black', bastet: 'bastet-1-white' };
+const firstSentence = x => (String(x || '').match(/^.*?[.!?](?=\s|$)/) || [String(x || '')])[0].replace(/[.!?]$/, '');
+const filmHTMLx = name => `<video class="xc-film" muted loop playsinline preload="none" poster="media/video/${name}.jpg" data-src="media/video/${name}-1080.mp4" aria-hidden="true"></video>`;
+const ytPoster = r => `https://i.ytimg.com/vi/${r.yt}/${(r.ratio || 16 / 9) < 1 ? 'oar2' : 'maxresdefault'}.jpg`;
+const ytHTML = r => `<img class="xc-poster" src="${ytPoster(r)}" alt="" loading="lazy" decoding="async" data-fallback="https://i.ytimg.com/vi/${r.yt}/hqdefault.jpg">
+  <span class="xc-yt" data-yt="${esc(r.yt)}" data-start="${r.start || 0}" data-end="${r.end || 0}" data-title="${esc(r.credit || '')}" style="--r:${r.ratio || 16 / 9}"></span>`;
+const deityCard = k => {
+  const s = SERIES[k], from = fromPrice(k), name = L(s, 'name');
+  return `<article class="xc" style="--ca:${ACCENT_HEX[s.accent]}">
+    <a class="xc-link" href="shop.html?series=${k}" aria-label="${esc(name)} — ${esc(L(s, 'epithet'))}"></a>
+    <div class="xc-media">${filmHTMLx(FILM[k])}</div>
+    <header class="xc-top"><span class="xc-glyph">${glyph(s.glyph, { size: 26 })}</span><h3 class="xc-name">${esc(name)}</h3><p class="xc-sub">${esc(L(s, 'epithet'))}</p></header>
+    <footer class="xc-foot"><div class="xc-copy"><span class="xc-tag">${t('pan.from', 'From')} <b data-price="${from}">${money(from)}</b></span><p>${esc(firstSentence(L(s, 'desc')))}</p></div>
+      <span class="xc-go" aria-hidden="true">${ICON.arrow}</span></footer></article>`;
+};
+const reelCard = r => {
+  const title = t(r.title[0], r.title[1]);
+  return `<article class="xc xc-reel xc-${r.key}">
+    <a class="xc-link" href="${esc(r.href)}" aria-label="${esc(title)} — ${t('xc.explore', 'Explore')}"></a>
+    <div class="xc-media">${r.yt ? ytHTML(r) : filmHTMLx(r.film)}</div>
+    <header class="xc-top"><h3 class="xc-name">${esc(title)}</h3></header>
+    <footer class="xc-foot"><div class="xc-copy"><span class="xc-tag">${esc(t(r.tag[0], r.tag[1]))}</span><p>${esc(t(r.text[0], r.text[1]))}</p>
+      ${r.yt && r.credit ? `<a class="xc-credit" href="https://www.youtube.com/watch?v=${esc(r.yt)}${r.start ? `&t=${r.start}s` : ''}" target="_blank" rel="noopener">${t('xc.video', 'Video')}: ${esc(r.credit)} · YouTube</a>` : ''}</div>
+      <span class="xc-cta" aria-hidden="true">${t('xc.explore', 'Explore')} ${ICON.arrow}</span></footer></article>`;
+};
+const deities = $('[data-deities]');
+if (deities) { deities.innerHTML = PAN.map(deityCard).join(''); refreshPrices(deities); }
+const reels = $('[data-reels]');
+if (reels) reels.innerHTML = `<div class="container"><header class="sec-head center"><p class="eyebrow">${t('xc.eyebrow', 'Explore')}</p>
+  <h2 class="h-1 ink">${t('xc.title', 'Made by hand, made for you')}</h2></header><div class="xc-grid">${REELS.map(reelCard).join('')}</div></div>`;
+$$('.xc-poster[data-fallback]').forEach(img => img.addEventListener('error', () => { if (img.src !== img.dataset.fallback) img.src = img.dataset.fallback; }, { once: true }));
+
+// YouTube clips: the player is created when its card comes into view; a cut clip (start/end) loops on its own part
+const YT = new Map();
+const ytPost = (f, func, args = []) => f?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func, args }), '*');
+function ytMount(slot) {
+  const id = slot.dataset.yt, start = +slot.dataset.start || 0, end = +slot.dataset.end || 0;
+  const q = new URLSearchParams({ autoplay: 1, mute: 1, controls: 0, rel: 0, playsinline: 1, iv_load_policy: 3, disablekb: 1, enablejsapi: 1, origin: location.origin });
+  if (start) q.set('start', start);
+  if (end) q.set('end', end); else { q.set('loop', 1); q.set('playlist', id); }
+  const f = document.createElement('iframe');
+  f.className = 'xc-ytf'; f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?${q}`;
+  f.title = `${t('xc.video', 'Video')}: ${slot.dataset.title || 'YouTube'}`; f.allow = 'autoplay; encrypted-media; picture-in-picture'; f.tabIndex = -1;
+  f.addEventListener('load', () => f.contentWindow?.postMessage(JSON.stringify({ event: 'listening', id }), '*'));
+  slot.append(f); YT.set(f.contentWindow, { f, slot, start, end });
+  return f;
+}
+// The player is shown only while it plays; paused or between loops, the card shows the clip's poster underneath
+addEventListener('message', e => {
+  if (!/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(e.origin)) return;
+  const y = YT.get(e.source); if (!y) return;
+  let d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch { return; }
+  const info = d?.info || {}, state = info.playerState;
+  if (state === 1) y.slot.classList.add('on');
+  else if (state === 2 || state === 0 || state === -1) y.slot.classList.remove('on');
+  if (y.end && typeof info.currentTime === 'number' && info.currentTime >= y.end - .35) ytPost(y.f, 'seekTo', [y.start, true]);
+  if (state === 0) { ytPost(y.f, 'seekTo', [y.start || 0, true]); ytPost(y.f, 'playVideo'); }
+  if (state === 2 && y.slot.closest('.xc') === ytActive) ytPost(y.f, 'playVideo');   // paused by YouTube, still our turn
+});
+// our own films: every card in view plays
+const filmIO = new IntersectionObserver(entries => entries.forEach(en => {
+  const v = $('video.xc-film', en.target); if (!v) return;
+  if (en.isIntersecting && !reduceMotion) { if (!v.src) { v.src = v.dataset.src; v.addEventListener('playing', () => v.classList.add('on'), { once: true }); } v.play().catch(() => {}); }
+  else v.pause();
+}), { rootMargin: '160px 0px', threshold: .12 });
+$$('.xc').forEach(c => filmIO.observe(c));
+// YouTube plays one embedded video at a time (a clip that starts pauses the others), so one card plays: the one under
+// the pointer, else the one most in view. The others show their poster until it is their turn.
+const ytCards = $$('.xc').filter(c => $('[data-yt]', c)), ytSeen = new Map();
+let ytActive = null, ytHover = null;
+function ytConduct() {
+  if (reduceMotion) return;
+  let best = ytHover, top = .2;
+  if (!best) ytSeen.forEach((r, c) => { if (r > top) { top = r; best = c; } });
+  if (best === ytActive) return;
+  ytActive = best;
+  for (const c of ytCards) {
+    const slot = $('[data-yt]', c), f = $('iframe', slot);
+    if (c === best) ytPost(f || ytMount(slot), 'playVideo');
+    else if (f) ytPost(f, 'pauseVideo');
+  }
+}
+const ytIO = new IntersectionObserver(entries => { entries.forEach(en => ytSeen.set(en.target, en.intersectionRatio)); ytConduct(); },
+  { threshold: [0, .2, .4, .6, .8, 1] });
+ytCards.forEach(c => {
+  ytIO.observe(c);
+  c.addEventListener('pointerenter', () => { ytHover = c; ytConduct(); });
+  c.addEventListener('pointerleave', () => { if (ytHover === c) { ytHover = null; ytConduct(); } });
+});
+
+// The page fades between black and white as you scroll (owner, 2026-11-28, after porsche.com): a [data-tone] section
+// turns white while it fills the screen and back to black as it leaves; its cards stay dark. The text flips colour
+// once the background is past halfway, so it never sits grey on grey.
+const toned = $$('[data-tone]');
+if (toned.length) {
+  let raf = 0;
+  const ease = x => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
+  const tone = () => {
+    raf = 0; const vh = innerHeight;
+    for (const el of toned) {
+      const r = el.getBoundingClientRect(), cover = (Math.min(r.bottom, vh) - Math.max(r.top, 0)) / vh, v = ease((cover - .28) / .5);
+      el.style.setProperty('--t', v.toFixed(3)); el.classList.toggle('is-light', v > .5);
+    }
+  };
+  addEventListener('scroll', () => { raf ||= requestAnimationFrame(tone); }, { passive: true });
+  addEventListener('resize', () => { raf ||= requestAnimationFrame(tone); });
+  tone();
+}
 
 // ── Featured tabs ───────────────────────────────────────────────────────────
 const featGrid = $('[data-feat-grid]');

@@ -8,7 +8,7 @@
 // Moods (data-mood): idle · talk · think · happy · wow · wave · oops · point · celebrate · sleep · giggle.
 // Ra also reacts to the page: something added to the cart → he celebrates; nobody around for a while → he dozes off, and
 // wakes up surprised; reach the end of a page → he waves.
-import { reduceMotion } from './ui.js?v=34357db8ac';
+import { reduceMotion } from './ui.js?v=16aa320078';
 
 export const KA_NAME = 'Ra';
 let uid = 0;
@@ -61,7 +61,7 @@ function upgrade() {
   const els = [...document.querySelectorAll('.ka[data-ka3d]:not([data-ka-on])')];
   if (!els.length) return;
   els.forEach(el => { el.dataset.kaOn = '1'; });
-  (mod ||= import('./ka3d.js?v=34357db8ac')).then(m => els.forEach(el => { try { m.attach(el); } catch (e) { console.warn('Ra 3D unavailable:', e); } }))
+  (mod ||= import('./ka3d.js?v=16aa320078')).then(m => els.forEach(el => { try { m.attach(el); } catch (e) { console.warn('Ra 3D unavailable:', e); } }))
     .catch(e => console.warn('Ra 3D unavailable:', e));
 }
 // a plain timer, not requestAnimationFrame: a page opened in a background tab must still get its Ra when it is shown

@@ -1,5 +1,5 @@
-import { retail } from './pricing.js?v=34357db8ac';
-import { REMOTE, API_BASE } from './config.js?v=34357db8ac';
+import { retail } from './pricing.js?v=16aa320078';
+import { REMOTE, API_BASE } from './config.js?v=16aa320078';
 // Component database for the configurator AND the component catalog.
 // Specs are public manufacturer data (approximate); prices are SAMPLE AED net values.
 // In production this comes from the PIM / supplier feed, not a JS file.
@@ -107,7 +107,7 @@ async function loadCatalog() {
     } catch { /* fall back to the file */ }
   }
   try {
-    const r = await fetch(new URL('../../data/catalog/components.json?v=34357db8ac', import.meta.url), { cache: 'no-cache' });
+    const r = await fetch(new URL('../../data/catalog/components.json?v=16aa320078', import.meta.url), { cache: 'no-cache' });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     return await r.json();
   } catch (err) {

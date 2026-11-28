@@ -1,9 +1,9 @@
 // Secure checkout: the cart becomes a real order in the back office (POST /api/v1/store/orders). The server re-prices
 // every line, checks stock, computes delivery and tax for the delivery country and returns the order number.
 // No card is charged here: the buyer chooses how to pay and SEKHEM confirms (no payment gateway is connected).
-import { API_BASE, PAYMENTS, BRAND, NO_SHIP } from './config.js?v=34357db8ac';
-import { cart, totals, market, money, esc, t, toast } from './ui.js?v=34357db8ac';
-import { track } from './track.js?v=34357db8ac';
+import { API_BASE, PAYMENTS, BRAND, NO_SHIP } from './config.js?v=16aa320078';
+import { cart, totals, market, money, esc, t, toast } from './ui.js?v=16aa320078';
+import { track } from './track.js?v=16aa320078';
 
 const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = new URL('../css/checkout.css', import.meta.url).href; document.head.append(css);
 const ICON_X = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';

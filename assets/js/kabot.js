@@ -11,19 +11,19 @@
 // plus a few intents with their own logic: product search, "a PC for <game / resolution> under <budget>", series,
 // categories. Questions he could not answer are kept on this device (localStorage "ka.unanswered") so the owner can see
 // what to teach him next: open the browser console and run kaUnanswered().
-import { $, $$, t, esc, money, mediaHTML, hydrateMedia, ICON } from './ui.js?v=34357db8ac';
-import { PRODUCTS, CATEGORIES, SERIES, cat, catCount, catsFor, PC_FINDER, pcMatches, pcBuilds } from './catalog.js?v=34357db8ac';
-import { search } from './search.js?v=34357db8ac';
-import { kaSVG, setMood, trackEyes } from './ka.js?v=34357db8ac';
-import { BRAND, WARRANTY_YEARS, PAYMENTS, MARKETS } from './config.js?v=34357db8ac';
-import { PROMISE } from './finder.js?v=34357db8ac';
-import { WTY_MAX } from './warranty.js?v=34357db8ac';
-import { eventGreeting } from './events.js?v=34357db8ac';
+import { $, $$, t, esc, money, mediaHTML, hydrateMedia, ICON } from './ui.js?v=16aa320078';
+import { PRODUCTS, CATEGORIES, SERIES, cat, catCount, catsFor, PC_FINDER, pcMatches, pcBuilds } from './catalog.js?v=16aa320078';
+import { search } from './search.js?v=16aa320078';
+import { kaSVG, setMood, trackEyes } from './ka.js?v=16aa320078';
+import { BRAND, WARRANTY_YEARS, PAYMENTS, MARKETS } from './config.js?v=16aa320078';
+import { PROMISE } from './finder.js?v=16aa320078';
+import { WTY_MAX } from './warranty.js?v=16aa320078';
+import { eventGreeting } from './events.js?v=16aa320078';
 
-const KB = await fetch(new URL('../../data/ka/knowledge.json?v=34357db8ac', import.meta.url)).then(r => (r.ok ? r.json() : { entries: [] })).catch(() => ({ entries: [] }));
+const KB = await fetch(new URL('../../data/ka/knowledge.json?v=16aa320078', import.meta.url)).then(r => (r.ok ? r.json() : { entries: [] })).catch(() => ({ entries: [] }));
 // 3. the site's news and blog feed (data/news.json, refreshed by tools/news/fetch_news.py): Ra stays up to date with
 //    every launch, leak and trend the news section carries (owner, 2026-11-28: "learn from the blogs so he's always trendy").
-const NEWS = await fetch(new URL('../../data/news.json?v=34357db8ac', import.meta.url)).then(r => (r.ok ? r.json() : { items: [] })).then(j => j.items || []).catch(() => []);
+const NEWS = await fetch(new URL('../../data/news.json?v=16aa320078', import.meta.url)).then(r => (r.ok ? r.json() : { items: [] })).then(j => j.items || []).catch(() => []);
 const siteLang = () => document.documentElement.lang || 'en';
 let lang = siteLang();
 const L4 = (o, l = lang) => (typeof o === 'string' ? o : o?.[l] || o?.en || '');

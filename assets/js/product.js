@@ -1,10 +1,10 @@
-import { initPage, initReveals, filmHTML, $, $$, t, L, esc, money, taxNote, market, mediaHTML, hydrateMedia, productCard, refreshPrices, addProduct, cart, flyToCart, toast, ICON, glyph, stockLabel, animateNumber, isAr } from './ui.js?v=34357db8ac';
-import { PRODUCTS, byId, cat, GROUPS, SERIES, TIERS, variantOf, PC_FINDER } from './catalog.js?v=34357db8ac';
-import { part } from './parts.js?v=34357db8ac';
-import { WARRANTY_YEARS, BRAND, BADGES, PARTNER_ICONS } from './config.js?v=34357db8ac';
-import { WTY_BASE, WTY_MAX, wtyEligible, wtyFee, yearsTxt, wtyGroupHTML, renderWty, wtyCartLine } from './warranty.js?v=34357db8ac';
-import { ACCENT_HEX } from './art.js?v=34357db8ac';
-import { promiseHTML, mountPromise } from './kapromise.js?v=34357db8ac';
+import { initPage, initReveals, filmHTML, $, $$, t, L, esc, money, taxNote, market, mediaHTML, hydrateMedia, productCard, refreshPrices, addProduct, cart, flyToCart, toast, ICON, glyph, stockLabel, animateNumber, isAr, controlled, complianceHTML } from './ui.js?v=16aa320078';
+import { PRODUCTS, byId, cat, GROUPS, SERIES, TIERS, variantOf, PC_FINDER } from './catalog.js?v=16aa320078';
+import { part } from './parts.js?v=16aa320078';
+import { WARRANTY_YEARS, BRAND, BADGES, PARTNER_ICONS } from './config.js?v=16aa320078';
+import { WTY_BASE, WTY_MAX, wtyEligible, wtyFee, yearsTxt, wtyGroupHTML, renderWty, wtyCartLine } from './warranty.js?v=16aa320078';
+import { ACCENT_HEX } from './art.js?v=16aa320078';
+import { promiseHTML, mountPromise } from './kapromise.js?v=16aa320078';
 
 initPage();
 const q = new URLSearchParams(location.search || document.querySelector('meta[name="sekhem-page"]')?.content || '');   // a real product page names its product in a meta tag
@@ -67,7 +67,7 @@ function setView(v) {
   if (v === '3d') {
     main.innerHTML = `<canvas style="position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y"></canvas><span class="g-hint">${t('cfg.drag', 'Drag to rotate')}</span>`;
     const m = curMedia();
-    import('./pc3d.js?v=34357db8ac').then(mod => mod.createStage($('canvas', main), { mode: 'config', accent: m.accent, glyph: m.glyph, finish: m.finish, config: m, bg: 0x0b0b0e })).then(st => (live = st));
+    import('./pc3d.js?v=16aa320078').then(mod => mod.createStage($('canvas', main), { mode: 'config', accent: m.accent, glyph: m.glyph, finish: m.finish, config: m, bg: 0x0b0b0e })).then(st => (live = st));
   } else { main.innerHTML = viewHTML(v); hydrateMedia(main); }
 }
 
@@ -129,6 +129,7 @@ $('[data-pdp]').innerHTML = `
       <div class="opt-group"><span>${t('pdp.storage', 'Storage')}</span><div class="chips">${p.storage.map((st, i) => `<button class="chip${i === 0 ? ' on' : ''}" data-storage="${i}">${esc(st.s)}</button>`).join('')}</div></div>` : ''}
     ${isBuild ? (p.price == null ? '' : wtyGroupHTML()) + addonsBlock() : (p.price == null ? '' : wtyGroupHTML()) + priceHTML}
     ${actionsHTML}
+    ${controlled(p) ? complianceHTML() : ''}
     <ul class="perks">
       <li>${ICON.check}<span data-eta></span></li><li>${ICON.check}<span>${warranty}${!isBuild && wtyOK() ? ` · ${t('pdp.wtyExt', 'extend to {y}', { y: yearsTxt(WTY_MAX) })}` : ''}</span></li>
       ${fam || p.build ? `<li>${ICON.check}<span>${t('pdp.assembly', 'Hand-assembled and burn-in tested before it ships')}</span></li>` : `<li>${ICON.check}<span>${t('pdp.genuine', 'Genuine stock from authorised distributors')}</span></li>`}

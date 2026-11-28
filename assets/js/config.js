@@ -134,6 +134,28 @@ export const HERO_BANNERS = [
     cta: ['hb.parts.cta', 'Browse the catalogue'], tab: ['hb.parts.tab', 'Components'] },
 ];
 
+// Home "Explore" cards (owner, 2026-11-28, after porsche.com): four cards the size of the series cards, each a muted,
+// looping film and an Explore link. A YouTube clip plays in YouTube's own player (youtube-nocookie.com), credited to its
+// channel; `start`/`end` cut a part of a long video; `ratio` is the clip's width / height (Shorts are 9 / 16).
+// `film` is one of our own SEKHEM films (media/video/<film>-1080.mp4 + .jpg poster).
+// The workstation clip (YANGCOM Korea, a PC builder) and the phone clip (Goldgenie, whose name is engraved on the phone)
+// show other companies' names; the owner chose them (2026-11-28: "I see only 2 videos … try again"). Delete a card's
+// `yt` to show our own `film` instead.
+export const REELS = [
+  { key: 'cooling', yt: '8lJpFNysd8U', ratio: 9 / 16, credit: 'IFR Extras', href: 'configure.html',
+    tag: ['reel.cooling.tag', 'Custom water cooling'], title: ['reel.cooling.t', 'Build the PC of your dreams'],
+    text: ['reel.cooling.x', 'Hard-tube loops, custom colours and mods, planned and built by our technicians.'] },
+  { key: 'work', yt: 'xKGUvi2RxvE', ratio: 9 / 16, credit: 'YANGCOM Korea', film: 'thoth-pro-build', href: 'shop.html?cat=workstations',
+    tag: ['reel.work.tag', 'Workstations'], title: ['reel.work.t', 'Made for the work that matters'],
+    text: ['reel.work.x', 'RTX PRO graphics, ECC memory and quiet cooling for 3D, video, CAD and AI.'] },
+  { key: 'gaming', yt: 'm7b_nqXqOHA', start: 642, end: 672, ratio: 16 / 9, credit: 'PC Elegance', href: 'shop.html?cat=gaming-pcs',
+    tag: ['reel.gaming.tag', 'Gaming PCs'], title: ['reel.gaming.t', 'Every frame, every game'],
+    text: ['reel.gaming.x', 'Hand-built gaming PCs from RTX 5060 to RTX 5090, burn-in tested before they ship.'] },
+  { key: 'custom', yt: 'H3G55f0yz74', ratio: 16 / 9, credit: 'Goldgenie', film: 'anubis-ember-build', href: 'page.html?id=services#customisation',
+    tag: ['reel.custom.tag', 'Customisation'], title: ['reel.custom.t', 'Make it yours'],
+    text: ['reel.custom.x', 'Phone, headset, watch or PC: finishes, engraving and colours chosen by you.'] },
+];
+
 export const TRUST = [
   { key: 'trust.assembly', en: 'Hand-assembled & burn-in tested' },
   { key: 'trust.warranty', en: '1-year warranty, extendable to 3' },

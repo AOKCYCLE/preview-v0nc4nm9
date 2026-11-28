@@ -1,6 +1,39 @@
 {
- "updated": "2026-11-28T16:24:38+00:00",
+ "updated": "2026-11-28T18:17:20+00:00",
  "items": [
+  {
+   "title": "Every GTA game that never came to PC, ranked",
+   "url": "https://www.pcgamer.com/games/grand-theft-auto/every-gta-game-that-never-came-to-pc-ranked/",
+   "source": "PC Gamer",
+   "date": "2026-11-28T18:00:00+00:00",
+   "blurb": "4K 120fps port of GTA 2 for Game Boy Color when?",
+   "tags": [
+    "gaming"
+   ],
+   "brands": []
+  },
+  {
+   "title": "Warframe is ready to welcome you to its second solar system, as its big free Tau update gets an early December release date",
+   "url": "https://www.rockpapershotgun.com/warframe-is-ready-to-welcome-you-to-its-second-solar-system-as-its-big-free-tau-update-gets-an-early-december-release-date",
+   "source": "Rock Paper Shotgun",
+   "date": "2026-11-28T17:47:50+00:00",
+   "blurb": "Warframe continues to be a game that whenever I hear it's getting a new anything I just think, \"wow, that thing's still going!\" Not in a \"why would anyone play this\"…",
+   "tags": [
+    "gaming"
+   ],
+   "brands": []
+  },
+  {
+   "title": "The Botanist and the Translator is a planet-wide plant mystery puzzle game published by Team Cherry and made by Hollow Knight: Silksong's…",
+   "url": "https://www.rockpapershotgun.com/the-botanist-and-the-translator-is-a-planet-wide-plant-mystery-puzzle-game-published-by-team-cherry-and-made-by-hollow-knight-silksongs-own-hornet",
+   "source": "Rock Paper Shotgun",
+   "date": "2026-11-28T16:52:10+00:00",
+   "blurb": "It's been a little over a year since Hollow Knight: Silksong launched after an eon of comments on Nintendo Directs asking \"SILKSONG???\", and now yesterday brought us the…",
+   "tags": [
+    "gaming"
+   ],
+   "brands": []
+  },
   {
    "title": "GTA 6 has successfully done what only one other game has ever managed: a good nightclub",
    "url": "https://www.pcgamer.com/games/grand-theft-auto/gta-6-has-successfully-done-what-only-one-other-game-has-ever-managed-a-good-nightclub/",
@@ -34,9 +67,7 @@
    "tags": [
     "ai"
    ],
-   "brands": [
-    "NVIDIA"
-   ]
+   "brands": []
   },
   {
    "title": "The Imagine Dragons capture-the-flag game, Last Flag, is one of the most innovative shooters of 2026 and deserved better",
@@ -151,8 +182,7 @@
    ],
    "brands": [
     "Intel",
-    "Thermaltake",
-    "NVIDIA"
+    "Thermaltake"
    ]
   },
   {
@@ -165,8 +195,7 @@
     "ai"
    ],
    "brands": [
-    "GIGABYTE",
-    "NVIDIA"
+    "GIGABYTE"
    ]
   },
   {
@@ -260,8 +289,7 @@
     "hardware"
    ],
    "brands": [
-    "MSI",
-    "NVIDIA"
+    "MSI"
    ]
   },
   {
@@ -342,8 +370,7 @@
     "hardware"
    ],
    "brands": [
-    "MSI",
-    "NVIDIA"
+    "MSI"
    ]
   },
   {
@@ -393,37 +420,17 @@
    "brands": []
   },
   {
-   "title": "Vermintide 2 mod tools get a public release, and the game's 90% off on Steam too",
-   "url": "https://www.pcgamer.com/games/fps/vermintide-2-mod-tools-get-a-public-release-and-the-games-90-percent-off-on-steam-too/",
-   "source": "PC Gamer",
-   "date": "2026-11-27T01:28:24+00:00",
-   "blurb": "Holy Sigmar, bless this ravaged body.",
+   "title": "How To Play Bloodborne On PC – Lantern Engine Setup & Optimization Guide",
+   "url": "https://wccftech.com/how-to/how-to-play-bloodborne-on-pc-lantern-engine-setup-optimization-guide/",
+   "source": "Wccftech",
+   "date": "2026-11-26T19:00:00+00:00",
+   "blurb": "More than eleven years after its PlayStation 4 debut, FromSoftware's Bloodborne remains one of gaming's most requested PC ports. Despite its enormous popularity, Sony…",
    "tags": [
     "gaming"
    ],
-   "brands": []
-  },
-  {
-   "title": "Dark fantasy and sudoku fuse together in unholy matrimony in Dungoku, a dungeon crawling twist on the classic puzzle game",
-   "url": "https://www.rockpapershotgun.com/dark-fantasy-and-sudoku-fuse-together-in-unholy-matrimony-in-dungoku-a-dungeon-crawling-twist-on-the-classic-puzzle-game",
-   "source": "Rock Paper Shotgun",
-   "date": "2026-11-26T22:50:40+00:00",
-   "blurb": "Maths is not my strong suit, I make no secret of this, so when I come face to face with something like sudoku I will admit to recoiling in fear at having to confront…",
-   "tags": [
-    "gaming"
-   ],
-   "brands": []
-  },
-  {
-   "title": "Your mothership is a giant pinball machine and your ball is its defence system in Appulse, a top-down roguelite shooter that's out now",
-   "url": "https://www.rockpapershotgun.com/your-mothership-is-a-giant-pinball-machine-and-your-ball-is-its-defence-system-in-appulse-a-top-down-roguelite-shooter-thats-out-now",
-   "source": "Rock Paper Shotgun",
-   "date": "2026-11-26T21:31:10+00:00",
-   "blurb": "Pinball remains such an intoxicating game because it's one where you have to constantly be on your toes. As the tiny metal sphere bats about the place, it's down to you…",
-   "tags": [
-    "gaming"
-   ],
-   "brands": []
+   "brands": [
+    "Sony"
+   ]
   },
   {
    "title": "Samsung Roadmap Reportedly Puts Unmanned Vehicles, Self-Driving Robots And Robotic Arms Inside Its Chip Fabs By 2028, Covering Equipment…",
@@ -472,9 +479,7 @@
     "gaming",
     "hardware"
    ],
-   "brands": [
-    "NVIDIA"
-   ]
+   "brands": []
   },
   {
    "title": "GTA 6’s Furry Rescue Mission Is A Little Weird, But The Rewards Are Worth It",
@@ -624,8 +629,7 @@
     "ai"
    ],
    "brands": [
-    "ASUS",
-    "NVIDIA"
+    "ASUS"
    ]
   },
   {
@@ -639,19 +643,6 @@
    ],
    "brands": [
     "Thermaltake"
-   ]
-  },
-  {
-   "title": "PlayStation’s decade-long Game Awards streak has officially ended",
-   "url": "https://www.kitguru.net/gaming/mustafa-mahmoud/playstations-decade-long-game-awards-streak-has-officially-ended/",
-   "source": "KitGuru",
-   "date": "2026-11-18T11:30:10+00:00",
-   "blurb": "Sony’s decade-long Game Awards streak has officially ended, having received no GOTY nominations for the 2026 TGAs. The post PlayStation’s decade-long Game Awards streak…",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [
-    "Sony"
    ]
   },
   {
@@ -691,8 +682,7 @@
     "hardware"
    ],
    "brands": [
-    "CORSAIR",
-    "NVIDIA"
+    "CORSAIR"
    ]
   },
   {
@@ -733,8 +723,7 @@
     "hardware"
    ],
    "brands": [
-    "PNY",
-    "NVIDIA"
+    "PNY"
    ]
   },
   {
@@ -748,6 +737,20 @@
    ],
    "brands": [
     "NZXT"
+   ]
+  },
+  {
+   "title": "Acer Technician Ruined A Gaming Laptop’s Liquid Metal Application With A Knife And Completely Forgot About Pasting The CPU, Leaving It…",
+   "url": "https://wccftech.com/acer-technician-ruins-gaming-laptop-liquid-metal-knife-thermal-paste/",
+   "source": "Wccftech",
+   "date": "2026-11-05T15:25:56+00:00",
+   "blurb": "Applying liquid metal to gaming laptops is always a nerve-wracking experience, even more so when a qualified technician ends up botching the job on premium machines like…",
+   "tags": [
+    "gaming",
+    "hardware"
+   ],
+   "brands": [
+    "Acer"
    ]
   },
   {
@@ -773,8 +776,7 @@
     "hardware"
    ],
    "brands": [
-    "Dell",
-    "NVIDIA"
+    "Dell"
    ]
   },
   {
@@ -887,6 +889,20 @@
    ]
   },
   {
+   "title": "The RTX 5060-Powered Acer Nitro V16 Gaming Laptop Comes With Double The Standard RAM At 32GB And Is Down To $1,350, Or 10% Off On Newegg",
+   "url": "https://wccftech.com/rtx-5060-acer-nitro-v16-32gb-ram-deal-newegg/",
+   "source": "Wccftech",
+   "date": "2026-10-11T19:46:24+00:00",
+   "blurb": "Are you looking to stay at the 1080p resolution and find a solid gaming laptop with a decent configuration that’ll last you a good few years? If your answer is yes,…",
+   "tags": [
+    "gaming",
+    "hardware"
+   ],
+   "brands": [
+    "Acer"
+   ]
+  },
+  {
    "title": "Claude Narrowed Down Faulty G.SKILL RAM As The Culprit For Random BSODs Coming From A User’s PC, AI Also Aided In RMA Process, Resulting In…",
    "url": "https://wccftech.com/claude-ai-identifies-faulty-gskill-ram-bsod-free-replacement/",
    "source": "Wccftech",
@@ -910,20 +926,6 @@
    ],
    "brands": [
     "Turtle Beach"
-   ]
-  },
-  {
-   "title": "Acer launches Googlebook 14 priced at £999",
-   "url": "https://www.kitguru.net/channel/generaltech/matthew-wilson/acer-launches-googlebook-14-priced-at-999/",
-   "source": "KitGuru",
-   "date": "2026-10-05T14:00:56+00:00",
-   "blurb": "Acer has introduced the Googlebook 14, its first laptop built for Googlebook OS and Gemini AI. The very first Acer Googlebook 14 is launching in the UK this month, via…",
-   "tags": [
-    "hardware",
-    "ai"
-   ],
-   "brands": [
-    "Acer"
    ]
   },
   {
@@ -1014,22 +1016,7 @@
     "hardware"
    ],
    "brands": [
-    "PNY",
-    "NVIDIA"
-   ]
-  },
-  {
-   "title": "Acer XB243YK V3 pairs 24-inch 4K panel with 160Hz refresh rate",
-   "url": "https://www.kitguru.net/peripherals/monitors/joao-silva/acer-xb243yk-v3-pairs-24-inch-4k-panel-with-160hz-refresh-rate/",
-   "source": "KitGuru",
-   "date": "2026-09-24T07:30:58+00:00",
-   "blurb": "Acer has listed a new compact gaming display in China, the XB243YK V3. The monitor pairs a 23.8-inch Fast IPS panel with a 4K resolution, delivering 185 PPI in a small…",
-   "tags": [
-    "gaming",
-    "hardware"
-   ],
-   "brands": [
-    "Acer"
+    "PNY"
    ]
   },
   {
@@ -1418,29 +1405,28 @@
   "MSI": 3,
   "be quiet!": 3,
   "Seagate": 1,
-  "CORSAIR": 3,
   "Samsung": 4,
+  "CORSAIR": 3,
   "AMD": 6,
   "COUGAR": 3,
   "Dell": 3,
   "HyperX": 1,
-  "Lian Li": 3,
   "Intel": 6,
   "NZXT": 3,
   "HP": 3,
+  "Lian Li": 3,
   "DeepCool": 3,
-  "Noctua": 3,
-  "Cooler Master": 3,
-  "Thermaltake": 3,
   "Turtle Beach": 3,
-  "PNY": 2,
-  "G.SKILL": 3,
   "Alienware": 3,
-  "Fractal Design": 1,
-  "HYTE": 2,
+  "Noctua": 3,
+  "Thermaltake": 3,
+  "Cooler Master": 3,
+  "G.SKILL": 3,
+  "PNY": 2,
   "ZOWIE": 3,
+  "Fractal Design": 1,
   "LG": 3,
-  "NVIDIA": 11,
+  "HYTE": 2,
   "Acer": 3,
   "BenQ": 3,
   "Sony": 3

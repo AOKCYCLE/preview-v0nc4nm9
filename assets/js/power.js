@@ -12,13 +12,13 @@
 // 5090), and the new page lands on this stage, at the same height on screen.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { buildObject } from './pc3d.js?v=34357db8ac';
-import { $, $$, t, esc, money, reduceMotion } from './ui.js?v=34357db8ac';
-import { PRODUCTS, lineOfId } from './catalog.js?v=34357db8ac';
+import { buildObject } from './pc3d.js?v=16aa320078';
+import { $, $$, t, esc, money, reduceMotion } from './ui.js?v=16aa320078';
+import { PRODUCTS, lineOfId } from './catalog.js?v=16aa320078';
 
 // ── Performance (estimates) ─────────────────────────────────────────────────────────────────────────────────────
 // Graphics: relative gaming performance at 1440p, GeForce RTX 5090 = 100.
-const GPU_PERF = {
+export const GPU_PERF = {
   'RTX PRO 6000': 104, 'RTX 5090': 100, 'RTX 4090': 82, 'RTX 6000 Ada': 80, 'RTX 5080': 66, 'RTX 4080 SUPER': 62, 'RTX 4080': 61, 'RX 7900 XTX': 60,
   'RTX 5070 Ti': 58, 'RX 9070 XT': 57, 'RTX 5000 Ada': 55, 'RTX 4070 Ti SUPER': 52, 'RX 7900 XT': 52, 'RX 9070': 50, 'RTX 4070 Ti': 48, 'RTX 5070': 47,
   'RTX 4070 SUPER': 44, 'RX 9070 GRE': 43, 'RX 7800 XT': 40, 'RTX 4070': 39, 'RTX 3080': 38, 'RX 7700 XT': 34, 'RTX 5060 Ti': 33, 'RX 9060 XT': 32,
@@ -275,7 +275,7 @@ export function powerHTML(p, model) {
 
 // ── Real-product solid ──────────────────────────────────────────────────────────────────────────────────────────
 let SPIN = null;
-const spinData = () => (SPIN ||= fetch(new URL('../../data/catalog/spin.json?v=34357db8ac', import.meta.url)).then(r => (r.ok ? r.json() : {})).then(j => j.products || {}).catch(() => ({})));
+const spinData = () => (SPIN ||= fetch(new URL('../../data/catalog/spin.json?v=16aa320078', import.meta.url)).then(r => (r.ok ? r.json() : {})).then(j => j.products || {}).catch(() => ({})));
 const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.decoding = 'async'; i.onload = () => res(i); i.onerror = rej; i.src = src; });
 
 // the face photo, cropped to the product and laid on the shroud colour (gaps between fan blades read as depth)

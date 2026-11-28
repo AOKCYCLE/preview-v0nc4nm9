@@ -1,14 +1,15 @@
 // PC builder — three columns: section menu (left), part sections (centre), live summary with 3D (right).
 // Same engine as before: presets/tiers, compatibility with one-click fixes, extras, share links, saved builds.
-import { initPage, $, $$, t, tr, isAr, L, esc, money, taxNote, market, totals, cart, toast, flyToCart, animateNumber, ICON, glyph, refreshPrices, stockLabel, mediaHTML, hydrateMedia, reduceMotion, cardName, CARD_BOX } from './ui.js?v=34357db8ac';
-import { STEPS, PARTS, part, partSpec, checkBuild, optionIssue, buildPrice, buildTo3D, canonical, canonicalBuild, fullName, needsVerify, EXTRA_KINDS } from './parts.js?v=34357db8ac';
-import { PRODUCTS, byId, SERIES, TIERS, variantOf, PC_FINDER } from './catalog.js?v=34357db8ac';
-import { BRAND, OS_LOGOS } from './config.js?v=34357db8ac';
-import { kaSVG, setMood, trackEyes, KA_NAME } from './ka.js?v=34357db8ac';
-import { WTY_BASE, wtyFee, yearsTxt, wtyGroupHTML, renderWty, wtyCartLine } from './warranty.js?v=34357db8ac';
-import { ACCENT_HEX, GLYPHS } from './art.js?v=34357db8ac';
-import { sfx, equip, tick, power } from './sfx.js?v=34357db8ac';
-import { stageHTML, mountStage } from './photostage.js?v=34357db8ac';
+import { initPage, $, $$, t, tr, isAr, L, esc, money, taxNote, market, totals, cart, toast, flyToCart, animateNumber, ICON, glyph, refreshPrices, stockLabel, mediaHTML, hydrateMedia, reduceMotion, cardName, CARD_BOX } from './ui.js?v=16aa320078';
+import { STEPS, PARTS, part, partSpec, checkBuild, optionIssue, buildPrice, buildTo3D, canonical, canonicalBuild, fullName, needsVerify, EXTRA_KINDS } from './parts.js?v=16aa320078';
+import { PRODUCTS, byId, SERIES, TIERS, variantOf, PC_FINDER } from './catalog.js?v=16aa320078';
+import { BRAND, OS_LOGOS } from './config.js?v=16aa320078';
+import { kaSVG, setMood, trackEyes, KA_NAME } from './ka.js?v=16aa320078';
+import { WTY_BASE, wtyFee, yearsTxt, wtyGroupHTML, renderWty, wtyCartLine } from './warranty.js?v=16aa320078';
+import { ACCENT_HEX, GLYPHS } from './art.js?v=16aa320078';
+import { sfx, equip, tick, power } from './sfx.js?v=16aa320078';
+import { GPU_PERF } from './power.js?v=16aa320078';
+import { stageHTML, mountStage } from './photostage.js?v=16aa320078';
 
 initPage();
 const q = new URLSearchParams(location.search);
@@ -24,11 +25,27 @@ function loadPreset(id, tier, color) {
 }
 loadPreset(presetId, q.get('tier'), q.get('color'));
 const seriesOf = id => SERIES[byId(id)?.series] || SERIES.anubis;
-let look = { accent: seriesOf(presetId).accent, glyph: seriesOf(presetId).glyph };
+// Personalization (owner, 2026-11-28: "add more in Personalization, and make sure it's in the configuration"): besides the
+// lighting colour and the pump glyph, sleeved custom cables and a glass engraving. Each choice is part of the build — its
+// price is in the total, it is in the cart line, saved builds and the share link (cab, eng, engt), and the full spec sheet.
+const PERSONAL = {
+  cables: { label: () => t('cfg.cables', 'Custom cables'), opts: [['standard', () => t('cfg.cab.std', 'Standard cables'), 0], ['black', () => t('cfg.cab.black', 'Sleeved · Black'), 249],
+    ['white', () => t('cfg.cab.white', 'Sleeved · White'), 249], ['accent', () => t('cfg.cab.accent', 'Sleeved · your lighting colour'), 349]] },
+  engrave: { label: () => t('cfg.engrave', 'Glass engraving'), opts: [['none', () => t('cfg.eng.none', 'No engraving'), 0], ['glyph', () => t('cfg.eng.glyph', 'Series glyph'), 149],
+    ['name', () => t('cfg.eng.name', 'Your name or gamertag'), 199]] },
+};
+const persOpt = (k, v) => PERSONAL[k].opts.find(o => o[0] === v) || PERSONAL[k].opts[0];
+const lookDefaults = () => ({ accent: seriesOf(presetId).accent, glyph: seriesOf(presetId).glyph, cables: 'standard', engrave: 'none', text: '' });
+let look = lookDefaults();
+const persTotal = () => Object.keys(PERSONAL).reduce((s, k) => s + persOpt(k, look[k])[2], 0);
+const persLines = () => Object.keys(PERSONAL).filter(k => persOpt(k, look[k])[2]).map(k => `${PERSONAL[k].label()}: ${persOpt(k, look[k])[1]()}${k === 'engrave' && look.engrave === 'name' && look.text ? ` “${look.text}”` : ''}`);
 if (q.get('b')) q.get('b').split(',').forEach(kv => { const [k, id] = kv.split(':'); if (part(k, id)) build[k] = canonical(k, id); });
 if (q.get('x')) q.get('x').split(',').forEach(kv => { const [id, n] = kv.split('*'); if (part('extras', id)) extras[id] = Math.max(1, Math.min(20, +n || 1)); });
 if (ACCENT_HEX[q.get('accent')]) look.accent = q.get('accent');
 if (GLYPHS[q.get('glyph')]) look.glyph = q.get('glyph');
+if (q.get('cab') && PERSONAL.cables.opts.some(o => o[0] === q.get('cab'))) look.cables = q.get('cab');
+if (q.get('eng') && PERSONAL.engrave.opts.some(o => o[0] === q.get('eng'))) look.engrave = q.get('eng');
+if (q.get('engt')) look.text = q.get('engt').slice(0, 16);
 
 // ── Names / helpers ─────────────────────────────────────────────────────────
 const brandName = p => (p.brand === 'house' ? BRAND.name : p.brand === '—' ? '' : p.brand);
@@ -39,13 +56,13 @@ const modified = () => JSON.stringify(build) !== JSON.stringify(presetBuild());
 const presetName = () => `${byId(presetId).name}${presetVar && presetVar.tier !== 'std' ? ' ' + TIERS[presetVar.tier] : ''}${presetVar?.color === 'white' ? ' · ' + t('pdp.white', 'White') : ''}`;
 const buildName = () => `${presetName()}${modified() ? ' · ' + t('cfg.custom', 'custom') : ''}`;
 const extrasTotal = () => buildPrice({}, extras);
-const pcTotal = () => presetPrice() + buildPrice(build) - buildPrice(presetBuild()) + extrasTotal();
+const pcTotal = () => presetPrice() + buildPrice(build) - buildPrice(presetBuild()) + extrasTotal() + persTotal();
 // Extended warranty (warranty.js): 1 year free · 2 years +6 % · 3 years +12 % of the whole build, extras included.
 let wtyYears = WTY_BASE;
 const wtyPrice = () => wtyFee(pcTotal(), wtyYears);
 const total = () => pcTotal() + wtyPrice();
 const extrasQuery = () => (Object.keys(extras).length ? `&x=${Object.entries(extras).map(([id, n]) => `${id}*${n}`).join(',')}` : '');
-const shareQuery = () => `b=${STEPS.map(s => `${s.id}:${build[s.id]}`).join(',')}${extrasQuery()}&accent=${look.accent}&glyph=${look.glyph}&preset=${presetId}${presetVar ? `&tier=${presetVar.tier}&color=${presetVar.color}` : ''}`;
+const shareQuery = () => `b=${STEPS.map(s => `${s.id}:${build[s.id]}`).join(',')}${extrasQuery()}&accent=${look.accent}&glyph=${look.glyph}${look.cables !== 'standard' ? `&cab=${look.cables}` : ''}${look.engrave !== 'none' ? `&eng=${look.engrave}` : ''}${look.engrave === 'name' && look.text ? `&engt=${encodeURIComponent(look.text)}` : ''}&preset=${presetId}${presetVar ? `&tier=${presetVar.tier}&color=${presetVar.color}` : ''}`;
 // The real product (3D render, page link) behind a part: imported parts share their id, others are "<step>-<id>".
 const productOf = (k, p) => byId(p.id) || byId(`${k}-${p.id}`);
 const mediaOf = (k, p) => productOf(k, p)?.media || null;
@@ -85,7 +102,7 @@ const ICONS = {
 const svg = (d, s = 22) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const HARDWARE = ['gpu', 'cpu', 'mobo', 'ram', 'cooling', 'storage', 'psu', 'case'];
 const GROUPS = [['hardware', t('cx.hardware', 'Hardware'), HARDWARE], ['personal', t('cx.personal', 'Personalization'), ['look']], ['software', t('cx.software', 'Software'), ['os']], ['accessories', t('cx.accessories', 'Accessories'), ['extras']]];
-const TITLE = { look: () => t('cx.look', 'Lighting & glyph'), extras: () => t('cfg.extrasStep', 'Fans & accessories') };
+const TITLE = { look: () => t('cx.look2', 'Lighting, cables & glass'), extras: () => t('cfg.extrasStep', 'Fans & accessories') };
 const titleOf = k => (TITLE[k] ? TITLE[k]() : stepName(k));
 const HELP = { gpu: ['Which graphics card is right for you?', 'shop.html?cat=gaming-pcs&help=1'], cpu: ['Which processor is right for you?', 'shop.html?cat=processors'],
   mobo: ['Which motherboard fits?', 'shop.html?cat=motherboards'], ram: ['How much memory do you need?', 'shop.html?cat=memory'], storage: ['Which SSD should you choose?', 'shop.html?cat=storage'],
@@ -104,7 +121,9 @@ const TABS = {
 };
 const PAGE = 8;
 const UI = {};
-const ui = k => (UI[k] ||= { tab: 'all', q: '', compat: true, view: 'list', shown: PAGE });   // only compatible parts by default (untick to see all)
+// each list opens on the tab of the part already in the build (owner, 2026-11-28: "don't open on All"), compatible parts only
+const tabOf = k => { const p = part(k, build[k]); return (p && (TABS[k]?.() || []).find(([, test]) => test(p))?.[0]) || 'all'; };
+const ui = k => (UI[k] ||= { tab: tabOf(k), q: '', compat: true, view: 'list', shown: PAGE });
 const xui = { group: '', q: '', shown: PAGE };
 
 // ── Workstations (owner, 2026-11-28): the same builder, titled "Workstation configurator", workstation presets first,
@@ -131,7 +150,7 @@ function stagePhoto() {
 
 // ── 3D preview in the summary ───────────────────────────────────────────────
 let stage = null, current = q.get('step') || 'gpu';
-import('./pc3d.js?v=34357db8ac')
+import('./pc3d.js?v=16aa320078')
   .then(m => m.createStage($('#cfg-canvas'), { mode: 'config', accent: look.accent, glyph: look.glyph, config: buildTo3D(build), yaw: -.55 }))
   .then(s => { stage = s; stage.focus(HARDWARE.includes(current) ? current : null); })
   .catch(err => console.warn('3D preview unavailable', err));
@@ -214,7 +233,10 @@ function lookSection() {
   const presetOpts = order.map(([k, s]) => `<optgroup label="${esc(L(s, 'name'))}">${PRESETS.filter(p => p.series === k).map(p => `<option value="${p.id}" ${p.id === presetId ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</optgroup>`).join('');
   $('[data-preset]').innerHTML = presetOpts;
   return sectionShell('look', `<div class="cx-look"><div><span class="cx-label">${t('cfg.light', 'Lighting')}</span><div class="dots">${Object.entries(ACCENT_HEX).map(([k, c]) => `<button class="dot" style="--c:${c}" data-accent="${k}" aria-pressed="${k === look.accent}" aria-label="${k}"></button>`).join('')}</div></div>
-    <div><span class="cx-label">${t('cfg.glyph', 'Pump glyph')}</span><div class="dots">${Object.keys(GLYPHS).map(g => `<button class="dot glyph-dot" style="--c:#16161c;display:grid;place-items:center;color:var(--gold)" data-glyph="${g}" aria-pressed="${g === look.glyph}" aria-label="${g}">${glyph(g, { size: 16, stroke: 1.4 })}</button>`).join('')}</div></div></div>`);
+    <div><span class="cx-label">${t('cfg.glyph', 'Pump glyph')}</span><div class="dots">${Object.keys(GLYPHS).map(g => `<button class="dot glyph-dot" style="--c:#16161c;display:grid;place-items:center;color:var(--gold)" data-glyph="${g}" aria-pressed="${g === look.glyph}" aria-label="${g}">${glyph(g, { size: 16, stroke: 1.4 })}</button>`).join('')}</div></div></div>
+    ${Object.entries(PERSONAL).map(([k, d]) => `<div class="cx-pers"><span class="cx-label">${d.label()}</span><div class="cx-pers-opts" role="radiogroup" aria-label="${esc(d.label())}">${d.opts.map(([v, l, price]) =>
+      `<button type="button" class="cx-pers-opt" role="radio" aria-checked="${look[k] === v}" data-pers="${k}:${v}"><b>${esc(l())}</b><small>${price ? `+ <span data-price="${price}">${money(price)}</span>` : t('cfg.included', 'Included')}</small></button>`).join('')}</div>
+      ${k === 'engrave' ? `<input class="cx-pers-text" data-engrave-text maxlength="16" placeholder="${t('cfg.engT', 'Name or gamertag (16 letters)')}" value="${esc(look.text)}" ${look.engrave === 'name' ? '' : 'hidden'}>` : ''}</div>`).join('')}`);
 }
 function osSection(res) {
   const sel = part('os', build.os);
@@ -247,13 +269,14 @@ function renderSummary(res) {
   const psu = part('psu', build.psu);
   $('[data-power]').innerHTML = `<div class="power"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px"><span>${t('cfg.load', 'Estimated load')}: <b>${res.power.est} W</b></span><span>${t('cfg.rec', 'Recommended')}: <b>${res.power.rec} W</b> · PSU ${psu.watt} W</span></div>
     <div class="power-bar" style="--p:${Math.min(1, res.power.est / psu.watt)};--r:${Math.min(1, res.power.rec / psu.watt)}"><i></i><b></b></div></div>`;
-  const keys = fullSpec ? [...HARDWARE, 'os'] : HARDWARE.slice(0, 3);
-  $('[data-conf]').innerHTML = keys.map(k => `<dt>${titleOf(k)}</dt><dd>${esc(shortName(k, build[k]))}</dd>`).join('') + (fullSpec && Object.keys(extras).length ? `<dt>${titleOf('extras')}</dt><dd>${Object.entries(extras).map(([id, n]) => `${n}× ${esc(nameOf(part('extras', id)))}`).join('<br>')}</dd>` : '');
-  $('[data-full-spec]').setAttribute('aria-expanded', fullSpec); $('[data-full-spec]').textContent = fullSpec ? t('cfg.lessSpec', 'Show less') : t('cfg.fullSpec', 'Full specification');
+  const keys = HARDWARE.slice(0, 3);   // the rest is in the full specification sheet
+  $('[data-conf]').innerHTML = keys.map(k => `<dt>${titleOf(k)}</dt><dd>${esc(shortName(k, build[k]))}</dd>`).join('');
+  $('[data-full-spec]').textContent = t('cfg.fullSpec', 'Full specification');
   const delta = buildPrice(build) - buildPrice(presetBuild()), xt = extrasTotal(), m = market(), tt = totals(total());
   $('[data-summary]').innerHTML = `<dl class="totals"><dt>${t('cfg.base', 'Base build')} · ${esc(presetName())}</dt><dd>${money(presetPrice())}</dd>
     <dt>${t('cfg.changes', 'Your changes')}</dt><dd>${delta ? `${delta > 0 ? '+' : '−'}${money(Math.abs(delta))}` : '—'}</dd>
     <dt>${t('cfg.extras', 'Fans & accessories')}</dt><dd data-extras-total>${xt ? `+${money(xt)}` : '—'}</dd>
+    ${persTotal() ? `<dt>${t('cx.personal', 'Personalization')}</dt><dd>+${money(persTotal())}</dd>` : ''}
     <dt>${t('pdp.wty', 'Warranty')} · ${yearsTxt(wtyYears)}</dt><dd>${wtyPrice() ? `+${money(wtyPrice())}` : t('why.wtyFree', 'Free')}</dd>
     <dt>${t('cart.ship', 'Delivery')}</dt><dd>${tt.ship ? money(tt.ship) : t('cart.freeShort', 'Free')}</dd>${m.incl ? '' : `<dt>${esc(m.tax)}</dt><dd>${t('cart.atCheckout', 'At checkout')}</dd>`}</dl><p class="muted small">${taxNote()}</p>`;
   const wb = $('[data-cfg-wty]'); if (wb) { if (!wb.firstChild) wb.innerHTML = wtyGroupHTML('cx-wty'); renderWty(wb, pcTotal(), wtyYears); }
@@ -268,6 +291,33 @@ function renderSummary(res) {
   $$('.st-title small, .cx-sum-eyebrow').forEach(el => (el.textContent = kind));
   document.title = `${buildName()} — ${kind} — ${BRAND.name}`;
   stagePhoto();
+}
+
+// ── Full specification sheet (owner, 2026-11-28, after HYPERPC): the summary stays short; "Full specification" opens a
+//    clean sheet of the whole build — hardware, personalization, software, accessories and service — like a spec paper
+function openSpecSheet() {
+  $('.ss')?.remove();
+  const row = (ic, k, v, sub = '') => `<div class="ss-row"><span class="ss-k">${svg(ic, 18)}<span>${esc(k)}</span></span><span class="ss-v">${esc(v)}${sub ? `<small>${esc(sub)}</small>` : ''}</span></div>`;
+  const group = (title, rows) => (rows.length ? `<section class="ss-g"><h3>${esc(title)}</h3>${rows.join('')}</section>` : '');
+  const accentName = look.accent[0].toUpperCase() + look.accent.slice(1);
+  const hw = HARDWARE.map(k => { const p = part(k, build[k]); return row(ICONS[k], titleOf(k), shortName(k, build[k]), p ? partSpec(k, p) : ''); });
+  const pers = [row(ICONS.look, t('cfg.light', 'Lighting'), accentName), row(ICONS.look, t('cfg.glyph', 'Pump glyph'), look.glyph[0].toUpperCase() + look.glyph.slice(1)),
+    ...Object.keys(PERSONAL).map(k => { const o = persOpt(k, look[k]); return row(ICONS.look, PERSONAL[k].label(), o[1]() + (k === 'engrave' && look.engrave === 'name' && look.text ? ` “${look.text}”` : ''), o[2] ? `+ ${money(o[2])}` : t('cfg.included', 'Included')); })];
+  const sw = [row(ICONS.os, titleOf('os'), shortName('os', build.os))];
+  const acc = Object.entries(extras).map(([id, n]) => row(ICONS.extras, `${n}×`, nameOf(part('extras', id))));
+  const svc = [row(ICONS.look, t('pdp.wty', 'Warranty'), yearsTxt(wtyYears), wtyPrice() ? `+ ${money(wtyPrice())}` : t('why.wtyFree', 'Free')),
+    row(ICONS.case, t('cfg.assembly', 'Assembly'), t('cfg.assemblyV', 'Hand-built by one technician, cable-managed, burn-in tested'))];
+  document.body.insertAdjacentHTML('beforeend', `<div class="ss" role="dialog" aria-modal="true" aria-label="${esc(t('cfg.fullSpec', 'Full specification'))}">
+    <div class="ss-panel"><header class="ss-head"><div><p class="eyebrow">${esc(t('cfg.fullSpec', 'Full specification'))}</p><h2>${esc(buildName())}</h2></div>
+      <button type="button" class="ss-x" data-ss-close aria-label="${esc(t('kg.min', 'Close'))}">${ICON.close}</button></header>
+      ${group(t('cx.hardware', 'Hardware'), hw)}${group(t('cx.personal', 'Personalization'), pers)}${group(t('cx.software', 'Software'), sw)}${group(t('cx.accessories', 'Accessories'), acc)}${group(t('cfg.service', 'Service'), svc)}
+      <footer class="ss-foot"><span>${esc(t('cfg.total', 'Total'))}</span><b>${money(totals(total()).total, { tax: false })}</b></footer></div></div>`);
+  const sheet = $('.ss'); requestAnimationFrame(() => sheet.classList.add('in'));
+  const close = () => { sheet.classList.remove('in'); setTimeout(() => sheet.remove(), 300); removeEventListener('keydown', esc_); };
+  const esc_ = e => { if (e.key === 'Escape') close(); };
+  addEventListener('keydown', esc_);
+  sheet.addEventListener('click', e => { if (e.target === sheet || e.target.closest('[data-ss-close]')) close(); });
+  sheet.querySelector('[data-ss-close]').focus();
 }
 
 // ── Render all ──────────────────────────────────────────────────────────────
@@ -363,10 +413,11 @@ function choose(k, id) {
   else if (k === 'case') { placed.clear(); renderInside(); }   // a new case starts empty again
   const row = $(`.cx-opt[data-step="${k}"][data-id="${CSS.escape(id)}"]`); row?.classList.add('just'); row?.focus({ preventScroll: true });
 }
+document.addEventListener('input', e => { if (e.target.matches('[data-engrave-text]')) { look.text = e.target.value.slice(0, 16); history.replaceState(null, '', `?${shareQuery()}`); } });
 document.addEventListener('click', e => {
   if (e.target.closest('[data-stop]')) return;
   if (studioClick(e)) return;
-  const el = e.target.closest('.cx-opt[data-step],[data-tab],[data-view],[data-more-opts],[data-xgroup],[data-more-x],[data-x-add],[data-x-inc],[data-x-dec],[data-x-rm],[data-fix],[data-add-build],[data-save],[data-share],[data-reset],[data-load-last],[data-load],[data-dup],[data-del],[data-accent],[data-glyph],[data-full-spec],[data-nav],[data-wty-y]');
+  const el = e.target.closest('.cx-opt[data-step],[data-tab],[data-view],[data-more-opts],[data-xgroup],[data-more-x],[data-x-add],[data-x-inc],[data-x-dec],[data-x-rm],[data-fix],[data-add-build],[data-save],[data-share],[data-reset],[data-load-last],[data-load],[data-dup],[data-del],[data-accent],[data-glyph],[data-full-spec],[data-pers],[data-nav],[data-wty-y]');
   if (!el) return;
   if (el.matches('[data-wty-y]')) { wtyYears = +el.dataset.wtyY; return renderSummary(checkBuild(build)); }
   if (el.matches('[data-nav]')) { e.preventDefault(); $(`#cx-${el.dataset.nav}`)?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' }); return; }
@@ -385,7 +436,7 @@ document.addEventListener('click', e => {
     cart.add({ key: 'build|' + shareQuery(), id: 'custom', name: buildName(), href: `configure.html?${shareQuery()}`,
       sub: `${shortName('cpu', build.cpu).replace(/ Desktop Processor.*| Processor.*/, '')} · ${part('gpu', build.gpu).chip} · ${part('ram', build.ram).capacity} GB${Object.keys(extras).length ? ` · +${Object.values(extras).reduce((a, b) => a + b, 0)} extras` : ''}`,
       price: pcTotal(), media: { kind: 'pc', ...buildTo3D(build), accent: look.accent, glyph: look.glyph },
-      parts: [...STEPS.map(s => shortName(s.id, build[s.id])), ...Object.entries(extras).map(([id, n]) => `${n}× ${nameOf(part('extras', id))}`)] });
+      parts: [...STEPS.map(s => shortName(s.id, build[s.id])), ...Object.entries(extras).map(([id, n]) => `${n}× ${nameOf(part('extras', id))}`), ...persLines()] });
     if (wtyPrice()) cart.add(wtyCartLine({ key: 'build|' + shareQuery(), name: buildName(), price: pcTotal(), years: wtyYears, href: `configure.html?${shareQuery()}` }));
     flyToCart(el); return toast(t('toast.added', 'Added to cart: {name}', { name: buildName() }));
   }
@@ -401,7 +452,13 @@ document.addEventListener('click', e => {
   if (el.matches('[data-del]')) { const list = saved(); list.splice(+el.dataset.del, 1); store(list); return renderSaved(); }
   if (el.matches('[data-accent]')) { look.accent = el.dataset.accent; $$('[data-accent]').forEach(b => b.setAttribute('aria-pressed', b === el)); apply3D(); return history.replaceState(null, '', `?${shareQuery()}`); }
   if (el.matches('[data-glyph]')) { look.glyph = el.dataset.glyph; $$('[data-glyph]').forEach(b => b.setAttribute('aria-pressed', b === el)); apply3D(); return history.replaceState(null, '', `?${shareQuery()}`); }
-  if (el.matches('[data-full-spec]')) { fullSpec = !fullSpec; return renderSummary(checkBuild(build)); }
+  if (el.matches('[data-full-spec]')) return openSpecSheet();
+  if (el.matches('[data-pers]')) {
+    const [k, v] = el.dataset.pers.split(':'); look[k] = v;
+    $$(`[data-pers^="${k}:"]`).forEach(b => b.setAttribute('aria-checked', b === el));
+    if (k === 'engrave') { const i = $('[data-engrave-text]'); if (i) { i.hidden = v !== 'name'; if (v === 'name') i.focus(); } }
+    renderSummary(checkBuild(build)); return history.replaceState(null, '', `?${shareQuery()}`);
+  }
 });
 document.addEventListener('keydown', e => {
   const el = e.target.closest?.('.cx-opt'); if (!el || (e.key !== 'Enter' && e.key !== ' ')) return;
@@ -415,7 +472,7 @@ document.addEventListener('input', e => {
 document.addEventListener('change', e => {
   const el = e.target;
   if (el.matches('[data-opt-compat]')) { Object.assign(ui(el.dataset.optCompat), { compat: el.checked, shown: PAGE }); renderOpts(el.dataset.optCompat); }
-  else if (el.matches('[data-preset]')) { loadPreset(el.value); look = { accent: seriesOf(presetId).accent, glyph: seriesOf(presetId).glyph }; extras = {}; render(); apply3D(); }
+  else if (el.matches('[data-preset]')) { loadPreset(el.value); look = lookDefaults(); extras = {}; for (const k in UI) delete UI[k]; render(); apply3D(); }
 });
 
 // ══ Studio (Alienware-style stage): rail · live 3D · performance · part cards, or the guided build assistant ══
@@ -452,14 +509,36 @@ function renderStudio(res) {
   renderPerf();
   renderPick(res);
 }
+// Performance (owner, 2026-11-28: "make this benchmark sexier, like charts"): a gauge for the graphics class and a bar per
+// game with its estimated frame rate at 1080p, 1440p or 4K (the build's own class by default). Estimates scale each
+// game's frame rate on an RTX 5090 by the card's place in the GPU index (power.js, RTX 5090 = 100); clearly labelled.
+const RES_TABS = ['1080p', '1440p', '4K'];
+const GAME_BASE = { cs2: [650, 520, 330], dota2: [320, 290, 220], pubg: [330, 270, 160], gta5: [220, 200, 160], cyberpunk: [200, 150, 80], warzone: [260, 210, 140] };
+const PERF_KEYS = Object.keys(GPU_PERF).sort((a, b) => b.length - a.length);
+const perfOf = (chip, rank) => { const c = String(chip || ''); const k = PERF_KEYS.find(x => c.includes(x)); return k ? GPU_PERF[k] : [27, 34, 46, 56, 66, 100, 104][rank - 1] || 30; };
+let perfRes = null, perfDrawn = '';
 function renderPerf() {
-  const g = part('gpu', build.gpu), [rank, cls] = RANK(g?.chip || g?.name);
+  const g = part('gpu', build.gpu), chip = g?.chip || g?.name, [rank, cls] = RANK(chip), perf = perfOf(chip, rank);
+  const res = perfRes ?? (rank >= 5 ? 2 : rank >= 3 ? 1 : 0);
+  const fps = id => Math.max(8, Math.round((GAME_BASE[id]?.[res] ?? 160) * Math.pow(perf / 100, .92)));
+  const band = f => (f >= 144 ? ['top', t('st.comp', 'Competitive')] : f >= 60 ? ['ok', t('st.smooth', 'Smooth')] : f >= 30 ? ['mid', t('st.play', 'Playable')] : ['low', t('st.low', 'Too low')]);
+  const pct = Math.min(100, Math.round(perf / 104 * 100));
   const row = (k, label) => `<dt>${label}</dt><dd>${esc(shortName(k, build[k]))}</dd>`;
+  const key = `${build.gpu}|${res}`, fresh = key !== perfDrawn; perfDrawn = key;
   $('[data-st-side]').innerHTML = `<p class="st-side-h">${t('st.perf', 'Performance')}</p>
-    <div class="st-class"><small>${t('st.gclass', 'Graphics class')}</small><b>${esc(cls)}</b><i style="--p:${Math.min(1, rank / 6)}"></i></div>
-    <ul class="st-games">${GAMES.map(x => { const ok = rank >= x.min; return `<li class="${ok ? 'ok' : ''}"><span>${esc(x.name)}</span><em>${ok ? (rank >= x.min + 2 ? t('st.max', 'Max settings') : rank > x.min ? t('st.high', 'High settings') : t('st.smooth', 'Smooth')) : t('st.below', 'Below recommended')}</em></li>`; }).join('')}</ul>
-    <p class="st-note">${t('st.note', 'Performance class from the graphics card tier — not a measured FPS figure.')}</p>
+    <div class="pf-gauge"><svg viewBox="0 0 200 112" aria-hidden="true"><defs><linearGradient id="pfg" x1="0" x2="1"><stop offset="0" stop-color="#5FE8FF"/><stop offset="1" stop-color="var(--lime, #B7F34A)"/></linearGradient></defs>
+      <path class="pf-track" d="M16 100A84 84 0 0 1 184 100" pathLength="100"/><path class="pf-fill" d="M16 100A84 84 0 0 1 184 100" pathLength="100" style="stroke-dasharray:${fresh ? 0 : pct} 100" data-pct="${pct}"/>
+      <text x="16" y="111">1080p</text><text x="100" y="12" text-anchor="middle">1440p</text><text x="184" y="111" text-anchor="end">4K</text></svg>
+      <div class="pf-gauge-t"><small>${t('st.gclass', 'Graphics class')}</small><b>${esc(cls)}</b><span>${t('st.index', 'Index')} ${perf}<em>/100</em></span></div></div>
+    <div class="pf-res" role="tablist">${RES_TABS.map((r, i) => `<button type="button" role="tab" aria-selected="${i === res}" data-perf-res="${i}">${r}</button>`).join('')}</div>
+    <ul class="pf-games">${GAMES.map(x => { const f = fps(x.id), [cl, word] = band(f); return `<li class="${cl}"><span class="pf-n">${esc(x.name)}</span><span class="pf-v"><b>${f}</b> fps</span>
+      <i class="pf-bar"><i style="width:${fresh ? 0 : Math.min(100, f / 2.4)}%" data-w="${Math.min(100, f / 2.4)}"></i></i><em>${word}</em></li>`; }).join('')}</ul>
+    <p class="st-note">${t('st.note2', 'Estimated frames per second at high settings, from the graphics card’s place in our GPU index; your results vary with the game and settings.')}</p>
     <p class="st-side-h">${t('st.cur', 'Current build')}</p><dl class="st-cur">${row('cpu', t('spec.Processor', 'Processor'))}${row('gpu', t('spec.Graphics', 'Graphics'))}${row('ram', t('spec.Memory', 'Memory'))}${row('storage', t('spec.Storage', 'Storage'))}${row('cooling', t('spec.Cooling', 'Cooling'))}${row('psu', t('st.power', 'Power'))}</dl>${BURNIN()}`;
+  if (fresh) requestAnimationFrame(() => requestAnimationFrame(() => {   // the gauge sweeps and the bars grow in
+    $$('.pf-fill').forEach(p => { p.style.strokeDasharray = `${p.dataset.pct} 100`; });
+    $$('.pf-bar > i').forEach(b => { b.style.width = `${b.dataset.w}%`; });
+  }));
 }
 function renderPick(res) {
   const k = studioStep, box = $('[data-st-pick]');
@@ -724,10 +803,11 @@ function setMode(m) {
   renderStudio(checkBuild(build)); if (m === 'guided') kaStart();
 }
 function studioClick(e) {
-  const el = e.target.closest('[data-rail],[data-pick],[data-mode],[data-sound],[data-ga],[data-ga-next],[data-ga-restart],[data-st-all],[data-ka-skip],[data-ka-edit],[data-ka-build]');
+  const el = e.target.closest('[data-rail],[data-pick],[data-perf-res],[data-mode],[data-sound],[data-ga],[data-ga-next],[data-ga-restart],[data-st-all],[data-ka-skip],[data-ka-edit],[data-ka-build]');
   if (!el) return false;
   if (el.matches('[data-rail]')) { studioStep = el.dataset.rail; tick(); if (mode !== 'custom') setMode('custom'); if (HARDWARE.includes(studioStep)) stage?.focus(studioStep); renderStudio(checkBuild(build)); return true; }
   if (el.matches('[data-pick]')) { const [k, id] = el.dataset.pick.split(/:(.+)/); lastPick = el; choose(k, id); return true; }
+  if (el.matches('[data-perf-res]')) { perfRes = +el.dataset.perfRes; renderPerf(); return true; }
   if (el.matches('[data-mode]')) { tick(); setMode(el.dataset.mode); return true; }
   if (el.matches('[data-sound]')) { sfx.muted = !sfx.muted; if (!sfx.muted) tick(); renderStudio(checkBuild(build)); return true; }
   if (el.matches('[data-ga]')) { const [k, v] = el.dataset.ga.split(':'); kaAnswer(k, v); return true; }
