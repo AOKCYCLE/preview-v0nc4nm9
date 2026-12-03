@@ -1,15 +1,15 @@
 // PC builder — three columns: section menu (left), part sections (centre), live summary with 3D (right).
 // Same engine as before: presets/tiers, compatibility with one-click fixes, extras, share links, saved builds.
-import { initPage, $, $$, t, tr, isAr, L, esc, money, taxNote, market, totals, cart, toast, flyToCart, animateNumber, ICON, glyph, refreshPrices, stockLabel, mediaHTML, hydrateMedia, reduceMotion, cardName, CARD_BOX } from './ui.js?v=b463840565';
-import { STEPS, PARTS, part, partSpec, checkBuild, optionIssue, buildPrice, buildTo3D, canonical, canonicalBuild, fullName, needsVerify, EXTRA_KINDS } from './parts.js?v=b463840565';
-import { PRODUCTS, byId, SERIES, TIERS, variantOf, PC_FINDER } from './catalog.js?v=b463840565';
-import { shelfNet } from './pricing.js?v=b463840565';
-import { BRAND, OS_LOGOS, API_BASE, REMOTE } from './config.js?v=b463840565';
-import { kaSVG, setMood, trackEyes, KA_NAME } from './ka.js?v=b463840565';
-import { WTY_BASE, wtyFee, yearsTxt, wtyGroupHTML, renderWty, wtyCartLine } from './warranty.js?v=b463840565';
-import { ACCENT_HEX, GLYPHS } from './art.js?v=b463840565';
-import { sfx, equip, tick, power } from './sfx.js?v=b463840565';
-import { GPU_PERF } from './power.js?v=b463840565';
+import { initPage, $, $$, t, tr, isAr, L, esc, money, taxNote, market, totals, cart, toast, flyToCart, animateNumber, ICON, glyph, refreshPrices, stockLabel, mediaHTML, hydrateMedia, reduceMotion, cardName, CARD_BOX } from './ui.js?v=6110aa18bb';
+import { STEPS, PARTS, part, partSpec, checkBuild, optionIssue, buildPrice, buildTo3D, canonical, canonicalBuild, fullName, needsVerify, EXTRA_KINDS } from './parts.js?v=6110aa18bb';
+import { PRODUCTS, byId, SERIES, TIERS, variantOf, PC_FINDER } from './catalog.js?v=6110aa18bb';
+import { shelfNet } from './pricing.js?v=6110aa18bb';
+import { BRAND, OS_LOGOS, API_BASE, REMOTE } from './config.js?v=6110aa18bb';
+import { kaSVG, setMood, trackEyes, KA_NAME } from './ka.js?v=6110aa18bb';
+import { WTY_BASE, wtyFee, yearsTxt, wtyGroupHTML, renderWty, wtyCartLine } from './warranty.js?v=6110aa18bb';
+import { ACCENT_HEX, GLYPHS } from './art.js?v=6110aa18bb';
+import { sfx, equip, tick, power } from './sfx.js?v=6110aa18bb';
+import { GPU_PERF } from './power.js?v=6110aa18bb';
 
 initPage();
 const q = new URLSearchParams(location.search);
@@ -159,7 +159,7 @@ const isWork = () => byId(presetId)?.cat === 'workstations';
 
 // ── 3D preview in the build card ────────────────────────────────────────────
 let stage = null, current = q.get('step') || 'gpu';
-import('./pc3d.js?v=b463840565')
+import('./pc3d.js?v=6110aa18bb')
   .then(m => m.createStage($('#cfg-canvas'), { mode: 'config', accent: look.accent, glyph: look.glyph, config: config3D(), yaw: -.55 }))
   // the stage takes a moment to start (fonts, WebGL): whatever was chosen meanwhile is applied as soon as it is there,
   // so the model never keeps the colour of the build it opened with
@@ -437,12 +437,12 @@ async function cfgNumber() {   // the configuration's number on the shop (the sa
   lastSaved = { query: q, number: j.number }; return j.number;
 }
 async function who() {   // the signed-in customer (shopper.js), or null
-  try { const sh = await import('./shopper.js?v=b463840565'); await sh.init(); return sh.state.account; } catch { return null; }
+  try { const sh = await import('./shopper.js?v=6110aa18bb'); await sh.init(); return sh.state.account; } catch { return null; }
 }
 
 // The PDF quotation: the brand, the build's picture from the 3D model, every part with its details, the price breakdown
 async function quotePDF(number, acc) {
-  const { createPDF } = await import('./quotepdf.js?v=b463840565');
+  const { createPDF } = await import('./quotepdf.js?v=6110aa18bb');
   const d = createPDF(), PW = d.PW, L = 40, R = PW - 40, tt = totals(total()), m = market();
   const plainMoney = v => money(v, { tax: false }).replace(/\s+/g, ' ');
   d.rect(0, 0, PW, 92, { fill: '#0B0C0E' }); d.rect(0, 92, PW, 4, { fill: '#B7F34A' });
@@ -1033,7 +1033,7 @@ function followBuy() {
 // green"): the shop's warm-white primary button with the lime light that travels the edge of the home page's
 // "Configure your PC" (motion.js StarBorder).
 const BUY_LIGHT = { color: '#B7F34A', trailColor: '#F2F0EA', duration: 5.5, thickness: 1.4, trailLength: .34, glow: .7, outset: 3 };
-import('./motion.js?v=b463840565').then(m => $$('.cx-buy').forEach(b => m.starBorder(b, BUY_LIGHT))).catch(() => {});
+import('./motion.js?v=6110aa18bb').then(m => $$('.cx-buy').forEach(b => m.starBorder(b, BUY_LIGHT))).catch(() => {});
 render();
 followBuy();
 if (q.get('mode') === 'guided') setMode('guided', false);

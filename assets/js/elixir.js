@@ -2,9 +2,9 @@
 // ELIXIR page (concept.js), the product pages (product.js) and the cart. Prices: elixir-data.js (also read by the server).
 // Photos: the owner's builds in black and white (AMUN-<k>-<BLK|WHT>.webp) and every coolant colour of each
 // (AMUN-<k>-<BLK|WHT>-<colour>.webp; the scratch tools elixir_photos.py and turn_promax.py made them).
-import DATA from './elixir-data.js?v=b463840565';
-import { shelfNet } from './pricing.js?v=b463840565';
-import { t } from './i18n.js?v=b463840565';
+import DATA from './elixir-data.js?v=6110aa18bb';
+import { shelfNet } from './pricing.js?v=6110aa18bb';
+import { t } from './i18n.js?v=6110aa18bb';
 
 export const ELIXIR = DATA;
 export const BUILD_DAYS = DATA.buildDays || 21;

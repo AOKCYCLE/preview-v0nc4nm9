@@ -6,7 +6,7 @@
 // No cookies and no personal data: a random browser id (localStorage) and a random visit id (sessionStorage, renewed
 // after 30 minutes without activity). The server stores a keyed hash of both, never the IP address. Respects
 // "Do Not Track" / Global Privacy Control. Silent when the shop runs without its back office (static copy).
-import { REMOTE, API_BASE } from './config.js?v=b463840565';
+import { REMOTE, API_BASE } from './config.js?v=6110aa18bb';
 
 const OFF = !REMOTE || navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true || /bot|crawl|spider|headless/i.test(navigator.userAgent);
 // a browser driven by a program (Selenium, Puppeteer, Playwright — the shop's own test robots too) is not a visitor: what it

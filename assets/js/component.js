@@ -6,22 +6,22 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/+esm';
 import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js/+esm';
 import { RoomEnvironment } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/environments/RoomEnvironment.js/+esm';
-import { buildObject } from './pc3d.js?v=b463840565';
-import { pageQty, initPage, $, $$, t, esc, money, taxNote, mediaHTML, hydrateMedia, productCard, refreshPrices, cart, flyToCart, toast, ICON, stockLabel, reduceMotion, colourName, cardName, controlled, complianceHTML } from './ui.js?v=b463840565';
-import { PRODUCTS, byId, cat, GROUPS, optionsFor, optionPick, COLOUR_HEX } from './catalog.js?v=b463840565';
-import { BRAND } from './config.js?v=b463840565';
-import { numLocale } from './i18n.js?v=b463840565';
-import { familyOf, familyKey } from './families.js?v=b463840565';
+import { buildObject } from './pc3d.js?v=6110aa18bb';
+import { pageQty, initPage, $, $$, t, esc, money, taxNote, mediaHTML, hydrateMedia, productCard, refreshPrices, cart, flyToCart, toast, ICON, stockLabel, reduceMotion, colourName, cardName, controlled, complianceHTML } from './ui.js?v=6110aa18bb';
+import { PRODUCTS, byId, cat, GROUPS, optionsFor, optionPick, COLOUR_HEX } from './catalog.js?v=6110aa18bb';
+import { BRAND } from './config.js?v=6110aa18bb';
+import { numLocale } from './i18n.js?v=6110aa18bb';
+import { familyOf, familyKey } from './families.js?v=6110aa18bb';
 
 // A video poster that fails to load falls back to the video's own thumbnail (data-fallback). One listener instead of
 // inline onerror attributes, so the page's Content-Security-Policy can forbid inline script.
 document.addEventListener('error', e => { const img = e.target; if (img?.tagName === 'IMG' && img.dataset.fallback) { const f = img.dataset.fallback; delete img.dataset.fallback; img.src = f; } }, true);
-import { WTY_BASE, wtyEligible, wtyFee, yearsTxt, wtyGroupHTML, renderWty, wtyCartLine } from './warranty.js?v=b463840565';
-import { hasPower, powerHTML, mountPower } from './power.js?v=b463840565';
-import { inCmp } from './compare.js?v=b463840565';
-import { tr as trCmp } from './i18n.js?v=b463840565';
-import * as UI from './ui.js?v=b463840565';                 // UI.srcsetOf (namespace: an older ui.js still loads)
-import { openZoom, zoomLabel } from './zoom.js?v=b463840565';   // the 4K zoom (owner, 2026-11-29: "all the images 4K crispy")
+import { WTY_BASE, wtyEligible, wtyFee, yearsTxt, wtyGroupHTML, renderWty, wtyCartLine } from './warranty.js?v=6110aa18bb';
+import { hasPower, powerHTML, mountPower } from './power.js?v=6110aa18bb';
+import { inCmp } from './compare.js?v=6110aa18bb';
+import { tr as trCmp } from './i18n.js?v=6110aa18bb';
+import * as UI from './ui.js?v=6110aa18bb';                 // UI.srcsetOf (namespace: an older ui.js still loads)
+import { openZoom, zoomLabel } from './zoom.js?v=6110aa18bb';   // the 4K zoom (owner, 2026-11-29: "all the images 4K crispy")
 // the product photo is about 660 px wide on a computer and nearly the screen's width on a phone
 const PAGE_SIZES = '(max-width: 900px) 84vw, 660px';
 const srcsetOf = src => UI.srcsetOf?.(src) || '';
@@ -32,11 +32,11 @@ const q = new URLSearchParams(location.search || document.querySelector('meta[na
 let P = byId(q.get('id'));   // switches in place when a spec option is picked (same model family, same category)
 const C = cat(P.cat);
 // Official brand videos (data/catalog/videos.json — uploader verified as the brand's own channel).
-const VIDEOS = await fetch(new URL('../../data/catalog/videos.json?v=b463840565', import.meta.url)).then(r => (r.ok ? r.json() : { videos: [] })).catch(() => ({ videos: [] }));
+const VIDEOS = await fetch(new URL('../../data/catalog/videos.json?v=6110aa18bb', import.meta.url)).then(r => (r.ok ? r.json() : { videos: [] })).catch(() => ({ videos: [] }));
 const videoHit = (v, name) => (v.pattern ? new RegExp(v.pattern, 'i').test(name) : name.toUpperCase().includes(v.match.toUpperCase()));
 const videosFor = p => VIDEOS.videos.find(v => videoHit(v, p.name))?.items || [];
 // Which official videos passed the premium gate (tools/catalog/video_quality.py: 1080p+ brand files, HD YouTube).
-const VQ = await fetch(new URL('../../data/catalog/video-quality.json?v=b463840565', import.meta.url)).then(r => (r.ok ? r.json() : {})).catch(() => ({}));
+const VQ = await fetch(new URL('../../data/catalog/video-quality.json?v=6110aa18bb', import.meta.url)).then(r => (r.ok ? r.json() : {})).catch(() => ({}));
 const canEmbed = window.top === window;   // embedded players are blocked inside sandboxed previews; link out there
 let V = P.cv ? P.cv.find(v => v.id === q.get('id')) || P.cv[0] : null;   // selected colour edition
 const cur = () => ({ ...P, ...(V || {}) });
@@ -46,7 +46,7 @@ const cur = () => ({ ...P, ...(V || {}) });
 const DETAIL = new Map();
 const detailOf = o => {
   if (!o?.maker?.slim) return Promise.resolve();
-  if (!DETAIL.has(o.id)) DETAIL.set(o.id, fetch(new URL(`../../data/catalog/details/${encodeURIComponent(o.id)}.json?v=b463840565`, import.meta.url)).then(r => (r.ok ? r.json() : null)).catch(() => null));
+  if (!DETAIL.has(o.id)) DETAIL.set(o.id, fetch(new URL(`../../data/catalog/details/${encodeURIComponent(o.id)}.json?v=6110aa18bb`, import.meta.url)).then(r => (r.ok ? r.json() : null)).catch(() => null));
   return DETAIL.get(o.id).then(d => { if (d?.maker) o.maker = d.maker; });
 };
 const details = () => Promise.all([detailOf(P), detailOf(V)]);

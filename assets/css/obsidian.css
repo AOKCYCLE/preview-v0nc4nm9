@@ -2038,12 +2038,16 @@ html[dir="rtl"] :is(.xc-go, .xc-cta) svg { transform: scaleX(-1); }
 .xc-grid, .pantheon .pan-panel { --g: clamp(16px, 12px + 1.25vw, 36px); --wide: calc(min(94vw, 1880px) - 2 * var(--g));
   width: var(--wide); max-width: none; margin-inline: calc((100% - var(--wide)) / 2); }
 .xc-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--g); }
-.xc { flex: none; width: calc(50% - var(--g) / 2); height: 45vw; aspect-ratio: auto; border-radius: 32px;
+.xc { flex: none; width: calc(50% - var(--g) / 2 - .5px); height: 45vw; aspect-ratio: auto; border-radius: 32px;
   transition: width .6s cubic-bezier(0, 0, .2, 1); }
 @media (min-width: 1300px) { .xc { height: calc(7vh + 39vw); } }
 @media (min-width: 1760px) { .xc { height: calc(51vh + 10vw); max-height: 54em; } }
-.xc.is-wide { width: calc(55% - var(--g) / 2); }
-.xc.is-narrow { width: calc(45% - var(--g) / 2); }
+.xc.is-wide { width: calc(55% - var(--g) / 2 - 1px); }
+.xc.is-narrow { width: calc(45% - var(--g) / 2 - 1px); }
+/* (2026-12-04, owner: "when I stand with the mouse it keeps shaking"): two cards and the gap must never add up to more
+   than the row, not even by a rounding error or for one frame of the widening, or the second card wraps under the
+   first, the pointer finds the other card, and the pair shakes. Both cards always take the same .6 s width move. */
+@media (prefers-reduced-motion: no-preference) { .xc, .xc.xc-custom { transition: width .6s cubic-bezier(0, 0, .2, 1) !important; } }
 .xc-film, .xc-poster { scale: 1; }
 .xc:hover :is(.xc-film, .xc-poster, .xc-yt) { transform: none; }
 .xc-still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .6s cubic-bezier(0, 0, .2, 1); }

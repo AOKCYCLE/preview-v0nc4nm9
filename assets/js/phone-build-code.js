@@ -6,8 +6,8 @@
 //   panel   l-<leather>-<colour> | m-<metal>-<texture> | c | f-<forged> | s-<suede colour> | d-<design slug>
 //   emblem  none | <id>-<metal>[-<sign>][-<coin|shield>-<enamel>][-d]
 // v1 (the first configurator) is the same without <layout>, and still opens.
-import DATA from './phone-builder-data.js?v=b463840565';
-import LUX from './partner-phones.js?v=b463840565';
+import DATA from './phone-builder-data.js?v=6110aa18bb';
+import LUX from './partner-phones.js?v=6110aa18bb';
 
 export { DATA };
 export const by = (list, id) => (list || []).find(x => x.id === id);

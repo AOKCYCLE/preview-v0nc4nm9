@@ -1,39 +1,22 @@
-// GILTRO Atelier — the landing on top of the luxury phones (shop.html?cat=luxury-phones), owner 2026-12-03: "use everything
-// same but GILTRO on all", "the landing page here" (the Smartphones page, which the home page's "Make it yours" card opens).
-// A partner's photo set, rebranded: the slideshow (media/phones/atelier/slide-*), For him / For her and the collections
-// (the opening film went on 2026-12-03, owner: "the hero film remove"). Left out on purpose: claims that are not
-// GILTRO's (another house's anniversary, its celebrity clients and press), another brand's glasses and car badge.
-// Mounted by shop.js only on the plain category page; a search or a filter shows the list alone.
-import { t, esc, reduceMotion } from './ui.js?v=b463840565';
-import { PRODUCTS } from './catalog.js?v=b463840565';
+// GILTRO Atelier — the luxury phones collection (shop.html?cat=luxury-phones), owner 2026-12-03: "use everything same but
+// GILTRO on all", "the landing page here". Left out on purpose: claims that are not GILTRO's (another house's
+// anniversary, its celebrity clients and press), another brand's glasses and car badge. The opening film went on
+// 2026-12-03 ("the hero film remove"), the slideshow and For him / For her on 2026-12-04 ("remove this banners").
+// Mounted by shop.js only on the plain category page; a search or a filter shows the shop's list alone.
+//
+// One collection, one grid (owner, 2026-12-04: "orient the numbers, it looks like one row 3, one 1, one 2 — make them
+// eye friendly, merchandise them 10 out of 10, and make the prices show outside", then "the prices only outside, place
+// order outside and the storage size outside, for each phone", "delete Make it Yours"): every phone is bought from its
+// card here — leather, storage, price and Place order — and its own page tells its story. Four to a row on a computer,
+// two on a phone, every row full; the order is merchandised so each row mixes gold, light and dark pieces and devices,
+// the signature pieces first. The collection bar shows one collection at a time.
+import { t, esc, money, taxNote, cart, closeLayers } from './ui.js?v=6110aa18bb';
+import { PRODUCTS } from './catalog.js?v=6110aa18bb';
 
-const IMG = 'media/phones/atelier/';
-// exact filters (facets.js: Model, Collection), never the fuzzy search: "Fold" must not also find "Gold"
-const shopF = (...kv) => `shop.html?cat=luxury-phones&f=${encodeURIComponent(kv.map(([k, v]) => `${k}~${v}`).join('|'))}`;
-const coll = c => shopF(['Collection', c]);
 const page = id => `product.html?id=${encodeURIComponent(id)}`;
-const SLIDES = [
-  { k: 'bespoke', t: ['atl.s.bespoke', 'GILTRO Bespoke Studio'], s: ['atl.s.bespoke.x', 'Made exclusively to your order'], href: 'phone-configurator.html', cta: ['atl.cta.design', 'Design yours'] },
-  { k: 'zodiac', t: ['atl.s.zodiac', 'Zodiac Collection'], s: ['atl.s.zodiac.x', 'Smartphones inspired by your constellation'], href: coll('Zodiac') },
-  { k: 'fold', t: ['atl.s.fold', 'iPhone Duo by GILTRO'], s: ['atl.s.fold.x', 'A new form of self-expression'], href: shopF(['Model', 'iPhone Duo']) },
-  { k: 'horizon', t: ['atl.s.horizon', 'Horizon Collection'], s: ['atl.s.horizon.x', 'Symbols of great cultures'], href: coll('Horizon') },
-  { k: 'airline', t: ['atl.s.airline', 'Airline'], s: ['atl.s.airline.x', 'The slimmest. The lightest.'], href: page('lux-air-noir-croco') },
-  { k: 'treasures', t: ['atl.s.treasures', 'Treasures of the World'], s: ['atl.s.treasures.x', 'Enamel, mother-of-pearl and gold, set by hand'], href: coll('Floral') },
-  { k: 'samsung', t: ['atl.s.samsung', 'Samsung S26 Ultra / Z Fold8'], s: ['atl.s.samsung.x', 'New editions by GILTRO'], href: shopF(['Model', 'Samsung Galaxy S26 Ultra'], ['Model', 'Samsung Galaxy Z Fold8']) },
-  { k: 'black', t: ['atl.s.black', 'Black Edition'], s: ['atl.s.black.x', 'A colour that always works'], href: page('lux-black-edition') },
-  { k: 'delivery', t: ['atl.s.delivery', 'Delivered with care'], s: ['atl.s.delivery.x', 'Insured delivery across the Gulf and worldwide'], href: 'shipping.html', cta: ['atl.cta.how', 'How it works'] },
-];
-// the collections, in the order a visitor meets them; a collection with no phone in the shop is not shown
 const COLLECTIONS = [['Zodiac', 'atl.c.zodiac', 'Zodiac'], ['Exotica', 'atl.c.exotica', 'Exotic leathers'], ['Chevron', 'atl.c.chevron', 'Chevron'],
   ['Horizon', 'atl.c.horizon', 'Horizon'], ['Floral', 'atl.c.floral', 'Floral'], ['Fauna', 'atl.c.fauna', 'Fauna'], ['Arabia', 'atl.c.arabia', 'Arabia'],
   ['Royal', 'atl.c.royal', 'Royal'], ['Automotive', 'atl.c.auto', 'Automotive'], ['Icons', 'atl.c.icons', 'Icons'], ['Colours', 'atl.c.colours', 'Colours']];
-const arrow = d => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-
-// The maison (owner, 2026-12-03, with Jacob & Co.'s collection and product pages as the reference: "build all this here"):
-// a cinematic opening, then one chapter per collection — roman numeral, spaced capitals, large photographs on black,
-// small spaced names — then the world of GILTRO (the slideshow) and For him / For her. The shop's own list is hidden
-// while the maison shows (shop.js body.maison-on); a filter or a search still shows the list.
-const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
 const CH = {   // each collection's line, in the maison's voice (what the phones are, nothing invented)
   Zodiac: ['atl.ch.zodiac', 'Constellations set in crystals and precious stones, over meteorite and fine leather.'],
   Exotica: ['atl.ch.exotica', 'Crocodile and python, chosen hide by hide, framed in gold and titanium.'],
@@ -45,16 +28,44 @@ const CH = {   // each collection's line, in the maison's voice (what the phones
   Automotive: ['atl.ch.auto', 'Built like a grand tourer.'],
 };
 const ORDER = ['Zodiac', 'Exotica', 'Fauna', 'Horizon', 'Floral', 'Chevron', 'Colours', 'Automotive'];
+// the merchandised order, four to a row: gold or light and dark pieces alternate along a row and down the columns,
+// a fold or an Ultra in every row, the signature pieces first and the quiet colours last
+const MERCH = [
+  'lux-lion-deco-ultra', 'lux-scorpio-zodiac-fold', 'lux-ivory-croco-fold', 'lux-imperial-dragon',
+  'lux-leo-zodiac', 'lux-westminster', 'lux-violet-croco-fold', 'lux-sagittarius-zodiac-fold',
+  'lux-shanghai-gold', 'lux-silver-wolf', 'lux-ivory-gold-croco', 'lux-capricorn-zodiac-fold',
+  'lux-cancer-zodiac', 'lux-rose-serpent', 'lux-noir-croco-fold', 'lux-red-clover',
+  'lux-swallows', 'lux-virgo-zodiac', 'lux-bordeaux-gold-fold', 'lux-gold-chevron-ultra',
+  'lux-noir-chevron-ultra', 'lux-azure-deco', 'lux-air-noir-croco', 'lux-overland-titanium',
+  'lux-bordeaux-weave', 'lux-noir-gold-chevron', 'lux-azure-carbon', 'lux-black-edition',
+];
+const rank = id => { const i = MERCH.indexOf(id); return i < 0 ? 1e3 : i; };
 const sm = src => src.replace('/cutout/', '/cutout-sm/');
-const piece = p => `<a class="mx-piece" href="${page(p.id)}">
-    <span class="mx-shot"><img src="${esc(p.photo.src)}" srcset="${esc(sm(p.photo.src))} 640w, ${esc(p.photo.src)} 1600w" sizes="(max-width: 700px) 46vw, 24vw" alt="${esc(p.name)}" loading="lazy" decoding="async" width="1600" height="2000">
-</span>
-    <span class="mx-cap"><small>${esc(p.device)}</small><b>${esc(p.edition)}</b>${p.colors?.length > 1 ? `<i class="mx-dots" title="${t('mx.leathers', 'In {n} leathers', { n: p.colors.length })}">${p.colors.map(c => `<i style="--sw:${esc(c.c1 || '#333')}"></i>`).join('')}</i>` : ''}${p.limited ? `<em>${t('mx.one', 'One of {n}', { n: p.limited })}</em>` : ''}</span></a>`;
+const collName = c => { const m = COLLECTIONS.find(x => x[0] === c); return t(m?.[1] || c, m?.[2] || c); };
+const photoOf = (p, ci) => (p.colors?.length > 1 && p.photos?.[p.colors[ci]?.n]) || p.photo;
+const priceOf = (p, si) => (p.price ?? 0) + (p.storage?.[si]?.add || 0);
+const img = (p, ph, lazy = true) => `<img src="${esc(ph.src)}" srcset="${esc(sm(ph.src))} 640w, ${esc(ph.src)} 1600w" sizes="(max-width: 960px) 46vw, 23vw" alt="${esc(p.name)}"${lazy ? ' loading="lazy"' : ''} decoding="async" width="1600" height="2000">`;
+
+const piece = p => {
+  const cols = p.colors?.length > 1 ? p.colors : null;
+  return `<article class="mx-piece" id="piece-${esc(p.id)}" data-id="${esc(p.id)}" data-coll="${esc(p.collection || '')}" data-ci="0" data-si="0">
+    <a class="mx-shot" href="${page(p.id)}" aria-label="${esc(p.name)}">${img(p, p.photo)}</a>
+    <div class="mx-cap"><small>${esc(p.device)}</small><a class="mx-name" href="${page(p.id)}"><b>${esc(p.edition)}</b></a>${p.limited ? `<em>${t('mx.one', 'One of {n}', { n: p.limited })}</em>` : ''}</div>
+    <div class="mx-buy">
+      ${cols ? `<div class="mx-cols" role="radiogroup" aria-label="${t('mp.leather', 'Leather')}">${cols.map((c, i) => `<button type="button" role="radio" aria-checked="${!i}" data-mx-col="${i}" title="${esc(c.n)}" aria-label="${esc(c.n)}" style="--sw:${esc(c.c1 || '#333')}"></button>`).join('')}</div>`
+        : '<div class="mx-cols is-none" aria-hidden="true"></div>'}
+      <div class="mx-sizes" role="radiogroup" aria-label="${t('mp.storage', 'Storage')}">${(p.storage || []).map((s, i) => `<button type="button" role="radio" aria-checked="${!i}" data-mx-size="${i}">${esc(s.s)}</button>`).join('')}</div>
+      <p class="mx-price"><span data-price="${priceOf(p, 0)}">${money(priceOf(p, 0))}</span></p>
+      <button type="button" class="mx-order" data-mx-order>${t('mx.order', 'Place order')}</button>
+    </div>
+  </article>`;
+};
 
 function html() {
-  const lux = PRODUCTS.filter(p => p.cat === 'luxury-phones' && p.photo?.src);
+  const lux = PRODUCTS.filter(p => p.cat === 'luxury-phones' && p.photo?.src).sort((a, b) => rank(a.id) - rank(b.id) || (b.price || 0) - (a.price || 0));
   const hero = lux.find(p => p.id === 'lux-lion-deco-ultra') || lux[0];
-  const chapters = ORDER.filter(c => lux.some(p => p.collection === c));
+  const colls = ORDER.filter(c => lux.some(p => p.collection === c));
+  const chip = (c, label, n, on) => `<button type="button" class="mx-chip" data-mx-filter="${esc(c)}" aria-pressed="${on}">${esc(label)} <i>${n}</i></button>`;
   return `
   <section class="mx-intro" aria-labelledby="mx-h">
     <div class="mx-intro-shot"><img src="${esc(hero.photo.src)}" alt="${esc(hero.name)}" fetchpriority="high" decoding="async" width="1600" height="2000"></div>
@@ -62,18 +73,18 @@ function html() {
       <p class="mx-kicker">${t('atl.kicker', 'GILTRO Atelier')}</p>
       <h1 class="mx-title" id="mx-h">${t('mx.title', 'The art of personal technology')}</h1>
       <p class="mx-sub">${t('mx.sub', 'Exceptional smartphones transformed into extraordinary expressions of individuality.')}</p>
-      <nav class="mx-index" aria-label="${t('atl.colls', 'The collections')}">${chapters.map((c, i) => `<a href="#mx-${c.toLowerCase()}"><i>${ROMAN[i]}</i>${esc(t(COLLECTIONS.find(x => x[0] === c)?.[1] || c, COLLECTIONS.find(x => x[0] === c)?.[2] || c))}</a>`).join('')}</nav>
+      <nav class="mx-index" aria-label="${t('atl.colls', 'The collections')}">${colls.map(c => `<a href="#mx-all" data-mx-filter="${esc(c)}">${esc(collName(c))}</a>`).join('')}</nav>
     </div>
-    <a class="mx-scroll" href="#mx-${chapters[0]?.toLowerCase()}" aria-label="${t('mx.scroll', 'Discover the collections')}"><span></span></a>
+    <a class="mx-scroll" href="#mx-all" aria-label="${t('mx.scroll', 'Discover the collections')}"><span></span></a>
   </section>
 
-  ${chapters.map((c, i) => { const items = lux.filter(p => p.collection === c).sort((a, b) => (b.price || 0) - (a.price || 0)); const meta = COLLECTIONS.find(x => x[0] === c) || [c, c, c];
-    return `<section class="mx-chapter" id="mx-${c.toLowerCase()}" aria-labelledby="mx-c-${i}">
-    <header class="mx-head"><span class="mx-num">${ROMAN[i]}</span><h2 id="mx-c-${i}"><small>${t('mx.the', 'The')}</small>${esc(t(meta[1], meta[2]))}</h2><i class="mx-rule"></i>
-      ${CH[c] ? `<p>${esc(t(...CH[c]))}</p>` : ''}</header>
-    <div class="mx-grid${items.length < 3 ? ' is-few' : ''}">${items.map(piece).join('')}</div>
-  </section>`; }).join('')}
-
+  <section class="mx-chapter mx-all" id="mx-all" aria-labelledby="mx-c">
+    <header class="mx-head"><h2 id="mx-c"><small>${t('atl.kicker', 'GILTRO Atelier')}</small>${t('mx.coll', 'The Collection')}</h2><i class="mx-rule"></i>
+      <p data-mx-line>${t('mx.count', '{n} numbered pieces, each made to order.', { n: lux.length })}</p></header>
+    <nav class="mx-bar" aria-label="${t('atl.colls', 'The collections')}">${chip('', t('mx.all', 'All'), lux.length, true)}${colls.map(c => chip(c, collName(c), lux.filter(p => p.collection === c).length, false)).join('')}</nav>
+    <p class="mx-tax" data-tax-note>${taxNote()}</p>
+    <div class="mx-grid">${lux.map(piece).join('')}</div>
+  </section>
 
   <p class="mx-bespoke"><a class="atl-btn" href="phone-configurator.html">${t('atl.cta.design', 'Design yours')}</a></p>`;
 }
@@ -81,28 +92,48 @@ function html() {
 export function mountAtelier(el) {
   if (!el || el.dataset.on) return;
   el.dataset.on = '1'; el.className = 'atl'; el.innerHTML = html(); document.body.classList.add('maison-on');
-  // the slideshow: one slide at a time, every 6 s unless the visitor is on it or prefers less motion; swipe on touch
-  const root = el.querySelector('[data-atl-slider]'); if (!root) return;   // the slideshow left the page on 2026-12-04 (owner: "remove this banners")
-  const slides = [...root.querySelectorAll('.atl-slide')], dots = [...root.querySelectorAll('[data-atl-go]')];
-  let cur = 0, timer = null;
-  const go = n => {
-    cur = (n + slides.length) % slides.length;
-    slides.forEach((s, i) => { const on = i === cur; s.classList.toggle('on', on); s.toggleAttribute('aria-hidden', !on); s.querySelector('a').tabIndex = on ? 0 : -1; });
-    dots.forEach((d, i) => d.setAttribute('aria-selected', String(i === cur)));
-    root.style.setProperty('--atl-run', '0'); void root.offsetWidth; root.style.removeProperty('--atl-run');
+  const byId = id => PRODUCTS.find(p => p.id === id);
+  const line = el.querySelector('[data-mx-line]'), allLine = line.textContent;
+  const filter = c => {
+    el.querySelectorAll('.mx-piece').forEach(a => { a.hidden = !!c && a.dataset.coll !== c; });
+    el.querySelectorAll('.mx-bar [data-mx-filter]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mxFilter === c)));
+    line.textContent = c ? (CH[c] ? t(...CH[c]) : collName(c)) : allLine;
   };
-  const start = () => { if (reduceMotion) return; clearInterval(timer); timer = setInterval(() => go(cur + 1), 6000); };
-  const stop = () => clearInterval(timer);
-  root.addEventListener('click', e => {
-    const s = e.target.closest('[data-atl-step]'); if (s) { go(cur + +s.dataset.atlStep); start(); }
-    const d = e.target.closest('[data-atl-go]'); if (d) { go(+d.dataset.atlGo); start(); }
+  const setCol = (card, p, i) => {
+    card.dataset.ci = i; const ph = photoOf(p, i), im = card.querySelector('.mx-shot img');
+    if (ph && im) { im.srcset = `${sm(ph.src)} 640w, ${ph.src} 1600w`; im.src = ph.src; }
+    card.querySelectorAll('[data-mx-col]').forEach(b => b.setAttribute('aria-checked', String(+b.dataset.mxCol === i)));
+  };
+  el.addEventListener('click', e => {
+    const f = e.target.closest('[data-mx-filter]');
+    if (f) { filter(f.dataset.mxFilter); if (f.closest('.mx-index')) { e.preventDefault(); el.querySelector('#mx-all').scrollIntoView({ behavior: 'smooth' }); } return; }
+    const card = e.target.closest('.mx-piece'); if (!card) return;
+    const p = byId(card.dataset.id); if (!p) return;
+    const col = e.target.closest('[data-mx-col]'), size = e.target.closest('[data-mx-size]');
+    if (col) setCol(card, p, +col.dataset.mxCol);
+    else if (size) {
+      const i = +size.dataset.mxSize; card.dataset.si = i;
+      card.querySelectorAll('[data-mx-size]').forEach(b => b.setAttribute('aria-checked', String(b === size)));
+      const pr = card.querySelector('[data-price]'); pr.dataset.price = priceOf(p, i); pr.textContent = money(priceOf(p, i));
+    } else if (e.target.closest('[data-mx-order]')) {
+      // the leather and the storage chosen on the card, straight to checkout (the same line the product page adds)
+      const ci = +card.dataset.ci || 0, st = p.storage?.[+card.dataset.si || 0];
+      const v = p.variants?.find(x => (x.ci ?? 0) === ci && x.storage === st?.s) || p.variants?.[0];
+      const ph = photoOf(p, ci);
+      cart.add({ qty: 1, key: `${p.id}|${v?.sku || p.sku}`, id: p.id, name: p.name, href: page(p.id), sub: v ? `${v.color} · ${v.storage}` : p.short,
+        price: v?.price ?? p.price, sku: v?.sku || p.sku, media: ph ? { kind: 'img', src: sm(ph.src), dark: true } : p.media });
+      closeLayers(); import('./checkout.js?v=6110aa18bb').then(m => m.openCheckout()).catch(err => console.warn('checkout', err));
+    }
   });
-  root.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const rtl = document.dir === 'rtl'; go(cur + ((e.key === 'ArrowRight') !== rtl ? 1 : -1)); start(); } });
-  root.addEventListener('mouseenter', stop); root.addEventListener('mouseleave', start);
-  root.addEventListener('focusin', stop); root.addEventListener('focusout', start);
-  let x0 = null;
-  root.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; stop(); }, { passive: true });
-  root.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) go(cur + ((dx < 0) !== (document.dir === 'rtl') ? 1 : -1)); start(); });
-  start();
+  // a phone's own page sends its visitor back to its card (product page "Order", maison-pdp.js), with the leather chosen there
+  // (the shop tidies the address bar before this runs, so the address the visitor arrived at is read from the navigation)
+  let u; try { u = new URL(performance.getEntriesByType?.('navigation')?.[0]?.name || location.href); } catch { u = new URL(location.href); }
+  if (!/^#piece-/.test(u.hash) && /^#piece-/.test(location.hash)) u = new URL(location.href);
+  const m = u.hash.match(/^#piece-([\w-]+)$/), card = m && el.querySelector(`#piece-${CSS.escape(m[1])}`);
+  if (card) {
+    const p = byId(card.dataset.id), lc = +u.searchParams.get('leather') || 0;
+    if (p && lc > 0 && lc < (p.colors?.length || 0)) setCol(card, p, lc);
+    requestAnimationFrame(() => { card.scrollIntoView({ block: 'center' }); card.classList.add('is-lit'); setTimeout(() => card.classList.remove('is-lit'), 2600); });
+  }
 }
 export function unmountAtelier(el) { document.body.classList.remove('maison-on'); if (el?.dataset.on) { el.innerHTML = ''; el.className = ''; delete el.dataset.on; } }

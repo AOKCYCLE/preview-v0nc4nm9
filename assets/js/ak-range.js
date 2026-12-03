@@ -9,7 +9,7 @@
 // Every model is a real build of catalogue parts, so it opens in the configurator; its price is its parts' shop prices
 // (the owner's rule: UAE market price + 25 %, or twice the maker's price when out of stock) plus assembly.
 // Until the owner's own photos arrive, each model is shown in its case — the case maker's photo of the empty case.
-import { PARTS, part, fullName } from './parts.js?v=b463840565';
+import { PARTS, part, fullName } from './parts.js?v=6110aa18bb';
 
 export const AK_SERIES = {
   ak5: {

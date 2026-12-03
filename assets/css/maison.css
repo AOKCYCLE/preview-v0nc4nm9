@@ -41,35 +41,73 @@ body.maison-on .crumbs { opacity: .55; }
 .mx-rule { display: block; width: 56px; height: 1px; background: var(--mx-line); }
 .mx-head p { margin: 4px 0 0; font: 400 15px/1.7 var(--mx-sans); color: var(--mx-dim); max-width: 52ch; }
 
-/* the pieces: large photographs on black, the name small and spaced underneath (the Jacob & Co. register) */
-.mx-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(28px, 3vw, 56px) clamp(14px, 2vw, 36px); max-width: 1680px; margin: 0 auto; }
-.mx-grid.is-few { grid-template-columns: repeat(auto-fit, minmax(240px, 340px)); justify-content: center; }
-.mx-piece { display: grid; gap: 18px; text-decoration: none; color: var(--mx-ink); }
-.mx-shot { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; background: #000;
-  -webkit-mask-image: radial-gradient(78% 74% at 50% 46%, #000 58%, transparent 100%); mask-image: radial-gradient(78% 74% at 50% 46%, #000 58%, transparent 100%); }
-.mx-shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1.4s cubic-bezier(.2, .7, .2, 1), opacity .9s ease; }
-.mx-shot .mx-alt { opacity: 0; }
-.mx-piece:hover .mx-shot img { transform: scale(1.035); }
-.mx-piece:hover .mx-shot .mx-alt { opacity: 1; }
+/* the pieces: one grid, four to a row on a computer and two on a phone, every row full (owner, 2026-12-04: "orient the
+   numbers ... eye friendly ... the prices outside, place order outside, the storage size outside"): the phone large on
+   black, its device and name small and spaced, then its leathers, its storage, its price and Place order. Every card has
+   the same rows, so names, prices and buttons line up across a row. */
+.mx-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 1480px; margin: 0 auto 10px; }
+/* narrower screens: the collections in one row you swipe, never a line with one left over */
+@media (max-width: 1240px) { .mx-bar { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; padding: 2px 16px; margin-inline: -16px; scroll-padding-inline: 16px; }
+  .mx-bar::-webkit-scrollbar { display: none; } .mx-chip { flex: none; } }
+.mx-chip { height: 36px; padding: 0 16px; border-radius: 18px; border: 1px solid var(--mx-line); background: none; color: var(--mx-dim); cursor: pointer;
+  font: 500 11px var(--mx-sans); letter-spacing: .24em; text-transform: uppercase; transition: color .3s, border-color .3s, background .3s; }
+.mx-chip i { font-style: normal; color: var(--mx-gold); letter-spacing: 0; margin-inline-start: 4px; }
+.mx-chip:hover { color: var(--mx-ink); border-color: rgba(243, 239, 230, .4); }
+.mx-chip[aria-pressed='true'] { color: #0b0a09; background: linear-gradient(180deg, var(--mx-gold), var(--mx-gold-2)); border-color: transparent; }
+.mx-chip[aria-pressed='true'] i { color: #0b0a09; }
+.mx-tax { margin: 0 auto clamp(28px, 4vw, 56px); text-align: center; font: 500 11px var(--mx-sans); letter-spacing: .2em; text-transform: uppercase; color: var(--mx-dim); }
+.mx-tax:empty { display: none; }
+.mx-grid { --mx-gap: clamp(14px, 2vw, 36px); display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(44px, 4.5vw, 80px) var(--mx-gap); max-width: 1600px; margin: 0 auto; }
+.mx-piece { flex: 0 0 calc((100% - 3 * var(--mx-gap)) / 4 - .5px); min-width: 0; display: flex; flex-direction: column; gap: 16px; color: var(--mx-ink);
+  scroll-margin: 120px; border-radius: 6px; transition: box-shadow 1s ease; }
+.mx-piece[hidden] { display: none; }
+.mx-piece.is-lit { box-shadow: 0 0 0 1px var(--mx-gold), 0 0 60px -10px rgba(214, 187, 134, .45); }
+.mx-shot { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; background: #000; }
+.mx-shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: transform 1.4s cubic-bezier(.2, .7, .2, 1); }
+.mx-shot:hover img { transform: scale(1.03); }
 .mx-cap { display: grid; justify-items: center; gap: 6px; text-align: center; }
 .mx-cap small { font: 500 10px var(--mx-sans); letter-spacing: .32em; text-transform: uppercase; color: var(--mx-dim); }
-.mx-cap b { font: 500 13px var(--mx-sans); letter-spacing: .34em; text-transform: uppercase; padding-bottom: 6px; border-bottom: 1px solid transparent; transition: border-color .4s; }
-.mx-piece:hover .mx-cap b { border-color: var(--mx-gold); }
+.mx-name { color: var(--mx-ink); text-decoration: none; }
+.mx-cap b { display: block; font: 500 13px/1.5 var(--mx-sans); letter-spacing: .3em; text-transform: uppercase; padding-bottom: 4px; border-bottom: 1px solid transparent; transition: border-color .4s; }
+.mx-name:hover b, .mx-shot:hover + .mx-cap b { border-color: var(--mx-gold); }
 .mx-cap em { font: italic 400 14px var(--mx-serif); color: var(--mx-gold); }
-:lang(ar) :is(.mx-cap b, .mx-cap small, .mx-kicker, .mx-index a, .mx-head h2, .mx-head h2 small) { letter-spacing: 0; }
+.mx-buy { margin-top: auto; display: grid; justify-items: center; gap: 12px; }
+.mx-cols { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; min-height: 18px; }
+.mx-cols button { width: 18px; height: 18px; padding: 0; border-radius: 50%; cursor: pointer; background: var(--sw); border: 1px solid rgba(255, 255, 255, .25);
+  box-shadow: inset 0 -4px 6px rgba(0, 0, 0, .35), inset 0 3px 4px rgba(255, 255, 255, .18); outline-offset: 3px; transition: transform .25s, box-shadow .25s; }
+.mx-cols button:hover { transform: scale(1.12); }
+.mx-cols button[aria-checked='true'] { box-shadow: 0 0 0 2px #000, 0 0 0 3px var(--mx-gold), inset 0 -4px 6px rgba(0, 0, 0, .35), inset 0 3px 4px rgba(255, 255, 255, .18); }
+.mx-sizes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; width: 100%; max-width: 300px; }
+.mx-sizes button { height: 32px; padding: 0 4px; border-radius: 16px; border: 1px solid var(--mx-line); background: none; color: var(--mx-dim); cursor: pointer;
+  font: 600 10.5px var(--mx-sans); letter-spacing: .06em; white-space: nowrap; transition: color .25s, border-color .25s; }
+.mx-sizes button:hover { color: var(--mx-ink); border-color: rgba(243, 239, 230, .4); }
+.mx-sizes button[aria-checked='true'] { color: var(--mx-ink); border-color: var(--mx-gold); box-shadow: inset 0 0 0 1px rgba(214, 187, 134, .35); }
+.mx-price { margin: 2px 0 0; font: 500 18px/1.2 var(--mx-sans); letter-spacing: .04em; color: var(--mx-ink); font-variant-numeric: tabular-nums; }
+.mx-order { width: 100%; max-width: 300px; height: 44px; border: 0; border-radius: 22px; cursor: pointer; color: #0b0a09;
+  background: linear-gradient(180deg, var(--mx-gold), var(--mx-gold-2)); font: 700 11px var(--mx-sans); letter-spacing: .26em; text-transform: uppercase;
+  box-shadow: 0 10px 30px -14px rgba(214, 187, 134, .55); transition: filter .25s, transform .25s; }
+.mx-order:hover { filter: brightness(1.08); }
+.mx-order:active { transform: translateY(1px); }
+:lang(ar) :is(.mx-cap b, .mx-cap small, .mx-kicker, .mx-index a, .mx-head h2, .mx-head h2 small, .mx-chip, .mx-tax, .mx-order) { letter-spacing: 0; }
 :lang(ar) .atl .mx-title, :lang(ar) .atl .mx-head h2 { font-family: var(--mx-sans) !important; font-weight: 600 !important; }
 
 .mx-world .atl-slider { max-width: 1680px; margin: 0 auto; }
 .mx-bespoke { display: flex; justify-content: center; padding: clamp(32px, 4vw, 64px) 16px clamp(48px, 6vw, 96px); margin: 0; background: #000; }
 
-@media (max-width: 1100px) { .mx-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 960px) { .mx-piece { flex-basis: calc((100% - var(--mx-gap)) / 2 - .5px); } }
 @media (max-width: 760px) {
   .mx-intro { grid-template-columns: 1fr; text-align: center; padding-top: 12px; }
   .mx-intro-shot { order: 1; width: min(84%, 420px); }
   .mx-intro-copy { order: 2; justify-items: center; }
   .mx-index { justify-content: center; }
-  .mx-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 12px; }
-  .mx-cap b { letter-spacing: .2em; font-size: 12px; }
+  .mx-grid { --mx-gap: 12px; row-gap: 40px; }
+  .mx-cap b { letter-spacing: .16em; font-size: 12px; }
+  .mx-sizes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mx-cols { gap: 5px; flex-wrap: nowrap; } .mx-cols button { width: 15px; height: 15px; }
+  .mx-cap small { min-height: 2.8em; display: flex; align-items: flex-end; justify-content: center; line-height: 1.4; letter-spacing: .2em; }
+  .mx-chip { height: 32px; padding: 0 12px; letter-spacing: .14em; }
+  .mx-price { font-size: 16px; }
+  .mx-order { height: 40px; letter-spacing: .18em; }
 }
 @media (prefers-reduced-motion: reduce) { .mx-intro-shot img, .mx-scroll span { animation: none; } .mx-shot img { transition: none; } }
 
@@ -125,8 +163,9 @@ body.maison-pdp main > .container > .crumbs { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .mp-stage img { transition: none; } }
 
-body.maison-pdp.mp-hero-in .pdp-dock { opacity: 0; pointer-events: none; transform: translateY(20px); }
-body.maison-pdp .pdp-dock { transition: opacity .4s ease, transform .4s ease; }
+/* a phone is bought from its card in the collection (2026-12-04, owner: "delete Make it Yours", "only outside"): the shop's
+   buying block and its buy bar stay in the page for its scripts, out of sight */
+body.maison-pdp [data-pdp], body.maison-pdp .pdp-dock { display: none !important; }
 
 /* leather colours (owner, 2026-12-03): swatches on the phone's hero, small dots under it in the collection */
 .mp-leather { display: grid; justify-items: center; gap: 10px; margin-top: 6px; }
@@ -146,4 +185,4 @@ body.maison-pdp .pdp-dock { transition: opacity .4s ease, transform .4s ease; }
 .mx-shot, .mx-shot img, .mx-intro-shot img, .mp-stage img { -webkit-mask-image: none !important; mask-image: none !important; }
 .mx-shot { background: #000; }
 .mx-shot img, .mx-intro-shot img { object-fit: contain; }
-.mx-piece:hover .mx-shot img { transform: scale(1.03); }
+.mx-shot:hover img { transform: scale(1.03); }
