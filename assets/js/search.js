@@ -1,6 +1,6 @@
 // Client-side search with typo tolerance, synonyms and Arabic aliases.
 // Production: Meilisearch / Algolia / OpenSearch with the same synonym lists (see ARCHITECTURE.md).
-import { CATEGORIES } from './catalog.js?v=5b6f982e54';
+import { CATEGORIES } from './catalog.js?v=ac1295c2f0';
 
 const SYN = {
   gpu: ['graphics', 'rtx', 'radeon', 'geforce'], graphics: ['gpu'], vga: ['gpu', 'graphics'],

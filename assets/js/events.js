@@ -9,7 +9,7 @@
 //   window.SEKHEM_EVENT + a 'sekhem:event' event        → Ra (ka3d.js) puts on the outfit; Ra's lines open with a greeting
 //   snow                                                 → snow.js, a light snowfall (never with reduced motion)
 // Preview any occasion with ?event=<id> (it stays for the visit), and ?event=off to clear it.
-import { market, reduceMotion, $$ } from './ui.js?v=5b6f982e54';
+import { market, reduceMotion, $$ } from './ui.js?v=ac1295c2f0';
 
 const KEY = 'sekhem.event';
 const md = d => `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -57,7 +57,7 @@ function dress(ev, flag) {
 
 export const EVENT = (async () => {
   try {
-    const data = await fetch(new URL('../../data/events.json?v=5b6f982e54', import.meta.url)).then(r => (r.ok ? r.json() : null));
+    const data = await fetch(new URL('../../data/events.json?v=ac1295c2f0', import.meta.url)).then(r => (r.ok ? r.json() : null));
     if (!data) return null;
     const ev = pick(data.events || [], market().code);
     if (!ev) return null;
@@ -65,7 +65,7 @@ export const EVENT = (async () => {
     window.SEKHEM_EVENT = { ...ev, palette: flag };
     dress(ev, flag);
     window.dispatchEvent(new CustomEvent('sekhem:event', { detail: window.SEKHEM_EVENT }));
-    if (ev.snow && !reduceMotion) import('./snow.js?v=5b6f982e54').then(m => m.startSnow()).catch(() => {});
+    if (ev.snow && !reduceMotion) import('./snow.js?v=ac1295c2f0').then(m => m.startSnow()).catch(() => {});
     return window.SEKHEM_EVENT;
   } catch { return null; }
 })();

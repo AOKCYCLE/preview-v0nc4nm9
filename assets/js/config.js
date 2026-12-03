@@ -238,10 +238,13 @@ export const REELS = [
   { key: 'gaming', film: 'reel-rog5090', href: 'gaming-pcs.html',
     tag: ['reel.gaming.tag', 'Gaming PCs'], title: ['reel.gaming.t', 'Every frame, every game'],
     text: ['reel.gaming.x2', 'Hand-built from RTX 5060 to RTX 5090, burn-in tested.'] },
-  // Explore opens the atelier phones directly (owner, 2026-12-02: "when we click Explore it goes directly inside")
-  { key: 'custom', film: 'reel-gold3', href: 'shop.html?cat=luxury-phones',
-    tag: ['reel.custom.tag', 'Customisation'], title: ['reel.custom.t', 'Make it yours'],
-    text: ['reel.custom.x3', 'Atelier phones, numbered and engraved for you, and finishes for your headset, watch or PC.'] },
+  // Explore opens the atelier phones directly (owner, 2026-12-02: "when we click Explore it goes directly inside").
+  // 2026-12-03 (owner: "this banner remove it from here, add it instead of the card of the Ferrari, make the card more
+  // premium and attractive"): the GILTRO Atelier film (the black wave phone, its side engraving removed, slow motion,
+  // a 7.6 s forward-and-back loop) and the Atelier's own words, in the card's premium dress (setup.css .xc-custom)
+  { key: 'custom', film: 'reel-atelier', href: 'shop.html?cat=luxury-phones',
+    tag: ['reel.custom.tag2', 'GILTRO Atelier'], title: ['reel.custom.t2', 'Made exclusively to your order'],
+    text: ['reel.custom.x4', 'Numbered smartphones in gold, leather, enamel and meteorite, engraved GILTRO and finished by hand.'] },
 ];
 
 export const TRUST = [
@@ -330,4 +333,4 @@ export const HERO_HYPER = [
 ];
 if (HERO_HYPER?.length) HERO_BANNERS.splice(0, HERO_BANNERS.length, ...HERO_HYPER);
 // Sale campaigns (Black Friday, Eid …) from the back office: the bar and home banner load only while one is live
-if (REMOTE?.campaigns?.length) import('./campaign.js?v=5b6f982e54').then(m => m.start(REMOTE)).catch(e => console.warn('campaign', e));
+if (REMOTE?.campaigns?.length) import('./campaign.js?v=ac1295c2f0').then(m => m.start(REMOTE)).catch(e => console.warn('campaign', e));

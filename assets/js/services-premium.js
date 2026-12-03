@@ -3,9 +3,9 @@
 // modding) keep their words from pages.js but get their own cinematic layout: a moving light, floating product photos
 // that follow the pointer, cards that rise one by one, a timeline that draws itself as you scroll, and a booking panel.
 // Every movement stops for visitors who ask for reduced motion.
-import { esc, mediaHTML, ICON, reduceMotion } from './ui.js?v=5b6f982e54';
-import { tr } from './i18n.js?v=5b6f982e54';
-import { PRODUCTS } from './catalog.js?v=5b6f982e54';
+import { esc, mediaHTML, ICON, reduceMotion } from './ui.js?v=ac1295c2f0';
+import { tr } from './i18n.js?v=ac1295c2f0';
+import { PRODUCTS } from './catalog.js?v=ac1295c2f0';
 
 export const SERVICE_IDS = ['upgrade', 'maintenance', 'service-center', 'modding'];
 export const isService = id => id === 'services' || SERVICE_IDS.includes(id);

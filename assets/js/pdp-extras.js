@@ -3,9 +3,9 @@
 // warranty and returns, customer reviews (backend/reviews.py: written by signed-in customers, shown after staff
 // approve them, "Verified buyer" when they bought it) and the products seen recently. The page re-renders itself when
 // an edition or colour is picked, so everything here is (re)attached whenever it is missing.
-import { API_BASE, REMOTE } from './config.js?v=5b6f982e54';
-import { $, esc, t, toast, market, ICON, byId, closeLayers } from './ui.js?v=5b6f982e54';
-import { state as shopper, api, remember, init as initShopper } from './shopper.js?v=5b6f982e54';
+import { API_BASE, REMOTE } from './config.js?v=ac1295c2f0';
+import { $, esc, t, toast, market, ICON, byId, closeLayers } from './ui.js?v=ac1295c2f0';
+import { state as shopper, api, remember, init as initShopper } from './shopper.js?v=ac1295c2f0';
 
 const pidNow = () => new URLSearchParams(location.search || document.querySelector('meta[name="sekhem-page"]')?.content || '').get('id');
 const stars = n => `<span class="rv-stars" aria-label="${t('rv.of5', '{n} out of 5', { n })}">${[1, 2, 3, 4, 5].map(i => `<span class="${i <= Math.round(n) ? '' : 'off'}">★</span>`).join('')}</span>`;
@@ -57,7 +57,7 @@ document.addEventListener('click', e => {
   if (e.target.closest('[data-buynow]')) {
     const btn = addBtn(); if (!btn || btn.disabled) return;
     btn.click();                                         // the page's own Add to cart (with the warranty and options chosen)
-    setTimeout(() => { closeLayers(); import('./checkout.js?v=5b6f982e54').then(m => m.openCheckout()); }, 150);
+    setTimeout(() => { closeLayers(); import('./checkout.js?v=ac1295c2f0').then(m => m.openCheckout()); }, 150);
   }
 });
 document.addEventListener('change', e => { if (e.target.matches('[data-pdp-qty]')) e.target.value = Math.max(1, Math.min(10, Math.floor(+e.target.value) || 1)); });

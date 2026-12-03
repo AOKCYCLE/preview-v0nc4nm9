@@ -1,29 +1,753 @@
 {
- "updated": "2026-12-03T15:05:21+00:00",
+ "updated": "2026-12-03T18:13:43+00:00",
  "items": [
   {
-   "title": "LOL, LMAO, The Spider-Man: Brand New Day Re-Release Has Second Post-Credits Scene Leading Into X-Men",
-   "url": "https://kotaku.com/spider-man-brand-new-day-re-release-post-credits-scene-x-men-2001003280",
-   "source": "Kotaku",
-   "date": "2026-12-03T15:00:44+00:00",
-   "blurb": "Why wasn’t this in the original movie? Who can say?",
+   "title": "GTA 6's Cut Third Protagonist Is Real, and Fans Are Already Piecing Together the Clues",
+   "url": "https://www.polygon.com/gta-6-third-protagonist-rockstar-clues/",
+   "source": "Polygon",
+   "date": "2026-12-03T18:06:53+00:00",
+   "blurb": "GTA 6 was rumored to have had more than two protagonists in early development, and Rockstar confirmed that to be accurate in a recent interview",
    "tags": [
     "gaming"
    ],
    "brands": [],
-   "img": "media/news/1476478a123d1491.webp"
+   "img": "media/news/1f27d0dbc7f55b85.webp"
   },
   {
-   "title": "The Witcher 4 Officially Set for Big Reveal at The Game Awards",
-   "url": "https://www.polygon.com/the-witcher-4-news-the-game-awards-2026/",
-   "source": "Polygon",
-   "date": "2026-12-03T14:56:38+00:00",
-   "blurb": "The Game Awards 2026 will feature a new look at The Witcher 4, CD Projekt Red and Geoff Keighley have revealed.",
+   "title": "Retired teacher hides AirTags in stuffed animals to track down thieves stealing donations for kids",
+   "url": "https://www.dexerto.com/entertainment/retired-teacher-hides-airtags-in-stuffed-animals-to-track-down-thieves-stealing-donations-for-kids-3433794/",
+   "source": "Dexerto",
+   "date": "2026-12-03T18:02:00+00:00",
+   "blurb": "A retired Texas teacher helped bust an theft ring targeting clothing donations for underprivileged children by sewing AirTags inside stuffed animals.",
    "tags": [
     "gaming"
    ],
    "brands": [],
-   "img": "media/news/fc63985ef64ed745.webp"
+   "img": "media/news/664393a1e450c3b6.webp"
+  },
+  {
+   "title": "EA gives its first look at Iron Man gameplay, but I'm not exactly feeling superheroic hype",
+   "url": "https://www.pcgamer.com/games/action/ea-gives-its-first-look-at-iron-man-gameplay-but-im-not-exactly-feeling-superheroic-hype/",
+   "source": "PC Gamer",
+   "date": "2026-12-03T18:01:54+00:00",
+   "blurb": "Motive's armored Avenger game is launching in 2027.",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/1eebcd2d3dc0e5ea.webp"
+  },
+  {
+   "title": "One Of GTA 6′s Best (And Creepiest) Side Quests Is Easy To Miss",
+   "url": "https://kotaku.com/one-of-gta-6s-best-and-creepiest-side-quests-is-easy-to-miss-2001003290",
+   "source": "Kotaku",
+   "date": "2026-12-03T18:00:28+00:00",
+   "blurb": "Just because Jason kills people doesn’t mean he can’t judge others",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/48da3658c123645d.webp"
+  },
+  {
+   "title": "21 Years Later, Brandon Sanderson’s Cosmere Is Going Back to the Beginning",
+   "url": "https://www.polygon.com/brandson-sanderson-elantris-ttrpg/",
+   "source": "Polygon",
+   "date": "2026-12-03T18:00:19+00:00",
+   "blurb": "Elantris will be the next setting for the Cosmere Roleplaying Game",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/e192baac23bf0be1.webp"
+  },
+  {
+   "title": "Rockstar co-founder Dan Houser: \"GTA has to be an M rating - it can't be softened to make it family-friendly\"",
+   "url": "https://www.gamesradar.com/games/grand-theft-auto/quote-of-the-day-by-rockstar-co-founder-dan-houser-gta-has-to-be-an-m-rating-it-cant-be-softened-to-make-it-family-friendly/",
+   "source": "GamesRadar+",
+   "date": "2026-12-03T18:00:00+00:00",
+   "blurb": "Chinatown Wars offered a new challenge for GTA to overcome",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/51dd16777176c101.webp"
+  },
+  {
+   "title": "Fornite on Linux Now in Beta, Steam Deck Still Not Supported but \"Ball Is in Valve's Court\"",
+   "url": "https://www.techpowerup.com/355449/fornite-on-linux-now-in-beta-steam-deck-still-not-supported-but-ball-is-in-valves-court",
+   "source": "TechPowerUp",
+   "date": "2026-12-03T17:59:14+00:00",
+   "blurb": "After revealing plans to bring Fortnite to Linux and later releasing the EAC for Linux v2 requirements and compatibility, Epic Games has officially announced in a blog…",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/2dad3debe6924155.webp"
+  },
+  {
+   "title": "xertioN: \"Yesterday wasn't a good showcase of how we want to play, today was a step forward\"",
+   "url": "https://www.hltv.org/news/46154/xertion-yesterday-wasnt-a-good-showcase-of-how-we-want-to-play-today-was-a-step-forward",
+   "source": "HLTV",
+   "date": "2026-12-03T17:48:00+00:00",
+   "blurb": "MOUZ's captain is happy his team showed a better game on day two at the Major.",
+   "tags": [
+    "gaming",
+    "esports"
+   ],
+   "brands": [],
+   "img": "media/news/7ccb61dc79a7cef3.webp"
+  },
+  {
+   "title": "Arc Raiders Gets Surprise Dropped on Xbox Game Pass",
+   "url": "https://www.polygon.com/xbox-game-pass-adds-arc-raiders/",
+   "source": "Polygon",
+   "date": "2026-12-03T17:45:26+00:00",
+   "blurb": "Xbox Game Pass subscribers can play extraction shooter Arc Raiders right now after surprise addition to the service",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/2dc20e8c30229d59.webp"
+  },
+  {
+   "title": "GTA 6 Cash Injections mission walkthrough",
+   "url": "https://www.videogameschronicle.com/guide/gta-6-cash-injections-mission-walkthrough/",
+   "source": "VGC",
+   "date": "2026-12-03T17:44:09+00:00",
+   "blurb": "Here's how to complete Cash Injection with Nate in GTA 6",
+   "tags": [
+    "gaming"
+   ],
+   "brands": []
+  },
+  {
+   "title": "On the ground at PGL Major Singapore Stage 3",
+   "url": "https://www.hltv.org/news/46135/on-the-ground-at-pgl-major-singapore-stage-3",
+   "source": "HLTV",
+   "date": "2026-12-03T17:43:00+00:00",
+   "blurb": "Welcome to the home of our behind the scenes action for Stage 3.",
+   "tags": [
+    "esports"
+   ],
+   "brands": [],
+   "img": "media/news/38f133b22521c8aa.webp"
+  },
+  {
+   "title": "Activision Officially Reveals New Halo Development Studio Taking Over Franchise",
+   "url": "https://www.polygon.com/halo-activision-reveals-new-studio/",
+   "source": "Polygon",
+   "date": "2026-12-03T17:40:39+00:00",
+   "blurb": "Activision just announced that Methodical Games will lead development on the next Halo game.",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/69764316d9bede15.webp"
+  },
+  {
+   "title": "Can you save Yago in GTA 6?",
+   "url": "https://www.polygon.com/gta-6-yago-can-you-save-grand-theft-auto/",
+   "source": "Polygon",
+   "date": "2026-12-03T17:37:36+00:00",
+   "blurb": "Our guide explains whether it's possible to save Yago in GTA 6 or not.",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/f088468645583680.webp"
+  },
+  {
+   "title": "Helldivers 2 and Dune collab finally announced, adding a new weapon, skin, and more in time for Dune 3",
+   "url": "https://www.gamesradar.com/games/third-person-shooter/helldivers-2-and-dune-collab-finally-announced-with-a-warbond-adding-a-new-weapon-skin-and-more-just-in-time-for-dune-3/",
+   "source": "GamesRadar+",
+   "date": "2026-12-03T17:34:51+00:00",
+   "blurb": "Arrowhead is heading to Arrakis",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/ae1037698f6338ad.webp"
+  },
+  {
+   "title": "Where to find One-Eyed Willie's in GTA 6 for unique vehicle customizations",
+   "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-one-eyed-willies/",
+   "source": "GamesRadar+",
+   "date": "2026-12-03T17:32:23+00:00",
+   "blurb": "The GTA 6 One-Eyed Willie's Mod Shop is exclusive to the Ultimate Edition and provides bespoke mystery paint jobs for all vehicles",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/92c1941630fc84f6.webp"
+  },
+  {
+   "title": "Activision reveals new studio to lead next Halo game",
+   "url": "https://www.videogameschronicle.com/news/activision-reveals-new-studio-to-lead-next-halo-game/",
+   "source": "VGC",
+   "date": "2026-12-03T17:30:32+00:00",
+   "blurb": "The Call of Duty development giant will lead the next era of Halo",
+   "tags": [
+    "gaming"
+   ],
+   "brands": []
+  },
+  {
+   "title": "New Call Of Duty: MW4 Map That’s Just A Hallway Dubbed ‘Peak Brainrot’",
+   "url": "https://kotaku.com/new-call-of-duty-mw4-map-thats-just-a-hallway-dubbed-peak-brainrot-2001003303",
+   "source": "Kotaku",
+   "date": "2026-12-03T17:30:19+00:00",
+   "blurb": "In Hallway map, spawn camp you",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/47eb0f27810414c8.webp"
+  },
+  {
+   "title": "Motive Studio's Iron Man flies towards a 2027 release date with a reveal trailer full of neat flying and groan-worthy quips",
+   "url": "https://www.rockpapershotgun.com/motive-studios-iron-man-flies-towards-a-2027-release-date-with-a-reveal-trailer-full-of-neat-flying-and-groan-worthy-quips",
+   "source": "Rock Paper Shotgun",
+   "date": "2026-12-03T17:30:00+00:00",
+   "blurb": "It feels like a millenia ago that Motive Studio's Iron Man game was announced (or, I guess four years ago ), but here we are with an actual trailer. One that even has…",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/af3572d7f4b285be.webp"
+  },
+  {
+   "title": "GTA 6’s Motorcycles Have One Terrifyingly Realistic Feature That Riders Will Recognize",
+   "url": "https://www.gamespot.com/articles/gta-6-motorcycles-have-one-terrifyingly-realistic-feature-that-riders-will-recognize/",
+   "source": "GameSpot",
+   "date": "2026-12-03T17:27:09+00:00",
+   "blurb": "We've been in awe of the small details in GTA 6 for weeks now, but if you ride a motorcycle, you're in for a treat when you hop on a pocket rocket. GTA 6 has no shortage…",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/c4235a9b6a63a219.webp"
+  },
+  {
+   "title": "Activision puts a new studio in charge of Halo, led by veterans of Titanfall, Destiny, Call of Duty",
+   "url": "https://www.gamesradar.com/games/halo/activision-puts-a-new-studio-in-charge-of-halo-led-by-veterans-of-titanfall-destiny-call-of-duty-and-other-fps-greats/",
+   "source": "GamesRadar+",
+   "date": "2026-12-03T17:19:15+00:00",
+   "blurb": "The new Halo lead dev is a fresh Activision studio",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/efcc7590d7ea3011.webp"
+  },
+  {
+   "title": "Critical Role’s First-Ever Live-Action Movie Officially Announced",
+   "url": "https://www.polygon.com/critical-role-live-action-movie-announced/",
+   "source": "Polygon",
+   "date": "2026-12-03T17:18:06+00:00",
+   "blurb": "Critical Role has announced it's first-ever live-action feature film after a successful animated show, comic books, and more.",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/7516064b636cbcfa.webp"
+  },
+  {
+   "title": "Damn, It’s Nice To Be Getting Proper Overwatch Cinematics Again",
+   "url": "https://kotaku.com/overwatch-hudson-cinematic-trailer-blizzard-null-sector-ramattra-2001003322",
+   "source": "Kotaku",
+   "date": "2026-12-03T17:16:34+00:00",
+   "blurb": "New damage hero Hudson gets a glossy introduction ahead of his launch next week",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/58f615a209504337.webp"
+  },
+  {
+   "title": "Activision Reveals New Studio Making The Next Halo Game",
+   "url": "https://kotaku.com/activision-reveals-new-studio-making-the-next-halo-game-2001003324",
+   "source": "Kotaku",
+   "date": "2026-12-03T17:15:37+00:00",
+   "blurb": "Methodical Games consists of veterans who worked on Call of Duty , Destiny , and more",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/d4d6d5b1ba704251.webp"
+  },
+  {
+   "title": "MSI confirms LGA1851 coolers works out of the box on Intel LGA1954-based platforms",
+   "url": "https://www.kitguru.net/components/cooling/joao-silva/msi-confirms-lga1851-coolers-works-out-of-the-box-on-intel-lga1954-based-platforms/",
+   "source": "KitGuru",
+   "date": "2026-12-03T17:15:37+00:00",
+   "blurb": "MSI has confirmed that its CoreLiquid AIO liquid coolers and CoreFrozr air coolers are compatible with Intel's upcoming LGA1954 socket. Existing LGA1851 mounting…",
+   "tags": [
+    "hardware"
+   ],
+   "brands": [
+    "MSI",
+    "Intel"
+   ],
+   "img": "media/news/a8be5ced42095f49.webp"
+  },
+  {
+   "title": "How to watch PC Gaming Show: Most Wanted and what to expect from its 60+ trailers and announcements",
+   "url": "https://www.gamesradar.com/games/events-conferences/how-to-watch-pc-gaming-show-most-wanted-and-what-to-expect-including-warhammer-age-of-sigmar-deathmaster-news/",
+   "source": "GamesRadar+",
+   "date": "2026-12-03T17:15:09+00:00",
+   "blurb": "PC Gaming Show: Most Wanted returns today, December 3",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/50ffa10479d2e46f.webp"
+  },
+  {
+   "title": "CD Projekt Red seems to confirm a Witcher 4 showing at next week's The Game Awards",
+   "url": "https://www.eurogamer.net/witcher-4-game-awards-cd-projekt-red",
+   "source": "Eurogamer",
+   "date": "2026-12-03T17:13:30+00:00",
+   "blurb": "It seems as though we're going to get a new look at The Witcher 4 during The Game Awards next week. Read more",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/cfd44de5dd106608.webp"
+  },
+  {
+   "title": "Summer Shimanoyama region treasure hunt location in Forza Horizon 6",
+   "url": "https://www.polygon.com/forza-horizon-6-fh6-treasure-hunt-location/",
+   "source": "Polygon",
+   "date": "2026-12-03T17:10:18+00:00",
+   "blurb": "The summer treasure hunt is located in the Shimanoyama region of Forza Horizon 6. Here's its exact location and how to reach it.",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/d3a9a45960468335.webp"
+  },
+  {
+   "title": "Overwatch Officially Reveals New Hero Hudson in First Trailer",
+   "url": "https://www.polygon.com/overwatch-hudson-reveal-trailer-hero-55-season-6-2026/",
+   "source": "Polygon",
+   "date": "2026-12-03T17:06:04+00:00",
+   "blurb": "Blizzard Entertainment officially reveals Overwatch's new hero Hudson, the Omnic detective (hero 55) coming in season 6 on Dec. 8.",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/4a62d057a782b68d.webp"
+  },
+  {
+   "title": "Activision's Halo will be made by newly-acquired Methodical Games, led by Call of Duty and Epic vets",
+   "url": "https://www.pcgamer.com/games/halo/activisions-halo-will-be-made-by-newly-acquired-methodical-games-led-by-call-of-duty-and-epic-vets/",
+   "source": "PC Gamer",
+   "date": "2026-12-03T17:05:00+00:00",
+   "blurb": "\"We're excited to work with them to make a Halo game for all the longtime fans and for a new generation of gamers,\" said studio head Frank Gigliotti.",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/dc9aec0a4e33363a.webp"
+  },
+  {
+   "title": "Activision Reveals Who’s Making The Next Halo Game",
+   "url": "https://www.gamespot.com/articles/activision-reveals-whos-making-the-next-halo-game/",
+   "source": "GameSpot",
+   "date": "2026-12-03T17:05:00+00:00",
+   "blurb": "Methodical Games, a studio featuring veterans of franchises like Titanfall, Gears of War, and Destiny, has joined Activision to lead development on the Halo series. The…",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/8eadc4021ecf1003.webp"
+  },
+  {
+   "title": "Halo's New Developer Announced by Activision",
+   "url": "https://www.ign.com/articles/halo-new-developer-announced-by-activision-methodical-games",
+   "source": "IGN",
+   "date": "2026-12-03T17:05:00+00:00",
+   "blurb": "Activision has named the development team that will be taking over primary development duties on the Halo franchise after Xbox CEO Asha Sharma took it away from Halo…",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/8819299a4317ed43.webp"
+  },
+  {
+   "title": "The Witcher 4 expected at The Game Awards as CD Projekt Red and Geoff Keighley tease an appearance from the RPG",
+   "url": "https://www.gamesradar.com/games/the-witcher/the-witcher-4-expected-at-the-game-awards-as-cd-projekt-red-and-geoff-keighley-tease-an-appearance-from-the-r/",
+   "source": "GamesRadar+",
+   "date": "2026-12-03T17:03:13+00:00",
+   "blurb": "The clock is ticking",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/1bbdffe3beb578da.webp"
+  },
+  {
+   "title": "KitGuru Advent Calendar Day 3: Win a Cougar PC upgrade bundle!",
+   "url": "https://www.kitguru.net/tech-news/competitions/matthew-wilson/kitguru-advent-calendar-day-3-win-a-cougar-pc-upgrade-bundle/",
+   "source": "KitGuru",
+   "date": "2026-12-03T17:00:08+00:00",
+   "blurb": "For Day 3 of the KitGuru Advent Calendar, we are teaming up with Cougar to give one lucky winner a new set of hardware to kickstart a new build. Today's prize includes…",
+   "tags": [
+    "hardware"
+   ],
+   "brands": [
+    "COUGAR"
+   ],
+   "img": "media/news/11f529b318bb9c37.webp"
+  },
+  {
+   "title": "Itch.io steps up after Steam steps back, announces a games festival of its own coming in February",
+   "url": "https://www.pcgamer.com/software/platforms/itch-io-steps-up-after-steam-steps-back-announces-a-games-festival-of-its-own-coming-in-february/",
+   "source": "PC Gamer",
+   "date": "2026-12-03T16:55:13+00:00",
+   "blurb": "The announcement of Itch.io's new, as-yet-unnamed fest comes just days after Valve pulled the plug on the Steam Next Fest planned for Febuary.",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/6384b8010222844f.webp"
+  },
+  {
+   "title": "NIP send Aurora to 0-2 pool",
+   "url": "https://www.hltv.org/news/46165/nip-send-aurora-to-0-2-pool",
+   "source": "HLTV",
+   "date": "2026-12-03T16:51:00+00:00",
+   "blurb": "Aurora crumbled on the Nuke T side as NIP soared to victory.",
+   "tags": [
+    "esports"
+   ],
+   "brands": [],
+   "img": "media/news/eb77c068904140b1.webp"
+  },
+  {
+   "title": "Baldur's Gate 3 'The Most Perfect Video Game Representation' of D&D, Wizards of the Coast Boss Teases Announcements 'In the Not Too Distant…",
+   "url": "https://www.ign.com/articles/baldurs-gate-3-the-most-perfect-video-game-representation-of-dd-wizards-of-the-coast-boss-teases-announcements-in-the-not-too-distant-future",
+   "source": "IGN",
+   "date": "2026-12-03T16:50:25+00:00",
+   "blurb": "Baldur's Gate 3 may have come out all the way back in 2023, but Wizards of the Coast still looks at it as an excellent on-ramp to D&D, and even as a substitute when you…",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/a9085ee7414f1f4b.webp"
+  },
+  {
+   "title": "This website finds you Spotify Wrapped audio twin so you can actually connect",
+   "url": "https://www.dexerto.com/entertainment/this-website-will-find-your-spotify-wrapped-audio-twin-with-the-same-music-taste-3433739/",
+   "source": "Dexerto",
+   "date": "2026-12-03T16:38:35+00:00",
+   "blurb": "Spotify Wrapped 2026 is finally here, and while many listeners across the globe are delving into their stats to see which songs received the most love, others are…",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/0e3443d2dccfa088.webp"
+  },
+  {
+   "title": "Fallout isn't \"as much of an RPG” after Bethesda watered down the mechanics, says New Vegas dev",
+   "url": "https://www.gamesradar.com/games/fallout/fallout-isnt-as-much-of-an-rpg-as-it-used-to-be-after-bethesda-watered-down-the-mechanics-again-and-again-says-new-vegas-senior-designer/",
+   "source": "GamesRadar+",
+   "date": "2026-12-03T16:36:02+00:00",
+   "blurb": "He also worked on Fallout 2, so he's seen the changes in real time",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/8c2e4f13bb21227d.webp"
+  },
+  {
+   "title": "GTA 6’s Biggest Secret Was Staring Us In The Face The Whole Time",
+   "url": "https://kotaku.com/grand-theft-auto-6-gta-6-tomas-reveal-baby-child-necklace-2001003301",
+   "source": "Kotaku",
+   "date": "2026-12-03T16:30:08+00:00",
+   "blurb": "Wild that Rockstar was able to keep Jason and Lucia’s biggest motivation under wraps",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/fbd8af88deef9170.webp"
+  },
+  {
+   "title": "G2 discontinues Ares academy project",
+   "url": "https://www.hltv.org/news/46164/g2-discontinues-ares-academy-project",
+   "source": "HLTV",
+   "date": "2026-12-03T16:16:00+00:00",
+   "blurb": "The organization cited issues with sustainability resulting from a struggling buyout market in the tier-two space.",
+   "tags": [
+    "esports"
+   ],
+   "brands": [],
+   "img": "media/news/041c37c6cc986b58.webp"
+  },
+  {
+   "title": "GTA 6 Fresh Evidence walkthrough: How to complete the puzzle",
+   "url": "https://www.videogameschronicle.com/guide/gta-6-fresh-evidence-walkthrough-how-to-complete-the-puzzle/",
+   "source": "VGC",
+   "date": "2026-12-03T16:14:30+00:00",
+   "blurb": "How to complete the Fresh Evidence puzzle and complete the mission",
+   "tags": [
+    "gaming"
+   ],
+   "brands": []
+  },
+  {
+   "title": "EA officially reveals Marvel’s Iron Man and promises the game ‘fans have always dreamed of’",
+   "url": "https://www.videogameschronicle.com/news/ea-officially-reveals-marvels-iron-man-and-promises-the-game-fans-have-always-dreamed-of/",
+   "source": "VGC",
+   "date": "2026-12-03T16:12:26+00:00",
+   "blurb": "EA finally reveals the single-player action-adventure game developed by Motive",
+   "tags": [
+    "gaming"
+   ],
+   "brands": []
+  },
+  {
+   "title": "Arc Raiders Shadow-Drops on Xbox Game Pass",
+   "url": "https://www.ign.com/articles/arc-raiders-game-pass-subscription",
+   "source": "IGN",
+   "date": "2026-12-03T16:07:56+00:00",
+   "blurb": "Extraction shooter Arc Raiders has shadow-dropped on Xbox Game Pass.",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/565084aed64f61b1.webp"
+  },
+  {
+   "title": "Motive’s Iron Man Looks Pretty Sick In Its First Trailer",
+   "url": "https://kotaku.com/marvel-motive-iron-man-video-game-reveal-trailer-tony-stark-2001003305",
+   "source": "Kotaku",
+   "date": "2026-12-03T16:06:56+00:00",
+   "blurb": "Also, the 'Icky Thump' song choice is inspired",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/7ba4d863463eef84.webp"
+  },
+  {
+   "title": "Marvel's Iron Man: Everything you need to know about the new Iron Man game from Motive Studio",
+   "url": "https://www.gamesradar.com/games/action/marvels-iron-man-game-guide/",
+   "source": "GamesRadar+",
+   "date": "2026-12-03T16:02:22+00:00",
+   "blurb": "Marvel's Iron Man is officially landing in 2027, with a trailer showing off a first look at Tony Stark's single-player adventure",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/0f52f061e1d9ac1c.webp"
+  },
+  {
+   "title": "Marvel's Iron Man Game Gets 2027 Release Date and First Trailer With Cameos From The Wasp, Crimson Dynamo, and More",
+   "url": "https://www.ign.com/articles/marvels-iron-man-game-gets-2027-release-date-and-first-trailer-with-cameos-from-black-panther-madame-masque-and-more",
+   "source": "IGN",
+   "date": "2026-12-03T16:01:44+00:00",
+   "blurb": "Marvel’s Iron Man game has gotten its first official trailer, along with a 2027 launch window.",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/7d28517426a078b9.webp"
+  },
+  {
+   "title": "\"Flight, fight, forge\" - EA Motive is going all-in on Tony Stark as it aims to make \"the definitive Iron Man experience\"",
+   "url": "https://www.eurogamer.net/definitive-iron-man-experience-marvel-motive-reveal",
+   "source": "Eurogamer",
+   "date": "2026-12-03T16:01:20+00:00",
+   "blurb": "EA has finally given us our first look at Marvel's Iron Man - the Motive-developed game that was first revealed four years ago . After the full reveal trailer was teased…",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/5893a6c315324911.webp"
+  },
+  {
+   "title": "NVIDIA’s Rory Kelleher: In Healthcare, AI Agents Head to the Bedside and the Bench",
+   "url": "https://blogs.nvidia.com/blog/gtc-washington-dc-2026-rory-kelleher-healthcare/",
+   "source": "NVIDIA",
+   "date": "2026-12-03T16:00:33+00:00",
+   "blurb": "At a time when the world is expected to face a shortage of 11 million healthcare workers by 2030, super intelligence can help deliver more care and more breakthroughs…",
+   "tags": [
+    "ai"
+   ],
+   "brands": [
+    "NVIDIA"
+   ],
+   "img": "media/news/e3d14dafe49d4d55.webp"
+  },
+  {
+   "title": "GTA 6 Vibe Coders Are Yelling At AI Chatbots To Port The Game To PC Faster And Smarter With Unhinged Prompts",
+   "url": "https://kotaku.com/gta-6-vibecoders-are-yelling-at-ai-chatbots-to-port-the-game-to-pc-faster-and-smarter-with-unhinged-prompts-2001003295",
+   "source": "Kotaku",
+   "date": "2026-12-03T16:00:14+00:00",
+   "blurb": "All right, team, it's the fourth quarter. The Lord gave us the atoms, and it's up to us to make 'em dance.",
+   "tags": [
+    "gaming",
+    "ai"
+   ],
+   "brands": [],
+   "img": "media/news/df8ce7bba2a835ac.webp"
+  },
+  {
+   "title": "Santa Ragione's Horses gets a special anniversary edition about a year after being barred from Steam and the Epic store",
+   "url": "https://www.rockpapershotgun.com/santa-ragiones-horses-gets-a-special-anniversary-edition-about-a-year-after-being-barred-from-steam-and-the-epic-store",
+   "source": "Rock Paper Shotgun",
+   "date": "2026-12-03T16:00:00+00:00",
+   "blurb": "Horror game Horses, which was denied releases on both Steam and the Epic Games Store last year as a result of both platform holders deeming it to violate their rules…",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/fa584d03d74dc0d0.webp"
+  },
+  {
+   "title": "The 10 best party games to play this Christmas",
+   "url": "https://www.dexerto.com/gaming/best-couch-co-op-party-games-3011096/",
+   "source": "Dexerto",
+   "date": "2026-12-03T16:00:00+00:00",
+   "blurb": "Have fun with family and friends this Christmas with the best party games to play on console and PC. There ain’t no party like a Mario Party.",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/325850364fb7f75b.webp"
+  },
+  {
+   "title": "GTA 6: How to meet the Cool Jet Ski Dog, all rewards",
+   "url": "https://www.videogameschronicle.com/guide/gta-6-cool-dog-jet-ski-rewards/",
+   "source": "VGC",
+   "date": "2026-12-03T15:39:12+00:00",
+   "blurb": "How to meet the jet ski-riding Cool Dog in Grand Theft Auto 6",
+   "tags": [
+    "gaming"
+   ],
+   "brands": []
+  },
+  {
+   "title": "MindsEye mission about the game's alleged saboteurs quietly disappears, as legal battle rages between Build a Rocket Boy and YouTuber over…",
+   "url": "https://www.rockpapershotgun.com/mindseye-mission-about-the-games-alleged-saboteurs-quietly-disappears-as-legal-battle-rages-between-build-a-rocket-boy-and-youtuber-over-those-sabotage-claims",
+   "source": "Rock Paper Shotgun",
+   "date": "2026-12-03T15:31:20+00:00",
+   "blurb": "Build a Rocket Boy (BARB), makers of panned action game MindsEye , appear to have quietly pulled a DLC mission which CEO Mark Gerhard claimed shared \"some of the…",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/d57d117c4b53b740.webp"
+  },
+  {
+   "title": "Call Of Duty QA Union Declares Victory, Improving Pay And Working Conditions",
+   "url": "https://kotaku.com/call-of-duty-activision-qa-union-workers-rights-crunch-pay-victory-2001003275",
+   "source": "Kotaku",
+   "date": "2026-12-03T15:30:30+00:00",
+   "blurb": "AQUA-CWA hopes its win can be a confidence boost to all developers to seek unionization",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/01a8265b513c87ac.webp"
+  },
+  {
+   "title": "Short news: Week 47",
+   "url": "https://www.hltv.org/news/46117/short-news-week-47",
+   "source": "HLTV",
+   "date": "2026-12-03T15:30:00+00:00",
+   "blurb": "Catch up with more Counter-Strike news in bite-sized pieces.",
+   "tags": [
+    "esports",
+    "gaming"
+   ],
+   "brands": []
+  },
+  {
+   "title": "MLBB Friend Fest Preview: All events and free skins, including the Avatar: The Last Airbender Collab",
+   "url": "https://esports.gg/guides/mobile-legends-bang-bang/mlbb-friend-fest-2026-events-free-skins-avatar-collab/",
+   "source": "Esports.gg",
+   "date": "2026-12-03T15:20:12+00:00",
+   "blurb": "Participate in the MLBB Friend Fest event and get the free Zilong \"Aang\" skin and many more.",
+   "tags": [
+    "esports"
+   ],
+   "brands": []
+  },
+  {
+   "title": "fr3nd leaves Wildcard as loan expires",
+   "url": "https://www.hltv.org/news/46163/fr3nd-leaves-wildcard-as-loan-expires",
+   "source": "HLTV",
+   "date": "2026-12-03T15:15:00+00:00",
+   "blurb": "The Polish AWPer is back on PURE's bench following the Major.",
+   "tags": [
+    "esports"
+   ],
+   "brands": [],
+   "img": "media/news/ac0cccd220713752.webp"
+  },
+  {
+   "title": "The Witcher 4 Fans Might Want To Tune In To The Game Awards Next Week",
+   "url": "https://www.gamespot.com/articles/the-witcher-4-fans-might-want-to-tune-in-to-the-game-awards-next-week/",
+   "source": "GameSpot",
+   "date": "2026-12-03T15:12:32+00:00",
+   "blurb": "It's been a hot minute since CD Projekt Red last showed a look at The Witcher 4 , and it looks like fans won't have to wait much longer for an update. With The Game…",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/92cdad4f5c323175.webp"
+  },
+  {
+   "title": "Disney Dreamlight Valley will soon let players turn their house into the one from Home Alone",
+   "url": "https://www.videogameschronicle.com/news/disney-dreamlight-valley-will-soon-let-players-turn-their-house-into-the-one-from-home-alone/",
+   "source": "VGC",
+   "date": "2026-12-03T15:07:42+00:00",
+   "blurb": "The paid DLC will be joined by a free update adding Lilo and other content",
+   "tags": [
+    "gaming"
+   ],
+   "brands": []
+  },
+  {
+   "title": "AMD Silently Relaunches Ryzen Z2 A Handheld Chip As “Ryzen 5 7525U” For Laptops, Featuring Four Zen 2 Cores, And RDNA 2 Graphics",
+   "url": "https://wccftech.com/amd-silently-launches-ryzen-z2-a-handheld-chip-as-ryzen-5-7525u-for-laptops/",
+   "source": "Wccftech",
+   "date": "2026-12-03T15:07:37+00:00",
+   "blurb": "AMD is still using old silicon to keep Zen 2 alive in the market, and has launched a \"rebranded\" processor for the laptops. AMD Quietly Rebrands Ryzen Z2 A as \"Ryzen 5…",
+   "tags": [
+    "hardware"
+   ],
+   "brands": [
+    "AMD"
+   ],
+   "img": "media/news/41461f8853fcc1ad.webp"
+  },
+  {
+   "title": "GameStop’s 14,000-item eBay auction of gaming memorabilia reaches $100 million",
+   "url": "https://www.tomshardware.com/video-games/gamestops-14-000-item-ebay-auction-of-gaming-memorabilia-reaches-usd100-million-game-informer-vault-collection-built-over-three-decades-by-former-magazine-staff-sparking-anger-from-ex-editors-who-wanted-it-donated-instead",
+   "source": "Tom's Hardware",
+   "date": "2026-12-03T15:06:57+00:00",
+   "blurb": "GameStop is auctioning off the Game Informer Vault, an archive of 14,000 items from video gaming history and culture built by previous staff from the magazine it used to…",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/dd787cc4abcfa5ce.webp"
+  },
+  {
+   "title": "One of GTA 6's best missions has two dramatically different outcomes, and nobody seems to know what causes them",
+   "url": "https://www.eurogamer.net/grand-theft-auto-6-the-cartel-heist-nicole-player-debate",
+   "source": "Eurogamer",
+   "date": "2026-12-03T15:05:00+00:00",
+   "blurb": "One of Grand Theft Auto 6 's early big missions takes place at the end of Chapter 3. This is the game's first major heist, requiring a multi-step setup process before…",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/7b71fbce86854eb6.webp"
   },
   {
    "title": "GOG wants photos of your big box PC games",
@@ -36,18 +760,6 @@
    ],
    "brands": [],
    "img": "media/news/20917c7c0eac0239.webp"
-  },
-  {
-   "title": "Lords of the Fallen 2 lead says NPCs \"talk like real people,\" unlike in some Soulslikes: \"Looking at you, Lords '23\"",
-   "url": "https://www.gamesradar.com/games/action-rpg/lords-of-the-fallen-2-lead-says-npcs-talk-like-real-people-and-you-wont-need-a-dictionary-to-understand-them-unlike-some-soulslikes-looking-at-you-lords-23/",
-   "source": "GamesRadar+",
-   "date": "2026-12-03T14:53:50+00:00",
-   "blurb": "NPCs will \"react to the world changing around them,\" says Marek Tymiński",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [],
-   "img": "media/news/1a7482dcffc90433.webp"
   },
   {
    "title": "Why is Nintendo reportedly pushing for digital versions of games? Because boxed releases are far \"less profitable\", apparently",
@@ -64,6 +776,30 @@
    "img": "media/news/0b31aa949d258c5a.webp"
   },
   {
+   "title": "The Witcher 4 Reveal Teased for The Game Awards 2026",
+   "url": "https://www.ign.com/articles/the-witcher-4-the-game-awards-2026",
+   "source": "IGN",
+   "date": "2026-12-03T14:44:58+00:00",
+   "blurb": "CD Projekt Red is ready to show more of The Witcher 4, the Ciri-fronted follow up to one of the best western RPGs ever made. A new teaser confirms it’ll be at The Game…",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/7bcfc912e0faf666.webp"
+  },
+  {
+   "title": "Asmongold announces streaming break to deep clean house after “aura of rot” makes girlfriend sick",
+   "url": "https://www.dexerto.com/twitch/asmongold-announces-streaming-break-to-deep-clean-house-after-aura-of-rot-makes-girlfriend-sick-3433686/",
+   "source": "Dexerto",
+   "date": "2026-12-03T14:42:19+00:00",
+   "blurb": "Asmongold has announced a break from streaming to have his entire house deep-cleaned after claiming its “aura of rot” is making his girlfriend Kaise sick.",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/3cf8ab164eb65f82.webp"
+  },
+  {
    "title": "FURIA beat NAVI after 21-2 run to enter 2-0 pool in Singapore",
    "url": "https://www.hltv.org/news/46162/furia-beat-navi-after-21-2-run-to-enter-2-0-pool-in-singapore",
    "source": "HLTV",
@@ -74,18 +810,6 @@
    ],
    "brands": [],
    "img": "media/news/481edf000c142b51.webp"
-  },
-  {
-   "title": "How to get the Tadpole Seafrog Chassis in Subnautica 2",
-   "url": "https://www.polygon.com/subnautica-2-tadpole-seafrog-chassis-blueprint-location-how-to-get/",
-   "source": "Polygon",
-   "date": "2026-12-03T14:34:23+00:00",
-   "blurb": "Here's where to find the Seafrog Chassis blueprint so you can build a Tadpole Seafrog Chassis in Subnautica 2",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [],
-   "img": "media/news/3b5c7ee83bc103fa.webp"
   },
   {
    "title": "Backbone Announces Neo Controller, Finally Brings Game Streaming To Roku",
@@ -114,19 +838,7 @@
    "img": "media/news/fe8c593021f34357.webp"
   },
   {
-   "title": "eBay Caps Game Informer Vault Auction At $100 Million As Former Staff Speak Up: ‘Donate It Or Give It Back To Us So We Can’",
-   "url": "https://kotaku.com/ebay-caps-game-informer-vault-auction-at-100-million-as-former-staff-speak-up-donate-it-or-give-it-back-to-us-so-we-can-2001003272",
-   "source": "Kotaku",
-   "date": "2026-12-03T14:27:07+00:00",
-   "blurb": "The collection includes priceless artifacts from the video game industry's past",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [],
-   "img": "media/news/dd0649667f6a3600.webp"
-  },
-  {
-   "title": "Amid on-going legal troubles, Build a Rocket Boy quietly removes controversial influencer-hunting mission from MindsEye",
+   "title": "Amid ongoing legal troubles, Build a Rocket Boy quietly removes controversial influencer-hunting mission from MindsEye",
    "url": "https://www.eurogamer.net/build-a-rocket-boy-mindseye-blacklisted-mission-cyberboi-lawsuit",
    "source": "Eurogamer",
    "date": "2026-12-03T14:13:20+00:00",
@@ -150,19 +862,7 @@
    "img": "media/news/cc25d65857acbfdd.webp"
   },
   {
-   "title": "Baldur's Gate 3 Officially Returns This Month With a New D&D Adventure",
-   "url": "https://www.polygon.com/baldurs-gate-3-returns-the-heroes-of-baldurs-gate/",
-   "source": "Polygon",
-   "date": "2026-12-03T14:03:13+00:00",
-   "blurb": "Three of your favorite 'Baldur's Gate 3' characters are returning for something new this December.",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [],
-   "img": "media/news/eac288e897467654.webp"
-  },
-  {
-   "title": "Live: Jensen Huang's public committee hearing is today",
+   "title": "Live: Jensen Huang is under question at US Congress right now",
    "url": "https://www.pcgamer.com/hardware/live/news/live-jensen-huangs-public-committee-hearing-is-today/",
    "source": "PC Gamer",
    "date": "2026-12-03T14:01:46+00:00",
@@ -172,30 +872,6 @@
    ],
    "brands": [],
    "img": "media/news/ea2b462e1ee6910b.webp"
-  },
-  {
-   "title": "How Weta and Laika Teamed Up to Create the Most Epic Battle Scene of 2026",
-   "url": "https://www.polygon.com/wildwood-battle-scene-special-effects-weta/",
-   "source": "Polygon",
-   "date": "2026-12-03T14:01:19+00:00",
-   "blurb": "Wildwood's showstopping finale is a seamless blend of hand-made stop-motion and CGI",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [],
-   "img": "media/news/eb2cfcbcebc98326.webp"
-  },
-  {
-   "title": "This Lovely New Indie Puzzle Game Is A Bittersweet Spin On Monument Valley",
-   "url": "https://kotaku.com/this-lovely-new-indie-puzzle-game-is-a-bittersweet-spin-on-monument-valley-2001002757",
-   "source": "Kotaku",
-   "date": "2026-12-03T14:00:19+00:00",
-   "blurb": "A thing with feathers",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [],
-   "img": "media/news/6134cacc45296b85.webp"
   },
   {
    "title": "(PR) Schenker Launches SLIM 14 Compact and Lightweight 14-inch Laptop with an Anti-Glare Touchscreen",
@@ -208,6 +884,30 @@
    ],
    "brands": [],
    "img": "media/news/173453644420fc84.webp"
+  },
+  {
+   "title": "Cronos: Lazarus DLC Review",
+   "url": "https://www.ign.com/articles/cronos-lazarus-dlc-review",
+   "source": "IGN",
+   "date": "2026-12-03T14:00:00+00:00",
+   "blurb": "Cronos: Lazarus is a briskly-paced prologue to the events of Cronos: The New Dawn that successfully dials up its Dead Space-inspired monster-mashing with some welcome…",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/4e3941173caf84dd.webp"
+  },
+  {
+   "title": "Wizards of the Coast Buys Hero Forge, Will Work Custom Minis Into D&D Beyond",
+   "url": "https://www.ign.com/articles/wizards-of-the-coast-buys-hero-forge-will-work-custom-minis-into-dd-beyond",
+   "source": "IGN",
+   "date": "2026-12-03T14:00:00+00:00",
+   "blurb": "Wizards of the Coast has announced that it's acquiring Hero Forge, adding custom mini figurines to its Dungeons & Dragons portfolio.",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/c1ecc0170485b95b.webp"
   },
   {
    "title": "GTA 6 soundtrack cost revealed as 17 leaked songs were cut",
@@ -310,30 +1010,6 @@
    "img": "media/news/f15acdadfd76c689.webp"
   },
   {
-   "title": "Resident Evil Requiem's DLC is \"proceeding smoothly,\" lead says",
-   "url": "https://www.gamesradar.com/games/resident-evil/resident-evil-requiems-dlc-is-proceeding-smoothly-lead-says-after-nearly-9-months-of-complete-silence-from-capcom/",
-   "source": "GamesRadar+",
-   "date": "2026-12-03T13:02:05+00:00",
-   "blurb": "Maybe The Game Awards will have some news",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [],
-   "img": "media/news/fb90f76603c51c17.webp"
-  },
-  {
-   "title": "GTA 6 Does Right By The Queer Community, Except For When It Doesn’t",
-   "url": "https://kotaku.com/gta-6-does-right-by-the-queer-community-except-for-when-it-doesnt-2001002721",
-   "source": "Kotaku",
-   "date": "2026-12-03T13:00:05+00:00",
-   "blurb": "Rockstar put in the work to make GTA 6 gay, which makes the way it treats its named queer character sting all the more",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [],
-   "img": "media/news/2550600b7bd31c7b.webp"
-  },
-  {
    "title": "GTA 6: All Randy’s Wish List car locations",
    "url": "https://www.videogameschronicle.com/guide/gta-6-randys-wish-list-car-locations/",
    "source": "VGC",
@@ -357,689 +1033,6 @@
    "img": "media/news/56427accad31ce27.webp"
   },
   {
-   "title": "New PS5 Update Out Now, As Sony Adds Yet Another Layer Of Stability And “Security”",
-   "url": "https://www.gamespot.com/articles/new-ps5-update-out-now-as-sony-adds-yet-another-layer-of-stability-and-security/",
-   "source": "GameSpot",
-   "date": "2026-12-03T12:56:17+00:00",
-   "blurb": "Yet another new PS5 firmware update has gone out, bringing not only a fresh round of stability to the console, but also \"security fixes\" to the hardware. Clocking in at…",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [
-    "Sony"
-   ],
-   "img": "media/news/d91d57a966c8c78d.webp"
-  },
-  {
-   "title": "Subnautica 2 Tar Trek ad sparks backlash over AI, leading Unknown Worlds to swiftly take it down",
-   "url": "https://www.gamesradar.com/games/survival/subnautica-2-tar-trek-ad-sparks-backlash-over-ai-leading-unknown-worlds-to-swiftly-take-it-down-and-promise-strict-measures-to-ensure-this-doesnt-happen-again/",
-   "source": "GamesRadar+",
-   "date": "2026-12-03T12:43:46+00:00",
-   "blurb": "The developers \"weren't aware\" of the controversial tech",
-   "tags": [
-    "gaming",
-    "ai"
-   ],
-   "brands": [],
-   "img": "media/news/42591aff9544d9a3.webp"
-  },
-  {
-   "title": "Where to steal a GTA 6 Pegassi Toros for Randy",
-   "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-pegassi-toros/",
-   "source": "GamesRadar+",
-   "date": "2026-12-03T12:40:43+00:00",
-   "blurb": "Alongside the, um, striking Lustrous Toros in GTA 6, there are a few other places you can boost this car",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [],
-   "img": "media/news/5d593cfd920c25ed.webp"
-  },
-  {
-   "title": "GTA RP streamer Ripoozi making “miraculous” recovery after car crash left him in coma",
-   "url": "https://www.dexerto.com/twitch/gta-rp-streamer-ripoozi-making-miraculous-recovery-after-car-crash-left-him-in-coma-3433640/",
-   "source": "Dexerto",
-   "date": "2026-12-03T12:39:26+00:00",
-   "blurb": "GTA RP streamer Ripoozi is making a “miraculous” recovery, with close to $50,000 being donated after he was put into a coma following a car crash at TwitchCon.",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [],
-   "img": "media/news/8be8d1ecb9355978.webp"
-  },
-  {
-   "title": "Short news: Week 47",
-   "url": "https://www.hltv.org/news/46117/short-news-week-47",
-   "source": "HLTV",
-   "date": "2026-12-03T12:38:00+00:00",
-   "blurb": "Catch up with more Counter-Strike news in bite-sized pieces.",
-   "tags": [
-    "esports",
-    "gaming"
-   ],
-   "brands": []
-  },
-  {
-   "title": "Nvidia debuts new AI models at GTC Washington, including Nemotron 4 Super and Jev-like decision model",
-   "url": "https://www.tomshardware.com/tech-industry/artificial-intelligence/nvidia-debuts-new-ai-models-at-gtc-washington-including-nemotron-4-super-and-jev-like-decision-model-own-your-own-intelligence-company-says-in-the-wake-of-heightened-export-controls",
-   "source": "Tom's Hardware",
-   "date": "2026-12-03T12:30:00+00:00",
-   "blurb": "Nvidia made a number of open-model announcements at GTC Washington, including launching its own high-end Nemotron 4 and a new Nemotron 3.5 decision model. This comes in…",
-   "tags": [
-    "ai"
-   ],
-   "brands": [
-    "NVIDIA"
-   ],
-   "img": "media/news/25cdf4e25e69e7fe.webp"
-  },
-  {
-   "title": "\"A bit of a blur\": having escaped the Xboxalypse, State of Decay 3 finally has a new publisher and an early access date",
-   "url": "https://www.rockpapershotgun.com/a-bit-of-a-blur-having-escaped-the-xboxalypse-state-of-decay-3-finally-has-a-new-publisher-and-an-early-access-date",
-   "source": "Rock Paper Shotgun",
-   "date": "2026-12-03T12:30:00+00:00",
-   "blurb": "State of Decay 3 developers Undead Labs are no longer in quite such a state of decay. Having parted ways from Microsoft and Xbox this summer , they've finally secured a…",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [],
-   "img": "media/news/cc0fe11cea61be93.webp"
-  },
-  {
-   "title": "GIGABYTE Teases AORUS Z990 Master Duo X Motherboard",
-   "url": "https://www.techpowerup.com/355444/gigabyte-teases-aorus-z990-master-duo-x-motherboard",
-   "source": "TechPowerUp",
-   "date": "2026-12-03T12:29:40+00:00",
-   "blurb": "It seems like motherboard partners across brands have been greenlit by Intel to tease their upcoming Socket LGA1954 motherboards powered by Intel Z990 chipset. GIGABYTE…",
-   "tags": [
-    "hardware"
-   ],
-   "brands": [
-    "GIGABYTE",
-    "Intel"
-   ],
-   "img": "media/news/960255fb5239e76b.webp"
-  },
-  {
-   "title": "Sony updates PS5 firmware for the fourth time in six weeks as it continues to fight jailbreaks",
-   "url": "https://www.videogameschronicle.com/news/sony-updates-ps5-firmware-for-the-fourth-time-in-six-weeks-as-it-continues-to-fight-jailbreaks/",
-   "source": "VGC",
-   "date": "2026-12-03T12:27:58+00:00",
-   "blurb": "Shortly after a hacker warned players not to update their console, Sony has rolled out another patch",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [
-    "Sony"
-   ]
-  },
-  {
-   "title": "Asmongold says he’d ban himself if he took over as new Twitch CEO",
-   "url": "https://www.dexerto.com/twitch/asmongold-says-hed-ban-himself-if-he-took-over-as-new-twitch-ceo-3433635/",
-   "source": "Dexerto",
-   "date": "2026-12-03T12:15:44+00:00",
-   "blurb": "Asmongold has offered to ban himself if he took over as Twitch CEO, placing the blame for some of the platform’s issues on “5 to 10 people.”",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [],
-   "img": "media/news/22c4d9010b07cee9.webp"
-  },
-  {
-   "title": "With GTA 6, Rockstar wanted \"to make money matter again,\" and Red Dead 2 helped it figure out how",
-   "url": "https://www.gamesradar.com/games/grand-theft-auto/with-gta-6-rockstar-wanted-to-make-money-matter-again-and-red-dead-redemption-2-helped-the-devs-figure-out-how/",
-   "source": "GamesRadar+",
-   "date": "2026-12-03T12:07:26+00:00",
-   "blurb": "\"How do we get the player to empathize with why they’re doing this?\"",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [],
-   "img": "media/news/f84a14df26e00893.webp"
-  },
-  {
-   "title": "Din Djarin stunt double shares mystery Star Wars-themed training video, and fans think another Mando project is coming",
-   "url": "https://www.gamesradar.com/entertainment/star-wars-tv-shows/din-djarin-stunt-double-lateef-crowder-shares-mystery-star-wars-themed-training-video-and-now-fans-think-another-mandalorian-project-is-on-the-way/",
-   "source": "GamesRadar+",
-   "date": "2026-12-03T12:06:05+00:00",
-   "blurb": "Pedro Pascal's stunt double seems to have started Din Djarin training again",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [],
-   "img": "media/news/e23d5cb4c5c474a1.webp"
-  },
-  {
-   "title": "Christopher Nolan Revealed His Biggest Sci-Fi Secret to Michael Caine",
-   "url": "https://www.polygon.com/michael-caine-inception-ending-christopher-nolan/",
-   "source": "Polygon",
-   "date": "2026-12-03T12:00:18+00:00",
-   "blurb": "Fans have debated the ending of Inception for years, but director Christopher Nolan revealed the truth to Michael Caine while filming.",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [],
-   "img": "media/news/86ab5a20c799559b.webp"
-  },
-  {
-   "title": "GTA 6 is just as controversial as it's always been, but Rockstar had to find new subjects to mine: 'Showing people in love became the most…",
-   "url": "https://www.pcgamer.com/games/grand-theft-auto/gta-6-is-just-as-controversial-as-its-always-been-but-rockstar-had-to-find-new-subjects-to-mine-showing-people-in-love-became-the-most-subversive-thing-we-could-do/",
-   "source": "PC Gamer",
-   "date": "2026-12-03T11:57:51+00:00",
-   "blurb": "Rockstar had to learn \"how to find satire in a post-satire world\".",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [],
-   "img": "media/news/76584643654d3d46.webp"
-  },
-  {
-   "title": "Xbox cracks down on Achievement stacking, implementing changes to prevent duplicated shovelware games being used to boost Gamerscore",
-   "url": "https://www.eurogamer.net/xbox-achievement-stacking-gamerscore-changes-microsoft",
-   "source": "Eurogamer",
-   "date": "2026-12-03T11:52:20+00:00",
-   "blurb": "\"Achievement stacking\" is a term that means unlocking the same Achievements in the same game, multiple times across different Xbox platforms. It's an easily exploitable…",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [],
-   "img": "media/news/aaad255de9a98805.webp"
-  },
-  {
-   "title": "Baldur’s Gate 3 characters and cast return for a Critical Role-style D&D actual play set in Icewind Dale",
-   "url": "https://www.gamesradar.com/games/baldur-s-gate/baldurs-gate-3-characters-and-cast-return-for-a-critical-role-style-d-and-d-actual-play-set-in-icewind-dale/",
-   "source": "GamesRadar+",
-   "date": "2026-12-03T11:51:56+00:00",
-   "blurb": "Astarion, Lae'zel, and Wyll travel north to Icewind Dale in a new D&D actual play series starring the Baldur's Gate 3 cast",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [],
-   "img": "media/news/3756235f8fd1f954.webp"
-  },
-  {
-   "title": "GTA 6 showing people in love \"became the most subversive thing\" Rockstar could do \"in a polarized world\"",
-   "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-focuses-on-romance-because-showing-people-in-love-became-the-most-subversive-thing-we-could-do-in-a-polarized-world-rockstar-lead-says/",
-   "source": "GamesRadar+",
-   "date": "2026-12-03T11:48:24+00:00",
-   "blurb": "In a world of hate, Grand Theft Auto is bringing the love",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [],
-   "img": "media/news/3840c332fc3ccd26.webp"
-  },
-  {
-   "title": "Rockstar employees reportedly \"spooked\" by fears their GTA 6 bonuses could be impacted by voting to recognise union",
-   "url": "https://www.eurogamer.net/rockstar-union-vote-gta-6-bonuses-iwgb",
-   "source": "Eurogamer",
-   "date": "2026-12-03T11:47:00+00:00",
-   "blurb": "A new investigation into the failed vote for union recognition at Rockstar Games has discovered that staff were \"spooked\" from supporting the union by suggestions their…",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [],
-   "img": "media/news/ad935eb968b03bc2.webp"
-  },
-  {
-   "title": "Happy Brawlidays 2026! All Christmas skins and events in Brawl Stars",
-   "url": "https://esports.gg/guides/mobile/brawl-stars-brawlidays-2026-skins-events/",
-   "source": "Esports.gg",
-   "date": "2026-12-03T11:33:56+00:00",
-   "blurb": "The game hosts an advent calendar with daily activities and cool rewards, including two new brawlers. Christmas skins are pretty awesome, too!",
-   "tags": [
-    "esports",
-    "gaming"
-   ],
-   "brands": []
-  },
-  {
-   "title": "Why Even Nintendo Is Releasing Games On Game Key Cards",
-   "url": "https://kotaku.com/nintendo-kirby-world-beyond-game-key-card-physical-media-costs-2001002789",
-   "source": "Kotaku",
-   "date": "2026-12-03T11:30:42+00:00",
-   "blurb": "We have new insight into costs thanks to Game File",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [],
-   "img": "media/news/3de5c1bb55bb5196.webp"
-  },
-  {
-   "title": "Epic Games brings Fortnite to Linux with EAC v2, but Steam Deck and Steam Machine miss out",
-   "url": "https://www.tomshardware.com/video-games/pc-gaming/epic-games-brings-fortnite-to-linux-with-eac-v2-but-steam-deck-and-steam-machine-miss-out-the-ball-is-in-valves-court",
-   "source": "Tom's Hardware",
-   "date": "2026-12-03T11:30:00+00:00",
-   "blurb": "Epic Games has successfully tested EAC for Linux v2 and Fortnite on Bazzite, CachyOS, Fedora, Omarchy, and Ubuntu.",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [],
-   "img": "media/news/381ba8af9f8443bc.webp"
-  },
-  {
-   "title": "Concern over GTA 6 bonuses reportedly factored into Rockstar staff voting against union recognition, as did scepticism over the IWGB's…",
-   "url": "https://www.rockpapershotgun.com/concern-over-gta-6-bonuses-reportedly-factored-into-rockstar-staff-voting-against-union-recognition-as-did-scepticism-over-the-iwgbs-abilities-and-messaging",
-   "source": "Rock Paper Shotgun",
-   "date": "2026-12-03T11:27:30+00:00",
-   "blurb": "A vote last month over union recognition among UK staff at GTA 6 studio Rockstar resulted in 1,163 of the 1600 or so workers polled voting against. A new report from…",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [],
-   "img": "media/news/1aeb629dd6d86e18.webp"
-  },
-  {
-   "title": "m0NESY show not enough as 1win upset Falcons to move into 2-0 pool",
-   "url": "https://www.hltv.org/news/46157/m0nesy-show-not-enough-as-1win-upset-falcons-to-move-into-2-0-pool",
-   "source": "HLTV",
-   "date": "2026-12-03T11:17:00+00:00",
-   "blurb": "The Russian team is now one win away from the playoffs.",
-   "tags": [
-    "esports"
-   ],
-   "brands": [],
-   "img": "media/news/72cf03c4d28b1d48.webp"
-  },
-  {
-   "title": "Another PlayStation 5 system update has just gone live as Sony continues its fight against jailbreaks",
-   "url": "https://www.eurogamer.net/ps5-system-update-jailbreak-26-08-14-40-00",
-   "source": "Eurogamer",
-   "date": "2026-12-03T11:14:10+00:00",
-   "blurb": "Sony has rolled out yet another system software update for the PS5. This new update, which comes just a few weeks after the last one, is once again dedicated to security…",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [
-    "Sony"
-   ],
-   "img": "media/news/386578576ffacf7d.webp"
-  },
-  {
-   "title": "New Call of Duty: Modern Warfare 4 Map is Just a Single Hallway of Quick-Scope Death",
-   "url": "https://www.ign.com/articles/new-call-of-duty-map-is-single-hallway",
-   "source": "IGN",
-   "date": "2026-12-03T11:10:07+00:00",
-   "blurb": "Modern Warfare 4 gets two of the smallest maps in Call of Duty history this week, both of which make Nuketown look roomy.",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [],
-   "img": "media/news/aad7889318c8a8db.webp"
-  },
-  {
-   "title": "KitGuru Advent Calendar Day 3: Win a Cougar PC upgrade bundle!",
-   "url": "https://www.kitguru.net/tech-news/competitions/matthew-wilson/kitguru-advent-calendar-day-3-win-a-cougar-pc-upgrade-bundle/",
-   "source": "KitGuru",
-   "date": "2026-12-03T11:03:08+00:00",
-   "blurb": "For Day 3 of the KitGuru Advent Calendar, we are teaming up with Cougar to give one lucky winner a new set of hardware to kickstart a new build. Today's prize includes…",
-   "tags": [
-    "hardware"
-   ],
-   "brands": [
-    "COUGAR"
-   ],
-   "img": "media/news/11f529b318bb9c37.webp"
-  },
-  {
-   "title": "The RTX 5070 is the most popular graphics card right now, for really reals this time",
-   "url": "https://www.pcgamer.com/hardware/graphics-cards/the-rtx-5070-is-the-most-popular-graphics-card-right-now-for-really-reals-this-time/",
-   "source": "PC Gamer",
-   "date": "2026-12-03T11:02:43+00:00",
-   "blurb": "This is the second time it's hit the top spot, but the last time was just down to some statistical bull***t.",
-   "tags": [
-    "hardware"
-   ],
-   "brands": [
-    "NVIDIA"
-   ],
-   "img": "media/news/b832c45ab7013bcf.webp"
-  },
-  {
-   "title": "Ringworld colony builder Arc of Icarus challenges you to raise a culture inside a tiny green oasis while tramping away from an icy…",
-   "url": "https://www.rockpapershotgun.com/ringworld-colony-builder-arc-of-icarus-challenges-you-to-raise-a-culture-inside-a-tiny-green-oasis-while-tramping-away-from-an-icy-apocalypse",
-   "source": "Rock Paper Shotgun",
-   "date": "2026-12-03T11:01:10+00:00",
-   "blurb": "Playing Folk Emerging over the summer got me thinking about Civ-likes and other strategy games that centre the act of migration – not just plonking down a settlement and…",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [],
-   "img": "media/news/b6f18325bbb47eaa.webp"
-  },
-  {
-   "title": "Gabe Newell wanted to sell physical Counter-Strike knives on Steam according to ex-Valve dev",
-   "url": "https://www.dexerto.com/counter-strike-2/gabe-newell-wanted-to-sell-physical-counter-strike-knives-on-steam-according-to-ex-valve-dev-3433615/",
-   "source": "Dexerto",
-   "date": "2026-12-03T11:00:41+00:00",
-   "blurb": "A former Valve employee has revealed that Gabe Newell wanted to sell a physical Counter-Strike knife through Steam and had to be talked out of it.",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [],
-   "img": "media/news/71e91064c095e39b.webp"
-  },
-  {
-   "title": "Some Of Japan’s Most Respected Developers Share Their Favorite Indie Games Of 2026",
-   "url": "https://kotaku.com/some-of-japans-most-respected-developers-share-their-favorite-indie-games-of-2026-2001003171",
-   "source": "Kotaku",
-   "date": "2026-12-03T11:00:15+00:00",
-   "blurb": "Japan’s largest indie game awards shares veteran developer’s favorite indies from around the world",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [],
-   "img": "media/news/73dfe3f19f544646.webp"
-  },
-  {
-   "title": "GTA 6 Adventures in Babysitting walkthrough",
-   "url": "https://www.videogameschronicle.com/guide/gta-6-adventures-in-babysitting-walkthrough/",
-   "source": "VGC",
-   "date": "2026-12-03T10:59:01+00:00",
-   "blurb": "Look after Andres and escape The Vault in this GTA 6 mission",
-   "tags": [
-    "gaming"
-   ],
-   "brands": []
-  },
-  {
-   "title": "GTA 6 Too Much Baggage mission walkthrough",
-   "url": "https://www.videogameschronicle.com/guide/gta-6-too-much-baggage-mission-walkthrough/",
-   "source": "VGC",
-   "date": "2026-12-03T10:58:54+00:00",
-   "blurb": "How to complete Too Much Baggage in GTA 6",
-   "tags": [
-    "gaming"
-   ],
-   "brands": []
-  },
-  {
-   "title": "AMD CTO, Mark Papermaster, Takes Anti-Consumer Stance In The Middle Of A DRAM Crisis, Says Few PC Purchases Will “Free Up More Memory For…",
-   "url": "https://wccftech.com/amd-cto-mark-papermaster-fewer-pc-purchases-free-up-memory-server/",
-   "source": "Wccftech",
-   "date": "2026-12-03T10:53:55+00:00",
-   "blurb": "After AMD CEO Lisa Su’s statement that the CPU manufacturer is a “data center-first company,” the company’s Chief Technology Officer Mark Papermaster also jumped on the…",
-   "tags": [
-    "hardware",
-    "ai"
-   ],
-   "brands": [
-    "AMD"
-   ],
-   "img": "media/news/024fafdaa7c46000.webp"
-  },
-  {
-   "title": "Legacy beat BB to move into 1-1 pool",
-   "url": "https://www.hltv.org/news/46156/legacy-beat-bb-to-move-into-1-1-pool",
-   "source": "HLTV",
-   "date": "2026-12-03T10:51:00+00:00",
-   "blurb": "BB face elimination after two defeats at the Singapore Major.",
-   "tags": [
-    "esports"
-   ],
-   "brands": [],
-   "img": "media/news/c8e92235851d9684.webp"
-  },
-  {
-   "title": "ASUS ROG Maximus Z990 Hero and ROG Strix Z990-E Gaming Motherboards Teased",
-   "url": "https://www.techpowerup.com/355441/asus-rog-maximus-z990-hero-and-rog-strix-z990-e-gaming-motherboards-teased",
-   "source": "TechPowerUp",
-   "date": "2026-12-03T10:47:14+00:00",
-   "blurb": "Here are some of the first pictures of two of the top Socket LGA1954 motherboards by ASUS, the ROG Maximus Z990 Hero, and the ROG Strix Z990-E Gaming. The pictures check…",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [
-    "ASUS"
-   ],
-   "img": "media/news/13b223a8362507fa.webp"
-  },
-  {
-   "title": "Yet Another PS5 System Software Update Goes Live as Sony's War on Jailbreaks Continues",
-   "url": "https://www.ign.com/articles/yet-another-ps5-system-software-update-goes-live-as-sonys-war-on-jailbreaks-continues",
-   "source": "IGN",
-   "date": "2026-12-03T10:44:00+00:00",
-   "blurb": "PS5 system software update 14.40 out now. Check out the official patch notes.",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [
-    "Sony"
-   ],
-   "img": "media/news/462e09b0d6992b2f.webp"
-  },
-  {
-   "title": "How to steal the Piccia Furia in GTA 6",
-   "url": "https://www.pcgamer.com/games/grand-theft-auto/gta-6-piccia-furia-location/",
-   "source": "PC Gamer",
-   "date": "2026-12-03T10:37:03+00:00",
-   "blurb": "Collect this fancy car for Randy's list.",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [],
-   "img": "media/news/402fc4ac5f63f31e.webp"
-  },
-  {
-   "title": "New open-source Linux Nvidia GPU driver unlocks hidden performance and features",
-   "url": "https://www.tomshardware.com/pc-components/gpus/new-open-source-linux-nvidia-gpu-driver-unlocks-hidden-performance-and-features-26-percent-vram-bandwidth-boost-on-tesla-v100-cards-unlocks-sr-iov-vgpu-and-peer-to-peer-pcie-driver-written-in-rust",
-   "source": "Tom's Hardware",
-   "date": "2026-12-03T10:30:00+00:00",
-   "blurb": "New open-source Linux Nvidia driver unlocks hidden performance and features, including a 26% VRAM bandwidth boost on Tesla V100 cards, inter-card comms, and full…",
-   "tags": [
-    "hardware"
-   ],
-   "brands": [
-    "NVIDIA"
-   ],
-   "img": "media/news/b7a073019052702a.webp"
-  },
-  {
-   "title": "Rockstar confirms GTA 6 almost had 3 main characters as leak uncovers missing man",
-   "url": "https://www.dexerto.com/gta/rockstar-says-they-considered-third-gta-6-character-but-he-was-scrapped-pretty-early-3433591/",
-   "source": "Dexerto",
-   "date": "2026-12-03T10:17:07+00:00",
-   "blurb": "Rockstar Games has confirmed that Grand Theft Auto 6 almost had a third main character after players uncovered a scrapped male protagonist in a leaked file.",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [],
-   "img": "media/news/462750cf1f34805f.webp"
-  },
-  {
-   "title": "GameStop is selling Game Informer’s entire vault of nearly 15,000 items and its former editor is angry",
-   "url": "https://www.videogameschronicle.com/news/gamestop-is-selling-game-informers-entire-vault-of-nearly-15000-items-and-its-former-editor-is-angry/",
-   "source": "VGC",
-   "date": "2026-12-03T10:01:17+00:00",
-   "blurb": "Bidding is currently at $100 million for the trove of games, hardware and promotional items",
-   "tags": [
-    "gaming"
-   ],
-   "brands": []
-  },
-  {
-   "title": "DirectStorage 1.4 brings Zstd compression and up to 50% smaller textures to PC games",
-   "url": "https://www.tomshardware.com/video-games/pc-gaming/directstorage-1-4-brings-zstd-compression-and-up-to-50-percent-smaller-textures-to-pc-games-developers-must-rebuild-titles-and-some-gpus-still-fall-back-to-cpu-decompression",
-   "source": "Tom's Hardware",
-   "date": "2026-12-03T10:00:00+00:00",
-   "blurb": "Microsoft’s DirectStorage 1.4 and GACL 1.2 bring Zstd compression and texture conditioning for smaller Windows game assets.",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [],
-   "img": "media/news/c95d77893480f490.webp"
-  },
-  {
-   "title": "Rockstar originally thought GTA 6 should have three protagonists, like GTA 5, before having a game-defining \"a-ha\" moment",
-   "url": "https://www.eurogamer.net/grand-theft-auto-6-almost-had-three-protagonists",
-   "source": "Eurogamer",
-   "date": "2026-12-03T09:32:20+00:00",
-   "blurb": "The love story between Jason and Lucia that's at the heart of Grand Theft Auto 6 is one of the game's most defining aspects - but it wasn't always there. Rockstar has…",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [],
-   "img": "media/news/dd84594d7d408006.webp"
-  },
-  {
-   "title": "GTA 6 Players Want More Things to Spend Money on, but What They Really Want Is a Totally Different Game",
-   "url": "https://www.ign.com/articles/gta-6-players-want-more-things-to-spend-money-on-but-what-they-really-want-is-a-totally-different-game",
-   "source": "IGN",
-   "date": "2026-12-03T09:26:12+00:00",
-   "blurb": "With Jason and Lucia leaving town, why would they be seeking to build a business empire?",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [],
-   "img": "media/news/d0312d97507e77a2.webp"
-  },
-  {
-   "title": "5 Best Peanuts Comics About Christmas",
-   "url": "https://www.polygon.com/5-best-peanuts-comics-about-christmas/",
-   "source": "Polygon",
-   "date": "2026-12-03T09:00:17+00:00",
-   "blurb": "During his 50 years drawing Peanuts, Charles Schulz published many Chistmas-themed comics. These are the five best.",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [],
-   "img": "media/news/a0a5849913a58bbf.webp"
-  },
-  {
-   "title": "FUT march into 2-0 pool over G2",
-   "url": "https://www.hltv.org/news/46155/fut-march-into-2-0-pool-over-g2",
-   "source": "HLTV",
-   "date": "2026-12-03T08:19:00+00:00",
-   "blurb": "SunPayus won his first match against his former teammates.",
-   "tags": [
-    "esports"
-   ],
-   "brands": [],
-   "img": "media/news/eeddda6d3e6a2a05.webp"
-  },
-  {
-   "title": "Frontier AI Lab Rumored to Have Cracked Advanced Cryptography",
-   "url": "https://www.techpowerup.com/355439/frontier-ai-lab-rumored-to-have-cracked-advanced-cryptography",
-   "source": "TechPowerUp",
-   "date": "2026-12-03T07:06:23+00:00",
-   "blurb": "A frontier AI lab is rumored to have cracked advanced cryptography used in critical banking and financial infrastructure, with some sources suggesting that RSA 2048-bit…",
-   "tags": [
-    "ai"
-   ],
-   "brands": [],
-   "img": "media/news/75ce7a6992ff2602.webp"
-  },
-  {
-   "title": "MOUZ beat 100 Thieves to send them to 0-2 pool",
-   "url": "https://www.hltv.org/news/46153/mouz-beat-100-thieves-to-send-them-to-0-2-pool",
-   "source": "HLTV",
-   "date": "2026-12-03T07:02:00+00:00",
-   "blurb": "100 Thieves now need three consecutive wins to keep their playoff hopes alive.",
-   "tags": [
-    "esports"
-   ],
-   "brands": [],
-   "img": "media/news/92b96e79577fa2dd.webp"
-  },
-  {
-   "title": "GIGABYTE Showcases AI Solutions for Military Simulation and Training at IITSEC 2026",
-   "url": "https://www.techpowerup.com/355375/gigabyte-showcases-ai-solutions-for-military-simulation-and-training-at-iitsec-2026",
-   "source": "TechPowerUp",
-   "date": "2026-12-03T06:33:42+00:00",
-   "blurb": "GIGABYTE is showcasing its AI Solutions portfolio at I/ITSEC 2026, built around three core pillars: edge AI solutions, AI workstations and enterprise applications. At…",
-   "tags": [
-    "ai"
-   ],
-   "brands": [
-    "GIGABYTE"
-   ],
-   "img": "media/news/2e94b9341b184ed4.webp"
-  },
-  {
-   "title": "How to get the Benefactor Dubsta in GTA 6",
-   "url": "https://www.pcgamer.com/games/grand-theft-auto/gta-6-benefactor-dubsta-location/",
-   "source": "PC Gamer",
-   "date": "2026-12-03T06:22:40+00:00",
-   "blurb": "Randy won't even give you a phone call for this one. Rude.",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [],
-   "img": "media/news/f05c78c2d2d2eb2f.webp"
-  },
-  {
-   "title": "Spirit survive Nemiga scare in Singapore",
-   "url": "https://www.hltv.org/news/46152/spirit-survive-nemiga-scare-in-singapore",
-   "source": "HLTV",
-   "date": "2026-12-03T06:20:00+00:00",
-   "blurb": "Strong second halves on both maps got the Russian squad over the line.",
-   "tags": [
-    "esports"
-   ],
-   "brands": [],
-   "img": "media/news/958352a1ad3c1530.webp"
-  },
-  {
-   "title": "Dota 2 DreamLeague Season 30: Full schedule, group stage results, and prize pool",
-   "url": "https://esports.gg/news/dota-2/dreamleague-season-30-dota-2-schedule-results-prize-pool/",
-   "source": "Esports.gg",
-   "date": "2026-12-03T04:01:21+00:00",
-   "blurb": "24 teams across all regions will clash in the last Tier 1 event in Dota 2! Who will reign supreme this time?",
-   "tags": [
-    "esports",
-    "gaming"
-   ],
-   "brands": []
-  },
-  {
-   "title": "TFT patch schedule 2026: All TFT patch release dates",
-   "url": "https://esports.gg/news/teamfight-tactics/tft-patch-schedule-2026/",
-   "source": "Esports.gg",
-   "date": "2026-12-03T03:51:43+00:00",
-   "blurb": "When is the next TFT update? Read on for the full 2026 TFT patch schedule.",
-   "tags": [
-    "esports",
-    "gaming"
-   ],
-   "brands": []
-  },
-  {
-   "title": "Teamfight Tactics Set 19 now live: Here are the TFT patch 19.1 notes",
-   "url": "https://esports.gg/news/teamfight-tactics/teamfight-tactics-set-19-patch-notes-now-live-tft-patch-19-1-details/",
-   "source": "Esports.gg",
-   "date": "2026-12-03T03:48:26+00:00",
-   "blurb": "TFT Set 19: Prismatic Tour is now live with a slew of balance changes already.",
-   "tags": [
-    "esports",
-    "gaming"
-   ],
-   "brands": []
-  },
-  {
-   "title": "Dota 2 Dark Carnival Act 2 finally arrives with a new co-op game mode",
-   "url": "https://esports.gg/news/dota-2/dota-2-dark-carnival-act-2-release/",
-   "source": "Esports.gg",
-   "date": "2026-12-03T03:17:49+00:00",
-   "blurb": "The long-awaited Act 2 of the Dark Carnival event is at last available in the game, and here are the things you must expect.",
-   "tags": [
-    "esports",
-    "gaming"
-   ],
-   "brands": []
-  },
-  {
-   "title": "Overwatch character ages & birthdays: Full 2026 list",
-   "url": "https://esports.gg/news/overwatch/all-overwatch-2-birthdays-and-ages/",
-   "source": "Esports.gg",
-   "date": "2026-12-03T03:07:44+00:00",
-   "blurb": "Looking for the ages of every Overwatch hero? Here’s the full list of birthdays and ages in 2026, including the youngest and oldest characters in the game.",
-   "tags": [
-    "esports",
-    "gaming"
-   ],
-   "brands": []
-  },
-  {
    "title": "Micron’s 1γ DDR5 Modules Now Sampling, Enable 64 GB CUDIMM & CSODIMM Memory With Up To 9200 MT/s Speeds & 20% Less Power",
    "url": "https://wccftech.com/microns-1%ce%b3-ddr5-modules-sampling-64-gb-cudimm-csodimm-memory-9200-mtps/",
    "source": "Wccftech",
@@ -1053,6 +1046,19 @@
     "Micron"
    ],
    "img": "media/news/dacbbdeead09f516.webp"
+  },
+  {
+   "title": "Gigabyte Aorus K1 Gen2 moves keyboard customisation into the browser",
+   "url": "https://www.kitguru.net/peripherals/keyboards/joao-silva/gigabyte-aorus-k1-gen2-moves-keyboard-customisation-into-the-browser/",
+   "source": "KitGuru",
+   "date": "2026-12-01T18:01:37+00:00",
+   "blurb": "Gigabyte has expanded its gaming peripheral lineup with the new Aorus K1 Gen2, a full-size mechanical keyboard that replaces traditional desktop software with…",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [
+    "GIGABYTE"
+   ]
   },
   {
    "title": "MSI becomes first major motherboard vendor to tease Z990 platform",
@@ -1084,21 +1090,6 @@
    "img": "media/news/3335cf1612389fb1.webp"
   },
   {
-   "title": "MSI Teases Its First Next-Gen Z990 Motherboards, Based on LGA 1954 Socket To Support Intel’s Nova Lake “Core Ultra Series 4” Desktop CPUs",
-   "url": "https://wccftech.com/msi-teases-first-next-gen-z990-motherboards-lga-1954-socket-intel-nova-lake-support/",
-   "source": "Wccftech",
-   "date": "2026-12-01T08:50:47+00:00",
-   "blurb": "MSI has become the first motherboard maker to unveil its next-gen Z990 designs featuring the LGA 1954 socket to support Intel's Nova Lake CPUs. MSI Gives First Look At…",
-   "tags": [
-    "hardware"
-   ],
-   "brands": [
-    "MSI",
-    "Intel"
-   ],
-   "img": "media/news/ac15b572f865c98d.webp"
-  },
-  {
    "title": "Cougar launches VRX ARGB cooling fans",
    "url": "https://www.kitguru.net/components/cooling/joao-silva/cougar-launches-vrx-argb-cooling-fans/",
    "source": "KitGuru",
@@ -1110,6 +1101,35 @@
    "brands": [
     "COUGAR"
    ]
+  },
+  {
+   "title": "GIGABYTE’s Control Center Development Team Was Fired After AI Analysis Revealed The Software Was Causing Frame-Pacing Issues On NVIDIA GPUs",
+   "url": "https://wccftech.com/gigabyte-control-center-development-team-fired-ai-analysis-frame-pacing-nvidia-gpus/",
+   "source": "Wccftech",
+   "date": "2026-11-28T06:22:02+00:00",
+   "blurb": "The role of AI has branched out towards diagnosing software-related issues, with the latest case centering around GIGABYTE. According to the latest report, the company…",
+   "tags": [
+    "ai"
+   ],
+   "brands": [
+    "GIGABYTE",
+    "NVIDIA"
+   ],
+   "img": "media/news/3de02415c9f06aaa.webp"
+  },
+  {
+   "title": "How To Play Bloodborne On PC – Lantern Engine Setup & Optimization Guide",
+   "url": "https://wccftech.com/how-to/how-to-play-bloodborne-on-pc-lantern-engine-setup-optimization-guide/",
+   "source": "Wccftech",
+   "date": "2026-11-26T19:00:00+00:00",
+   "blurb": "More than eleven years after its PlayStation 4 debut, FromSoftware's Bloodborne remains one of gaming's most requested PC ports. Despite its enormous popularity, Sony…",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [
+    "Sony"
+   ],
+   "img": "media/news/754000a7c15b38a2.webp"
   },
   {
    "title": "Zowie brings 8000Hz wireless and a display-equipped receiver to its esports mouse lineup",
@@ -1127,6 +1147,19 @@
    "img": "media/news/b8255ad613889a85.webp"
   },
   {
+   "title": "Fans have brought multiplayer to The Last of Us Part II Remastered on PC",
+   "url": "https://www.kitguru.net/gaming/joao-silva/fans-have-brought-multiplayer-to-the-last-of-us-part-ii-remastered-on-pc/",
+   "source": "KitGuru",
+   "date": "2026-11-23T17:30:57+00:00",
+   "blurb": "A new fan-made multiplayer mod for The Last of Us Part II Remastered has launched on PC just months after Sony shut down a similar community project. Known as Twelve…",
+   "tags": [
+    "hardware"
+   ],
+   "brands": [
+    "Sony"
+   ]
+  },
+  {
    "title": "SilverStone launches 1350W HELA 1350Rz Platinum ATX 3.1 PSU",
    "url": "https://www.kitguru.net/components/power-supplies/joao-silva/silverstone-launches-1350w-hela-1350rz-platinum-atx-3-1-psu/",
    "source": "KitGuru",
@@ -1138,6 +1171,21 @@
    "brands": [
     "SilverStone"
    ]
+  },
+  {
+   "title": "Silverstone Says Intel Nova Lake-S Has “High Power Demands,” So Its HELA 1350Rz Power Supply Ships With Three 4+4-Pin CPU Cables",
+   "url": "https://wccftech.com/silverstone-says-intel-nova-lake-s-has-high-power-demands-so-its-hela-1350rz-power-supply-ships-with-three-44-pin-cpu-cables/",
+   "source": "Wccftech",
+   "date": "2026-11-21T11:44:58+00:00",
+   "blurb": "The Intel Nova Lake processor will be power hungry as we see power supply vendors already debuting units with triple 8-pin EPS connector cables Silverstone Debuts Hela…",
+   "tags": [
+    "hardware"
+   ],
+   "brands": [
+    "Intel",
+    "SilverStone"
+   ],
+   "img": "media/news/a799f0f5a964d83c.webp"
   },
   {
    "title": "GIGABYTE Completes Its ARI-Themed AORUS Ecosystem With Co-Branded Corsair DDR5 Memory, APNX, And Montech Cases",
@@ -1182,6 +1230,23 @@
    "brands": [
     "Acer"
    ]
+  },
+  {
+   "title": "ASUS Officially Launches NVIDIA RTX Spark-Powered ProArt GR1X In 64 GB And 128 GB Configurations, Delivering Up To 1 PetaFlop Of AI…",
+   "url": "https://wccftech.com/asus-officially-launches-nvidia-rtx-spark-powered-proart-gr1x/",
+   "source": "Wccftech",
+   "date": "2026-11-18T14:23:02+00:00",
+   "blurb": "ASUS has officially launched one of its most powerful mini PCs, bringing Blackwell-powered hardware and high memory capacity for high-performance computing, gaming, and…",
+   "tags": [
+    "gaming",
+    "hardware",
+    "ai"
+   ],
+   "brands": [
+    "ASUS",
+    "NVIDIA"
+   ],
+   "img": "media/news/e5980100c083fbc7.webp"
   },
   {
    "title": "Thermaltake’s new RGB fans feature synchronised 4-inch displays",
@@ -1298,6 +1363,21 @@
     "NZXT"
    ],
    "img": "media/news/85dc203d8496d716.webp"
+  },
+  {
+   "title": "Acer Technician Ruined A Gaming Laptop’s Liquid Metal Application With A Knife And Completely Forgot About Pasting The CPU, Leaving It…",
+   "url": "https://wccftech.com/acer-technician-ruins-gaming-laptop-liquid-metal-knife-thermal-paste/",
+   "source": "Wccftech",
+   "date": "2026-11-05T15:25:56+00:00",
+   "blurb": "Applying liquid metal to gaming laptops is always a nerve-wracking experience, even more so when a qualified technician ends up botching the job on premium machines like…",
+   "tags": [
+    "gaming",
+    "hardware"
+   ],
+   "brands": [
+    "Acer"
+   ],
+   "img": "media/news/4a074ee56882a316.webp"
   },
   {
    "title": "Cougar DuoAir Review – Glass or Mesh?",
@@ -1469,6 +1549,22 @@
    "img": "media/news/76e6f1cf7de34f25.webp"
   },
   {
+   "title": "The RTX 5060-Powered Acer Nitro V16 Gaming Laptop Comes With Double The Standard RAM At 32GB And Is Down To $1,350, Or 10% Off On Newegg",
+   "url": "https://wccftech.com/rtx-5060-acer-nitro-v16-32gb-ram-deal-newegg/",
+   "source": "Wccftech",
+   "date": "2026-10-11T19:46:24+00:00",
+   "blurb": "Are you looking to stay at the 1080p resolution and find a solid gaming laptop with a decent configuration that’ll last you a good few years? If your answer is yes,…",
+   "tags": [
+    "gaming",
+    "hardware"
+   ],
+   "brands": [
+    "NVIDIA",
+    "Acer"
+   ],
+   "img": "media/news/1b81631cca401554.webp"
+  },
+  {
    "title": "Claude Narrowed Down Faulty G.SKILL RAM As The Culprit For Random BSODs Coming From A User’s PC, AI Also Aided In RMA Process, Resulting In…",
    "url": "https://wccftech.com/claude-ai-identifies-faulty-gskill-ram-bsod-free-replacement/",
    "source": "Wccftech",
@@ -1495,21 +1591,6 @@
     "Turtle Beach"
    ],
    "img": "media/news/2b5e51b85e79d25c.webp"
-  },
-  {
-   "title": "Acer launches Googlebook 14 priced at £999",
-   "url": "https://www.kitguru.net/channel/generaltech/matthew-wilson/acer-launches-googlebook-14-priced-at-999/",
-   "source": "KitGuru",
-   "date": "2026-10-05T14:00:56+00:00",
-   "blurb": "Acer has introduced the Googlebook 14, its first laptop built for Googlebook OS and Gemini AI. The very first Acer Googlebook 14 is launching in the UK this month, via…",
-   "tags": [
-    "hardware",
-    "ai"
-   ],
-   "brands": [
-    "Acer"
-   ],
-   "img": "media/news/f577360ccd6e9870.webp"
   },
   {
    "title": "Lian Li unveils L-shaped Edge V2 power supply series with updated USB hubs",
@@ -1604,20 +1685,6 @@
     "NVIDIA"
    ],
    "img": "media/news/098625c0eaccb183.webp"
-  },
-  {
-   "title": "Acer XB243YK V3 pairs 24-inch 4K panel with 160Hz refresh rate",
-   "url": "https://www.kitguru.net/peripherals/monitors/joao-silva/acer-xb243yk-v3-pairs-24-inch-4k-panel-with-160hz-refresh-rate/",
-   "source": "KitGuru",
-   "date": "2026-09-24T07:30:58+00:00",
-   "blurb": "Acer has listed a new compact gaming display in China, the XB243YK V3. The monitor pairs a 23.8-inch Fast IPS panel with a 4K resolution, delivering 185 PPI in a small…",
-   "tags": [
-    "gaming",
-    "hardware"
-   ],
-   "brands": [
-    "Acer"
-   ]
   },
   {
    "title": "NZXT launches new S5 RGB and S5 RGB Deluxe mid‑tower cases",
@@ -1824,19 +1891,6 @@
    "source": "KitGuru",
    "date": "2026-07-24T14:00:38+00:00",
    "blurb": "SilverStone has listed the CS240, a compact 21.65-liter Mini-ITX NAS case first showcased at Computex 2026. Built around four hot-swappable 2.5-inch U.2 drive bays, the…",
-   "tags": [
-    "hardware"
-   ],
-   "brands": [
-    "SilverStone"
-   ]
-  },
-  {
-   "title": "SilverStone details massive Hela 3000Rz power supply",
-   "url": "https://www.kitguru.net/components/power-supplies/joao-silva/silverstone-details-massive-hela-3000rz-power-supply/",
-   "source": "KitGuru",
-   "date": "2026-07-22T07:45:18+00:00",
-   "blurb": "Following on from a reveal at Computex earlier this year, SilverStone has detailed the Hela 3000Rz. This new high-end power supply is built in a 200mm form factor,…",
    "tags": [
     "hardware"
    ],
@@ -2053,14 +2107,14 @@
   "G.SKILL": 3,
   "Fractal Design": 1,
   "ZOWIE": 3,
-  "NVIDIA": 7,
+  "NVIDIA": 8,
   "Micron": 3,
   "LG": 3,
   "HYTE": 2,
   "SilverStone": 3,
   "Acer": 3,
   "BenQ": 3,
-  "Sony": 5
+  "Sony": 3
  },
  "errors": []
 }

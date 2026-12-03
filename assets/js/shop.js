@@ -1,19 +1,19 @@
-import { kaSVG } from './ka.js?v=5b6f982e54';
-import { initPage, $, $$, t, tr, L, Llist, esc, market, productCard, hydrateMedia, refreshPrices, mediaHTML, ICON, glyph, isAr } from './ui.js?v=5b6f982e54';
-import { hasShowcase, showcaseHTML, mountShowcase } from './series-showcase.js?v=5b6f982e54';   // the interactive series showcase (owner, 2026-11-29)
-import { PRODUCTS, CATEGORIES, GROUPS, SERIES, catsFor, catParam, cat, stressCatalog, seriesProducts, PC_FINDER, pcMatches, pcBuilds, pcEditions, byId, GAME_REQ, idOfNumber, NUMBER_QUERY, OFF_LIST, SEARCHABLE } from './catalog.js?v=5b6f982e54';
+import { kaSVG } from './ka.js?v=ac1295c2f0';
+import { initPage, $, $$, t, tr, L, Llist, esc, market, productCard, hydrateMedia, refreshPrices, mediaHTML, ICON, glyph, isAr } from './ui.js?v=ac1295c2f0';
+import { hasShowcase, showcaseHTML, mountShowcase } from './series-showcase.js?v=ac1295c2f0';   // the interactive series showcase (owner, 2026-11-29)
+import { PRODUCTS, CATEGORIES, GROUPS, SERIES, catsFor, catParam, cat, stressCatalog, seriesProducts, PC_FINDER, pcMatches, pcBuilds, pcEditions, byId, GAME_REQ, idOfNumber, NUMBER_QUERY, OFF_LIST, SEARCHABLE } from './catalog.js?v=ac1295c2f0';
 // a series sold only from its own page (ELIXIR, owner 2026-12-01): an old link to its shop list opens that page
 if (OFF_LIST.has(new URLSearchParams(location.search).get('series'))) location.replace('elixir.html');
 // shop.html?q=416 — a shop number goes straight to its product (the search box does the same)
 { const m = (new URLSearchParams(location.search).get('q') || '').match(NUMBER_QUERY), id = m && idOfNumber(+m[1]); if (id) location.replace(`product.html?id=${encodeURIComponent(id)}`); }
-import { part } from './parts.js?v=5b6f982e54';
-import { familyOf, familyKey, familyCmp } from './families.js?v=5b6f982e54';
-import { search } from './search.js?v=5b6f982e54';
-import { ACCENT_HEX } from './art.js?v=5b6f982e54';
-import { BRAND } from './config.js?v=5b6f982e54';
-import { facetsFor, valuesOf, facetLabel, valueLabel, sortValues, SWATCH, editionColour } from './facets.js?v=5b6f982e54';
-import { getLang } from './i18n.js?v=5b6f982e54';
-import { track } from './track.js?v=5b6f982e54';   // analytics, built in (owner, 2026-11-29): the shop's search box is a search too
+import { part } from './parts.js?v=ac1295c2f0';
+import { familyOf, familyKey, familyCmp } from './families.js?v=ac1295c2f0';
+import { search } from './search.js?v=ac1295c2f0';
+import { ACCENT_HEX } from './art.js?v=ac1295c2f0';
+import { BRAND } from './config.js?v=ac1295c2f0';
+import { facetsFor, valuesOf, facetLabel, valueLabel, sortValues, SWATCH, editionColour } from './facets.js?v=ac1295c2f0';
+import { getLang } from './i18n.js?v=ac1295c2f0';
+import { track } from './track.js?v=ac1295c2f0';   // analytics, built in (owner, 2026-11-29): the shop's search box is a search too
 
 initPage();
 const q = new URLSearchParams(location.search || document.querySelector('meta[name="sekhem-page"]')?.content || '');   // a real category page names its category in a meta tag
@@ -35,7 +35,11 @@ const S = {
 // places become one "Not sure which one? Ask Ra" tile.
 let PER = 24, lastCols = 0;
 const gridCols = () => { const g = $('[data-grid]'); return (g && getComputedStyle(g).gridTemplateColumns.split(' ').filter(Boolean).length) || 4; };
-const perPage = () => { const c = gridCols(); return c * Math.ceil(24 / c); };
+// the luxury phones are one page, all of them (owner, 2026-12-03: "one page for all")
+const perPage = () => { if (S.cat === 'luxury-phones') return 1e6; const c = gridCols(); return c * Math.ceil(24 / c); };
+// …ordered by maker and model, cheapest first within each (owner: "make the page so oriented")
+const PHONE_ORDER = ['iPhone 18 Pro Max', 'iPhone Duo', 'iPhone Air', 'Samsung Galaxy S26 Ultra', 'Samsung Galaxy Z Fold8', 'Huawei Mate X6'];
+const phoneRank = p => { const i = PHONE_ORDER.indexOf(p.device); return i < 0 ? PHONE_ORDER.length : i; };
 let page = Math.max(1, parseInt(q.get('page'), 10) || 1), keepPage = page > 1;   // a shared link opens on its page
 const local = p => (p.price == null ? null : p.price * market().rate * (market().incl ? 1 + market().vat : 1));
 
@@ -65,7 +69,8 @@ function sorted(list) {
     // a series and the gaming PCs keep the catalogue's order: Anubis, Osiris, Horus, Bastet, Amun, each cheapest first
     // (owner, 2026-12-03: "orient them by pricing"; until then a "best" or "new" tag pulled a dearer PC to the top)
     // a category lists its families together (owner, 2026-11-28): every RTX 5060 side by side, then the 5070s …
-    default: return S.q ? l : l.length && l.every(p => p.series && p.cat === 'gaming-pcs') ? l : grouped() ?l.sort((a, b) => familyCmp(familyOf(a), familyOf(b)) || RANK(b) - RANK(a) || (a.price ?? Infinity) - (b.price ?? Infinity)) : l.sort((a, b) => RANK(b) - RANK(a));
+    default: if (!S.q && l.length && l.every(p => p.cat === 'luxury-phones')) return l.sort((a, b) => phoneRank(a) - phoneRank(b) || (a.price ?? Infinity) - (b.price ?? Infinity));
+      return S.q ? l : l.length && l.every(p => p.series && p.cat === 'gaming-pcs') ? l : grouped() ?l.sort((a, b) => familyCmp(familyOf(a), familyOf(b)) || RANK(b) - RANK(a) || (a.price ?? Infinity) - (b.price ?? Infinity)) : l.sort((a, b) => RANK(b) - RANK(a));
   }
 }
 // families apply inside one category (not a group like "Components", not a series or a search)
@@ -111,7 +116,7 @@ function renderHead() {
   if (intro && (plain ? intro.dataset.cat !== S.cat : intro.dataset.cat)) {
     intro.dataset.cat = plain ? S.cat : '';
     if (!plain) intro.innerHTML = '';
-    else import('./catintro.js?v=5b6f982e54').then(m => m.mountIntro(intro, S.cat, SOURCE.filter(p => catsFor(S.cat).includes(p.cat)),
+    else import('./catintro.js?v=ac1295c2f0').then(m => m.mountIntro(intro, S.cat, SOURCE.filter(p => catsFor(S.cat).includes(p.cat)),
       o => { const u = new URLSearchParams({ cat: S.cat, ...(o.brand ? { brand: o.brand } : {}), ...(o.f ? { f: o.f } : {}) }); return `shop.html?${u}`; }, L(c))).catch(e => console.warn('intro', e));
   }
   // the luxury phones open on the GILTRO Atelier landing (owner, 2026-12-03: "the landing page here"); a search, a filter
@@ -119,7 +124,7 @@ function renderHead() {
   const atl = $('[data-atelier]');
   if (atl) {
     const show = S.cat === 'luxury-phones' && !s && !S.q && !S.help && !finder.length && !S.for && !S.brands.size && !Object.values(S.f).some(x => x.size) && S.min == null && S.max == null;
-    import('./atelier.js?v=5b6f982e54').then(m => (show ? m.mountAtelier(atl) : m.unmountAtelier(atl))).catch(e => console.warn('atelier', e));
+    import('./atelier.js?v=ac1295c2f0').then(m => (show ? m.mountAtelier(atl) : m.unmountAtelier(atl))).catch(e => console.warn('atelier', e));
   }
   // the server's guide is for the plain category or for one finder filter on it (backend/seo_finder.py intent pages)
   const picked = Object.entries(S.pc).filter(([, v]) => v);

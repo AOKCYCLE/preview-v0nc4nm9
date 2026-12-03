@@ -2,7 +2,7 @@
 // Every other language is a file in data/i18n/<code>.json, keyed by a short hash of the ENGLISH text (fnv below), so
 // one translation serves every place the same sentence appears. tools/i18n/extract.py lists the English text,
 // tools/i18n/coverage.py shows what each language still misses. Production: a TMS with native-speaker review.
-import RETAIL_AR from './i18n-retail-ar.js?v=5b6f982e54';
+import RETAIL_AR from './i18n-retail-ar.js?v=ac1295c2f0';
 const AR = {
   'a11y.skip': 'تخطَّ إلى المحتوى', 'a11y.search': 'بحث', 'a11y.account': 'الحساب', 'a11y.cart': 'السلة', 'a11y.menu': 'القائمة', 'a11y.add': 'أضف إلى السلة', 'a11y.quote': 'اطلب عرض سعر',
   'price.quote': 'السعر عند الطلب', 'tax.excl': 'تُحسب الضريبة عند الدفع', 'tax.none': 'لا توجد ضريبة قيمة مضافة في {country}', 'tax.incl': 'شامل ضريبة {rate}%',
@@ -97,13 +97,13 @@ const AR = {
   'atl.cta.explore': 'اكتشف المجموعة', 'atl.cta.design': 'صمّم هاتفك', 'atl.cta.more': 'المزيد', 'atl.cta.how': 'كيف يتم ذلك', 'atl.pause': 'إيقاف الفيلم مؤقتاً', 'atl.play': 'تشغيل الفيلم',
   'atl.slides': 'مجموعات جيلترو أتيليه', 'atl.prev': 'السابق', 'atl.next': 'التالي',
   'atl.s.bespoke': 'استوديو جيلترو للتصميم الخاص', 'atl.s.bespoke.x': 'يُصنع حصرياً حسب طلبك', 'atl.s.zodiac': 'مجموعة الأبراج', 'atl.s.zodiac.x': 'هواتف مستوحاة من برجك',
-  'atl.s.fold': 'iPhone Fold من جيلترو', 'atl.s.fold.x': 'شكل جديد للتعبير عن الذات', 'atl.s.horizon': 'مجموعة الآفاق', 'atl.s.horizon.x': 'رموز الحضارات العظيمة',
+  'atl.s.fold': 'iPhone Duo من جيلترو', 'atl.s.fold.x': 'شكل جديد للتعبير عن الذات', 'atl.s.horizon': 'مجموعة الآفاق', 'atl.s.horizon.x': 'رموز الحضارات العظيمة',
   'atl.s.airline': 'إيرلاين', 'atl.s.airline.x': 'الأنحف. الأخف.', 'atl.s.treasures': 'كنوز العالم', 'atl.s.treasures.x': 'مينا وصدف وذهب، مرصّعة يدوياً',
   'atl.s.panels': 'ألواح مغناطيسية لـ iPhone 18 Pro Max', 'atl.s.panels.x': 'مظهر جديد بحركة واحدة', 'atl.s.samsung': 'Samsung S26 Ultra / Z Fold8', 'atl.s.samsung.x': 'إصدارات جديدة من جيلترو',
   'atl.s.black': 'الإصدار الأسود', 'atl.s.black.x': 'لون يناسب كل شيء', 'atl.s.delivery': 'توصيل بعناية', 'atl.s.delivery.x': 'توصيل مؤمَّن في الخليج وإلى كل العالم',
   'atl.choice': 'اختر لمن', 'atl.him': 'له', 'atl.him.x': 'ذهب ونيزك وجلد', 'atl.her': 'لها', 'atl.her.x': 'مينا ولؤلؤ وذهب وردي',
-  'atl.colls': 'المجموعات', 'atl.n': '{n} إصدار', 'atl.c.zodiac': 'الأبراج', 'atl.c.exotica': 'الجلود الفاخرة', 'atl.c.chevron': 'شيفرون', 'atl.c.horizon': 'الآفاق',
-  'atl.c.floral': 'الزهور', 'atl.c.fauna': 'الحيوانات', 'atl.c.arabia': 'العربية', 'atl.c.royal': 'الملكية', 'atl.c.icons': 'الأيقونات', 'atl.c.colours': 'الألوان',
+  'atl.colls': 'المجموعات', 'atl.n': '{n} إصدار', 'atl.n1': 'إصدار واحد', 'atl.c.zodiac': 'الأبراج', 'atl.c.exotica': 'الجلود الفاخرة', 'atl.c.chevron': 'شيفرون', 'atl.c.horizon': 'الآفاق',
+  'atl.c.floral': 'الزهور', 'atl.c.fauna': 'الحيوانات', 'atl.c.arabia': 'العربية', 'atl.c.royal': 'الملكية', 'atl.c.icons': 'الأيقونات', 'atl.c.auto': 'السيارات', 'atl.c.colours': 'الألوان',
   'lux.eyebrow': 'هواتف المشغل', 'lux.title': 'هواتف رائدة، <em class="gold-ink">أُعيدت صياغتها بالذهب.</em>',
   'lux.lead': 'إصدارات مرقّمة من الذهب والتيتانيوم والسيراميك والجلد — تُصنع مع مشغل شريك وتُحفر باسمك.', 'lux.cta': 'استكشف الإصدارات', 'lux.bespoke': 'اطلب قطعة مخصصة', 'lux.of': '1 من {n}',
   // "Hand assembly & burn-in" — the final step of every build (configurator + server studio)
@@ -752,7 +752,8 @@ const AR = {
   'reel.gaming.tag': "أجهزة الألعاب",
   'reel.gaming.t': "كل إطار، كل لعبة",
   'reel.gaming.x': "أجهزة ألعاب مُجمَّعة يدوياً من RTX 5060 إلى RTX 5090، تُختبر تحت الضغط قبل شحنها.",
-  'reel.custom.tag': "التخصيص",
+  'reel.custom.tag': "التخصيص", 'reel.custom.tag2': "جيلترو أتيليه", 'reel.custom.t2': "تُصنع حصرياً حسب طلبك",
+  'reel.custom.x4': "هواتف مرقّمة من الذهب والجلد والمينا والنيزك، محفور عليها GILTRO ومشطّبة يدوياً",
   'reel.custom.t': "اجعله لك",
   'reel.cooling.x2': "دوائر تبريد بأنابيب صلبة وتعديلات مخصَّصة، يبنيها فنيّونا.",
   'reel.work.x2': "رسوميات RTX PRO وذاكرة ECC للتصميم ثلاثي الأبعاد والفيديو والتصميم الهندسي والذكاء الاصطناعي.",
@@ -778,7 +779,7 @@ const known = c => LANGS.some(x => x.code === c);
 let lang = known(localStorage.getItem('lang')) ? localStorage.getItem('lang') : 'en';
 let DICT = null;
 if (lang !== 'en' && lang !== 'ar') {
-  DICT = await fetch(new URL(`../../data/i18n/${lang}.json?v=5b6f982e54`, import.meta.url)).then(r => (r.ok ? r.json() : null)).catch(() => null);
+  DICT = await fetch(new URL(`../../data/i18n/${lang}.json?v=ac1295c2f0`, import.meta.url)).then(r => (r.ok ? r.json() : null)).catch(() => null);
   if (!DICT) lang = 'en';   // no dictionary: stay readable in English
 }
 export const getLang = () => lang;

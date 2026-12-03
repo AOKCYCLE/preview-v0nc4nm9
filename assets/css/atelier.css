@@ -27,7 +27,7 @@
 :lang(ar) .atl .atl-title { letter-spacing: 0; }
 
 /* the slideshow */
-.atl-slider { position: relative; margin-top: clamp(10px, 1.4vw, 16px); background: #050505; overflow: hidden; }
+.atl-slider { position: relative; margin-top: 0; background: #050505; overflow: hidden; }
 .atl-track { position: relative; aspect-ratio: 16 / 9; max-height: 88vh; width: 100%; }
 .atl-slide { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity .9s ease, visibility 0s .9s; }
 .atl-slide.on { opacity: 1; visibility: visible; transition: opacity .9s ease; }
@@ -53,7 +53,7 @@
 
 /* For him / For her */
 .atl-choice { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(10px, 1.4vw, 16px); margin-top: clamp(10px, 1.4vw, 16px); }
-.atl-tile { position: relative; display: block; aspect-ratio: 1 / 1; max-height: 78vh; overflow: hidden; background: #070707; color: #fff; text-decoration: none; }
+.atl-tile { position: relative; display: block; aspect-ratio: 4 / 5; max-height: 86vh; overflow: hidden; background: #070707; color: #fff; text-decoration: none; }
 .atl-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s ease; }
 .atl-tile img.is-product { object-fit: contain; padding: 8% 12% 18%; background: radial-gradient(60% 50% at 50% 45%, #1d1913, #060606 75%); }
 .atl-tile:hover img { transform: scale(1.03); }

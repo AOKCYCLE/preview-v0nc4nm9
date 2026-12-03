@@ -1,42 +1,42 @@
 // SAMPLE catalog. Real data (8,000+ SKUs) comes from the PIM / supplier feeds — see ARCHITECTURE.md.
 // Prices are AED excluding VAT. Product facts are public manufacturer specs; verify before launch.
-import { PARTS, part, partSpec, buildPrice, buildTo3D, CATALOG, foldDuplicates, fullName, applyRetail, REPEAT_OF } from './parts.js?v=5b6f982e54';
-import { retail, shelfNet, shelfCat } from './pricing.js?v=5b6f982e54';
+import { PARTS, part, partSpec, buildPrice, buildTo3D, CATALOG, foldDuplicates, fullName, applyRetail, REPEAT_OF } from './parts.js?v=ac1295c2f0';
+import { retail, shelfNet, shelfCat } from './pricing.js?v=ac1295c2f0';
 const shortCpu = c => fullName(c).split(',')[0].replace(/ Desktop Processor| Processor/, '').replace(/^(AMD|Intel) /, '').replace('Ryzen Threadripper', 'Threadripper');
-import { ASSEMBLY_FEE, WARRANTY_YEARS, BRAND, REMOTE } from './config.js?v=5b6f982e54';
+import { ASSEMBLY_FEE, WARRANTY_YEARS, BRAND, REMOTE } from './config.js?v=ac1295c2f0';
 // Every item carries the GILTRO warranty (1 year) by default, whatever the brand offers; 2- and 3-year extensions
 // are GILTRO's own add-on (warranty.js).
 const WTY_TXT = WARRANTY_YEARS === 1 ? '1 year' : `${WARRANTY_YEARS} years`;
-import { LINEUP, TIERS, variantOf, SERIES_BAND, SERIES_CASE, SERIES_ORDER, SERIES_REP, bandOf, LINEUP_MOVED } from './lineup.js?v=5b6f982e54';
-import LUX from './partner-phones.js?v=5b6f982e54';
-import PC_RANGE from './pc-range-data.js?v=5b6f982e54';
-import RANGE_LIVE from './range-prices.js?v=5b6f982e54';   // the range's live shelf prices (2026-11-29 repricing)
-import AGENT_RANGE from './agent-range-data.js?v=5b6f982e54';   // Seshat, the AI agent computers (tools/catalog/agent_range.py)
-import { overviewOf } from './overview.js?v=5b6f982e54';
-import { AK_SERIES, AK_MODELS } from './ak-range.js?v=5b6f982e54';   // GILTRO AK workstations (owner, 2026-11-29)
-import { AKR_MODELS, AKR_FAMILIES, AKR_SYSTEMS, AKR_LEAD, osOf as srvOs, CHASSIS as SRV_CHASSIS, CPUS as SRV_CPUS, DIMMS as SRV_DIMMS, GPUS as SRV_GPUS, DRIVES as SRV_DRIVES, find as srvFind, check as srvCheck } from './server-parts.js?v=5b6f982e54';   // AK R servers
+import { LINEUP, TIERS, variantOf, SERIES_BAND, SERIES_CASE, SERIES_ORDER, SERIES_REP, bandOf, LINEUP_MOVED } from './lineup.js?v=ac1295c2f0';
+import LUX from './partner-phones.js?v=ac1295c2f0';
+import PC_RANGE from './pc-range-data.js?v=ac1295c2f0';
+import RANGE_LIVE from './range-prices.js?v=ac1295c2f0';   // the range's live shelf prices (2026-11-29 repricing)
+import AGENT_RANGE from './agent-range-data.js?v=ac1295c2f0';   // Seshat, the AI agent computers (tools/catalog/agent_range.py)
+import { overviewOf } from './overview.js?v=ac1295c2f0';
+import { AK_SERIES, AK_MODELS } from './ak-range.js?v=ac1295c2f0';   // GILTRO AK workstations (owner, 2026-11-29)
+import { AKR_MODELS, AKR_FAMILIES, AKR_SYSTEMS, AKR_LEAD, osOf as srvOs, CHASSIS as SRV_CHASSIS, CPUS as SRV_CPUS, DIMMS as SRV_DIMMS, GPUS as SRV_GPUS, DRIVES as SRV_DRIVES, find as srvFind, check as srvCheck } from './server-parts.js?v=ac1295c2f0';   // AK R servers
 export { TIERS, variantOf };
 // Sample/lineup parts that duplicate an imported product are folded into it before anything is listed.
 export const ALIASES = foldDuplicates();
 applyRetail();   // parts carry the shop price from here on (pricing.js); builds keep their net-based prices
 // Real manufacturer photos cut out of their white studio background (tools/catalog/cutouts.py).
-const ASM = await fetch(new URL('../../data/catalog/assembly.json?v=5b6f982e54', import.meta.url)).then(r => (r.ok ? r.json() : {})).catch(() => ({}));
+const ASM = await fetch(new URL('../../data/catalog/assembly.json?v=ac1295c2f0', import.meta.url)).then(r => (r.ok ? r.json() : {})).catch(() => ({}));
 export const CUT = ASM.products || {};
 // Every photo in three sizes (owner, 2026-11-29: "all the images 4K crispy"): stem → [page width, page height(, 4K
 // width)]; ui.js srcsetOf turns it into a srcset (card copy · page copy · 4K zoom copy), so pages stay fast.
 export const PX = ASM.px || {};
 // GILTRO luxury phones: 7 studio views per phone and colour (tools/catalog/luxury_phones.py, owner 2026-12-02)
-const LUXP = await fetch(new URL('../../data/catalog/luxury-photos.json?v=5b6f982e54', import.meta.url)).then(r => (r.ok ? r.json() : {})).catch(() => ({}));
+const LUXP = await fetch(new URL('../../data/catalog/luxury-photos.json?v=ac1295c2f0', import.meta.url)).then(r => (r.ok ? r.json() : {})).catch(() => ({}));
 Object.assign(PX, LUXP.px || {});
 const luxPhoto = (id, colour, alt) => { const set = LUXP.items?.[id]?.[colour]; if (!set?.length) return null;
   const angles = set.map(a => ({ kind: 'img', stage: true, src: a.src, alt: `${alt} · ${a.cap}`, cap: a.cap, w: a.w, h: a.h }));
   return { ...angles[0], alt, angles }; };
 // Real case photos for the house PCs, workstations and servers (tools/catalog/house_photos.py). Cards show the photo;
 // product pages show only that case's real angles (no film or 3D of another case). A colour with no photo keeps 3D.
-const HOUSE = await fetch(new URL('../../data/catalog/house-photos.json?v=5b6f982e54', import.meta.url)).then(r => (r.ok ? r.json() : {})).then(j => j.pcs || {}).catch(() => ({}));
+const HOUSE = await fetch(new URL('../../data/catalog/house-photos.json?v=ac1295c2f0', import.meta.url)).then(r => (r.ok ? r.json() : {})).then(j => j.pcs || {}).catch(() => ({}));
 // The built-PC photo of every case a PC stands in, and the home page's six finishes (tools/catalog/pc_photos.py;
 // owner, 2026-11-28: "a clean built PC in every card, lit fans, the same style for all — nothing 3D")
-const PC_PHOTO = await fetch(new URL('../../data/catalog/pc-photos.json?v=5b6f982e54', import.meta.url)).then(r => (r.ok ? r.json() : {})).catch(() => ({}));
+const PC_PHOTO = await fetch(new URL('../../data/catalog/pc-photos.json?v=ac1295c2f0', import.meta.url)).then(r => (r.ok ? r.json() : {})).catch(() => ({}));
 const photoMedia = (ph, alt) => ph && { kind: 'img', src: ph.src, alt, cut: true, w: ph.w, h: ph.h };
 export const lookPhoto = name => photoMedia(PC_PHOTO._looks?.[name], name);
 // The chassis named in a house PC's specs is the case in its photos, so text and picture always agree.
@@ -901,7 +901,7 @@ export const SEARCHABLE = [...PRODUCTS, ...familyProducts.filter(p => offList(p)
 // PCs and the range included; the live feed already carries them for the catalogue, this fills the rest and the
 // static preview.
 {
-  const NUM = await fetch(new URL('../../data/catalog/numbers.json?v=5b6f982e54', import.meta.url)).then(r => (r.ok ? r.json() : {})).catch(() => ({}));
+  const NUM = await fetch(new URL('../../data/catalog/numbers.json?v=ac1295c2f0', import.meta.url)).then(r => (r.ok ? r.json() : {})).catch(() => ({}));
   for (const p of [...PRODUCTS, ...UNLISTED, ...VARIANT_HOME.values()]) {
     for (const x of [p, ...(p.cv || [])]) {
       const n = NUM[x.id]; if (!n) continue;
