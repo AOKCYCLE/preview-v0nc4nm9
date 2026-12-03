@@ -1,13 +1,19 @@
-import { initPage, $, $$, t, L, Llist, esc, market, productCard, hydrateMedia, refreshPrices, mediaHTML, ICON, glyph, isAr } from './ui.js?v=63a0d973d9';
-import { PRODUCTS, CATEGORIES, GROUPS, SERIES, catsFor, catParam, cat, stressCatalog, seriesProducts, PC_FINDER, pcMatches, pcBuilds, pcEditions, byId, GAME_REQ, idOfNumber, NUMBER_QUERY } from './catalog.js?v=63a0d973d9';
+import { kaSVG } from './ka.js?v=5b6f982e54';
+import { initPage, $, $$, t, tr, L, Llist, esc, market, productCard, hydrateMedia, refreshPrices, mediaHTML, ICON, glyph, isAr } from './ui.js?v=5b6f982e54';
+import { hasShowcase, showcaseHTML, mountShowcase } from './series-showcase.js?v=5b6f982e54';   // the interactive series showcase (owner, 2026-11-29)
+import { PRODUCTS, CATEGORIES, GROUPS, SERIES, catsFor, catParam, cat, stressCatalog, seriesProducts, PC_FINDER, pcMatches, pcBuilds, pcEditions, byId, GAME_REQ, idOfNumber, NUMBER_QUERY, OFF_LIST, SEARCHABLE } from './catalog.js?v=5b6f982e54';
+// a series sold only from its own page (ELIXIR, owner 2026-12-01): an old link to its shop list opens that page
+if (OFF_LIST.has(new URLSearchParams(location.search).get('series'))) location.replace('elixir.html');
 // shop.html?q=416 — a shop number goes straight to its product (the search box does the same)
 { const m = (new URLSearchParams(location.search).get('q') || '').match(NUMBER_QUERY), id = m && idOfNumber(+m[1]); if (id) location.replace(`product.html?id=${encodeURIComponent(id)}`); }
-import { part } from './parts.js?v=63a0d973d9';
-import { familyOf, familyKey, familyCmp } from './families.js?v=63a0d973d9';
-import { search } from './search.js?v=63a0d973d9';
-import { ACCENT_HEX } from './art.js?v=63a0d973d9';
-import { BRAND } from './config.js?v=63a0d973d9';
-import { facetsFor, valuesOf, facetLabel, valueLabel, sortValues, SWATCH, editionColour } from './facets.js?v=63a0d973d9';
+import { part } from './parts.js?v=5b6f982e54';
+import { familyOf, familyKey, familyCmp } from './families.js?v=5b6f982e54';
+import { search } from './search.js?v=5b6f982e54';
+import { ACCENT_HEX } from './art.js?v=5b6f982e54';
+import { BRAND } from './config.js?v=5b6f982e54';
+import { facetsFor, valuesOf, facetLabel, valueLabel, sortValues, SWATCH, editionColour } from './facets.js?v=5b6f982e54';
+import { getLang } from './i18n.js?v=5b6f982e54';
+import { track } from './track.js?v=5b6f982e54';   // analytics, built in (owner, 2026-11-29): the shop's search box is a search too
 
 initPage();
 const q = new URLSearchParams(location.search || document.querySelector('meta[name="sekhem-page"]')?.content || '');   // a real category page names its category in a meta tag
@@ -24,12 +30,17 @@ const S = {
   // Attribute facets from the imported catalogue: ?f=Socket~AM5|VRAM~16 GB
   f: (q.get('f') || '').split('|').filter(Boolean).reduce((m, kv) => { const [k, v] = kv.split('~'); if (k && v) (m[k] ||= new Set()).add(v); return m; }, {}),
 };
-const PER = 24;   // four cards a row, six rows
+// Every row full (owner, 2026-12-02: "the products shouldn't be empty"): a page is whole rows of the grid's current
+// column count, about 24 cards (25 at five a row, 24 at four, three or two), and on the last page the row's empty
+// places become one "Not sure which one? Ask Ra" tile.
+let PER = 24, lastCols = 0;
+const gridCols = () => { const g = $('[data-grid]'); return (g && getComputedStyle(g).gridTemplateColumns.split(' ').filter(Boolean).length) || 4; };
+const perPage = () => { const c = gridCols(); return c * Math.ceil(24 / c); };
 let page = Math.max(1, parseInt(q.get('page'), 10) || 1), keepPage = page > 1;   // a shared link opens on its page
 const local = p => (p.price == null ? null : p.price * market().rate * (market().incl ? 1 + market().vat : 1));
 
 function scope() {
-  let list = SOURCE;
+  let list = S.q && !stress ? SEARCHABLE : SOURCE;   // a search also finds the ELIXIR builds (not the lists)
   if (S.cat) { const c = catsFor(S.cat); list = list.filter(p => c.includes(p.cat)); }
   if (S.series) list = list.filter(p => p.series === S.series);
   if (Object.values(S.pc).some(Boolean)) list = list.filter(p => pcMatches(p, S.pc));
@@ -51,8 +62,10 @@ function sorted(list) {
     case 'price-desc': return l.sort((a, b) => (b.price ?? -1) - (a.price ?? -1));
     case 'name': return l.sort((a, b) => a.name.localeCompare(b.name));
     case 'new': return l.sort((a, b) => (b.tags?.includes('new') ? 1 : 0) - (a.tags?.includes('new') ? 1 : 0));
+    // a series and the gaming PCs keep the catalogue's order: Anubis, Osiris, Horus, Bastet, Amun, each cheapest first
+    // (owner, 2026-12-03: "orient them by pricing"; until then a "best" or "new" tag pulled a dearer PC to the top)
     // a category lists its families together (owner, 2026-11-28): every RTX 5060 side by side, then the 5070s …
-    default: return S.q ? l : grouped() ? l.sort((a, b) => familyCmp(familyOf(a), familyOf(b)) || RANK(b) - RANK(a) || (a.price ?? Infinity) - (b.price ?? Infinity)) : l.sort((a, b) => RANK(b) - RANK(a));
+    default: return S.q ? l : l.length && l.every(p => p.series && p.cat === 'gaming-pcs') ? l : grouped() ?l.sort((a, b) => familyCmp(familyOf(a), familyOf(b)) || RANK(b) - RANK(a) || (a.price ?? Infinity) - (b.price ?? Infinity)) : l.sort((a, b) => RANK(b) - RANK(a));
   }
 }
 // families apply inside one category (not a group like "Components", not a series or a search)
@@ -98,9 +111,19 @@ function renderHead() {
   if (intro && (plain ? intro.dataset.cat !== S.cat : intro.dataset.cat)) {
     intro.dataset.cat = plain ? S.cat : '';
     if (!plain) intro.innerHTML = '';
-    else import('./catintro.js?v=63a0d973d9').then(m => m.mountIntro(intro, S.cat, SOURCE.filter(p => catsFor(S.cat).includes(p.cat)),
+    else import('./catintro.js?v=5b6f982e54').then(m => m.mountIntro(intro, S.cat, SOURCE.filter(p => catsFor(S.cat).includes(p.cat)),
       o => { const u = new URLSearchParams({ cat: S.cat, ...(o.brand ? { brand: o.brand } : {}), ...(o.f ? { f: o.f } : {}) }); return `shop.html?${u}`; }, L(c))).catch(e => console.warn('intro', e));
   }
+  // the luxury phones open on the GILTRO Atelier landing (owner, 2026-12-03: "the landing page here"); a search, a filter
+  // or For him / For her shows the list alone
+  const atl = $('[data-atelier]');
+  if (atl) {
+    const show = S.cat === 'luxury-phones' && !s && !S.q && !S.help && !finder.length && !S.for && !S.brands.size && !Object.values(S.f).some(x => x.size) && S.min == null && S.max == null;
+    import('./atelier.js?v=5b6f982e54').then(m => (show ? m.mountAtelier(atl) : m.unmountAtelier(atl))).catch(e => console.warn('atelier', e));
+  }
+  // the server's guide is for the plain category or for one finder filter on it (backend/seo_finder.py intent pages)
+  const picked = Object.entries(S.pc).filter(([, v]) => v);
+  showGuide(plain ? S.cat : picked.length === 1 && S.cat && c && !s && !S.q && !S.help && !GROUPS[S.cat] ? `${S.cat}|${picked[0][0]}=${picked[0][1]}` : '');
   document.title = `${S.cat === 'luxury-phones' && c && !s && !S.q ? L(c) : $('[data-shop-title]').textContent} — ${BRAND.name}`;
   const sep = '<span aria-hidden="true">/</span>';
   const crumbs = [`<a href="index.html">${t('crumb.home', 'Home')}</a>`, `<a href="shop.html">${t('shop.eyebrow', 'Shop')}</a>`];
@@ -109,14 +132,65 @@ function renderHead() {
   $('[data-crumbs]').innerHTML = crumbs.join(sep);
   const banner = $('[data-series-banner]');
   if (S.help && !s) { banner.innerHTML = helpHTML(); return; }
+  // a PC series opens on its interactive showcase (real photos, models, tiers, colours); kept while the filters change
+  if (s && hasShowcase(S.series)) {
+    if (banner.dataset.ssx !== S.series) { banner.dataset.ssx = S.series; banner.innerHTML = showcaseHTML(S.series); mountShowcase(banner); }
+    return;
+  }
+  delete banner.dataset.ssx;
   if (s) {
     const hero = seriesProducts(S.series).find(p => p.tags?.includes('best')) || seriesProducts(S.series).at(-1);
     banner.innerHTML = `<div class="series-banner" style="--ca:${ACCENT_HEX[s.accent]}"><div style="display:grid;gap:16px">
       <p class="eyebrow">${glyph(s.glyph, { size: 18 })}${esc(L(s, 'name'))}</p><ul class="pan-hl" style="--sa:${ACCENT_HEX[s.accent]}">${Llist(s.highlights, s.highlightsAr).map(h => `<li>${ICON.check}<span>${esc(h)}</span></li>`).join('')}</ul>
-      ${hero?.price ? `<div><a class="btn btn-gold" href="configure.html?preset=${hero.id}">${t('cta.customize', 'Customise')} ${ICON.arrow}</a></div>` : ''}</div>
+      ${hero?.price ? `<div><a class="btn btn-gold" href="${hero.series === 'elixir' ? 'elixir.html' : `configure.html?preset=${hero.id}`}">${hero.series === 'elixir' ? t('cc.explore', 'Choose your colours') : t('cta.customize', 'Customise')} ${ICON.arrow}</a></div>` : ''}</div>
       ${hero ? mediaHTML(hero.media, { size: 820, alt: hero.name }) : ''}</div>`;
     hydrateMedia(banner);
   } else banner.innerHTML = '';
+}
+
+// The category's line under its title and its guide below the products (owner, 2026-11-29, after HYPERPC). The server
+// writes both into the page for search engines and visitors alike (backend/seo.py, text in backend/seo_guides.py), in
+// English with the Arabic in a <template>. Shown, in English or Arabic, when the page is the one the guide was written
+// for (key: "gaming-pcs", or "gaming-pcs|task=4k" for an intent page); long guides fold.
+// Arabic counted noun, as the server writes it (backend/seo.py _ar_count)
+const arCount = n => { const r = n % 100; return n === 1 ? 'منتج واحد' : n === 2 ? 'منتجان' : r >= 3 && r <= 10 ? `${n} منتجات` : r >= 11 ? `${n} منتجًا` : `${n} منتج`; };
+function showGuide(key) {
+  const lead = $('[data-cat-lead]'), guide = $('[data-cat-guide]'), lang = getLang();
+  const on = !!(key && guide && guide.dataset.catGuide === key && (lang === 'en' || lang === 'ar'));
+  if (lead) lead.hidden = !on || !lead.textContent.trim();
+  if (guide) guide.hidden = !on;
+  if (!on || guide.dataset.shown) return;
+  guide.dataset.shown = '1';
+  if (lang === 'ar') {
+    const la = $('template[data-cat-lead-ar]'), ga = $('template[data-cat-guide-ar]');
+    if (lead && la) lead.textContent = la.content.textContent;
+    if (ga) guide.replaceChildren(ga.content.cloneNode(true));
+  }
+  // the line's count is the server's (every colour edition); the grid shows colour editions as one product, so the line
+  // says the grid's number (owner's rating, 2026-11-30: "184 graphics cards" above "173 products")
+  if (lead && key === S.cat) {
+    const n = SOURCE.filter(p => catsFor(S.cat).includes(p.cat)).length;
+    if (n) lead.textContent = lang === 'ar' ? lead.textContent.replace(/^(?:\d[\d,]*\s+منتج(?:ات|ًا)?|منتجان|منتج واحد)/, arCount(n))
+      : lead.textContent.replace(/^\d[\d,]*(?=\s)/, n.toLocaleString('en'));
+  }
+  const body = guide.querySelector('.cg-body');
+  // two columns on wide screens, the guide on the left and its questions on the right (owner, 2026-11-30: "any card like
+  // this move it to the right side to minimize it"); on a phone the two parts stay one under the other
+  const qh = body && [...body.children].find(el => el.tagName === 'H3' && el.nextElementSibling?.matches('.cg-faq'));
+  if (qh) {
+    const side = document.createElement('div'), main = document.createElement('div'), dl = qh.nextElementSibling;
+    side.className = 'cg-side'; side.append(qh, dl);
+    main.className = 'cg-main'; main.append(...[...body.children].filter(el => !el.matches('.cg-h')));
+    body.append(main, side);
+  }
+  // folded by height and a fade, so the whole text stays on the page; a guide that fits in two columns shows in full
+  if (body && body.scrollHeight > 420) {
+    guide.classList.add('is-folded');
+    const more = document.createElement('button');
+    more.type = 'button'; more.className = 'cg-more'; more.textContent = t('cg.more', 'Read more');
+    more.addEventListener('click', () => { guide.classList.remove('is-folded'); more.remove(); body.querySelector('h3')?.scrollIntoView({ block: 'nearest' }); });
+    guide.append(more);
+  }
 }
 
 // "Help me choose": three questions → finder filters (same rules as the Catalog menu).
@@ -127,7 +201,7 @@ function helpHTML() {
     <p class="muted small" data-help-count></p></div>`;
 }
 function renderFilters(base) {
-  const all = S.q ? search(S.q, SOURCE) : SOURCE;
+  const all = S.q ? search(S.q, stress ? SOURCE : SEARCHABLE) : SOURCE;
   const countIn = id => { const c = catsFor(id); return all.filter(p => c.includes(p.cat)).length; };
   const groups = Object.entries(GROUPS).map(([g, G]) =>
     `<a class="f-cat${S.cat === g ? ' on' : ''}" href="${link({ cat: g, series: '' })}"><span>${L(G)}</span><em>${countIn(g)}</em></a>` +
@@ -136,9 +210,9 @@ function renderFilters(base) {
   const inCat = S.cat && !GROUPS[S.cat];
   const brandList = brands.length > 1 ? `${brands.filter(([b, n]) => n || S.brands.has(b)).slice(0, showAllBrands ? 99 : 14).map(([b, n]) => `<label class="check${n || S.brands.has(b) ? '' : ' zero'}"><input type="checkbox" data-brand="${esc(b)}" ${S.brands.has(b) ? 'checked' : ''} ${n || S.brands.has(b) ? '' : 'disabled'}><span>${esc(b)}</span><em>${n}</em></label>`).join('')}${brands.length > 14 && !showAllBrands ? `<button class="f-more" data-all-brands>${t('shop.moreBrands', 'Show all {n} brands', { n: brands.length })}</button>` : ''}` : '';
   const brandGroup = brandList ? fold('brand', t('shop.brand', 'Brand'), brandList, S.brands.size) : '';
-  const priceGroup = fold('price', `${t('shop.price', 'Price')} (${market().cur})`, `${priceHisto(base)}<div class="range-row"><input type="number" inputmode="numeric" min="0" placeholder="${t('shop.min', 'Min')}" data-min value="${S.min ?? ''}"><input type="number" inputmode="numeric" min="0" placeholder="${t('shop.max', 'Max')}" data-max value="${S.max ?? ''}"></div>`, (S.min != null) + (S.max != null));
+  const priceGroup = fold('price', `${t('shop.price', 'Price')} (${market().cur})`, `${priceHisto(base)}<div class="range-row"><input type="number" inputmode="numeric" min="0" placeholder="${t('shop.min', 'Min')}" aria-label="${t('shop.minPrice', 'Lowest price')}" data-min value="${S.min ?? ''}"><input type="number" inputmode="numeric" min="0" placeholder="${t('shop.max', 'Max')}" aria-label="${t('shop.maxPrice', 'Highest price')}" data-max value="${S.max ?? ''}"></div>`, (S.min != null) + (S.max != null));
   const catGroup = fold('category', t('shop.category', 'Category'), `<a class="f-cat${!S.cat && !S.series ? ' on' : ''}" href="${link({ cat: '', series: '' })}"><span>${t('shop.all', 'All products')}</span><em>${all.length}</em></a>${groups}`);
-  const seriesGroup = fold('series', t('shop.series', 'Series'), Object.entries(SERIES).map(([k, s]) => `<a class="f-cat${S.series === k ? ' on' : ''}" href="${link({ series: k, cat: '' })}"><span style="display:inline-flex;gap:8px;align-items:center;color:${ACCENT_HEX[s.accent]}">${glyph(s.glyph, { size: 14 })}<span style="color:var(--text)">${esc(L(s, 'name'))}</span></span><em>${seriesProducts(k).length}</em></a>`).join(''), +!!S.series);
+  const seriesGroup = fold('series', t('shop.series', 'Series'), Object.entries(SERIES).filter(([k]) => !OFF_LIST.has(k)).map(([k, s]) => `<a class="f-cat${S.series === k ? ' on' : ''}" href="${link({ series: k, cat: '' })}"><span style="display:inline-flex;gap:8px;align-items:center;color:${ACCENT_HEX[s.accent]}">${glyph(s.glyph, { size: 14 })}<span style="color:var(--text)">${esc(L(s, 'name'))}</span></span><em>${seriesProducts(k).length}</em></a>`).join(''), +!!S.series);
   $('[data-filters]').innerHTML = `
     <div class="f-head"><strong>${t('shop.filters', 'Filters')}</strong><button class="icon-btn" data-close-filters aria-label="Close">${ICON.close}</button></div>
     ${inCat ? `${brandGroup}${attrFacets(base)}${priceGroup}${catGroup}${seriesGroup}` : `${catGroup}${seriesGroup}${brandGroup}${attrFacets(base)}${priceGroup}`}`;
@@ -243,11 +317,26 @@ function pagerHTML(pages) {
 function renderResults(reset = true) {
   const base = scope(), list = sorted(facet(base)), grid = $('[data-grid]');
   if (reset) { if (!keepPage) page = 1; keepPage = false; renderFilters(base); }
-  const pages = Math.max(1, Math.ceil(list.length / PER)); page = Math.min(Math.max(1, page), pages);
-  const html = list.slice((page - 1) * PER, page * PER).map((p, i) => finderCard(p).replace('style="--ca', `style="--i:${i};--ca`)).join('');
+  const per = perPage();
+  if (per !== PER) { page = Math.floor(((page - 1) * PER) / per) + 1; PER = per; }   // same first card after a resize
+  // a last page of one short row joins the page before it (26 keyboards: one page, not 25 + 1)
+  const cols = lastCols = gridCols(), rem = list.length % PER;
+  const pages = Math.max(1, Math.ceil(list.length / PER) - (list.length > PER && rem > 0 && rem <= cols ? 1 : 0)); page = Math.min(Math.max(1, page), pages);
+  const from = (page - 1) * PER, to = page === pages ? list.length : page * PER;
+  const shown = list.slice(from, to), gap = shown.length ? (cols - (shown.length % cols)) % cols : 0;
+  const html = shown.map((p, i) => finderCard(p).replace('style="--ca', `style="--i:${i};--ca`)).join('')
+    // Ra himself, alive (owner, 2026-12-02: "add the mascot moving normally"); while this tile is on screen the
+    // floating Ask Ra button steps aside, so there is never a second Ra
+    + (gap ? `<div class="grid-fill" style="grid-column: span ${gap}"><span class="gf-ra">${kaSVG(gap > 1 ? 84 : 72)}</span>
+      <div class="gf-copy"><b>${esc(tr('Not sure which one?', 'محتار في الاختيار؟'))}</b><p>${esc(tr('Tell Ra what you need: he compares them for you in seconds.', 'أخبر رع بما تحتاجه: يقارنها لك في ثوانٍ.'))}</p>
+      <button type="button" class="btn btn-ghost btn-sm" data-fill-ra>${esc(tr('Help me choose', 'ساعدني في الاختيار'))}</button></div></div>` : '');
+  // the list this grid is, for view_item_list / select_item (ui.js watchLists)
+  grid.dataset.trackList = S.q ? 'Search results' : S.series ? `Series: ${S.series}` : S.cat ? `Shop: ${S.cat}` : 'Shop';
   grid.innerHTML = html;
   hydrateMedia(grid);
+  watchFill(grid.querySelector('.grid-fill'));
   $('[data-count]').textContent = t('shop.count', '{n} products', { n: list.length.toLocaleString() });
+  if (S.q && S.q !== renderResults.q) { renderResults.q = S.q; clearTimeout(renderResults.t); renderResults.t = setTimeout(() => track('search', { query: S.q.slice(0, 80), value: list.length }), 1200); }
   // one click to a whole family: "All · GeForce RTX 5090 · RTX 5080 · …" (counts follow the other filters)
   let bar = $('[data-fams]'); if (!bar) { $('[data-active]').insertAdjacentHTML('beforebegin', '<nav class="fam-bar" data-fams aria-label="Families"></nav>'); bar = $('[data-fams]'); }
   if (grouped()) {
@@ -259,12 +348,33 @@ function renderResults(reset = true) {
   } else bar.innerHTML = '';
   const more = $('[data-more]');
   if (!list.length) more.innerHTML = `<div class="empty">${glyph('eye', { size: 48 })}<p>${t('shop.none', 'Nothing matches these filters.')}</p><a class="btn btn-ghost" href="${link({ q: '', cat: '', series: '' })}">${t('shop.clear', 'Clear all filters')}</a></div>`;
-  else more.innerHTML = pagerHTML(pages) + (pages > 1 ? `<span class="pgn-info">${t('shop.showing', 'Showing {a} of {b}', { a: `${((page - 1) * PER + 1).toLocaleString()}–${Math.min(page * PER, list.length).toLocaleString()}`, b: list.length.toLocaleString() })}</span>` : '');
+  else more.innerHTML = pagerHTML(pages) + (pages > 1 ? `<span class="pgn-info">${t('shop.showing', 'Showing {a} of {b}', { a: `${(from + 1).toLocaleString()}–${to.toLocaleString()}`, b: list.length.toLocaleString() })}</span>` : '');
   const chips = [...Object.entries(S.pc).filter(([, v]) => v).map(([k, v]) => [`pc:${k}`, PC_FINDER[k][v][0]]), ...[...S.brands].map(b => [`brand:${b}`, b]), ...Object.entries(S.f).flatMap(([k, set]) => [...set].map(v => [`attr:${k}~${v}`, `${defOf(k) ? facetLabel(defOf(k)) : k}: ${valueLabel(v)}`])), S.min != null && ['min', `≥ ${S.min}`], S.max != null && ['max', `≤ ${S.max}`], S.stock && ['stock', t('stock.in', 'In stock')]].filter(Boolean);
   $('[data-active]').innerHTML = chips.map(([k, l]) => `<button class="chip on" data-rm-filter="${esc(k)}">${esc(l)} ${ICON.close}</button>`).join('');
   syncURL(); refreshPrices(grid);
 }
+// the help tile on screen: Ra waves hello once, and the floating Ask Ra button steps aside (only one Ra at a time)
+let fillIO = null;
+function watchFill(tile) {
+  fillIO?.disconnect(); document.body.classList.remove('ra-in-grid');
+  if (!tile || !('IntersectionObserver' in window)) return;
+  let waved = false;
+  fillIO = new IntersectionObserver(([e]) => {
+    document.body.classList.toggle('ra-in-grid', e.isIntersecting);
+    const ka = tile.querySelector('.ka');
+    if (e.isIntersecting && !waved && ka) { waved = true; setTimeout(() => { ka.dataset.mood = 'wave'; setTimeout(() => { if (ka.dataset.mood === 'wave') ka.dataset.mood = 'idle'; }, 1600); }, 350); }
+  }, { threshold: .35 });
+  fillIO.observe(tile);
+  tile.querySelector('[data-fill-ra]')?.addEventListener('pointerenter', () => { const ka = tile.querySelector('.ka'); if (ka && ka.dataset.mood === 'idle') ka.dataset.mood = 'point'; });
+  tile.querySelector('[data-fill-ra]')?.addEventListener('pointerleave', () => { const ka = tile.querySelector('.ka'); if (ka && ka.dataset.mood === 'point') ka.dataset.mood = 'idle'; });
+}
 const all = () => { renderHead(); renderResults(); };
+document.addEventListener('click', e => { if (e.target.closest('[data-fill-ra]')) document.querySelector('[data-kb-fab]')?.click(); });
+// when the grid's column count changes (window, rotation, side panel), the page and the help tile follow
+{ const g = $('[data-grid]'); let raf = 0;
+  const check = () => { raf = 0; if (lastCols && gridCols() !== lastCols) renderResults(false); };
+  const soon = () => { if (!raf) raf = requestAnimationFrame(check); };
+  if (g && 'ResizeObserver' in window) new ResizeObserver(soon).observe(g); else addEventListener('resize', soon); }
 
 document.addEventListener('input', e => {
   const el = e.target; if (!el.matches('[data-pmin],[data-pmax]')) return;

@@ -1,0 +1,68 @@
+/* Home page › "Customise your gaming setup" — four category cards whose pictures rise out of the card's top edge
+   (assets/js/setup-cards.js; owner, 2026-11-29). */
+.setup .su-head { margin-bottom: clamp(64px, 7vw, 96px); }
+.su-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(16px, 1.8vw, 28px); align-items: stretch; }
+
+.su-card { position: relative; display: flex; flex-direction: column; color: var(--text); text-decoration: none; isolation: isolate;
+  background: linear-gradient(180deg, var(--surface-2, #171B20) 0%, var(--surface, #111418) 100%);
+  border: 1px solid var(--line-2); border-radius: 8px;
+  transition: border-color .4s var(--ease), box-shadow .5s var(--ease); }
+.su-card::before { content: ''; position: absolute; inset: 0 0 auto; height: 58%; z-index: -1; pointer-events: none; border-radius: inherit;
+  background: radial-gradient(62% 60% at 50% 0%, color-mix(in srgb, var(--su-glow) 20%, transparent), transparent 72%);
+  opacity: .6; transition: opacity .5s var(--ease); }
+.su-card:hover { border-color: color-mix(in srgb, var(--su-glow) 45%, var(--line-2)); box-shadow: 0 24px 60px -30px color-mix(in srgb, var(--su-glow) 55%, transparent); }
+.su-card:hover::before { opacity: 1; }
+.su-card:focus-visible { outline: 1px solid var(--lime, var(--gold)); outline-offset: 4px; }
+
+/* the pictures: three cut-outs fanned out (or the owner's own artwork), rising above the card */
+.su-art { position: relative; height: clamp(150px, 13vw, 196px); margin: -52px 16px 0; pointer-events: none; }
+.su-pic { position: absolute; object-fit: contain; transition: transform .7s var(--ease);
+  filter: drop-shadow(0 16px 20px rgba(0, 0, 0, .6)) drop-shadow(0 0 14px color-mix(in srgb, var(--su-glow) 40%, transparent)); }
+.su-art--own .su-pic { inset: 0; width: 100%; height: 100%; object-position: bottom center; }
+/* wide things (keyboards) step down from back-right to front-left */
+.su-art--cascade .su-pic { width: 72%; height: 44%; object-position: center; }
+.su-art--cascade .su-pic-1 { inset-inline-end: 0; top: 2%; }
+.su-art--cascade .su-pic-2 { inset-inline-end: 13%; top: 28%; }
+.su-art--cascade .su-pic-3 { inset-inline-start: 0; top: 55%; }
+/* tall things (cases, mice, headsets) stand side by side, the front one largest */
+.su-art--row .su-pic { bottom: 0; object-position: bottom center; }
+.su-art--row .su-pic-1 { inset-inline-end: 0; width: 36%; height: 74%; }
+.su-art--row .su-pic-2 { inset-inline-end: 24%; width: 40%; height: 86%; }
+.su-art--row .su-pic-3 { inset-inline-start: 0; width: 46%; height: 100%; }
+.su-card:hover .su-pic-1 { transform: translate(calc(var(--dir, 1) * 7px), -7px); }
+.su-card:hover .su-pic-2 { transform: translateY(-5px); }
+.su-card:hover .su-pic-3 { transform: translate(calc(var(--dir, 1) * -7px), -3px); }
+.su-card:hover .su-art--own .su-pic { transform: translateY(-6px) scale(1.02); }
+
+.su-body { flex: 1; display: grid; align-content: start; gap: 10px; padding: 22px 24px 26px; }
+.su-title { margin: 0; font: 600 19px/1.2 var(--font-display); font-stretch: 108%; letter-spacing: -.01em; color: var(--text); }
+.su-sub { margin: 0; font: 500 11px/1.4 'IBM Plex Mono', ui-monospace, monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.su-text { margin: 6px 0 0; font-size: 14px; line-height: 1.6; color: var(--text-2, var(--muted)); }
+.su-cta { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 19px 16px; border-top: 1px solid var(--line-2);
+  font: 500 13px/1 'IBM Plex Mono', ui-monospace, monospace; letter-spacing: .06em; color: var(--lime, var(--gold));
+  border-radius: 0 0 7px 7px; transition: background .3s var(--ease), color .3s var(--ease); }
+.su-cta svg { transition: transform .4s var(--ease); }
+.su-card:hover .su-cta { background: rgba(255, 255, 255, .03); color: var(--lime-2, var(--gold-2)); }
+.su-card:hover .su-cta svg { transform: translateX(calc(var(--dir, 1) * 4px)); }
+[dir='rtl'] .su-cta svg { scale: -1 1; }
+html[lang='ar'] .su-sub, html[lang='ar'] .su-cta { font-family: var(--font-ar); letter-spacing: 0; text-transform: none; font-size: 13px; }
+
+/* rise into place the first time they scroll into view (setup-cards.js) */
+.su-anim .su-card { opacity: 0; transform: translateY(36px);
+  transition: opacity .9s var(--ease) calc(var(--su-i, 0) * 90ms), transform 1s var(--ease) calc(var(--su-i, 0) * 90ms), border-color .4s var(--ease), box-shadow .5s var(--ease); }
+.su-anim .su-card.su-in { opacity: 1; transform: none; }
+
+@media (max-width: 1100px) {
+  .su-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 84px; }
+}
+/* phones: a row you swipe through, the next card peeking in */
+@media (max-width: 640px) {
+  .setup .su-head { margin-bottom: 12px; }
+  .su-grid { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 82%; gap: 14px;
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
+    margin-inline: calc(var(--pad) * -1); padding: 62px var(--pad) 8px; scroll-padding-inline: var(--pad); }
+  .su-grid::-webkit-scrollbar { display: none; }
+  .su-card { scroll-snap-align: start; }
+  .su-art { height: 160px; }
+}
+@media (prefers-reduced-motion: reduce) { .su-pic, .su-card, .su-cta svg { transition: none; } }

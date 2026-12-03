@@ -3,18 +3,18 @@
 // 1 world unit = 100 mm. Case: x = length (front at +x), y = height, z = width (glass side at +z).
 // Used by: the home hero + scroll story, the configurator preview, product renders, turntable video.
 // ─────────────────────────────────────────────────────────────────────────────
-import * as THREE from 'three';
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { BRAND } from './config.js?v=63a0d973d9';
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/+esm';
+import { RoundedBoxGeometry } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/geometries/RoundedBoxGeometry.js/+esm';
+import { RoomEnvironment } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/environments/RoomEnvironment.js/+esm';
+import { EffectComposer } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/EffectComposer.js/+esm';
+import { RenderPass } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/RenderPass.js/+esm';
+import { UnrealBloomPass } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/UnrealBloomPass.js/+esm';
+import { OutputPass } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/OutputPass.js/+esm';
+import { BRAND } from './config.js?v=5b6f982e54';
 
 // Light colours inside the 3D machines. Deeper than the UI accents (art.js) on purpose: emissive light washes colour
 // toward white, so a mid crimson glows pink and a mid emerald glows mint. These stay crimson, emerald and teal when lit.
-export const ACCENTS = { gold: '#C8A96E', lapis: '#4A66A6', emerald: '#1D6E50', teal: '#3A8682', crimson: '#8E2632', ivory: '#EDE5D3' };
+export const ACCENTS = { gold: '#C8A96E', lapis: '#4A66A6', emerald: '#1D6E50', teal: '#3A8682', crimson: '#8E2632', ivory: '#EDE5D3', amethyst: '#7C62C6' };
 export const FINISHES = {
   obsidian:  { body: '#0b0b0d', frame: '#151518', fan: '#101012', trim: '#b9bcc4', sleeve: '#1c1c1f' },
   alabaster: { body: '#e6e2da', frame: '#cfcac1', fan: '#efece6', trim: '#c9ccd3', sleeve: '#f4f4f6' },
@@ -138,6 +138,8 @@ export function makeMats(finish = 'obsidian', accent = 'gold', glyph = 'ankh') {
     glow: S({ color: 0x000000, emissive: a.clone(), emissiveIntensity: 1.6 }),       // = the live stage and films (was 2.6)
     glowSoft: S({ color: 0x000000, emissive: a.clone(), emissiveIntensity: .9 }),
     blade: S({ color: 0xf2f2f2, emissive: a.clone(), emissiveIntensity: .55, transparent: true, opacity: .55, roughness: .35, side: THREE.DoubleSide, depthWrite: false }),
+    // smoked blades for a black fan (configurator): the house blades are white, which made a black build look white
+    bladeDark: S({ color: 0x17181c, emissive: a.clone(), emissiveIntensity: .22, transparent: true, opacity: .88, roughness: .5, metalness: .2, side: THREE.DoubleSide, depthWrite: false }),
     glass: new THREE.MeshPhysicalMaterial({ color: 0x8e97a8, metalness: 0, roughness: .04, transparent: true, opacity: .07, clearcoat: .6, clearcoatRoughness: .08, envMapIntensity: .9, side: THREE.FrontSide, depthWrite: false }),
     pcb: S({ map: pcbTex(), metalness: .35, roughness: .6 }),
     back: S({ map: backTex(), metalness: .85, roughness: .34 }),
@@ -145,10 +147,16 @@ export function makeMats(finish = 'obsidian', accent = 'gold', glyph = 'ankh') {
     grille: S({ map: grilleTex(), metalness: .8, roughness: .4 }),
     glyph: S({ color: 0xffffff, map: gt, emissive: a.clone(), emissiveMap: gt, emissiveIntensity: 2.2, metalness: .5, roughness: .3 }),
     brand: S({ color: 0xffffff, map: bt, emissive: new THREE.Color(f.trim), emissiveMap: bt, emissiveIntensity: .7, metalness: .8, roughness: .3 }),
+    // a part in white (configurator, owner 2026-11-30: "if the GPU is white the 3D goes white"), and the sleeved cables
+    whiteShell: S({ color: 0xe7e4de, metalness: .3, roughness: .36 }),
+    whiteFan: S({ color: 0xf0eee9, metalness: .15, roughness: .45 }),
+    sleeveWhite: S({ color: 0xf2f2f4, metalness: .2, roughness: .55 }),
+    sleeveBlack: S({ color: 0x141417, metalness: .3, roughness: .5 }),
+    sleeveAccent: S({ color: a.clone(), emissive: a.clone(), emissiveIntensity: .35, metalness: .3, roughness: .45 }),
   };
   m.glassSide = m.glass.clone();
-  m.accentMats = [m.glow, m.glowSoft, m.blade, m.glyph];
-  m.setAccent = c => { m.accent.copy(c); m.accentMats.forEach(x => x.emissive.copy(c)); };
+  m.accentMats = [m.glow, m.glowSoft, m.blade, m.bladeDark, m.glyph, m.sleeveAccent];
+  m.setAccent = c => { m.accent.copy(c); m.accentMats.forEach(x => x.emissive.copy(c)); m.sleeveAccent.color.copy(c); };
   m.dispose = () => Object.values(m).forEach(x => x && x.isMaterial && x.dispose());
   return m;
 }
@@ -163,6 +171,11 @@ const TOR = (r, t) => cg(`t${r},${t}`, () => new THREE.TorusGeometry(r, t, 10, 8
 const PLANE = (w, h) => cg(`p${w},${h}`, () => new THREE.PlaneGeometry(w, h));
 const CIRC = r => cg(`ci${r}`, () => new THREE.CircleGeometry(r, 48));
 function M(geo, mat, x = 0, y = 0, z = 0) { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); return o; }
+// a part's shell and fan hubs in its own colour: 'white' or the default dark gunmetal
+const shellOf = (m, tone) => (tone === 'white' ? m.whiteShell : m.gun);
+const fanOf = (m, tone) => (tone === 'white' ? m.whiteFan : m.fan);
+// fan blades: smoked on a black part of the exact build, the house white otherwise (tone is only set for the configurator)
+const bladeOf = (m, tone) => (tone === 'black' ? m.bladeDark : m.blade);
 function roundedRect(w, h, r) {
   const s = new THREE.Shape(), x = -w / 2, y = -h / 2;
   s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + h - r);
@@ -171,84 +184,87 @@ function roundedRect(w, h, r) {
 }
 
 // ── Part builders ────────────────────────────────────────────────────────────
-export function makeFan(m, size = 1.2, depth = .25, { frame = true } = {}) {
-  const g = new THREE.Group(), s = size / 2;
+export function makeFan(m, size = 1.2, depth = .25, { frame = true, mat, blade: bladeMat } = {}) {
+  const g = new THREE.Group(), s = size / 2, fm = mat || m.fan, bm = bladeMat || m.blade;
   if (frame) g.add(new THREE.Mesh(cg(`ff${size},${depth}`, () => {
     const sh = roundedRect(size, size, size * .1); const hole = new THREE.Path(); hole.absarc(0, 0, s * .93, 0, Math.PI * 2, true); sh.holes.push(hole);
     const geo = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: false, curveSegments: 40 }); geo.translate(0, 0, -depth / 2); return geo;
-  }), m.fan));
+  }), fm));
   const ring = TOR(+(s * .93).toFixed(4), +(size * .016).toFixed(4));
   g.add(M(ring, m.glow, 0, 0, depth / 2));
   if (frame) g.add(M(ring, m.glowSoft, 0, 0, -depth / 2));
   const rotor = new THREE.Group();
-  rotor.add(M(CYLZ(s * .27, s * .27, depth * .8, 32), m.fan));
+  rotor.add(M(CYLZ(s * .27, s * .27, depth * .8, 32), fm));
   rotor.add(M(CIRC(+(s * .2).toFixed(4)), m.trim, 0, 0, depth * .41));
   const blade = cg(`bl${size}`, () => {
     const b = new THREE.Shape(), ri = s * .26, ro = s * .9;
     b.moveTo(ri, -s * .05); b.quadraticCurveTo(s * .6, -s * .2, ro, -s * .12); b.quadraticCurveTo(ro * 1.03, s * .06, ro * .93, s * .2);
     b.quadraticCurveTo(s * .55, s * .16, ri, s * .1); b.closePath(); return new THREE.ShapeGeometry(b, 12);
   });
-  for (let i = 0; i < 9; i++) { const p = new THREE.Group(); p.rotation.z = i / 9 * Math.PI * 2; const b = new THREE.Mesh(blade, m.blade); b.rotation.x = .55; p.add(b); rotor.add(p); }
+  for (let i = 0; i < 9; i++) { const p = new THREE.Group(); p.rotation.z = i / 9 * Math.PI * 2; const b = new THREE.Mesh(blade, bm); b.rotation.x = .55; p.add(b); rotor.add(p); }
   g.add(rotor); g.userData.rotor = rotor;
   return g;
 }
 
-export function makeGPU(m, len = 3.1, slots = 3) {
+export function makeGPU(m, len = 3.1, slots = 3, tone) {
   const g = new THREE.Group(), t = Math.max(.4, slots * .2), h = 1.3;
-  g.add(M(RBOX(len, t, h, .06), m.gun, len / 2, 0, 0));
-  const bp = M(PLANE(len - .08, h - .08), m.back, len / 2, t / 2 + .004, 0); bp.rotation.x = -Math.PI / 2; g.add(bp);
+  g.add(M(RBOX(len, t, h, .06), shellOf(m, tone), len / 2, 0, 0));
+  const bp = M(PLANE(len - .08, h - .08), tone === 'white' ? m.whiteShell : m.back, len / 2, t / 2 + .004, 0); bp.rotation.x = -Math.PI / 2; g.add(bp);
   g.add(M(BOX(len * .58, .04, .02), m.glow, len * .56, t * .2, h / 2 + .006));
   g.add(M(BOX(len * .92, .014, .014), m.trim, len / 2, -t * .28, h / 2 + .004));
   const sp = (len - .2) / 3, fs = Math.min(h * .8, sp * .96);
-  for (let i = 0; i < 3; i++) { const f = makeFan(m, +fs.toFixed(3), .1, { frame: false }); f.rotation.x = Math.PI / 2; f.position.set(.1 + sp * (i + .5), -t / 2 - .01, 0); g.add(f); }
+  for (let i = 0; i < 3; i++) { const f = makeFan(m, +fs.toFixed(3), .1, { frame: false, mat: fanOf(m, tone), blade: bladeOf(m, tone) }); f.rotation.x = Math.PI / 2; f.position.set(.1 + sp * (i + .5), -t / 2 - .01, 0); g.add(f); }
   g.add(M(BOX(.025, t + .14, h + .02), m.chrome, -.02, .02, 0));
   g.add(M(BOX(.3, .08, .14), m.dark, len * .62, t / 2 + .04, h * .3));
   return g;
 }
 
-export function makeRAM(m, n = 4) {
-  const g = new THREE.Group(), xs = n >= 4 ? [-.07, .07, .21, .35] : [.07, .35];
+// 8 sticks (workstation boards: four slots each side of the socket) · 4 · 2
+export const RAM_X8 = [-1.74, -1.61, -1.48, -1.35, -.07, .07, .21, .35];
+export function makeRAM(m, n = 4, tone) {
+  const g = new THREE.Group(), xs = n >= 8 ? RAM_X8 : n >= 4 ? [-.07, .07, .21, .35] : [.07, .35];
   for (const x of xs) {
-    g.add(M(RBOX(.075, 1.25, .44, .02), m.gun, x, 0, .22));
+    g.add(M(RBOX(.075, 1.25, .44, .02), shellOf(m, tone), x, 0, .22));
     g.add(M(BOX(.08, 1.17, .06), m.glow, x, 0, .47));
     g.add(M(BOX(.004, 1.0, .05), m.trim, x + .039, 0, .3));
   }
   return g;
 }
 
-function makePump(m) {
+function makePump(m, tone) {
   const g = new THREE.Group();
-  g.add(M(CYLZ(.42, .45, .34, 48), m.gun, 0, 0, .17));
+  g.add(M(CYLZ(.42, .45, .34, 48), shellOf(m, tone), 0, 0, .17));
   g.add(M(TOR(.405, .02), m.glow, 0, 0, .345));
   g.add(M(CIRC(.37), m.glyph, 0, 0, .343));
   g.add(M(TOR(.452, .012), m.trim, 0, 0, .06));
   return g;
 }
 
-function makeRadiator(m, size = 360) {
+function makeRadiator(m, size = 360, tone) {
   const g = new THREE.Group(), n = size <= 280 ? 2 : 3, fs = size === 420 ? 1.3 : size === 280 ? 1.4 : 1.2, len = n * fs + .5;
-  g.add(M(RBOX(+(len - .4).toFixed(3), .28, fs + .06, .02), m.rad));
-  for (const sx of [-1, 1]) g.add(M(RBOX(.2, .34, fs + .1, .03), m.gun, sx * (len / 2 - .1), 0, 0));
-  for (let i = 0; i < n; i++) { const f = makeFan(m, fs, .25); f.rotation.x = Math.PI / 2; f.position.set((i - (n - 1) / 2) * fs, .275, 0); g.add(f); }
+  g.add(M(RBOX(+(len - .4).toFixed(3), .28, fs + .06, .02), tone === 'white' ? m.whiteShell : m.rad));
+  for (const sx of [-1, 1]) g.add(M(RBOX(.2, .34, fs + .1, .03), shellOf(m, tone), sx * (len / 2 - .1), 0, 0));
+  for (let i = 0; i < n; i++) { const f = makeFan(m, fs, .25, { mat: tone ? fanOf(m, tone) : undefined, blade: bladeOf(m, tone) }); f.rotation.x = Math.PI / 2; f.position.set((i - (n - 1) / 2) * fs, .275, 0); g.add(f); }
   return g;
 }
 
-export function makeAir(m, height = 1.68) {
+export function makeAir(m, height = 1.68, tone) {
   const g = new THREE.Group(), n = 26, top = height - .1;
-  g.add(M(RBOX(.5, .5, .12, .02), m.gun, 0, 0, .06));
+  g.add(M(RBOX(.5, .5, .12, .02), shellOf(m, tone), 0, 0, .06));
   for (const k of [-.2, -.07, .07, .2]) g.add(M(CYLZ(.025, .025, top, 12), m.trim, k, -.25, top / 2));
   for (let i = 0; i < n; i++) g.add(M(BOX(.62, 1.1, .012), i % 6 === 0 ? m.trim : m.fin, 0, 0, .35 + (top - .35) * i / (n - 1)));
-  g.add(M(RBOX(.66, 1.14, .06, .02), m.gun, 0, 0, top + .03));
+  g.add(M(RBOX(.66, 1.14, .06, .02), shellOf(m, tone), 0, 0, top + .03));
   g.add(M(PLANE(.42, .42), m.glyph, 0, 0, top + .062));
-  const f = makeFan(m, 1.1, .25); f.rotation.y = Math.PI / 2; f.position.set(.45, 0, Math.max(.56, .35 + (top - .35) / 2)); g.add(f);
+  const f = makeFan(m, 1.1, .25, { mat: tone ? fanOf(m, tone) : undefined, blade: bladeOf(m, tone) }); f.rotation.y = Math.PI / 2; f.position.set(.45, 0, Math.max(.56, .35 + (top - .35) / 2)); g.add(f);
   return g;
 }
 
-export function makeMobo(m) {
+// wide: a workstation board with four memory slots on each side of the socket (the I/O cover gets slimmer to make room)
+export function makeMobo(m, { wide = false } = {}) {
   const g = new THREE.Group();
   g.add(M(BOX(2.6, 3.3, .04), m.pcb, -.75, .2, -1.1));
-  g.add(M(RBOX(.34, 1.25, .42, .05), m.gun, -1.82, 1.12, -.87));
-  g.add(M(BOX(.02, 1.0, .03), m.glowSoft, -1.64, 1.12, -.66));
+  if (wide) { g.add(M(RBOX(.14, 1.25, .42, .03), m.gun, -1.95, 1.12, -.87)); for (const x of RAM_X8.slice(0, 4)) g.add(M(BOX(.05, 1.32, .06), m.dark, x, 1.02, -1.05)); }
+  else { g.add(M(RBOX(.34, 1.25, .42, .05), m.gun, -1.82, 1.12, -.87)); g.add(M(BOX(.02, 1.0, .03), m.glowSoft, -1.64, 1.12, -.66)); }
   g.add(M(RBOX(1.05, .26, .24, .04), m.gun, -.9, 1.62, -.96));
   g.add(M(BOX(.95, .015, .015), m.trim, -.9, 1.62, -.837));
   g.add(M(BOX(.62, .62, .05), m.dark, -.85, 1.05, -1.06));
@@ -303,22 +319,22 @@ function makeShroud(m) {
   return g;
 }
 
-function makeCables(m, own, gpuLen) {
+function makeCables(m, own, gpuLen, mat) {
   const g = new THREE.Group(), base = clamp(-2.1 + gpuLen + .14, 1.16, 1.58);
   for (let i = 0; i < 8; i++) {
     const x0 = base + i * .045, ye = .36 + i * .075;
     const c = new THREE.CatmullRomCurve3([V(x0, -1.6, -.85), V(x0, -.2, -.85), V(x0 - .05, ye - .05, -.86), V(.85, ye, -.92), V(.56, ye, -1.0)]);
-    const geo = new THREE.TubeGeometry(c, 48, .022, 8); own.push(geo); g.add(new THREE.Mesh(geo, m.sleeve));
+    const geo = new THREE.TubeGeometry(c, 48, .022, 8); own.push(geo); g.add(new THREE.Mesh(geo, mat || m.sleeve));
   }
   g.add(M(BOX(.42, .05, .08), m.dark, base + .16, -.9, -.85));
   return g;
 }
 
-function makeTubes(m, own) {
+function makeTubes(m, own, tone) {
   const g = new THREE.Group();
   for (const s of [-1, 1]) {
     const c = new THREE.CatmullRomCurve3([V(-.55, 1.05 + s * .12, -.78), V(-.15, 1.28 + s * .1, -.55), V(.95, 1.6, -.32 + s * .15), V(1.55, 1.82, -.3 + s * .2)]);
-    const geo = new THREE.TubeGeometry(c, 40, .045, 10); own.push(geo); g.add(new THREE.Mesh(geo, m.rubber));
+    const geo = new THREE.TubeGeometry(c, 40, .045, 10); own.push(geo); g.add(new THREE.Mesh(geo, tone === 'white' ? m.sleeveWhite : m.rubber));
   }
   return g;
 }
@@ -357,6 +373,55 @@ function makeServer(m, u = 2) {
   return g;
 }
 
+// ── The exact build (configurator) ───────────────────────────────────────────
+// The power supply shows through a window in the shroud with its own wattage on the label (no house logo on a maker's
+// part), the M.2 drive sits on the motherboard under the graphics card, and thin light trims finish the case.
+const labelTex = text => canvasTex(`lbl-${text}`, 512, 128, (g, w, h) => {
+  g.fillStyle = '#0b0b0e'; g.fillRect(0, 0, w, h); g.font = '700 62px Inter, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  if ('letterSpacing' in g) g.letterSpacing = '6px'; g.fillStyle = '#ffffff'; g.fillText(text, w / 2, h / 2 + 4);
+});
+function makeOpenShroud(m) {
+  const g = new THREE.Group();
+  g.add(M(RBOX(4.05, .06, 2.25, .02), m.body, -.2, -1.585, -.04));          // top plate
+  g.add(M(RBOX(2.05, .84, .05, .02), m.body, .82, -2.01, 1.06));            // cover over the front half; the PSU shows behind
+  g.add(M(PLANE(1.5, .375), m.brand, .82, -2.0, 1.087));
+  g.add(M(BOX(4.0, .014, .014), m.trim, -.2, -1.555, 1.08));
+  g.add(M(BOX(1.9, .02, .02), m.glow, -1.22, -1.62, 1.07));                   // light strip over the PSU window
+  return g;
+}
+function makePSUInside(m, tone, labelMat) {
+  const g = new THREE.Group();
+  g.add(M(RBOX(1.6, .8, 1.5, .05), shellOf(m, tone)));
+  g.add(M(PLANE(1.2, .3), labelMat, .05, .06, .751));                         // wattage on the side facing the glass
+  g.add(M(BOX(1.4, .016, .016), m.trim, 0, -.24, .752));
+  g.add(M(BOX(1.4, .02, .02), m.glowSoft, 0, .36, .752));
+  const grille = M(PLANE(.7, 1.3), m.grille, -.801, 0, 0); grille.rotation.y = -Math.PI / 2; g.add(grille);   // exhaust at the back
+  for (let i = 0; i < 5; i++) g.add(M(BOX(.05, .14, .1), m.dark, .8, -.2 + (i % 3) * .2, -.45 + Math.floor(i / 3) * .3));   // modular sockets
+  return g;
+}
+// The drive the buyer chose, with its capacity on the label: an M.2 NVMe stick with its heatsink on the motherboard,
+// or a 2.5" SATA SSD on the shroud. Its own light (lightMat) pulses while the storage section is being configured,
+// so the drive itself answers, not the graphics card above it (owner, 2026-11-30).
+function makeM2(m, labelMat, lightMat) {
+  const g = new THREE.Group();
+  g.add(M(BOX(.96, .27, .02), m.pcb));
+  g.add(M(RBOX(.86, .24, .07, .015), m.gun, 0, 0, .045));
+  for (let i = 0; i < 3; i++) g.add(M(BOX(.3, .008, .008), m.trim, .26, -.07 + i * .07, .083));
+  const lb = M(PLANE(.44, .11), labelMat, -.16, 0, .082); g.add(lb);
+  g.add(M(BOX(.04, .22, .02), lightMat, -.45, 0, .08));
+  g.add(M(BOX(.86, .012, .012), lightMat, 0, -.125, .08));
+  return g;
+}
+function makeSATA(m, labelMat, lightMat) {
+  const g = new THREE.Group();
+  g.add(M(RBOX(1.0, .07, .7, .02), m.gun));
+  const lb = M(PLANE(.6, .15), labelMat, 0, .037, .05); lb.rotation.x = -Math.PI / 2; g.add(lb);
+  g.add(M(BOX(1.0, .012, .012), lightMat, 0, .03, .35));
+  g.add(M(BOX(.12, .05, .2), m.dark, -.53, 0, -.15));   // SATA data + power plugs
+  return g;
+}
+export const CASE_SCALE = { small: .74, compact: .87, mid: 1, large: 1.06 };   // ITX · micro / mini tower · mid tower · full tower
+
 // ── Whole PC ─────────────────────────────────────────────────────────────────
 export function buildPC(o = {}) {
   const opt = { finish: 'obsidian', accent: 'gold', glyph: 'ankh', gpuLength: 3.1, gpuSlots: 3, cooler: 'aio', radiator: 360, coolerHeight: 1.68, ramSticks: 4, glass: true, empty: false, ...o };
@@ -364,27 +429,54 @@ export function buildPC(o = {}) {
   const own = [], root = new THREE.Group(), parts = {};
   const part = (name, ...objs) => { const p = new THREE.Group(); p.name = name; objs.forEach(x => p.add(x)); root.add(p); parts[name] = p; return p; };
 
-  part('frame', makeCase(m));
-  part('shroud', makeShroud(m));
+  // exact: the configurator's build, part for part (owner, 2026-11-30: "every part colour … the PSU and all the items in
+  // the 3D model"); otherwise the house look used on the home page, product cards and films stays as it was
+  const ex = !!opt.exact, tone = k => (ex ? opt[k] : undefined), extra = [];
+  let storageLight = null;
+  const cableMat = !ex ? undefined : opt.cables === 'white' ? m.sleeveWhite : opt.cables === 'black' ? m.sleeveBlack : opt.cables === 'accent' ? m.sleeveAccent : undefined;
+  const frame = makeCase(m);
+  if (ex) frame.add(M(BOX(4.3, .03, .03), m.glow, 0, 2.4, 1.1));              // a light trim under the top, glass side
+  part('frame', frame);
+  part('shroud', ex ? makeOpenShroud(m) : makeShroud(m));
+  if (ex) {
+    const lt = labelTex(opt.psuWatt ? `${opt.psuWatt} W` : 'PSU');
+    const lm = new THREE.MeshStandardMaterial({ map: lt, emissive: 0xffffff, emissiveMap: lt, emissiveIntensity: .45, metalness: .6, roughness: .35 });
+    extra.push(lm);
+    const psu = makePSUInside(m, tone('psuTone'), lm); psu.position.set(-1.25, -2.02, .12); part('psu', psu);
+  }
+  // the case's own fans in the case's colour (exact build): smoked blades in a black case, white in a white one
+  const caseTone = ex ? (opt.finish === 'alabaster' ? 'white' : 'black') : undefined;
+  const caseFan = { mat: ex ? fanOf(m, caseTone) : undefined, blade: bladeOf(m, caseTone) };
+  const nGpu = ex ? clamp(Math.round(opt.gpuCount || 1), 1, 4) : 1;
   if (!opt.empty) {
-    part('mobo', makeMobo(m));
-    part('cables', makeCables(m, own, opt.gpuLength));
-    const ram = makeRAM(m, opt.ramSticks); ram.position.set(0, 1.02, -1.08); part('ram', ram);
-    const gpu = makeGPU(m, opt.gpuLength, opt.gpuSlots); gpu.position.set(-2.1, -.12, -.43); part('gpu', gpu);
+    part('mobo', makeMobo(m, { wide: opt.ramSticks >= 8 }));
+    part('cables', makeCables(m, own, opt.gpuLength, cableMat));
+    if (ex) {
+      const lt = labelTex(opt.storageLabel || 'SSD'), lm = new THREE.MeshStandardMaterial({ map: lt, emissive: 0xffffff, emissiveMap: lt, emissiveIntensity: .35, metalness: .5, roughness: .4 });
+      const light = new THREE.MeshStandardMaterial({ color: 0x000000, emissive: m.accent.clone(), emissiveIntensity: .9 });
+      extra.push(lm, light); m.accentMats.push(light); storageLight = light;
+      if (opt.storageKind === 'sata') { const d = makeSATA(m, lm, light); d.position.set(1.0, -1.52, .3); part('storage', d); }
+      else { const d = makeM2(m, lm, light); if (nGpu > 1) d.position.set(-.15, .45, -1.05); else d.position.set(-1.05, -.92, -1.05); part('storage', d); }
+    }
+    const ram = makeRAM(m, opt.ramSticks, tone('ramTone')); ram.position.set(0, 1.02, -1.08); part('ram', ram);
+    // one graphics card, or two to four on a workstation board, one slot pitch apart (thinner cards when there are three or four)
+    const pitch = nGpu > 1 ? Math.min(.66, 1.35 / (nGpu - 1)) : 0, y0 = nGpu >= 3 ? 0 : -.12, slots = nGpu >= 3 ? Math.min(opt.gpuSlots, 1.9) : opt.gpuSlots;
+    const gpus = Array.from({ length: nGpu }, (_, i) => { const c = makeGPU(m, opt.gpuLength, slots, tone('gpuTone')); c.position.set(-2.1, y0 - i * pitch, -.43); return c; });
+    part('gpu', ...gpus);
     const cooler = [], top = [];
     if (opt.cooler === 'air') {
-      const a = makeAir(m, opt.coolerHeight); a.position.set(-.85, 1.05, -1.08); cooler.push(a);
-      for (const x of [-1.25, .05]) { const f = makeFan(m, 1.2, .25); f.rotation.x = Math.PI / 2; f.position.set(x, 2.24, 0); top.push(f); }
+      const a = makeAir(m, opt.coolerHeight, tone('coolTone')); a.position.set(-.85, 1.05, -1.08); cooler.push(a);
+      for (const x of [-1.25, .05]) { const f = makeFan(m, 1.2, .25, caseFan); f.rotation.x = Math.PI / 2; f.position.set(x, 2.24, 0); top.push(f); }
     } else {
-      const p = makePump(m); p.position.set(-.85, 1.05, -1.08); cooler.push(p, makeTubes(m, own));
-      const r = makeRadiator(m, opt.radiator); r.position.set(-.1, 1.95, 0); top.push(r);
+      const p = makePump(m, tone('coolTone')); p.position.set(-.85, 1.05, -1.08); cooler.push(p, makeTubes(m, own, tone('coolTone')));
+      const r = makeRadiator(m, opt.radiator, tone('coolTone')); r.position.set(-.1, 1.95, 0); top.push(r);
     }
     part('cooler', ...cooler); part('top', ...top);
   }
   const front = [];
-  for (const y of [1.5, .25, -1.0]) { const f = makeFan(m, 1.2, .25); f.rotation.y = Math.PI / 2; f.position.set(2.06, y, 0); front.push(f); }
+  for (const y of [1.5, .25, -1.0]) { const f = makeFan(m, 1.2, .25, caseFan); f.rotation.y = Math.PI / 2; f.position.set(2.06, y, 0); front.push(f); }
   part('front', ...front);
-  const rear = makeFan(m, 1.2, .25); rear.rotation.y = -Math.PI / 2; rear.position.set(-2.11, 1.05, -.2); part('rear', rear);
+  const rear = makeFan(m, 1.2, .25, caseFan); rear.rotation.y = -Math.PI / 2; rear.position.set(-2.11, 1.05, -.2); part('rear', rear);
   if (opt.glass) {
     const gs = makeGlass(m, m.glassSide, 4.46, 4.86, 'z'); gs.position.set(0, 0, 1.19); part('glassSide', gs);
     const gf = makeGlass(m, m.glass, 2.26, 4.86, 'x'); gf.position.set(2.29, 0, 0); part('glassFront', gf);
@@ -409,8 +501,11 @@ export function buildPC(o = {}) {
   anchor('psu', 'shroud', V(-.9, -2.0, 1.1));
 
   const rotors = []; root.traverse(x => x.userData.rotor && rotors.push(x.userData.rotor));
-  return { group: root, parts, anchors, rotors, mats: m, lights, opt,
-    dispose() { own.forEach(g => g.dispose()); if (!o.mats) m.dispose(); } };
+  // the case's real size class (owner, 2026-11-30: "a short case should be short, a bigger case big"), feet on the floor
+  const sc = ex ? CASE_SCALE[opt.size] || 1 : 1;
+  if (sc !== 1) { root.scale.setScalar(sc); root.position.y = -2.64 * (1 - sc); }
+  return { group: root, parts, anchors, rotors, mats: m, lights, opt, scale: sc, storageLight,
+    dispose() { own.forEach(g => g.dispose()); extra.forEach(x => x.dispose()); if (!o.mats) m.dispose(); } };
 }
 
 // Standalone objects for product renders.
@@ -554,10 +649,11 @@ export async function createStage(canvas, o = {}) {
     st.fan = 5 + f * 9;
   }
 
+  // storage: the drive itself comes out to the glass and its light pulses; the graphics card stays in its slot
   const FOCUS = {
-    gpu: { gpu: [0, -.1, 1.7] }, storage: { gpu: [0, -.1, 1.7] }, mobo: { gpu: [0, 0, 1.3], cooler: [0, 0, 1.2], ram: [0, 0, 1] },
+    gpu: { gpu: [0, -.1, 1.7] }, storage: { storage: [0, .15, 1.45] }, mobo: { gpu: [0, 0, 1.3], cooler: [0, 0, 1.2], ram: [0, 0, 1] },
     cpu: { cooler: [0, .1, 1.4] }, cooling: { cooler: [0, .1, 1.4], top: [0, 1.0, 0] }, ram: { ram: [0, .2, 1.2] },
-    psu: { shroud: [0, -.6, .7] }, case: {}, os: {},
+    psu: { shroud: [0, -.3, .5], psu: [0, 0, .9] }, case: {}, os: {},
   };
   function applyConfig(dt, time) {
     st.idle += dt;
@@ -574,15 +670,17 @@ export async function createStage(canvas, o = {}) {
       for (const n of x.parts) { const v = INSERT[n]; if (v) ins[n] = v.map(a => a * k); }
       if (x.glow) pc.mats.glow.emissiveIntensity *= 1 + 1.6 * Math.sin(Math.PI * clamp(x.t / x.d));
     }
-    for (const name of ['gpu', 'cooler', 'ram', 'top', 'shroud', 'mobo', 'cables', 'front', 'rear']) {
+    for (const name of ['gpu', 'cooler', 'ram', 'top', 'shroud', 'mobo', 'cables', 'front', 'rear', 'psu', 'storage']) {
       const t = want[name] || [0, 0, 0], c = st.offs[name] || (st.offs[name] = [0, 0, 0]), a = ins[name] || [0, 0, 0];
       for (let i = 0; i < 3; i++) c[i] = lerp(c[i], t[i], 1 - Math.exp(-dt * 5));
       off(name, c[0] + a[0], c[1] + a[1], c[2] + a[2]);
     }
+    if (pc.storageLight) pc.storageLight.emissiveIntensity = st.focus === 'storage' || ins.storage ? 1.5 + Math.sin(time * 5) * 1.1 : .9;
   }
   // where each part enters from when it is installed (matches how a builder fits it)
-  const INSERT = { gpu: [0, -.3, 3.6], cooler: [0, 2.8, .3], ram: [0, 2.2, 0], top: [0, 2.6, 0], mobo: [0, 0, -2.8], shroud: [0, -.4, 2.6], cables: [0, 0, 1.4], front: [2.2, 0, 0], rear: [-2.2, 0, 0] };
-  const INSTALL = { gpu: ['gpu'], cpu: ['cooler'], cooling: ['cooler', 'top'], ram: ['ram'], mobo: ['mobo', 'cooler', 'ram'], storage: ['gpu'], psu: ['shroud', 'cables'], case: ['front', 'rear', 'top'] };
+  const INSERT = { gpu: [0, -.3, 3.6], cooler: [0, 2.8, .3], ram: [0, 2.2, 0], top: [0, 2.6, 0], mobo: [0, 0, -2.8], shroud: [0, -.4, 2.6], cables: [0, 0, 1.4], front: [2.2, 0, 0], rear: [-2.2, 0, 0],
+    psu: [-2.6, 0, 0], storage: [0, 0, 2.4] };
+  const INSTALL = { gpu: ['gpu'], cpu: ['cooler'], cooling: ['cooler', 'top'], ram: ['ram'], mobo: ['mobo', 'cooler', 'ram'], storage: ['storage'], psu: ['psu', 'cables'], case: ['front', 'rear', 'top'] };
 
   // Hero "wake-up": the machine starts dark and its lights come up slowly once the page is revealed (api.wake()).
   // Through the story, each part being presented lifts the light a little: a quiet ritual, not a light show.
@@ -630,7 +728,8 @@ export async function createStage(canvas, o = {}) {
     wake() { st.twake = 1; },
     setAccent(a) { tgtAccent.set(accentHex(a)); },
     setConfig(c) {
-      const keys = ['finish', 'glyph', 'gpuLength', 'gpuSlots', 'cooler', 'radiator', 'coolerHeight', 'ramSticks'];
+      const keys = ['finish', 'glyph', 'gpuLength', 'gpuSlots', 'cooler', 'radiator', 'coolerHeight', 'ramSticks',
+        'exact', 'size', 'gpuTone', 'ramTone', 'coolTone', 'psuTone', 'psuWatt', 'cables', 'gpuCount', 'storageKind', 'storageLabel'];
       const changed = keys.some(k => k in c && c[k] !== cfg[k]);
       Object.assign(cfg, c);
       if (c.accent) tgtAccent.set(accentHex(c.accent));
@@ -696,6 +795,8 @@ export async function createStage(canvas, o = {}) {
       const spin = Math.max(0, t - 7.6); for (const r of pc.rotors) r.rotation.z = spin * spin * 1.6 + spin * 4;
       halo.rotation.z = t * .02; draw();
     },
+    // a JPEG of the build as it stands now (the configurator's PDF quotation): drawn and read in the same task
+    snapshot(q = .9) { draw(); return { url: canvas.toDataURL('image/jpeg', q), w: canvas.width, h: canvas.height }; },
     dispose() { api.pause(); ro.disconnect(); pc.dispose(); renderer.dispose(); },
     get progress() { return st.p; },
   };

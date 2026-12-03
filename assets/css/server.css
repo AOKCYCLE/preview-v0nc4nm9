@@ -1,69 +1,42 @@
-/* GPU server configurator (server.html) */
-.srv { display: grid; gap: clamp(40px, 6vw, 80px); padding-block: 24px 80px; }
-.srv-hero { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center; gap: 24px; border-radius: 28px; overflow: hidden;
-  background: linear-gradient(160deg, #151517, #0A0A0B); border: 1px solid var(--line); padding: clamp(24px, 5vw, 64px); }
-.srv-hero-copy { display: grid; gap: 14px; }
-.srv-title { font: 700 clamp(40px, 6vw, 76px)/1 var(--font-display); margin: 0; letter-spacing: -.02em; }
-.srv-lead { font: 600 clamp(22px, 2.6vw, 34px)/1.15 var(--font-display); color: var(--muted); margin: 0; }
-.srv-cta { display: grid; gap: 12px; max-width: 360px; margin-top: 10px; }
-.srv-cta .btn { justify-content: center; border-radius: 999px; padding-block: 16px; }
-.srv-hero-media { aspect-ratio: 4 / 3; min-width: 0; }
-.srv-hero-media .media { width: 100%; height: 100%; }
-.srv-preset-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
-.srv-preset { display: grid; gap: 4px; text-align: start; padding: 18px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface, #0E0E10); color: var(--text); cursor: pointer; font: inherit; }
-.srv-preset:hover { border-color: var(--gold); }
-.srv-preset small { color: var(--muted); } .srv-preset em { font-style: normal; color: var(--gold); font-weight: 600; margin-top: 6px; }
-.srv-build { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, .9fr); gap: 28px; align-items: start; }
-.srv-steps { display: grid; gap: 16px; min-width: 0; }
-.srv-step { border: 1px solid var(--line); border-radius: 18px; padding: 18px; display: grid; gap: 12px; background: var(--surface, #0E0E10); }
-.srv-step.bad { border-color: rgba(217, 219, 224, .7); } .srv-step.warn { border-color: rgba(var(--acc-rgb),  .55); }
-.srv-step header { display: flex; align-items: center; gap: 12px; } .srv-step h3 { margin: 0; font: 600 18px var(--font-display); }
-.srv-n { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--gold); color: var(--gold); font-size: 13px; }
-.srv-opts { display: grid; gap: 8px; }
-.srv-opt { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 14px; text-align: start; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: transparent; color: var(--text); cursor: pointer; font: inherit; }
-.srv-opt b { font-weight: 500; font-size: 14.5px; overflow-wrap: anywhere; } .srv-opt small { grid-row: 2; color: var(--muted); font-size: 12.5px; }
-.srv-opt em { grid-row: span 2; align-self: center; font-style: normal; font-weight: 600; white-space: nowrap; }
-.srv-opt[aria-checked="true"] { border-color: var(--gold); background: rgba(var(--acc-rgb),  .07); }
+/* GPU server configurator (server.html, server.js) — the PC builder's layout (configurator.css) with the live 3D server,
+   lid off (server3d.js), in the build card. Only what the server adds is here. */
+.page-server main { padding-top: 0; }
+.srv-top .srv-top-meta:empty { display: none; }
+.srv-top .st-title small { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+/* parts: quantities under a list, a part sold by quotation */
 .srv-qty { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
-.srv-qty button { width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--line-2); background: rgba(255,255,255,.04); color: var(--text); font-size: 18px; cursor: pointer; }
+.srv-qty button { width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--line-2); background: rgba(255, 255, 255, .04); color: var(--text); font-size: 18px; cursor: pointer;
+  transition: border-color .2s, background-color .2s; }
+.srv-qty button:hover:not(:disabled) { border-color: rgba(var(--lime-rgb), .6); }
+.srv-qty button:disabled { opacity: .35; cursor: not-allowed; }
 .srv-qty b { min-width: 28px; text-align: center; color: var(--text); font-size: 16px; }
-.srv-summary { position: sticky; top: 90px; display: grid; gap: 14px; padding: 20px; border-radius: 20px; border: 1px solid var(--line); background: var(--surface, #0E0E10); min-width: 0; }
+.srv-cx .srv-qty { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.srv-onreq { color: var(--muted); font-size: 12.5px; }
+.cx-hero-ic { display: grid; place-items: center; color: var(--muted); opacity: .8; }
+.srv-cx .cx-sec.bad .cx-panel { border-color: rgba(217, 219, 224, .6); } .srv-cx .cx-sec.warn .cx-panel { border-color: rgba(var(--acc-rgb), .45); }
+
+/* the build card: the 3D server, the six numbers, the configuration lines */
+.cx-sum .srv-stage3d { aspect-ratio: 1 / 1; }
 .srv-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line); border-radius: 14px; overflow: hidden; }
-.srv-kpis div { background: #0e0e12; padding: 12px; display: grid; gap: 2px; } .srv-kpis b { font: 700 18px var(--font-display); color: var(--gold); } .srv-kpis span { font-size: 11.5px; color: var(--muted); }
+.srv-kpis div { background: #0e0f12; padding: 11px 12px; display: grid; gap: 2px; min-width: 0; }
+.srv-kpis b { font: 700 17px var(--font-display); color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.srv-kpis span { font-size: 11px; color: var(--muted); }
 .srv-lines { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; margin: 0; font-size: 13px; }
-.srv-lines dt { color: var(--muted); overflow-wrap: anywhere; } .srv-lines dd { margin: 0; text-align: end; }
-.srv-total { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid var(--line); padding-top: 12px; }
-.srv-total strong { font: 700 24px var(--font-display); }
-.srv-quote { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 32px; align-items: start; }
+.srv-lines dt { color: var(--muted); overflow-wrap: anywhere; margin: 0; } .srv-lines dd { margin: 0; text-align: end; white-space: nowrap; }
+a.cx-buy { text-decoration: none; }
+.cx-tools a { display: grid; justify-items: center; gap: 4px; padding: 10px 4px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255, 255, 255, .03); color: var(--text);
+  font: 12px var(--font-body); text-decoration: none; transition: border-color .25s, transform .25s; }
+.cx-tools a:hover { border-color: var(--gold); transform: translateY(-2px); }
+
+/* the quote form */
+.srv-quote { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 32px; align-items: start; scroll-margin-top: 96px; padding-block: 20px clamp(60px, 8vw, 110px); }
 .srv-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .srv-form label { display: grid; gap: 6px; font-size: 13px; color: var(--muted); }
-.srv-form input, .srv-form textarea { width: 100%; min-width: 0; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line-2); background: rgba(255,255,255,.04); color: var(--text); font: inherit; }
+.srv-form input, .srv-form textarea { width: 100%; min-width: 0; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line-2); background: rgba(255, 255, 255, .04); color: var(--text); font: inherit; }
+.srv-form input:focus, .srv-form textarea:focus { outline: 0; border-color: var(--lime); box-shadow: 0 0 0 3px rgba(var(--lime-rgb), .14); }
 .srv-form .wide { grid-column: 1 / -1; }
 .srv-form-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .srv-out { display: grid; gap: 10px; } .srv-out textarea { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--line); background: #09090A; color: var(--text); font: 13px/1.5 ui-monospace, monospace; }
-@media (max-width: 960px) {
-  .srv-hero, .srv-build, .srv-quote { grid-template-columns: minmax(0, 1fr); }
-  .srv-summary { position: static; }
-  .srv-preset-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (max-width: 560px) { .srv-form { grid-template-columns: minmax(0, 1fr); } .srv-preset-row { grid-template-columns: minmax(0, 1fr); } }
-/* server builder reuses the PC builder layout (configurator.css) */
-.srv-cx { padding: 0; width: 100%; }
-.srv-stage { aspect-ratio: 4 / 3; } .srv-stage .media { position: absolute; inset: 6%; }
-.cx-hero-ic { display: grid; place-items: center; color: var(--green); opacity: .8; }
-.srv-cx .srv-qty { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
-.srv-cx .cx-sec.bad .cx-panel { border-color: rgba(217, 219, 224, .6); } .srv-cx .cx-sec.warn .cx-panel { border-color: rgba(var(--acc-rgb),  .45); }
-.cx-hero.swap { animation: heroSwap .55s var(--ease, ease); }
-a.cx-buy { text-decoration: none; } a.cx-buy[aria-disabled="true"] { background: #201a12; color: #E9E4DA; pointer-events: none; }
-
-/* server studio (same stage as the PC builder) */
-.page-srv .srv-studio, .srv-studio { margin-inline: calc(50% - 50vw); padding-top: 18px; }
-.srv-st-stage { display: grid; place-items: center; }
-.srv-st-media { position: absolute; inset: 6% 8% 12%; animation: srvFloat 6s ease-in-out infinite; }
-.srv-st-media .media { width: 100%; height: 100%; }
-@keyframes srvFloat { 50% { transform: translateY(-1.5%); } }
-@media (max-width: 1100px) { .srv-studio .st-top { grid-template-columns: minmax(0, 1fr); } .srv-studio .st-top > div:empty { display: none; } }
-.srv-studio .st-pick-h .srv-qty { margin-top: 14px; }
-.srv-studio .srv-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.srv-studio .st-card-m .media { height: 88px; }
-@media (prefers-reduced-motion: reduce) { .srv-st-media { animation: none; } }
+@media (max-width: 960px) { .srv-quote { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) { .srv-form { grid-template-columns: minmax(0, 1fr); } .srv-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

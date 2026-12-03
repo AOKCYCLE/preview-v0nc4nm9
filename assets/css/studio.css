@@ -9,7 +9,7 @@
 .st-top { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; margin-bottom: 14px; }
 .st-title small { color: var(--pink); font: 600 11px var(--font-body); letter-spacing: .16em; text-transform: uppercase; }
 .st-title h1 { margin: 2px 0 0; font: 700 clamp(24px, 3vw, 40px)/1.05 var(--font-display); letter-spacing: -.03em; overflow-wrap: anywhere; }
-.st-mode { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(255, 255, 255, .05); border: 1px solid var(--line); backdrop-filter: blur(10px); }
+.st-mode { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(255, 255, 255, .05); border: 1px solid var(--line); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 .st-mode button { padding: 9px 22px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: 700 13px var(--font-body); letter-spacing: .1em; text-transform: uppercase; cursor: pointer; transition: color .25s, background .25s; }
 .st-mode button[aria-selected="true"] { background: #fff; color: #000; }
 .st-buy { justify-self: end; display: flex; align-items: center; gap: 16px; }
@@ -28,9 +28,9 @@
 .st-stage canvas:active { cursor: grabbing; }
 .st-stage::after { content: ""; position: absolute; left: 50%; bottom: 7%; width: 54%; height: 40px; translate: -50% 0; pointer-events: none; border-radius: 50%; border: 1px dashed rgba(255, 255, 255, .22); border-top-color: transparent; }
 .st-360 { position: absolute; left: 50%; bottom: 3%; translate: -50% 0; font: 600 11px var(--font-body); letter-spacing: .16em; color: var(--muted); text-transform: uppercase; pointer-events: none; white-space: nowrap; }
-.st-sound { position: absolute; right: 14px; top: 14px; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 12px; border: 1px solid var(--line-2); background: rgba(0, 0, 0, .45); color: #fff; cursor: pointer; backdrop-filter: blur(8px); }
+.st-sound { position: absolute; right: 14px; top: 14px; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 12px; border: 1px solid var(--line-2); background: rgba(0, 0, 0, .45); color: #fff; cursor: pointer; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 .st-sound[aria-pressed="false"] { color: var(--muted); }
-.st-side { min-width: 0; display: grid; align-content: start; gap: 10px; padding: 18px; border-radius: 20px; border: 1px solid var(--line); background: rgba(10, 10, 12, .62); backdrop-filter: blur(16px); max-height: min(62vh, 640px); overflow: auto; }
+.st-side { min-width: 0; display: grid; align-content: start; gap: 10px; padding: 18px; border-radius: 20px; border: 1px solid var(--line); background: rgba(10, 10, 12, .62); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); max-height: min(62vh, 640px); overflow: auto; }
 .st-side-h { margin: 4px 0 0; font: 700 13px var(--font-body); letter-spacing: .14em; text-transform: uppercase; }
 .st-class { display: grid; gap: 4px; padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(217, 219, 224, .55); background: linear-gradient(120deg, rgba(217, 219, 224, .16), rgba(var(--acc-rgb),  .06)); }
 .st-class small { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .12em; }
@@ -50,7 +50,7 @@
 .st-all { display: inline-block; margin-top: 10px; color: var(--green); font: 600 13px var(--font-body); text-decoration: none; }
 .st-cards { display: grid; grid-auto-flow: column; grid-auto-columns: 168px; gap: 12px; overflow-x: auto; padding: 14px 2px 10px; scroll-snap-type: x proximity; scrollbar-width: thin; min-width: 0; }
 .st-card { position: relative; scroll-snap-align: start; display: grid; align-content: start; gap: 4px; padding: 12px; border-radius: 16px; border: 1px solid var(--line); background: rgba(14, 14, 17, .75); color: var(--text); text-align: start; text-decoration: none; cursor: pointer; font: inherit;
-  backdrop-filter: blur(10px); transition: transform .45s var(--ease), border-color .25s, box-shadow .35s; }
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: transform .45s var(--ease), border-color .25s, box-shadow .35s; }
 .st-card:hover { transform: translateY(-4px); border-color: var(--line-2); }
 .st-card.on { border-color: var(--pink); box-shadow: 0 0 0 1px var(--pink), 0 18px 40px -20px rgba(217, 219, 224, .8); }
 .st-card-m { height: 88px; display: grid; place-items: center; color: var(--muted); }

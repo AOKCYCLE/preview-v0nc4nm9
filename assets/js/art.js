@@ -20,16 +20,21 @@ export function glyph(type, { size = 28, stroke = 1.6, cls = '' } = {}) {
   return `<svg class="glyph ${cls}" viewBox="-1 -1 2 2" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="${stroke / size * 2}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${GLYPHS[type] || GLYPHS.ankh}</svg>`;
 }
 
-// The GILTRO mark (owner, 2026-11-29): their gem-shaped G, traced as thin strokes. "Gilt" is a thin layer of gold,
-// so it is drawn as a fine gold line (tools/brand/make_icons.py draws the same G for the icons and the share image).
-export const G_MARK = 'M.94 -.808H-.5L-.865 -.442V-.077L.019 .673M-.231 -.192H.875V.115L.173 .808';
-export const LOGO = `<svg class="logo-mark" viewBox="-1 -1 2 2" width="26" height="26" fill="none" stroke="currentColor" stroke-width=".13" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="8" aria-hidden="true"><path d="${G_MARK}"/></svg>`;
-// The wordmark's O is a power button (owner: "the O as power off"): GILTR + ⏻, read out as the full name.
-export const POWER_O = '<svg class="wm-o" viewBox="-1 -1 2 2" fill="none" stroke="currentColor" stroke-width=".2" aria-hidden="true"><path d="M.447 -.559A.78 .78 0 1 1 -.447 -.559M0 -.92V-.08"/></svg>';
+// The GILTRO logo (owner, 2026-12-01: "a better minimalist logo, like Porsche, HYPERPC" → directions A + B): the
+// wordmark in extended geometric capitals, one stroke weight, its O still a power button — a notch and one lime line —
+// and the G monogram with a lime "power LED" dot. tools/brand/make_icons.py draws the same paths for the icons, the
+// tab icon and the share image. The lime is the only colour (.logo-led, .wm-line in obsidian.css).
+export const G_PATH = 'M92 36A28 28 0 0 0 64 8H36A28 28 0 0 0 8 36V64A28 28 0 0 0 36 92H64A28 28 0 0 0 92 64V54H58';
+export const LOGO = `<svg class="logo-mark" viewBox="0 0 100 100" width="26" height="26" fill="none" stroke="currentColor" stroke-width="16" stroke-linejoin="miter" aria-hidden="true"><path d="${G_PATH}"/><circle class="logo-led" cx="45" cy="54" r="7" fill="#B7F34A" stroke="none"/></svg>`;
+// polished the same day (owner: "polish it first"): letter pairs spaced by eye, the R's leg turning down at the G and O's
+// radius, a wider notch in the O so the power line reads when small
+const WM_PATH = 'M122 36A28 28 0 0 0 94 8H36A28 28 0 0 0 8 36V64A28 28 0 0 0 36 92H94A28 28 0 0 0 122 64V54H74M168 0V100M220 0V92H320'
+  + 'M328 8H438M383 8V100M470 100V8H548A26 26 0 0 1 548 60H470M534 60H548A26 26 0 0 1 574 86V100'
+  + 'M689 8H702A28 28 0 0 1 730 36V64A28 28 0 0 1 702 92H644A28 28 0 0 1 616 64V36A28 28 0 0 1 644 8H657';
 export function wordmark(name) {
-  const n = String(name || ''), i = n.toUpperCase().lastIndexOf('O'), safe = s => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
-  if (i < 0) return safe(n);
-  return `<span class="wm" role="img" aria-label="${safe(n)}"><span aria-hidden="true">${safe(n.slice(0, i))}</span>${POWER_O}<span aria-hidden="true">${safe(n.slice(i + 1))}</span></span>`;
+  const n = String(name || ''), safe = s => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+  if (n.toUpperCase() !== 'GILTRO') return safe(n);   // another brand name: plain text
+  return `<svg class="wm wm-svg" role="img" aria-label="${safe(n)}" viewBox="0 -2 738 102" fill="none" stroke="currentColor" stroke-width="16"><path d="${WM_PATH}"/><path class="wm-line" d="M673 -2V44" stroke="#B7F34A"/></svg>`;
 }
 
 let uid = 0;

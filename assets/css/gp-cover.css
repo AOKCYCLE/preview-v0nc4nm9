@@ -1,0 +1,72 @@
+/* ── Gaming PCs page cover (gaming-pcs.html, owner 2026-12-03: "add cover banner in this Page, keep playing") ─────────
+   A looping, muted film across the full width under the site header, darkened on the text side and faded into the page
+   at the bottom so the "Choose your deity" panel follows on. The wide cut (16:9) plays on screens over 700 px, the tall
+   cut (3:4) on phones; gaming-pcs.js keeps it playing and drives the pause button in the corner. */
+.gp-cover {
+  --gp-shade: 9, 11, 13;   /* the page's near-black (#090B0D) */
+  --gp-floor: #050506;     /* the "Choose your deity" section under it: the film fades into it */
+  position: relative; isolation: isolate; overflow: hidden;
+  display: flex; align-items: flex-end;
+  min-height: min(78vh, 760px); min-height: min(78svh, 760px);
+  background: rgb(var(--gp-shade));
+}
+.gp-cover-media { position: absolute; inset: 0; z-index: -2; pointer-events: none; }
+.gp-cover-vid { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
+/* the room in the film is white: a dark veil on the text side, a lighter one over the rest, and the fade into the page */
+.gp-cover::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    linear-gradient(0deg, var(--gp-floor) 0%, rgba(var(--gp-shade), 0) 34%),
+    linear-gradient(90deg, rgba(var(--gp-shade), .9) 0%, rgba(var(--gp-shade), .68) 34%, rgba(var(--gp-shade), .22) 64%, rgba(var(--gp-shade), .12) 100%),
+    linear-gradient(180deg, rgba(var(--gp-shade), .5) 0%, rgba(var(--gp-shade), 0) 24%);
+}
+[dir='rtl'] .gp-cover::before {
+  background:
+    linear-gradient(0deg, var(--gp-floor) 0%, rgba(var(--gp-shade), 0) 34%),
+    linear-gradient(270deg, rgba(var(--gp-shade), .9) 0%, rgba(var(--gp-shade), .68) 34%, rgba(var(--gp-shade), .22) 64%, rgba(var(--gp-shade), .12) 100%),
+    linear-gradient(180deg, rgba(var(--gp-shade), .5) 0%, rgba(var(--gp-shade), 0) 24%);
+}
+
+.gp-cover-in { position: relative; padding-block: clamp(56px, 9vw, 120px) clamp(56px, 7vw, 104px); }
+.gp-cover-h {
+  margin: 16px 0 18px; max-width: 11ch;
+  font: 600 clamp(42px, 6.2vw, 96px)/.96 var(--font-display); font-stretch: 112%; letter-spacing: -.03em;
+  color: var(--text, #F2F0EA); text-shadow: 0 2px 34px rgba(0, 0, 0, .45);
+}
+html[lang='ar'] .gp-cover-h { line-height: 1.12; letter-spacing: 0; max-width: 13ch; }
+.gp-nb { white-space: nowrap; }
+.gp-cover-lead { color: var(--text-2, #CFCDC7); max-width: 44ch; text-shadow: 0 1px 18px rgba(0, 0, 0, .5); }
+.gp-cover-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: clamp(22px, 2.6vw, 34px); }
+
+/* pause / play, bottom corner on the end side (WCAG 2.2.2: moving content that runs over 5 s can be paused) */
+.gp-cover-toggle {
+  position: absolute; inset-inline-end: clamp(16px, 2.4vw, 32px); bottom: clamp(16px, 2.4vw, 32px); z-index: 1;
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+  color: var(--text, #F2F0EA); background: rgba(0, 0, 0, .42); border: 1px solid rgba(255, 255, 255, .22);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); cursor: pointer;
+  transition: background-color .25s, border-color .25s, transform .25s;
+}
+.gp-cover-toggle:hover { background: rgba(0, 0, 0, .62); border-color: rgba(255, 255, 255, .45); }
+.gp-cover-toggle:focus-visible { outline: 2px solid var(--gold, #C8A96E); outline-offset: 3px; }
+.gp-cover-toggle svg { fill: currentColor; }
+.gp-cover-toggle .gp-ic-play, .gp-cover-toggle[aria-pressed='true'] .gp-ic-pause { display: none; }
+.gp-cover-toggle[aria-pressed='true'] .gp-ic-play { display: block; }
+
+/* the panel's heading became an h2 when the cover took the page's h1: it keeps the weight it had */
+.page-series .pantheon .sec-head h2 { font-weight: 600; }
+/* "Choose your series" lands with the panel's eyebrow clear of the fixed header (its top bar tucks away on scroll) */
+.page-series #pantheon { scroll-margin-top: var(--nav-h, 56px); }
+
+/* phones: the tall cut, text at the foot over a veil that darkens toward the bottom, buttons side by side or stacked */
+@media (max-width: 700px) {
+  .gp-cover { min-height: min(72vh, 640px); min-height: min(72svh, 640px); }
+  .gp-cover-vid { object-position: 50% 40%; }
+  .gp-cover::before, [dir='rtl'] .gp-cover::before {
+    background:
+      linear-gradient(0deg, var(--gp-floor) 2%, rgba(var(--gp-shade), .8) 38%, rgba(var(--gp-shade), .28) 70%, rgba(var(--gp-shade), .4) 100%);
+  }
+  .gp-cover-in { padding-block: 120px 40px; }
+  .gp-cover-h { max-width: none; font-size: clamp(38px, 11vw, 52px); }
+  .gp-cover-cta .btn { flex: 1 1 auto; padding-inline: 20px; }
+  .gp-cover-toggle { top: 14px; bottom: auto; width: 40px; height: 40px; }
+}

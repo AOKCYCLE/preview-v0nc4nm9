@@ -1,10 +1,22 @@
 // First-party visit statistics for the back office's Marketing page (backend/api_ext.py → track).
+// Owner, 2026-11-29: "built in, no APIs" — what GoatCounter and Google Analytics 4 would measure, measured by the shop
+// itself and sent to nobody else: page views (also on in-page navigation) and the twelve GA4 e-commerce events with their
+// products — page_view, view_item_list, select_item, view_item, search, add_to_cart, remove_from_cart, view_cart,
+// begin_checkout, add_shipping_info, add_payment_info, purchase. Prices are in AED, as the shop keeps them.
 // No cookies and no personal data: a random browser id (localStorage) and a random visit id (sessionStorage, renewed
 // after 30 minutes without activity). The server stores a keyed hash of both, never the IP address. Respects
 // "Do Not Track" / Global Privacy Control. Silent when the shop runs without its back office (static copy).
-import { REMOTE, API_BASE } from './config.js?v=63a0d973d9';
+import { REMOTE, API_BASE } from './config.js?v=5b6f982e54';
 
 const OFF = !REMOTE || navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true || /bot|crawl|spider|headless/i.test(navigator.userAgent);
+// a browser driven by a program (Selenium, Puppeteer, Playwright — the shop's own test robots too) is not a visitor: what it
+// sends is marked, and the shop leaves it out of every number (owner, 2026-12-03; backend/bots.py)
+export const AUTO = (() => {
+  try {
+    return navigator.webdriver === true || !!(window.callPhantom || window._phantom || window.__nightmare || window.domAutomation || window.domAutomationController || window.Cypress)
+      || document.documentElement.hasAttribute('webdriver');
+  } catch { return false; }
+})();
 const rid = () => (crypto.randomUUID ? crypto.randomUUID().replace(/-/g, '') : Math.random().toString(36).slice(2) + Date.now().toString(36));
 const store = (s, k, make) => { try { let v = s.getItem(k); if (!v) { v = make(); s.setItem(k, v); } return v; } catch { return make(); } };
 
@@ -35,14 +47,27 @@ function flush() {
     fetch(url, { method: 'POST', body, headers: { 'Content-Type': 'application/json' }, keepalive: true, credentials: 'same-origin' }).catch(() => {});
   }
 }
-/** track('page_view') · track('product_view', {product}) · track('add_to_cart', {product, value}) · track('search', {query, value}) … */
+/** A product as a GA4 item: gaItem(p, { index, list, qty, price }) */
+export const gaItem = (p, { index, list, qty = 1, price } = {}) => (p ? {
+  item_id: p.id, item_name: p.name || p.id, item_category: p.cat || '', item_brand: p.brand || '', price: price ?? p.price ?? null, quantity: qty,
+  ...(index != null ? { index } : {}), ...(list ? { item_list_name: list } : {}) } : null);
+const SHOP_EVENTS = new Set(['view_item_list', 'select_item', 'view_item', 'add_to_cart', 'remove_from_cart', 'view_cart', 'begin_checkout',
+  'add_shipping_info', 'add_payment_info', 'purchase']);
+/** track('page_view') · track('view_item', {items, value}) · track('add_to_cart', {items, value}) · track('search', {query, value}) … */
 export function track(type, data = {}) {
   if (OFF) return;
   const v = visit();
   let lang = 'en', market = ''; try { lang = localStorage.getItem('lang') || 'en'; market = localStorage.getItem('market') || ''; } catch { /* ignore */ }
   queue.push({ type, vid: store(localStorage, 'sk.vid', rid), sid: v.sid, path: location.pathname.replace(/^.*\//, '') + location.search, ref: v.ref || '', utm: v.utm || {},
-    lang, market, w: innerWidth, ...data });
+    lang, market, w: innerWidth, ...(SHOP_EVENTS.has(type) ? { currency: 'AED' } : {}), ...(AUTO ? { auto: 1 } : {}), ...data });
   if (!timer) timer = setTimeout(flush, type === 'page_view' ? 400 : 1200);
 }
 addEventListener('pagehide', flush);
+// a page that changes its address without loading (history.pushState, back / forward) counts as a page view too;
+// replaceState (a filter tweak on the same page) does not
+if (!OFF) {
+  const push = history.pushState;
+  history.pushState = function (...a) { const before = location.href, r = push.apply(this, a); if (location.href !== before) setTimeout(() => track('page_view'), 0); return r; };
+  addEventListener('popstate', () => track('page_view'));
+}
 document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && flush());

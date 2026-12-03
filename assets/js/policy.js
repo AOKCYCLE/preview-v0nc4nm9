@@ -1,8 +1,8 @@
 // Policy pages (shipping, warranty, returns and the other info pages): one premium layout, illustrated by Ra — the
 // GILTRO guide (ka.js) — acting out each step next to an original prop drawn in the house style. Ra's mood changes
 // as each scene scrolls into view (and again on hover), so every step feels alive without moving the text.
-import { $, $$, t, tr, esc, ICON, reduceMotion } from './ui.js?v=63a0d973d9';
-import { kaSVG, trackEyes } from './ka.js?v=63a0d973d9';
+import { $, $$, t, tr, esc, ICON, reduceMotion } from './ui.js?v=5b6f982e54';
+import { kaSVG, trackEyes } from './ka.js?v=5b6f982e54';
 
 // A sentence in English + Arabic with {placeholders} filled after translation (so the English stays one fixed text)
 export const F = (en, ar, p = {}) => tr(en, ar).replace(/\{(\w+)\}/g, (_, k) => p[k] ?? '');
@@ -87,6 +87,8 @@ export function wakeScenes(root = document) {
 export function policyHTML(page, { contact = '' } = {}) {
   const body = s => s.html ? s.html
     : s.contact ? contact
+    // legal pages (privacy, terms): paragraphs, a plain bullet list, more paragraphs, then links
+    : s.paras || s.items ? `${(s.paras || []).map(x => `<p class="pg-text">${esc(x)}</p>`).join('')}${s.items ? `<ul class="pg-items">${s.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${(s.after || []).map(x => `<p class="pg-text">${esc(x)}</p>`).join('')}${s.links ? `<p class="pg-links">${s.links.map(([href, label]) => `<a class="link-arrow" href="${esc(href)}">${esc(label)} ${ICON.arrow}</a>`).join('')}</p>` : ''}`
     : s.journey ? `<ol class="pj">${s.journey.map((x, i) => `<li class="pj-step">${scene(x.art[0], x.art[1])}<p class="pj-n">${String(i + 1).padStart(2, '0')}</p><h3>${esc(x.h)}</h3><p>${esc(x.p)}</p></li>`).join('')}</ol>`
     : s.cards ? `<div class="pc">${s.cards.map(x => `<article class="pc-card">${scene(x.art[0], x.art[1], 'sm')}<div><h3>${esc(x.h)}</h3><p>${esc(x.p)}</p></div></article>`).join('')}</div>`
     : s.note ? `<div class="pn">${scene(s.note.art[0], s.note.art[1], 'sm')}<ul class="pg-list">${s.note.list.map(x => `<li>${ICON.check}<span>${esc(x)}</span></li>`).join('')}</ul></div>`

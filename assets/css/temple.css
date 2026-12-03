@@ -64,7 +64,7 @@ p { line-height: 1.65; }
 .btn-ghost { border: 1px solid var(--line-2); color: var(--text); background: transparent; }
 .btn-ghost:hover { border-color: var(--champagne); color: var(--ivory); }
 .link-arrow, .st-all, .nw-more, .cx-hero-link { color: var(--champagne); }
-.tag { font: 600 10px/1 var(--font-ui); letter-spacing: .16em; text-transform: uppercase; border-radius: 999px; padding: 6px 10px; backdrop-filter: blur(6px); }
+.tag { font: 600 10px/1 var(--font-ui); letter-spacing: .16em; text-transform: uppercase; border-radius: 999px; padding: 6px 10px; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .tag-new { background: rgba(11, 11, 12, .55); color: var(--champagne-2); border: 1px solid rgba(var(--acc-rgb),  .55); }
 .tag-best { background: rgba(11, 11, 12, .55); color: var(--ivory); border: 1px solid var(--line-2); }
 .tag-offer { background: var(--champagne); color: #0c0b09; }
@@ -172,6 +172,13 @@ body[data-cat="luxury-phones"] .card, body[data-cat="luxury-phones"] .card-media
 .card-stock::before { width: 8px; height: 8px; }
 .card-stock.stock-in::before { background: var(--lime) !important; box-shadow: 0 0 0 3px rgba(var(--lime-rgb), .14) !important; }
 .card-stock.stock-out::before { background: #E5484D !important; box-shadow: none !important; }
+/* not in stock in the UAE: ships from the USA (owner, 2026-11-29) */
+.stock.stock-usa::before, .card-stock.stock-usa::before { background: #E8A33D !important; box-shadow: 0 0 0 3px rgba(232, 163, 61, .14) !important; }
+.cart-usa { display: flex; margin-top: 4px; font-size: 12px; color: var(--text-2); }
+/* the whole order waits for its USA items: delivery estimate in the cart and at checkout */
+.cart-eta { display: grid; gap: 4px; margin: 12px 0; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(232, 163, 61, .35);
+  background: rgba(232, 163, 61, .08); font: 400 13px/1.45 var(--font-ui); }
+.cart-eta b { color: #E8A33D; font-weight: 600; } .cart-eta span { color: var(--text-2); }
 .card-stock:empty { display: none; }
 .card .card-tags { inset-inline-start: auto; inset-inline-end: 16px; top: 15px; }
 @media (max-width: 560px) { .card-stock { top: 15px; inset-inline-start: 16px; font-size: 11px; } .card-stock::before { width: 7px; height: 7px; } }

@@ -10,11 +10,11 @@
 // are the makers' rated numbers (speed, timings, MB/s). The page says which, under the bars.
 // Every bar opens that product from the same model line where one exists (an ASUS TUF 4060 Ti opens the ASUS TUF
 // 5090), and the new page lands on this stage, at the same height on screen.
-import * as THREE from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { buildObject } from './pc3d.js?v=63a0d973d9';
-import { $, $$, t, esc, money, reduceMotion } from './ui.js?v=63a0d973d9';
-import { PRODUCTS, lineOfId } from './catalog.js?v=63a0d973d9';
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/+esm';
+import { RoomEnvironment } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/environments/RoomEnvironment.js/+esm';
+import { buildObject } from './pc3d.js?v=5b6f982e54';
+import { $, $$, t, esc, money, reduceMotion } from './ui.js?v=5b6f982e54';
+import { PRODUCTS, lineOfId } from './catalog.js?v=5b6f982e54';
 
 // ── Performance (estimates) ─────────────────────────────────────────────────────────────────────────────────────
 // Graphics: relative gaming performance at 1440p, GeForce RTX 5090 = 100.
@@ -26,7 +26,7 @@ export const GPU_PERF = {
   'RTX 5050': 19, 'RTX 3060': 19, 'RTX 2000 Ada': 15, 'RTX 3050': 12,
 };
 // Processors: [gaming (Ryzen 7 9800X3D = 100), multi-core (Ryzen 9 9950X = 100)], keyed by model number.
-const CPU_PERF = {
+export const CPU_PERF = {
   5600: [58, 25], '5600X': [60, 26], 7600: [71, 33], '7600X': [73, 35], '8600G': [60, 31], 9600: [74, 37], '9600X': [76, 39], '5700X': [61, 35],
   '5700X3D': [71, 32], '5800X3D': [74, 35], 7700: [74, 45], '7700X': [76, 47], '7800X3D': [89, 43], '8700G': [64, 39], '9700X': [79, 50], '9800X3D': [100, 55],
   '5900X': [63, 50], '5950X': [63, 62], 7900: [74, 64], '7900X': [76, 70], '7900X3D': [82, 67], '7950X': [77, 92], '7950X3D': [88, 86], '9900X': [79, 78],
@@ -275,7 +275,7 @@ export function powerHTML(p, model) {
 
 // ── Real-product solid ──────────────────────────────────────────────────────────────────────────────────────────
 let SPIN = null;
-const spinData = () => (SPIN ||= fetch(new URL('../../data/catalog/spin.json?v=63a0d973d9', import.meta.url)).then(r => (r.ok ? r.json() : {})).then(j => j.products || {}).catch(() => ({})));
+const spinData = () => (SPIN ||= fetch(new URL('../../data/catalog/spin.json?v=5b6f982e54', import.meta.url)).then(r => (r.ok ? r.json() : {})).then(j => j.products || {}).catch(() => ({})));
 const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.decoding = 'async'; i.onload = () => res(i); i.onerror = rej; i.src = src; });
 
 // the face photo, cropped to the product and laid on the shroud colour (gaps between fan blades read as depth)

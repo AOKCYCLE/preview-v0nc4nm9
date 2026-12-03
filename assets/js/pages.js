@@ -2,29 +2,20 @@
 // Written in English and Arabic in place (A = tr: other languages translate the English, see i18n.js) and laid out
 // by policy.js — illustrated steps with Ra. Promises here match the rest of the site (config.js); confirm the details
 // with operations before launch.
-import { initPage, $, t, tr, esc, mediaHTML, hydrateMedia, ICON } from './ui.js?v=63a0d973d9';
-import { PRODUCTS } from './catalog.js?v=63a0d973d9';
-import { BRAND, WARRANTY_YEARS, WARRANTY_MIN_PRICE } from './config.js?v=63a0d973d9';
-import { policyHTML, wakeScenes, F } from './policy.js?v=63a0d973d9';
+import { initPage, $, t, tr, esc, hydrateMedia } from './ui.js?v=5b6f982e54';
+import { BRAND, WARRANTY_YEARS, WARRANTY_MIN_PRICE } from './config.js?v=5b6f982e54';
+import { policyHTML, wakeScenes, F } from './policy.js?v=5b6f982e54';
+import { instalmentBanksHTML } from './instalments.js?v=5b6f982e54';
+import { market } from './ui.js?v=5b6f982e54';
+import { isService, serviceHTML, mountService } from './services-premium.js?v=5b6f982e54';
 
 initPage();
 const A = tr;
 const wa = `https://wa.me/${BRAND.phone.replace(/\D/g, '')}`;
 const mail = subject => `mailto:${BRAND.email}?subject=${encodeURIComponent(subject)}`;
 
-// Service cards (HYPERPC-style): a picture on top, a title bar underneath that lights up lime on hover. The pictures are
-// licensed maker photos of the parts each service handles; put your own workshop photos in media/services/<id>.jpg and
-// list them in SERVICE_IMG to replace them.
-const SERVICE_IMG = {};   // e.g. { upgrade: 'media/services/upgrade.jpg' }
-const SERVICE_FACE = { upgrade: 'gpu-asus-asus-rog-astral-geforce-rtx-5090', maintenance: 'cooler-asus-asus-rog-strix-lc-iii-360',
-  'service-center': 'mobo-asus-asus-rog-maximus-z890-hero', modding: 'osiris-3' };
-function serviceCards() {
-  const face = id => { const want = SERVICE_FACE[id]; const p = PRODUCTS.find(x => x.id === want || x.id.startsWith(want)); return p ? (p.photo || p.media) : null; };
-  const card = (id, h, sub) => `<a class="svc" href="page.html?id=${id}"><span class="svc-img">${SERVICE_IMG[id] ? `<img src="${SERVICE_IMG[id]}" alt="" loading="lazy">` : mediaHTML(face(id), { size: 640, alt: '' })}</span>
-    <span class="svc-bar"><span><b>${esc(h)}</b><small>${esc(sub)}</small></span>${ICON.ext}</span></a>`;
-  return `<div class="svc-grid">${card('upgrade', A('Upgrade Center', 'مركز الترقية'), A('Upgrade your PC', 'رقِّ جهازك'))}${card('maintenance', A('Maintenance', 'الصيانة'), A('Taking care of your PC', 'العناية بجهازك'))}
-    ${card('service-center', A('Service Center', 'مركز الخدمة'), A('Professional workshop', 'ورشة احترافية'))}${card('modding', A('Modding', 'التعديل والتخصيص'), A('Personalise your PC', 'خصّص جهازك'))}</div>`;
-}
+// Services: page.html?id=services and its four pages (upgrade, maintenance, service-center, modding) keep their words
+// here but are laid out by services-premium.js (owner, 2026-11-29: "make the Page Look Premium ... with More Anime").
 const P = {
   warranty: () => ({
     eyebrow: A('Warranty & repairs', 'الضمان والإصلاح'),
@@ -105,7 +96,6 @@ const P = {
     title: A('Looked after <em class="gold-ink">for years.</em>', 'رعاية تدوم <em class="gold-ink">لسنوات.</em>'),
     lead: A('Upgrades, maintenance, repairs and modding — by the same technicians who build our machines.', 'ترقيات وصيانة وإصلاح وتعديل — على يد الفنيين أنفسهم الذين يجمّعون أجهزتنا.'),
     sections: [
-      { id: 'all', wide: true, html: serviceCards() },
       { id: 'how', h: A('How it works', 'كيف تعمل الخدمة'), steps: [A('Tell us what you need, by WhatsApp, phone or email.', 'أخبرنا بما تحتاجه عبر واتساب أو الهاتف أو البريد.'),
         A('Bring the PC to our atelier in Dubai, or we collect it.', 'أحضر الجهاز إلى مشغلنا في دبي، أو نستلمه منك.'),
         A('We diagnose it and send you a quote before any work starts.', 'نشخّص الجهاز ونرسل لك عرض سعر قبل بدء أي عمل.'),
@@ -168,6 +158,39 @@ const P = {
         A('Tested, photographed and delivered.', 'يُختبر ويُصوّر ويُسلّم.')] },
     ],
   }),
+  // Bank instalments (owner, 2026-11-30): the customer splits a credit-card payment with the bank that issued the card.
+  // GILTRO is paid in full and takes no part in the plan; the banks are in instalments.js.
+  instalments: () => ({
+    eyebrow: A('Instalments', 'التقسيط'),
+    title: A('Own it today. <em class="gold-ink">Pay monthly.</em>', 'امتلكه اليوم. <em class="gold-ink">وادفع شهرياً.</em>'),
+    lead: A('Pay for your order by credit card, then split the payment into monthly instalments with the bank that issued your card. We are paid in full, so your order is built and delivered as usual.',
+      'ادفع قيمة طلبك ببطاقتك الائتمانية، ثم قسّط المبلغ على أشهر مع البنك الذي أصدر بطاقتك. نستلم المبلغ كاملاً، فيُجهَّز طلبك ويُسلَّم كالمعتاد.'),
+    art: ['refund', 'happy'],
+    sections: [
+      { id: 'banks', h: A('Banks with instalment plans', 'بنوك تقدّم التقسيط'), sub: A('These banks offer instalment plans on their credit cards. Each bank sets its own months, rate, fees and minimum amount, and they change from time to time, so check the current terms with yours.', 'تقدّم هذه البنوك خطط تقسيط على بطاقاتها الائتمانية. يحدد كل بنك عدد الأشهر والنسبة والرسوم والحد الأدنى، وقد تتغير من وقت لآخر، لذا تأكد من الشروط الحالية مع بنكك.'),
+        html: instalmentBanksHTML(market().country) },
+      { id: 'how', h: A('How it works', 'كيف يعمل'), journey: [
+        { art: ['build', 'happy'], h: A('Order as usual', 'اطلب كالمعتاد'), p: A('Choose your PC, parts or gear and place your order. Most banks split purchases above a minimum, usually between AED 500 and AED 1,500.', 'اختر جهازك أو قطعك أو ملحقاتك وأكمل طلبك. تقسّط معظم البنوك المشتريات التي تتجاوز حداً أدنى، يتراوح عادةً بين 500 و1,500 درهم.') },
+        { art: ['refund', 'idle'], h: A('Pay by credit card', 'ادفع ببطاقتك الائتمانية'), p: A('Pay with the secure card payment link we send you. Your bank charges the full amount first.', 'ادفع عبر رابط الدفع الآمن الذي نرسله لك. يخصم البنك المبلغ كاملاً أولاً.') },
+        { art: ['chat', 'talk'], h: A('Ask your bank to split it', 'اطلب من بنكك تقسيطه'), p: A('In your bank’s app, by SMS or with a call, turn the payment into an instalment plan and choose the number of months.', 'من تطبيق البنك أو برسالة نصية أو باتصال، حوّل المبلغ إلى خطة تقسيط واختر عدد الأشهر.') },
+        { art: ['clock', 'think'], h: A('Pay month by month', 'ادفع شهراً بشهر'), p: A('Your bank confirms the plan, often within a few working days, and the instalments appear on your card statements.', 'يؤكد البنك الخطة، غالباً خلال أيام عمل قليلة، وتظهر الأقساط في كشوف بطاقتك.') },
+        { art: ['box', 'happy'], h: A('Delivered as usual', 'يُسلَّم كالمعتاد'), p: A('Nothing changes on our side: your order is built, tested and delivered on the normal schedule.', 'لا يتغير شيء من جهتنا: يُجهَّز طلبك ويُختبر ويُسلَّم في موعده المعتاد.') },
+      ] },
+      { id: 'answers', h: A('The short answers', 'إجابات سريعة'), cards: [
+        { art: ['refund', 'idle'], h: A('Does GILTRO add anything?', 'هل تضيف GILTRO أي مبلغ؟'), p: A('No. You pay our normal price. Any interest or fee is your bank’s, and your bank shows it before you confirm the plan.', 'لا. تدفع سعرنا المعتاد. أي فائدة أو رسوم تخص بنكك، ويعرضها عليك قبل أن تؤكد الخطة.') },
+        { art: ['shield', 'happy'], h: A('Which payments can be split?', 'ما المدفوعات التي يمكن تقسيطها؟'), p: A('Credit-card payments. Debit cards, bank transfers and crypto are paid in one go.', 'المدفوعات بالبطاقة الائتمانية. أما بطاقات الخصم والتحويل البنكي والعملات الرقمية فتُدفع دفعة واحدة.') },
+        { art: ['swap', 'think'], h: A('What if I return something?', 'ماذا لو أرجعت منتجاً؟'), p: A('We refund the full amount to your card. Then ask your bank to close the plan; some banks charge a fee for settling early.', 'نعيد المبلغ كاملاً إلى بطاقتك، ثم اطلب من بنكك إغلاق الخطة؛ بعض البنوك تفرض رسوماً على السداد المبكر.') },
+        { art: ['globe', 'wave'], h: A('Ordering from another country?', 'تطلب من بلد آخر؟'), p: A('Many banks around the world can split a card purchase. Ask yours whether it can split an online payment to a shop in the UAE.', 'كثير من البنوك حول العالم تقسّط مشتريات البطاقات. اسأل بنكك إن كان يقسّط دفعة إلكترونية لمتجر في الإمارات.') },
+      ] },
+      { id: 'terms', h: A('Good to know', 'معلومات مهمة'), list: [
+        A('The instalment plan is an agreement between you and your bank. GILTRO is not a lender and does not arrange credit.', 'خطة التقسيط اتفاق بينك وبين بنكك. GILTRO ليست جهة إقراض ولا ترتّب تمويلاً.'),
+        A('Your bank decides whether a purchase can be split, over how many months, and at what rate or fee.', 'يقرر بنكك إن كان يمكن تقسيط المبلغ، وعلى كم شهراً، وبأي نسبة أو رسوم.'),
+        A('Interest-free plans are often limited to certain shops or dates. Your bank tells you before you confirm.', 'خطط التقسيط بدون فوائد تقتصر غالباً على متاجر أو فترات معينة، ويخبرك بنكك بذلك قبل أن تؤكد.'),
+        A('Interest and fees add to what you pay: split only what you can comfortably repay.', 'الفوائد والرسوم تزيد ما تدفعه: قسّط فقط ما تستطيع سداده براحة.')] },
+    ],
+    cta: { h: A('Want to check before you order?', 'تريد التأكد قبل الطلب؟'), p: A('Tell us what you would like to buy and we send you the exact total, so you can ask your bank how it splits.', 'أخبرنا بما تريد شراءه ونرسل لك المبلغ الإجمالي الدقيق، لتسأل بنكك عن طريقة تقسيطه.'),
+      links: [[wa, A('WhatsApp us', 'راسلنا على واتساب')], [mail('Instalments question'), A('Email us', 'راسلنا بالبريد')]] },
+  }),
   business: () => ({
     eyebrow: A('For business', 'للأعمال'),
     title: A('Machines for teams <em class="gold-ink">that cannot stop.</em>', 'أجهزة لفرق عمل <em class="gold-ink">لا تتوقف.</em>'),
@@ -202,6 +225,134 @@ const P = {
   }),
 };
 
+// ── Privacy Policy and Terms (owner, 2026-11-29: "write them"; checkout asks buyers to agree to the terms). Written for
+// how giltro.com really works: checkout collects contact and delivery details only (no card numbers, no gateway: GILTRO
+// sends a payment link), visit statistics are first-party with random codes and no cookies (track.js), the cart and
+// checkout details stay in the browser, chat / contact / compliance forms reach the help desk, fonts, icons and maker
+// videos load from other servers, and the database runs on the hosting provider's server in Türkiye with backups in the
+// UAE. A DRAFT in plain words: have a lawyer review it before launch. The company line appears once the owner sets
+// BRAND.legal / address / licence (back office settings → brand); until then nothing is shown in its place.
+const UPDATED = A('Last updated 29 November 2026.', 'آخر تحديث: 29 نوفمبر 2026.');
+const whoWeAre = () => [
+  A('GILTRO designs, builds and sells PCs, workstations, servers, components and accessories from Dubai, United Arab Emirates.', 'تصمّم GILTRO وتجمّع وتبيع أجهزة الكمبيوتر ومحطات العمل والخوادم والقطع والملحقات من دبي، الإمارات العربية المتحدة.'),
+  ...(BRAND.legal ? [F('The shop is run by {e}{a}{l}.', 'يدير المتجر {e}{a}{l}.', { e: BRAND.legal, a: BRAND.address ? A(`, ${BRAND.address}`, `، ${BRAND.address}`) : '',
+    l: BRAND.licence ? A(`, trade licence ${BRAND.licence}`, `، رخصة تجارية رقم ${BRAND.licence}`) : '' })] : []),
+  F('You can reach us at {m} or {p}.', 'يمكنك التواصل معنا عبر {m} أو {p}.', { m: BRAND.email, p: BRAND.phone }),
+];
+P.privacy = () => ({
+  eyebrow: A('Privacy Policy', 'سياسة الخصوصية'),
+  title: A('Your data, <em class="gold-ink">handled with care.</em>', 'بياناتك <em class="gold-ink">في أيدٍ أمينة.</em>'),
+  lead: A('What GILTRO collects when you use giltro.com and its country sites, why, who sees it, how long we keep it and the choices you have.', 'ما تجمعه GILTRO عند استخدامك giltro.com ومواقعها في الدول، ولماذا، ومن يطّلع عليه، وكم نحتفظ به، والخيارات المتاحة لك.') + ' ' + UPDATED,
+  art: ['shield', 'think'],
+  sections: [
+    { id: 'who', h: A('Who we are', 'من نحن'), paras: [...whoWeAre(), A('GILTRO is responsible for the personal data described in this policy.', 'GILTRO مسؤولة عن البيانات الشخصية الموضحة في هذه السياسة.')] },
+    { id: 'collect', h: A('What we collect', 'ما نجمعه'), paras: [A('Only what we need to sell, deliver and support your order:', 'نجمع فقط ما نحتاجه لبيع طلبك وتوصيله ودعمه:')], items: [
+      A('Order details: your name, company if any, email, phone, delivery address, city and country, any note you add, the products you choose and how you want to pay.', 'تفاصيل الطلب: اسمك، والشركة إن وجدت، وبريدك الإلكتروني، وهاتفك، وعنوان التوصيل والمدينة والدولة، وأي ملاحظة تضيفها، والمنتجات التي تختارها وطريقة الدفع التي تفضّلها.'),
+      A('Messages: what you write to us through the contact form, the chat with Ra and our team, email or WhatsApp, and any rating you give our help.', 'الرسائل: ما تكتبه لنا عبر نموذج التواصل، أو المحادثة مع رع وفريقنا، أو البريد الإلكتروني، أو واتساب، وأي تقييم تعطيه لخدمتنا.'),
+      A('Compliance forms: for graphics cards and servers, the company, end-use and end-user details you send us.', 'نماذج الامتثال: لبطاقات الرسوميات والخوادم، بيانات الشركة والاستخدام النهائي والمستخدم النهائي التي ترسلها إلينا.'),
+      A('Visit statistics: pages and products viewed, searches, items added to the cart and the website that sent you here. They are linked to random codes, not to your name.', 'إحصاءات الزيارة: الصفحات والمنتجات التي شاهدتها، وعمليات البحث، وما أضفته إلى السلة، والموقع الذي أحالك إلينا. ترتبط برموز عشوائية لا باسمك.'),
+      A('Security records: your IP address, the time and the page requested, used to stop attacks and abuse.', 'سجلات الأمان: عنوان IP الخاص بك، والوقت، والصفحة المطلوبة، وتُستخدم لصد الهجمات وإساءة الاستخدام.')],
+      after: [A('We never ask for or store card numbers. Card, Apple Pay and Google Pay payments are made on our payment provider’s secure page, through a link we send you.', 'لا نطلب أرقام البطاقات ولا نحفظها أبداً. تتم مدفوعات البطاقات وApple Pay وGoogle Pay على الصفحة الآمنة لمزوّد الدفع، عبر رابط نرسله إليك.')] },
+    { id: 'use', h: A('How we use it', 'كيف نستخدمها'), items: [
+      A('To confirm, prepare, deliver and invoice your order, and to keep you updated about it.', 'لتأكيد طلبك وتجهيزه وتوصيله وإصدار فاتورته، ولإطلاعك على مستجداته.'),
+      A('To answer your questions and handle returns, repairs and warranty claims.', 'للإجابة عن أسئلتك ومعالجة طلبات الإرجاع والإصلاح والضمان.'),
+      A('To meet our legal duties, including tax records and export and sanctions checks.', 'للوفاء بالتزاماتنا القانونية، بما فيها السجلات الضريبية وفحوص التصدير والعقوبات.'),
+      A('To keep the website secure and working, and to learn which pages and products are useful so we can improve them.', 'للحفاظ على أمان الموقع وعمله، ولمعرفة الصفحات والمنتجات المفيدة لتحسينها.'),
+      A('To send you offers, only if you asked for them. You can stop them at any time.', 'لإرسال العروض إليك، فقط إذا طلبتها. ويمكنك إيقافها في أي وقت.')],
+      after: [A('We use your data because we need it to fulfil our agreement with you, because the law requires it, or for our legitimate interest in running a secure shop. Where we rely on your consent, you can withdraw it at any time.', 'نستخدم بياناتك لأننا نحتاجها لتنفيذ اتفاقنا معك، أو لأن القانون يفرض ذلك، أو لمصلحتنا المشروعة في إدارة متجر آمن. وحيث نعتمد على موافقتك، يمكنك سحبها في أي وقت.')] },
+    { id: 'device', h: A('Stored on your device', 'ما يُحفظ على جهازك'), paras: [A('The shop uses no advertising or tracking cookies. To work, it keeps a few small items in your browser’s storage:', 'لا يستخدم المتجر ملفات تعريف ارتباط إعلانية أو للتتبع. ولكي يعمل، يحفظ بعض العناصر الصغيرة في مساحة تخزين متصفحك:')], items: [
+      A('your cart, language, country and currency;', 'سلتك ولغتك ودولتك وعملتك؛'),
+      A('the delivery details you typed at checkout, so you do not have to type them again;', 'بيانات التوصيل التي أدخلتها عند الدفع، حتى لا تكتبها مرة أخرى؛'),
+      A('links to your recent orders, so you can follow them;', 'روابط طلباتك الأخيرة، لتتابعها؛'),
+      A('random visit codes for our statistics.', 'رموز زيارة عشوائية لإحصاءاتنا.')],
+      after: [A('You can clear them at any time in your browser settings. If your browser sends “Do Not Track” or “Global Privacy Control”, we collect no visit statistics at all.', 'يمكنك حذفها في أي وقت من إعدادات متصفحك. وإذا كان متصفحك يرسل إشارة «عدم التتبع» أو «التحكم العالمي في الخصوصية»، فلا نجمع أي إحصاءات زيارة إطلاقاً.')] },
+    { id: 'share', h: A('Who we share it with', 'مع من نشاركها'), paras: [A('We never sell your personal data. We share it only with those who help us serve you, and only what they need:', 'لا نبيع بياناتك الشخصية أبداً. نشاركها فقط مع من يساعدوننا في خدمتك، وبالقدر الذي يحتاجونه:')], items: [
+      A('Delivery companies, to bring your order to you: your name, address and phone.', 'شركات الشحن، لإيصال طلبك: اسمك وعنوانك وهاتفك.'),
+      A('Payment providers, including card, buy-now-pay-later and licensed crypto payment providers, to take your payment.', 'مزودو الدفع، ومنهم مزودو البطاقات والشراء الآن والدفع لاحقاً ومزودو الدفع بالعملات الرقمية المرخّصون، لتحصيل مدفوعاتك.'),
+      A('Our hosting and email providers, who store and send our data for us.', 'مزودو الاستضافة والبريد الإلكتروني الذين يخزّنون بياناتنا ويرسلونها نيابةً عنا.'),
+      A('Customs and other authorities, when the law requires it, for example for international shipments and export checks.', 'الجمارك والجهات الرسمية الأخرى عندما يفرض القانون ذلك، كما في الشحنات الدولية وفحوص التصدير.')],
+      after: [A('Some parts of the website load from other companies’ servers, which then see your IP address: fonts from Google Fonts, icons from jsDelivr, and makers’ product videos from the makers’ media servers when you play them. Links to WhatsApp or to a maker’s website take you to their own services and privacy terms.', 'تُحمَّل بعض أجزاء الموقع من خوادم شركات أخرى، فترى عنوان IP الخاص بك: الخطوط من Google Fonts، والأيقونات من jsDelivr، ومقاطع الفيديو للمنتجات من خوادم الشركات المصنّعة عند تشغيلها. وروابط واتساب أو مواقع الشركات المصنّعة تنقلك إلى خدماتها وشروط خصوصيتها.')] },
+    { id: 'where', h: A('Where your data is kept', 'أين تُحفظ بياناتك'), paras: [
+      A('Our website and its database run on a server in Türkiye operated by our hosting provider. Backups are kept by GILTRO in the United Arab Emirates. When your data leaves your country, we protect it with the safeguards the law requires.', 'يعمل موقعنا وقاعدة بياناته على خادم في تركيا يديره مزوّد الاستضافة لدينا، وتحتفظ GILTRO بالنسخ الاحتياطية في الإمارات العربية المتحدة. وعندما تغادر بياناتك بلدك، نحميها بالضمانات التي يفرضها القانون.')] },
+    { id: 'keep', h: A('How long we keep it', 'مدة الاحتفاظ بها'), items: [
+      A('Orders and invoices: as long as tax and accounting law requires, generally at least five years.', 'الطلبات والفواتير: المدة التي تفرضها قوانين الضرائب والمحاسبة، وهي عادةً خمس سنوات على الأقل.'),
+      A('Messages and warranty history: as long as we need them to support your order and its warranty.', 'الرسائل وسجل الضمان: طالما احتجنا إليها لدعم طلبك وضمانه.'),
+      A('Visit statistics: kept only as anonymous counts.', 'إحصاءات الزيارة: تُحفظ كأعداد مجهولة الهوية فقط.'),
+      A('Security records: a short time, longer only when needed to stop an attack.', 'سجلات الأمان: مدة قصيرة، ولا تطول إلا عند الحاجة لصد هجوم.')],
+      after: [A('When we no longer need your data, we delete it or make it anonymous.', 'عندما لا نعود بحاجة إلى بياناتك، نحذفها أو نجعلها مجهولة الهوية.')] },
+    { id: 'rights', h: A('Your rights', 'حقوقك'), paras: [A('You can ask us to:', 'يمكنك أن تطلب منا:')], items: [
+      A('show you the personal data we hold about you and give you a copy;', 'إطلاعك على بياناتك الشخصية لدينا وتزويدك بنسخة منها؛'),
+      A('correct anything that is wrong or incomplete;', 'تصحيح أي بيانات خاطئة أو ناقصة؛'),
+      A('delete your data, unless the law requires us to keep it;', 'حذف بياناتك، ما لم يُلزمنا القانون بالاحتفاظ بها؛'),
+      A('stop or limit some uses of your data, or object to them;', 'إيقاف بعض استخدامات بياناتك أو تقييدها أو الاعتراض عليها؛'),
+      A('send your data to you or to another service;', 'نقل بياناتك إليك أو إلى خدمة أخرى؛'),
+      A('withdraw a consent you gave.', 'سحب موافقة سبق أن منحتها.')],
+      after: [F('Write to {m}. We answer within 30 days and may ask you to confirm who you are. If you are not happy with our answer, you can complain to the data protection authority in your country; in the UAE, that is the UAE Data Office.', 'راسلنا على {m}. نرد خلال 30 يوماً، وقد نطلب منك تأكيد هويتك. وإذا لم يرضك ردنا، يمكنك تقديم شكوى إلى جهة حماية البيانات في بلدك؛ وفي الإمارات هي مكتب الإمارات للبيانات.', { m: BRAND.email })] },
+    { id: 'security', h: A('How we protect it', 'كيف نحميها'), paras: [
+      A('Your connection to giltro.com is encrypted (HTTPS). Our back office is protected by passwords and two-step sign-in, only team members who need your data can see it, and every change there is logged.', 'اتصالك بموقع giltro.com مشفّر (HTTPS). ونظامنا الداخلي محمي بكلمات مرور وبالتحقق بخطوتين، ولا يطّلع على بياناتك إلا من يحتاجها من فريقنا، وكل تغيير فيه مسجَّل.'),
+      A('No system is perfectly secure. If we ever learn of a breach that puts you at risk, we will tell you and the authorities as the law requires.', 'لا يوجد نظام آمن تماماً. وإذا علمنا يوماً باختراق يعرّضك للخطر، فسنبلغك ونبلغ الجهات المختصة وفق ما يفرضه القانون.')] },
+    { id: 'children', h: A('Children', 'الأطفال'), paras: [A('Our shop is meant for adults. If you are under 18, please ask a parent or guardian to order for you. We do not knowingly collect data from children.', 'متجرنا موجَّه للبالغين. إذا كان عمرك أقل من 18 عاماً، فاطلب من أحد والديك أو وليّ أمرك الطلب نيابةً عنك. ولا نجمع عن قصد بيانات من الأطفال.')] },
+    { id: 'changes', h: A('Changes to this policy', 'التغييرات على هذه السياسة'), paras: [A('When we change this policy we update the date at the top. If a change matters to you, we tell you on the website or by email before it applies.', 'عند تغيير هذه السياسة نحدّث التاريخ في أعلاها. وإذا كان التغيير يهمّك، نبلغك به على الموقع أو بالبريد الإلكتروني قبل تطبيقه.')],
+      links: [['page.html?id=terms', A('Terms of sale and use', 'شروط البيع والاستخدام')]] },
+    { id: 'contact', h: A('Contact', 'تواصل معنا'), contact: true },
+  ],
+  cta: { h: A('A question about your data?', 'لديك سؤال عن بياناتك؟'), p: A('Write to us and a person will answer, usually within one working day.', 'راسلنا وسيرد عليك شخص حقيقي، عادةً خلال يوم عمل واحد.'),
+    links: [[mail('Privacy request'), A('Email us', 'راسلنا بالبريد')], [wa, A('WhatsApp us', 'راسلنا على واتساب')]] },
+});
+P.terms = () => ({
+  eyebrow: A('Terms of sale and use', 'شروط البيع والاستخدام'),
+  title: A('Clear terms, <em class="gold-ink">fair to you.</em>', 'شروط واضحة <em class="gold-ink">ومنصفة لك.</em>'),
+  lead: A('These terms apply when you use giltro.com and its country sites and when you buy from GILTRO. By placing an order you accept them. They do not take away any right the consumer law of your country gives you.', 'تسري هذه الشروط عند استخدامك giltro.com ومواقعها في الدول وعند الشراء من GILTRO. وبتقديم طلبك فإنك تقبلها. ولا تنتقص من أي حق يمنحك إياه قانون حماية المستهلك في بلدك.') + ' ' + UPDATED,
+  art: ['box', 'happy'],
+  sections: [
+    { id: 'about', h: A('About us', 'من نحن'), paras: whoWeAre() },
+    { id: 'orders', h: A('Placing an order', 'تقديم الطلب'), items: [
+      A('When you place an order, you offer to buy. We check availability and your details, then confirm by email or message and send you a payment link or our bank details.', 'عند تقديم طلبك فإنك تعرض الشراء. نتحقق من التوفر ومن بياناتك، ثم نؤكد بالبريد الإلكتروني أو برسالة ونرسل إليك رابط الدفع أو بياناتنا المصرفية.'),
+      A('The sale is agreed when we confirm your order and receive your payment. Until then we may decline an order, for example if a product is unavailable, a price is clearly wrong or delivery to your address is restricted.', 'يتم البيع عندما نؤكد طلبك ونستلم مدفوعاتك. وحتى ذلك الحين يحق لنا رفض الطلب، مثلاً إذا كان المنتج غير متوفر، أو كان السعر خاطئاً بشكل واضح، أو كان التوصيل إلى عنوانك مقيّداً.'),
+      A('If we cannot accept an order you have already paid for, we refund you in full.', 'وإذا تعذّر علينا قبول طلب دفعتَ ثمنه، نعيد إليك المبلغ كاملاً.'),
+      A('Please check your details carefully. We are not responsible for delays caused by a wrong address or contact details.', 'يرجى التحقق من بياناتك بعناية، فلسنا مسؤولين عن التأخير الناتج عن عنوان أو بيانات تواصل خاطئة.')] },
+    { id: 'prices', h: A('Prices and payment', 'الأسعار والدفع'), items: [
+      A('Our prices are set in UAE dirhams (AED). Where your country’s VAT or sales tax applies and the price says “incl. VAT”, it is included.', 'تُحدَّد أسعارنا بالدرهم الإماراتي. وحيث تنطبق ضريبة القيمة المضافة أو ضريبة المبيعات في بلدك ويُذكر «شامل الضريبة»، فهي مشمولة في السعر.'),
+      A('Prices in other currencies are converted from AED at our daily rate, for your convenience. The amount and currency you pay are confirmed in your payment link.', 'الأسعار بالعملات الأخرى محوَّلة من الدرهم بسعر الصرف اليومي لدينا لتسهيل الأمر عليك، ويُؤكَّد المبلغ والعملة اللذان تدفع بهما في رابط الدفع.'),
+      A('Delivery costs are shown at checkout before you order.', 'تظهر تكاليف التوصيل عند الدفع قبل تقديم الطلب.'),
+      A('We accept cards, Apple Pay and Google Pay through a secure payment link, bank transfer, and crypto through a licensed crypto payment provider. You can also pay by credit card and split the payment into instalments with your bank; that plan is between you and your bank, on its terms.', 'نقبل البطاقات وApple Pay وGoogle Pay عبر رابط دفع آمن، والتحويل المصرفي، والعملات الرقمية عبر مزوّد دفع مرخّص. ويمكنك أيضاً الدفع ببطاقتك الائتمانية ثم تقسيط المبلغ مع بنكك؛ وتكون خطة التقسيط اتفاقاً بينك وبين بنكك وفق شروطه.'),
+      A('If a price is shown wrongly because of an obvious error, we tell you, and you can confirm the order at the correct price or cancel it for a full refund.', 'إذا ظهر سعر خاطئ بسبب خطأ واضح، نبلغك بذلك، ولك أن تؤكد الطلب بالسعر الصحيح أو تلغيه وتسترد المبلغ كاملاً.')] },
+    { id: 'builds', h: A('Custom-built PCs', 'الأجهزة المجمّعة حسب الطلب'), items: [
+      A('Our technicians assemble, cable-manage and stress-test every GILTRO PC after you pay, usually within 3 to 7 working days.', 'يجمّع فنيّونا كل جهاز GILTRO وينظّمون كابلاته ويختبرونه تحت الضغط بعد الدفع، عادةً خلال 3 إلى 7 أيام عمل.'),
+      A('If a part you chose becomes unavailable, we contact you before making any change and offer an equal or better part or a refund.', 'إذا أصبحت قطعة اخترتها غير متوفرة، نتواصل معك قبل أي تغيير ونعرض عليك قطعة مماثلة أو أفضل أو استرداد المبلغ.'),
+      A('Photos, films and 3D views show the design. Colours, lighting and small details can differ with the parts in your build.', 'تعرض الصور والأفلام والمشاهد ثلاثية الأبعاد التصميم، وقد تختلف الألوان والإضاءة والتفاصيل الصغيرة حسب قطع جهازك.')] },
+    { id: 'delivery', h: A('Delivery', 'التوصيل'), items: [
+      A('We deliver worldwide, except to countries under sanctions. Delivery times are estimates and start when your order is ready to ship.', 'نوصل إلى أنحاء العالم كافة، باستثناء الدول الخاضعة للعقوبات. ومواعيد التوصيل تقديرية وتبدأ عندما يصبح طلبك جاهزاً للشحن.'),
+      A('Ownership and risk pass to you when the order is delivered to you or to the person you ask to receive it.', 'تنتقل الملكية والمسؤولية إليك عند تسليم الطلب إليك أو إلى من تكلّفه باستلامه.'),
+      A('Outside the UAE, import duties, taxes and customs fees may be due on arrival and are paid by the receiver, unless checkout says otherwise.', 'خارج الإمارات قد تُستحق رسوم الاستيراد والضرائب والرسوم الجمركية عند الوصول ويدفعها المستلم، ما لم يُذكر خلاف ذلك عند الدفع.'),
+      A('Check your delivery when it arrives and tell us within 48 hours if anything is damaged or missing.', 'افحص شحنتك عند وصولها، وأبلغنا خلال 48 ساعة إذا كان فيها تلف أو نقص.')],
+      links: [['shipping.html', A('Payment and delivery details', 'تفاصيل الدفع والتوصيل')]] },
+    { id: 'returns', h: A('Returns, warranty and repairs', 'الإرجاع والضمان والإصلاح'), paras: [
+      A('You can return unopened items within 14 days of delivery. PCs built to your configuration and personalised items cannot be returned for a change of mind, but our warranty fully covers them.', 'يمكنك إرجاع المنتجات غير المفتوحة خلال 14 يوماً من التسليم. أما الأجهزة المجمّعة حسب مواصفاتك والمنتجات المخصّصة فلا تُرجع لمجرد تغيير الرأي، لكن ضماننا يغطيها بالكامل.'),
+      F('Every product comes with a {y}-year GILTRO warranty, which you can extend to 3 years.', 'يأتي كل منتج بضمان GILTRO لمدة {y} سنة، ويمكنك تمديده حتى 3 سنوات.', { y: WARRANTY_YEARS })],
+      links: [['page.html?id=returns', A('Returns and exchanges', 'الإرجاع والاستبدال')], ['page.html?id=warranty', A('Warranty and repairs', 'الضمان والإصلاح')]] },
+    { id: 'export', h: A('Export and sanctions', 'التصدير والعقوبات'), paras: [
+      A('Graphics cards, servers and some other products are subject to export-control and sanctions laws. We may ask for your company, end-use and end-user details on our compliance forms, and we may refuse or cancel an order if we cannot confirm that it is lawful.', 'تخضع بطاقات الرسوميات والخوادم وبعض المنتجات الأخرى لقوانين مراقبة الصادرات والعقوبات. وقد نطلب بيانات شركتك والاستخدام النهائي والمستخدم النهائي عبر نماذج الامتثال، ويحق لنا رفض الطلب أو إلغاؤه إذا تعذّر التأكد من مشروعيته.'),
+      A('You agree not to resell, export or use our products in breach of these laws.', 'وتتعهد بعدم إعادة بيع منتجاتنا أو تصديرها أو استخدامها بما يخالف هذه القوانين.')],
+      links: [['compliance.html', A('Compliance forms', 'نماذج الامتثال')]] },
+    { id: 'use', h: A('Using our website', 'استخدام موقعنا'), items: [
+      A('You may use giltro.com to shop and to learn about our products for your own use.', 'يمكنك استخدام giltro.com للتسوق والتعرّف على منتجاتنا لاستخدامك الخاص.'),
+      A('Do not try to break into, overload, copy in bulk (scrape) or disrupt the website, and do not use it for anything unlawful.', 'لا تحاول اختراق الموقع أو إثقاله أو نسخ محتواه بشكل آلي أو تعطيله، ولا تستخدمه لأي غرض غير مشروع.'),
+      A('Our texts, designs, the GILTRO name and logo, our mascot Ra, our photos, 3D renders and films belong to GILTRO. Makers’ names, logos and product photos belong to their owners and are used to show their products.', 'النصوص والتصاميم واسم GILTRO وشعارها وتميمتنا رع وصورنا ومشاهدنا ثلاثية الأبعاد وأفلامنا ملك لـ GILTRO. أما أسماء الشركات المصنّعة وشعاراتها وصور منتجاتها فملك لأصحابها وتُستخدم لعرض منتجاتهم.'),
+      A('Specifications come from the makers and can change. If a detail matters to your purchase, ask us before you order.', 'المواصفات مصدرها الشركات المصنّعة وقد تتغير. وإذا كان أحد التفاصيل مهماً لقرار الشراء، فاسألنا قبل الطلب.'),
+      A('Ra, our assistant, gives general guidance and can make mistakes. For decisions that matter, confirm with our team.', 'يقدّم رع، مساعدنا، إرشادات عامة وقد يخطئ. وللقرارات المهمة، تأكد مع فريقنا.')] },
+    { id: 'liability', h: A('Our responsibility', 'مسؤوليتنا'), paras: [
+      A('We are responsible for losses you suffer that are a foreseeable result of us breaking these terms or not taking reasonable care. We are not responsible for losses that could not be foreseen, for business losses when you buy as a consumer, or for lost data: please back up your files before any repair or upgrade.', 'نتحمّل مسؤولية الخسائر التي تلحق بك وتكون نتيجة متوقعة لإخلالنا بهذه الشروط أو لتقصيرنا في بذل العناية المعقولة. ولا نتحمّل مسؤولية الخسائر غير المتوقعة، أو الخسائر التجارية إذا اشتريت بصفتك مستهلكاً، أو فقدان البيانات؛ لذا احتفظ بنسخة احتياطية من ملفاتك قبل أي إصلاح أو ترقية.'),
+      A('Nothing in these terms limits our responsibility where the law does not allow it, including for death or personal injury caused by our negligence, or for fraud.', 'ولا يحدّ أي شيء في هذه الشروط من مسؤوليتنا حيث لا يسمح القانون بذلك، بما في ذلك الوفاة أو الإصابة الشخصية الناتجة عن إهمالنا، أو الاحتيال.')] },
+    { id: 'law', h: A('Law and disputes', 'القانون وتسوية النزاعات'), paras: [
+      A('These terms are governed by the laws of the United Arab Emirates as applied in the Emirate of Dubai. If there is a problem, contact us first and we will do our best to solve it. If we cannot, the courts of Dubai will decide, unless the law of your country gives you the right to go to your local courts.', 'تخضع هذه الشروط لقوانين دولة الإمارات العربية المتحدة كما تُطبَّق في إمارة دبي. وإذا واجهتك مشكلة، تواصل معنا أولاً وسنبذل قصارى جهدنا لحلّها. وإن تعذّر ذلك، تختص محاكم دبي بالفصل فيها، ما لم يمنحك قانون بلدك حق اللجوء إلى محاكمه.')] },
+    { id: 'changes', h: A('Changes to these terms', 'التغييرات على هذه الشروط'), paras: [
+      A('We may update these terms. The version on the website when you place an order applies to that order.', 'قد نحدّث هذه الشروط، وتسري على كل طلب النسخة المنشورة على الموقع وقت تقديمه.')],
+      links: [['page.html?id=privacy', A('How we handle your data', 'كيف نتعامل مع بياناتك')]] },
+    { id: 'contact', h: A('Contact', 'تواصل معنا'), contact: true },
+  ],
+});
+
 const id = new URLSearchParams(location.search).get('id');
 const page = P[id]?.();
 const root = $('[data-page]');
@@ -210,11 +361,17 @@ if (!page) {
     <p class="lead">${t('nf.text', 'The link may be old, or the page has moved. Everything we build is one click away from here.')}</p><p><a class="btn btn-gold" href="index.html">${t('nf.home', 'Back to the home page')}</a></p></header>`;
 } else {
   document.title = `${page.eyebrow} — ${BRAND.name}`;
-  page.cta ||= { h: A('Questions? Talk to a person.', 'لديك سؤال؟ تحدّث مع شخص حقيقي.'), p: A('Our team answers on WhatsApp, phone and email, seven days a week.', 'يجيب فريقنا عبر واتساب والهاتف والبريد الإلكتروني طوال أيام الأسبوع.'),
-    links: [[`mailto:${BRAND.email}`, A('Contact us', 'تواصل معنا')], [wa, A('WhatsApp us', 'راسلنا على واتساب')]] };
-  const contact = `<div class="pg-contact"><a href="tel:${esc(BRAND.phone.replace(/\s/g, ''))}"><small>${A('Phone & WhatsApp', 'الهاتف وواتساب')}</small><b dir="ltr">${esc(BRAND.phone)}</b></a>
-    <a href="mailto:${esc(BRAND.email)}"><small>${A('Email', 'البريد الإلكتروني')}</small><b>${esc(BRAND.email)}</b></a><div><small>${A('Atelier', 'المشغل')}</small><b>${esc(F('{city}, United Arab Emirates', 'دبي، الإمارات العربية المتحدة', { city: BRAND.city }))}</b></div></div>`;
-  root.innerHTML = policyHTML(page, { contact });
-  wakeScenes(root); hydrateMedia(root);
+  const city = F('{city}, United Arab Emirates', 'دبي، الإمارات العربية المتحدة', { city: BRAND.city });
+  if (isService(id)) {
+    root.innerHTML = serviceHTML(id, page, { wa, mail: mail('Service booking'), phone: BRAND.phone, email: BRAND.email, city });
+    hydrateMedia(root); mountService(root);
+  } else {
+    page.cta ||= { h: A('Questions? Talk to a person.', 'لديك سؤال؟ تحدّث مع شخص حقيقي.'), p: A('Our team answers on WhatsApp, phone and email, seven days a week.', 'يجيب فريقنا عبر واتساب والهاتف والبريد الإلكتروني طوال أيام الأسبوع.'),
+      links: [[`mailto:${BRAND.email}`, A('Contact us', 'تواصل معنا')], [wa, A('WhatsApp us', 'راسلنا على واتساب')]] };
+    const contact = `<div class="pg-contact"><a href="tel:${esc(BRAND.phone.replace(/\s/g, ''))}"><small>${A('Phone & WhatsApp', 'الهاتف وواتساب')}</small><b dir="ltr">${esc(BRAND.phone)}</b></a>
+      <a href="mailto:${esc(BRAND.email)}"><small>${A('Email', 'البريد الإلكتروني')}</small><b>${esc(BRAND.email)}</b></a><div><small>${A('Atelier', 'المشغل')}</small><b>${esc(city)}</b></div></div>`;
+    root.innerHTML = policyHTML(page, { contact });
+    wakeScenes(root); hydrateMedia(root);
+  }
   if (location.hash) requestAnimationFrame(() => document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: 'start' }));
 }

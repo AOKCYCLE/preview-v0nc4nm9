@@ -2,7 +2,7 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+S5cjrE2kA9WKYoBqOcm8PSjn1mZpTjpO5Uc7USBpj0=' 'sha256-/nXu5io0UxgqS+KreW8PSzZonrR5p/d0Fsf6tl4FOL0=' 'sha256-D3OGpw7mgWocOTpstZ/rAEwFAYsr7Gpe8TzpZqfrah0=' 'sha256-zvuhgGSKxjbSM9QYSSNEpRdYPuA5rltdS1w+INsko2s=' https://cdn.jsdelivr.net/npm/gsap@3.15.1/ https://cdn.jsdelivr.net/npm/lenis@1.3.29/ https://cdn.jsdelivr.net/npm/three@0.170.0/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net/npm/lenis@1.3.29/; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com https://cdn.jsdelivr.net/npm/simple-icons@16.38.1/ https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/; media-src 'self' blob: https://objects.icecat.biz; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+S5cjrE2kA9WKYoBqOcm8PSjn1mZpTjpO5Uc7USBpj0=' 'sha256-/nXu5io0UxgqS+KreW8PSzZonrR5p/d0Fsf6tl4FOL0=' 'sha256-8t//KFhljjLmSDA4HXXoq6EpeCRUUp1slkrqMw2GYC4=' 'sha256-D3OGpw7mgWocOTpstZ/rAEwFAYsr7Gpe8TzpZqfrah0=' 'sha256-zvuhgGSKxjbSM9QYSSNEpRdYPuA5rltdS1w+INsko2s=' https://cdn.jsdelivr.net/npm/gsap@3.15.1/ https://cdn.jsdelivr.net/npm/lenis@1.3.29/ https://cdn.jsdelivr.net/npm/three@0.170.0/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net/npm/lenis@1.3.29/; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com https://cdn.jsdelivr.net/npm/simple-icons@16.38.1/ https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/; media-src 'self' blob: https://objects.icecat.biz; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="sekhem-static" content="1">
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -23,21 +23,27 @@
 <meta name="twitter:card" content="summary_large_image">
 <script>try{localStorage.getItem('_')}catch(e){var _m={};try{Object.defineProperty(window,'localStorage',{configurable:true,value:{getItem:function(k){return k in _m?_m[k]:null},setItem:function(k,v){_m[k]=String(v)},removeItem:function(k){delete _m[k]}}})}catch(_){}}</script>
 <script>(function(){var l=localStorage.getItem('lang')||'en';document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';})();</script>
+<script src="assets/js/country-site.js?v=5b6f982e54"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<!-- the hero's first picture starts downloading with the page, not after the scripts (config.js HERO_FILM) -->
+<link rel="preload" as="image" href="media/banners/goku-atelier.webp" media="(min-width: 961px)" fetchpriority="high">
+<link rel="preload" as="image" href="media/banners/goku-atelier-m.webp" media="(max-width: 960px)" fetchpriority="high">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/main.css?v=63a0d973d9">
-<link rel="stylesheet" href="assets/css/assembly.css?v=63a0d973d9">
-<link rel="stylesheet" href="assets/css/temple.css?v=63a0d973d9">
-<link rel="stylesheet" href="assets/css/obsidian.css?v=63a0d973d9">
+<link rel="stylesheet" href="assets/css/main.css?v=5b6f982e54">
+<link rel="stylesheet" href="assets/css/assembly.css?v=5b6f982e54">
+<link rel="stylesheet" href="assets/css/temple.css?v=5b6f982e54">
+<link rel="stylesheet" href="assets/css/obsidian.css?v=5b6f982e54">
+<link rel="stylesheet" href="assets/css/workstations.css?v=5b6f982e54">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.29/dist/lenis.css">
-<link rel="stylesheet" href="assets/css/motion.css?v=63a0d973d9">
+<link rel="stylesheet" href="assets/css/motion.css?v=5b6f982e54">
+<link rel="stylesheet" href="assets/css/setup.css?v=5b6f982e54">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/+esm" crossorigin>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.29/dist/lenis.min.js" defer></script>
-<script type="module" src="assets/js/home.js?v=63a0d973d9"></script>
+<script type="module" src="assets/js/home.js?v=5b6f982e54"></script>
 </head>
 <body class="page-home">
 <a href="/products/archive/" hidden rel="nofollow" tabindex="-1" aria-hidden="true"></a>
@@ -46,7 +52,7 @@
 <div id="preloader" class="preloader" aria-hidden="true">
   <div class="pl-center">
     <svg class="pl-ring" viewBox="0 0 200 200"><circle cx="100" cy="100" r="92"/><circle class="pl-arc" cx="100" cy="100" r="92"/></svg>
-    <svg class="pl-mark" viewBox="-1 -1 2 2" fill="none" stroke="currentColor" stroke-width=".08" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="8"><path d="M.94 -.808H-.5L-.865 -.442V-.077L.019 .673M-.231 -.192H.875V.115L.173 .808"/></svg>
+    <svg class="pl-mark" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="16" stroke-linejoin="miter"><path d="M92 36A28 28 0 0 0 64 8H36A28 28 0 0 0 8 36V64A28 28 0 0 0 36 92H64A28 28 0 0 0 92 64V54H58"/><circle class="logo-led" cx="45" cy="54" r="7" fill="#B7F34A" stroke="none"/></svg>
     <div class="pl-count"><span data-pl-count>0</span></div>
   </div>
   <div class="pl-word" data-wordmark>GILTRO</div>
@@ -63,126 +69,60 @@
     </div>
   </section>
 
-  <!-- ░░ SERIES ░░ -->
+  <!-- ░░ EXPLORE: the four film cards (config.js → REELS). The "Choose your deity" series panel that stood here has its
+       own page, gaming-pcs.html, opened by the Gaming PCs film (owner, 2026-12-03) ░░ -->
   <section class="section pantheon" id="pantheon" data-tone>
     <div class="container">
-      <header class="sec-head center">
-        <p class="eyebrow" data-i18n="pan.eyebrow">Pre-configured series</p>
-        <h2 class="h-1 ink" data-split data-i18n="pan.title">Choose your <em class="gold-ink">deity.</em></h2>
-      </header>
-      <!-- the four series as large film cards (owner, 2026-11-28, after porsche.com's model cards) -->
       <div class="xc-grid" data-deities></div>
-      <div class="pan-panel">
-      <div class="pan-tabs" role="tablist" aria-label="Series" data-pan-tabs></div>
-      <div class="pan-body">
-        <div class="pan-media">
-          <svg class="pan-halo" viewBox="0 0 400 400" aria-hidden="true"><circle cx="200" cy="200" r="190"/><circle cx="200" cy="200" r="172" stroke-dasharray="2 7"/><circle cx="200" cy="200" r="120" opacity=".4"/></svg>
-          <div class="pan-img" data-pan-media></div>
-        </div>
-        <div class="pan-info" data-pan-info></div>
-      </div>
-      </div>
     </div>
   </section>
 
-  <!-- ░░ FINDER: compare · find your match · why us ░░ -->
-  <section class="section finder" data-finder></section>
-
-  <!-- ░░ EXPLORE: four film cards between "Which GILTRO" and "Three questions" (config.js → REELS) ░░ -->
+  <!-- ░░ EXPLORE: four film cards after "Which GILTRO" (config.js → REELS) ░░ -->
   <section class="section reels" id="explore" data-tone data-reels></section>
 
-  <!-- ░░ FIND YOUR MATCH · partners · payments (finder.js) ░░ -->
+  <!-- ░░ PROFESSIONAL SOLUTIONS: AK workstations beside GPU servers, in place of "Three questions" (owner, 2026-11-29) ░░ -->
+  <section class="section pro-solutions">
+    <div class="container">
+      <header class="sec-head"><p class="eyebrow" data-i18n="pro.eyebrow">Professional solutions</p>
+        <h2 class="h-1 ink" data-i18n="pro.title">Machines for <em class="gold-ink">serious work.</em></h2></header>
+      <div class="pro-pair">
+        <a class="pro-card" href="workstations.html">
+          <div class="pro-copy">
+            <h3 class="pro-title" data-i18n="pro.ws">Workstations</h3>
+            <p class="pro-sub" data-i18n="pro.wsSub">Hand-built desktops for 3D, video, engineering and AI</p>
+            <span class="pro-btn" data-i18n="pro.cta">Configurations and prices</span>
+          </div>
+          <span class="pro-plinth" aria-hidden="true">GILTRO</span>
+          <!-- HYPERPC's way (owner, 2026-12-03): the machine huge, zoomed in and cropped by the card -->
+          <div class="pro-media pro-media-open pro-zoom pro-zoom-ws"><img src="assets/img/home/ws-quad-gpu-xl.webp" alt="GILTRO AK workstation with four graphics cards" loading="lazy" decoding="async" width="1600" height="1529"></div>
+        </a>
+        <a class="pro-card" href="servers.html">
+          <div class="pro-copy">
+            <h3 class="pro-title" data-i18n="srvb.title">GPU Servers</h3>
+            <p class="pro-sub" data-i18n="pro.srvSub">Up to eight NVIDIA GPUs for AI training and inference</p>
+            <span class="pro-btn" data-i18n="pro.cta">Configurations and prices</span>
+            <p class="pro-vr" data-pro-vera></p>
+          </div>
+          <span class="pro-plinth" aria-hidden="true">GILTRO</span>
+          <!-- the same style as the workstation (owner, 2026-12-03: "make it match same style as the workstation"): an
+               eight-GPU server opened up — fan wall, riser cards and PCIe slot bank — huge, zoomed in and cropped by the card,
+               graded as dark as the workstation photo (assets/img/home/srv-gpu-xl.webp; the Vera Rubin photo is too small to zoom) -->
+          <div class="pro-media pro-zoom pro-zoom-gpu"><img src="assets/img/home/srv-gpu-xl.webp" alt="GILTRO GPU server opened up: fan wall, riser cards and slots for eight GPUs" loading="lazy" decoding="async" width="1466" height="940"></div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ░░ Partners · payments (finder.js; the "Three questions" quiz is gone, owner 2026-11-29) ░░ -->
   <section class="section finder finder-2" data-finder-2></section>
 
-  <!-- ░░ FEATURED ░░ -->
-  <section class="section featured">
-    <div class="container">
-      <header class="sec-head split">
-        <div><p class="eyebrow" data-i18n="feat.eyebrow">This week</p>
-        <h2 class="h-1 ink" data-split data-i18n="feat.title">Fresh from <em class="gold-ink">the atelier.</em></h2></div>
-        <div class="seg" role="tablist" data-feat-tabs>
-          <button role="tab" aria-selected="true" data-tab="new" data-i18n="tag.new">New</button>
-          <button role="tab" aria-selected="false" data-tab="best" data-i18n="tag.best">Best seller</button>
-          <button role="tab" aria-selected="false" data-tab="offer" data-i18n="feat.offers">Offers</button>
-        </div>
-      </header>
-      <div class="grid grid-4" data-feat-grid></div>
-    </div>
-  </section>
+  <!-- the "This week · Fresh from the atelier" section is gone (owner, 2026-12-02: "delete this") -->
 
-  <!-- ░░ GPU SERVERS ░░ -->
-  <section class="section">
-    <div class="container">
-      <a class="srv-banner" href="server.html">
-        <div class="srv-banner-copy">
-          <h2 class="srv-title" data-i18n="srvb.title">GPU Servers</h2>
-          <p class="srv-lead" data-i18n="srvb.lead">High-tech solutions for business.</p>
-          <p class="muted" data-i18n="srvb.text">AMD EPYC or Intel Xeon 6, up to 8 NVIDIA GPUs, redundant power. Configured live, quoted within one business day.</p>
-          <span class="srvb-btns"><span class="btn btn-gold" data-i18n="srv.configure">Configure your server</span><span class="btn btn-ghost" data-i18n="srv.quote">Configure &amp; quote</span></span>
-        </div>
-        <div class="srv-banner-media" data-srv-media></div>
-      </a>
-    </div>
-  </section>
+  <!-- the configurator teaser ("Change a part. Watch it reprice.") is merged into "Which GILTRO" above (finder.js, owner 2026-12-02) -->
 
-  <!-- ░░ CONFIGURATOR TEASER ░░ -->
-  <section class="section cfg-teaser">
-    <div class="container cfg-t">
-      <div class="cfg-t-copy">
-        <p class="eyebrow" data-i18n="ct.eyebrow">PC builder</p>
-        <h2 class="h-1 ink" data-split data-i18n="ct.title">Change a part. <em class="gold-ink">Watch it reprice.</em></h2>
-        <p class="lead" data-rise data-i18n="ct.text">Nine steps, real compatibility rules and live pricing in your currency — with tax and delivery for your market.</p>
-        <div class="cfg-t-opts" data-cfgt></div>
-        <a class="btn btn-gold" href="configure.html"><span data-i18n="ct.cta">Open the configurator</span><svg class="arr" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-      </div>
-      <div class="receipt" data-rise data-cfgt-receipt></div>
-    </div>
-  </section>
+  <!-- the "Customise your gaming setup" cards are gone (owner, 2026-12-02: "remove this"); setup-cards.js stays for later -->
 
-  <!-- ░░ PHONES ░░ -->
-  <section class="section phones" id="phones">
-    <div class="container phones-in">
-      <div class="phones-copy">
-        <p class="eyebrow" data-i18n="ph.eyebrowLux">Luxury phones</p>
-        <h2 class="h-1 ink" data-split data-i18n="ph.titleLux">Flagship phones, <em class="gold-ink">finished like jewellery.</em></h2>
-        <p class="lead" data-rise data-i18n="ph.textLux">Limited atelier editions in gold, titanium, ceramic and sapphire. Numbered pieces, insured to your door.</p>
-        <div class="brand-row" data-stagger><span>18K gold</span><span>Titanium</span><span>Ceramic</span><span>Sapphire</span></div>
-        <a class="btn btn-ghost" href="shop.html?cat=luxury-phones"><span data-i18n="ph.ctaLux">Shop luxury phones</span><svg class="arr" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-      </div>
-      <div class="phones-stage" data-phones aria-hidden="true">
-        <div class="ph ph-back p1" style="--p1:#d8bd86;--p2:#7d6236"><div class="ph-cam c3"><i></i><i></i><i></i><b></b></div></div>
-        <div class="ph ph-front p2" style="--p1:#5a5d63;--p2:#1c1d20"><div class="ph-screen"></div><div class="ph-island"></div></div>
-        <div class="ph ph-back p3" style="--p1:#f1ede4;--p2:#b9b3a6"><div class="ph-cam c3"><i></i><i></i><i></i><b></b></div></div>
-        <div class="phones-glow"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ░░ LUXURY PHONES (partner atelier) ░░ -->
-  <section class="section lux" id="lux">
-    <div class="container">
-      <header class="sec-head center">
-        <p class="eyebrow" data-i18n="lux.eyebrow">Atelier phones</p>
-        <h2 class="h-1 ink" data-split data-i18n="lux.title">Flagships, <em class="gold-ink">re-forged in gold.</em></h2>
-        <p class="lead" data-rise data-i18n="lux.lead">Numbered editions in gold, titanium, ceramic and leather, made with our partner atelier and engraved for you.</p>
-      </header>
-      <div class="lux-rail" data-lux data-stagger></div>
-      <div class="lux-cta">
-        <a class="btn btn-gold" href="shop.html?cat=luxury-phones" data-i18n="lux.cta">Explore the editions</a>
-        <a class="btn btn-ghost" href="mailto:hello@example.com?subject=Bespoke%20phone" data-i18n="lux.bespoke">Commission a bespoke piece</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- ░░ ATELIER (horizontal) ░░ -->
-  <section class="atelier" id="atelier">
-    <div class="container atelier-head">
-      <p class="eyebrow" data-i18n="at.eyebrow">Custom atelier</p>
-      <h2 class="h-1 ink" data-split data-i18n="at.title">Finishes <em class="gold-ink">with a story.</em></h2>
-      <p class="lead" data-rise data-i18n="at.text">Pick a chassis finish, a light and a glyph — or bring us your own idea for paint, vinyl and engraving.</p>
-    </div>
-    <div class="atelier-track" data-atelier></div>
-  </section>
+  <!-- the two phone sections ("Flagship phones…", "Atelier phones") are gone: the phones sit in the "Make it yours" card (home.js, owner 2026-12-02) -->
 
   <!-- ░░ PROCESS ░░ -->
   <section class="section process" id="process">
@@ -202,28 +142,23 @@
     </div>
   </section>
 
-  <!-- ░░ SERVICES ░░ -->
+  <!-- ░░ SERVICES ░░ two tabs of large cards (owner, 2026-12-01; home.js → Services) -->
   <section class="section services" id="services">
     <div class="container">
-      <header class="sec-head split">
-        <div><p class="eyebrow" data-i18n="sv.eyebrow">Service centre</p>
-        <h2 class="h-1 ink" data-split data-i18n="sv.title">Looked after <em class="gold-ink">for years.</em></h2></div>
+      <header class="svx-head">
+        <h2 class="h-1 ink" data-split data-i18n="sv.title2">Services. <em class="gold-ink">Beyond the build.</em></h2>
+        <div class="svx-tabs" role="tablist" data-svx-tabs>
+          <button type="button" role="tab" aria-selected="true" data-svx-tab="center" data-i18n="sv.tabCenter">Service centre</button>
+          <button type="button" role="tab" aria-selected="false" data-svx-tab="business" data-i18n="sv.tabBiz">Business</button>
+        </div>
       </header>
-      <div class="svc-grid" data-stagger data-services></div>
+      <div class="svx-track" role="tabpanel" data-svx-track></div>
+      <div class="svx-nav" data-svx-nav><button type="button" class="svx-arrow" data-svx-step="-1" aria-label="Previous" data-i18n-aria="hb.prev"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <span class="svx-dots" data-svx-dots></span><button type="button" class="svx-arrow" data-svx-step="1" aria-label="Next" data-i18n-aria="hb.next"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
     </div>
   </section>
 
-  <!-- ░░ MARKETS ░░ -->
-  <section class="section markets" id="markets">
-    <div class="container">
-      <header class="sec-head center">
-        <p class="eyebrow" data-i18n="mk.eyebrow">Shipping &amp; payments</p>
-        <h2 class="h-1 ink" data-split data-i18n="mk.h">Priced for <em class="gold-ink">your market.</em></h2>
-        <p class="lead" data-rise data-i18n="mk.lead">Local currency, local tax rules and insured delivery — choose your country and every price on the site updates.</p>
-      </header>
-      <div class="mk-cta" data-rise><a class="btn btn-ghost" href="shipping.html"><span data-i18n="mk.all">See delivery to every country</span><svg class="arr" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
-    </div>
-  </section>
+  <!-- the "Priced for your market" section is gone (owner, 2026-12-02: "delete this"); the top bar and shipping.html cover it -->
 
   <!-- ░░ NEWS: gaming · hardware · AI (data/news.json) ░░ -->
   <section class="section news" id="news" data-news></section>

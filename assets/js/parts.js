@@ -1,5 +1,5 @@
-import { retail } from './pricing.js?v=63a0d973d9';
-import { REMOTE, API_BASE } from './config.js?v=63a0d973d9';
+import { retail } from './pricing.js?v=5b6f982e54';
+import { REMOTE, API_BASE } from './config.js?v=5b6f982e54';
 // Component database for the configurator AND the component catalog.
 // Specs are public manufacturer data (approximate); prices are SAMPLE AED net values.
 // In production this comes from the PIM / supplier feed, not a JS file.
@@ -107,7 +107,7 @@ async function loadCatalog() {
     } catch { /* fall back to the file */ }
   }
   try {
-    const r = await fetch(new URL('../../data/catalog/components.json?v=63a0d973d9', import.meta.url), { cache: 'no-cache' });
+    const r = await fetch(new URL('../../data/catalog/components.json?v=5b6f982e54', import.meta.url), { cache: 'no-cache' });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     return await r.json();
   } catch (err) {
@@ -126,6 +126,17 @@ export const CATALOG = await loadCatalog();
 // Only graphics cards: in other categories the code is the model itself (B650-A ≠ B650E-F, ZOWIE EC3 ≠ U2), and BTF
 // cards (connectors on the back) are a different card.
 export const REPEAT_OF = {};
+// repeats removed for good on 2026-11-30 (owner: "any repetitive product delete it"; data/catalog/removed.json): the
+// same item had two listings. Their old links open the listing that stayed.
+Object.assign(REPEAT_OF, {
+  'chair-cougar-cgr-eli-glb': 'chair-cougar-3meliglb-0001',
+  'keyboard-asus-90mp0346-bkea01': 'keyboard-asus-90mp0346-bkfa00',
+  'gpu-asus-90yv0lw1-m0na00': 'gpu-asus-asus-rog-astral-geforce-rtx-5090-32gb-gddr7-oc-edition-graph',
+  'storage-samsung-mz-vap4t0b-am': 'storage-samsung-mz-vap4t0bw',
+  'storage-samsung-mz-vap8t0b-am': 'storage-samsung-mz-vap8t0bw',
+  'storage-seagate-zp1024gv3a002-10pk': 'storage-seagate-zp1024gv3a002',
+  'psu-asus-rog-loki-850p-sfx-l-white-gaming': 'psu-asus-90ye00n2-b0na00',
+});
 (() => {
   const SKIP = new Set(['ean', 'mpn', 'sku', 'length', 'weight', 'depth', 'code', 'part']);
   const key = p => [p.brand, /\bBTF\b/i.test(p.name),
@@ -203,7 +214,10 @@ const SSD_LINE = /(990 PRO|990 EVO PLUS|9100 PRO|870 EVO|SN850X|T705|FURY RENEGA
 export function signature(cat, p) {
   const s = up(p.name), b = up(p.brand);
   if (cat === 'cpu') { const m = s.match(/\b(\d{4,5}X3D|\d{4,5}[A-Z]{0,2}|2[2-9]5[KF]{0,2})\b/); return m ? `${b}|${m[1]}` : null; }
-  if (cat === 'gpu') { const l = s.match(GPU_LINE)?.[1]; return l && p.chip ? `${b}|${up(p.chip)}|${p.vram}|${l}` : null; }
+  // the colour, a back-connector (BTF, needs its own board) and a liquid-cooled (LC) card are other products: until
+  // 2026-12-03 the black ROG ASTRAL RTX 5090 and TUF RTX 5070 Ti of the house PCs folded into the white or BTF card
+  if (cat === 'gpu') { const l = s.match(GPU_LINE)?.[1], tag = [/WHITE|\bWHT\b|\bICE\b/.test(s) && 'W', /BTF/.test(s) && 'B', /-LC-|\bLC\b/.test(s) && 'L'].filter(Boolean).join('');
+    return l && p.chip ? `${b}|${up(p.chip)}|${p.vram}|${l}|${tag}` : null; }
   if (cat === 'storage') { const l = s.match(SSD_LINE)?.[1]; return l ? `${l}|${p.capacity}|${/HEATSINK/.test(s)}` : null; }
   return null;
 }
@@ -352,9 +366,32 @@ export function buildPrice(b, extras = {}, net = false) {
 }
 
 // 3D model parameters derived from a build.
+// The 3D model follows the real parts (owner, 2026-11-30): the case's size class and every part's own colour, read from
+// the part (a white graphics card, memory, cooler or power supply says so in its name). pc3d uses these only for an
+// "exact" build (the configurator); the home page and product cards keep their house look.
+const toneOf = p => (p && /\bwhite\b|\bwht\b|\bwh\b|snow|frost|alabaster/i.test(`${p.name} ${p.id}`) ? 'white' : 'black');
+export function caseSize(k) {
+  if (!k) return 'mid';
+  const n = String(k.name || ''), f = k.forms || [];
+  // what the maker calls it comes first ("Midi Tower" is mid even when it takes an E-ATX board) …
+  if (/full[\s-]?tower|super[\s-]?tower|big[\s-]?tower|\bxl\b/i.test(n)) return 'large';
+  if (/mid[i]?[\s-]?tower/i.test(n)) return 'mid';
+  if (/mini[\s-]?itx|\bitx\b|\bsff\b|small form/i.test(n) && !f.includes('ATX')) return 'small';
+  if (/micro[\s-]?(atx|tower)|\bm-?atx\b|mini[\s-]?tower/i.test(n)) return 'compact';
+  // … then the boards it takes: ITX only = small, no ATX = compact, E-ATX with room for the longest cards = large
+  if (f.length && f.every(x => x === 'ITX')) return 'small';
+  if (f.length && !f.includes('ATX') && !f.includes('E-ATX')) return 'compact';
+  if (f.includes('E-ATX') && (k.maxGpu || 0) >= 455) return 'large';
+  return 'mid';
+}
+// the drive's size on its label in the 3D model ("2 TB", "500 GB")
+const capLabel = c => (c == null ? 'SSD' : c >= 1 ? `${+c.toFixed(2)} TB` : `${Math.round(c * 1000)} GB`);
 export function buildTo3D(b) {
-  const gpu = part('gpu', b.gpu), cool = part('cooling', b.cooling), ram = part('ram', b.ram), kase = part('case', b.case);
+  const gpu = part('gpu', b.gpu), cool = part('cooling', b.cooling), ram = part('ram', b.ram), kase = part('case', b.case), psu = part('psu', b.psu), ssd = part('storage', b.storage);
   return {
+    // a workstation's two to four graphics cards (a part with n > 1) and the drive the buyer chose (owner, 2026-11-30:
+    // "every configurator follows the 3D")
+    gpuCount: gpu?.n || 1, storageKind: ssd?.iface === 'SATA' ? 'sata' : 'nvme', storageLabel: capLabel(ssd?.capacity),
     finish: kase?.finish || 'obsidian',
     gpuLength: Math.min(4.0, (gpu?.length || 310) / 100),
     gpuSlots: gpu?.slots || 3,
@@ -362,5 +399,6 @@ export function buildTo3D(b) {
     radiator: cool?.rad || 360,
     coolerHeight: Math.min(1.75, (cool?.height || 168) / 100),
     ramSticks: ram?.sticks || 2,
+    size: caseSize(kase), gpuTone: toneOf(gpu), ramTone: toneOf(ram), coolTone: toneOf(cool), psuTone: toneOf(psu), psuWatt: psu?.watt || 0,
   };
 }

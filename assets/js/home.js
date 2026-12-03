@@ -1,13 +1,12 @@
-import { initPage, filmHTML, $, $$, t, tr, Llist, isAr, L, esc, money, taxNote, refreshPrices, mediaHTML, hydrateMedia, productCard, reduceMotion, finePointer, glyph, animateNumber, market, ICON } from './ui.js?v=63a0d973d9';
-import { stageHTML, mountStage } from './photostage.js?v=63a0d973d9';
-import { kaSVG } from './ka.js?v=63a0d973d9';
-import { SERIES, CATEGORIES, PRODUCTS, byTag, byId, seriesProducts, fromPrice, catCount, skuCount, lookPhoto } from './catalog.js?v=63a0d973d9';
-import { MARKETS, TRUST, ASSEMBLY_FEE, BRAND, HERO_BANNERS, REELS } from './config.js?v=63a0d973d9';
-import { numLocale, getLang } from './i18n.js?v=63a0d973d9';
-import { mountFinder } from './finder.js?v=63a0d973d9';
-import { mountNews } from './news.js?v=63a0d973d9';
-import { PARTS, part, buildTo3D } from './parts.js?v=63a0d973d9';
-import { ACCENT_HEX } from './art.js?v=63a0d973d9';
+import { initPage, $, $$, t, tr, isAr, L, esc, money, refreshPrices, mediaHTML, hydrateMedia, productCard, reduceMotion, finePointer, glyph, market, ICON } from './ui.js?v=5b6f982e54';
+import { mountFaq } from './faq.js?v=5b6f982e54';
+import { kaSVG } from './ka.js?v=5b6f982e54';
+import { SERIES, CATEGORIES, PRODUCTS, byTag, byId, seriesProducts, fromPrice, catCount, skuCount, lookPhoto, TIERS, variantOf } from './catalog.js?v=5b6f982e54';
+import { MARKETS, TRUST, ASSEMBLY_FEE, BRAND, HERO_BANNERS, REELS } from './config.js?v=5b6f982e54';
+import { numLocale, getLang } from './i18n.js?v=5b6f982e54';
+import { mountFinder } from './finder.js?v=5b6f982e54';
+import { mountNews } from './news.js?v=5b6f982e54';
+import { PARTS, part, buildTo3D } from './parts.js?v=5b6f982e54';
 
 initPage();
 const html = document.documentElement;
@@ -40,32 +39,84 @@ function slideVisual(s, i) {
   if (s.live === 'gpu') return `${SET}<canvas id="gpu-canvas" tabindex="0" aria-label="${t('hb.gpu.aria', 'Graphics card in 3D. Drag to turn it; press and hold to spin the fans up.')}"></canvas>
     <div class="hb-hud"><span class="hb-rpm"><b data-rpm>900</b> RPM</span><span class="hb-hint">${t('hb.hint', 'Hold to spin up · drag to turn')}</span>
       <span class="hb-sw" role="group" aria-label="${t('hb.light', 'Light colour')}">${SWATCHES.map(([k, hex], j) => `<button type="button" data-hb-light="${k}" style="--c:${hex}" aria-label="${k}" aria-pressed="${j === 0}"></button>`).join('')}</span></div>`;
-  if (s.image) return `<img class="hb-img" src="${esc(s.image)}" alt="" ${i ? 'loading="lazy"' : ''} decoding="async">`;
+  const pic = (src, mob) => `<picture>${mob ? `<source media="(max-width: 960px)" srcset="${esc(mob)}">` : ''}<img class="hb-img${s.film ? ' hb-poster' : ''}" src="${esc(src)}" alt="" ${i ? (s.hyper ? 'fetchpriority="low"' : 'loading="lazy"') : 'fetchpriority="high"'} decoding="async"></picture>`;   // the HYPERPC cards load all three pictures (low priority after the first) so none slides in empty
+  // a film slide: its poster at once, the film behind it (home.js → FILMS)
+  if (s.film) return `${pic(s.film.poster, s.film.posterMobile)}<video class="hb-img hb-vid" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>`;
+  if (s.image) return s.imageMobile ? pic(s.image, s.imageMobile) : `<img class="hb-img" src="${esc(s.image)}" alt="" ${i ? 'loading="lazy"' : ''} decoding="async">`;
   const media = s.media || byId(s.product)?.media;
   return media ? mediaHTML(media, { size: 900, alt: '' }) : '';
 }
 const hbTag = i => (i ? 'h2' : 'h1'), hbOff = i => (i ? ' tabindex="-1"' : '');
 hb.innerHTML = `<div class="hb-track">${HERO_BANNERS.map((s, i) => `<article class="hb-slide hb-${s.key}${i ? '' : ' on'}" role="group" aria-roledescription="slide" aria-label="${i + 1} / ${HERO_BANNERS.length}" aria-hidden="${!!i}" data-slide="${i}">
-    <div class="hb-copy"><p class="eyebrow">${hbFill(s, s.eyebrow)}</p>
+    <div class="hb-copy">${s.eyebrow ? `<p class="eyebrow">${hbFill(s, s.eyebrow)}</p>` : ''}
       <${hbTag(i)} class="h-1 ink hb-title">${hbFill(s, s.title)}</${hbTag(i)}>
-      <p class="lead">${hbFill(s, s.text)}</p>
+      ${s.text ? `<p class="lead">${hbFill(s, s.text)}</p>` : ''}
       <div class="hero-ctas hb-ctas"><a class="btn btn-gold magnetic" href="${esc(s.href)}"${hbOff(i)}><span>${hbFill(s, s.cta)}</span>${ICON.arrow}</a>
-        <a class="btn btn-ghost" href="configure.html"${hbOff(i)}>${t('cta.configure', 'Configure your PC')}</a></div></div>
+        ${s.alt === false ? '' : `<a class="btn btn-ghost" href="configure.html"${hbOff(i)}>${t('cta.configure', 'Configure your PC')}</a>`}</div></div>
     <div class="hb-visual${s.live ? ' hb-live' : ''}">${slideVisual(s, i)}</div></article>`).join('')}</div>
   <button type="button" class="hb-arrow hb-prev" data-hb-step="-1" aria-label="${t('hb.prev', 'Previous slide')}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <button type="button" class="hb-arrow hb-next" data-hb-step="1" aria-label="${t('hb.next', 'Next slide')}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <div class="hb-tabs hb-dots" role="tablist" aria-label="${t('hb.tabs', 'Featured')}">${HERO_BANNERS.map((s, i) => `<button type="button" role="tab" aria-selected="${!i}" data-hb-tab="${i}" aria-label="${i + 1} / ${HERO_BANNERS.length}: ${esc(hbFill(s, s.tab).replace(/<[^>]+>/g, ''))}"><i><b></b></i></button>`).join('')}</div>`;
 hydrateMedia(hb);
+// HYPERPC's layout (config.js → HERO_HYPER): the dots and a pause button sit under the cards
+const HYPER = HERO_BANNERS.some(x => x.hyper);
+hb.classList.toggle('hb-hyper', HYPER);
+if (HYPER) {
+  const nav = document.createElement('div'); nav.className = 'hb-nav';
+  nav.append($('.hb-dots', hb));
+  nav.insertAdjacentHTML('beforeend', `<button type="button" class="hb-pause" data-hb-pause aria-pressed="false" aria-label="${t('hb.pause', 'Pause')}">
+    <svg class="pz" viewBox="0 0 10 10" aria-hidden="true"><path d="M2.5 1.5v7M7.5 1.5v7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <svg class="pl" viewBox="0 0 10 10" aria-hidden="true"><path d="M2.5 1.3v7.4L8.6 5z" fill="currentColor"/></svg></button>`);
+  hb.append(nav);
+}
 
 const hbSlides = $$('.hb-slide', hb), hbTabs = $$('[data-hb-tab]', hb);
 let hbCur = 0, hbHeld = false, hbHover = false, hbStart = performance.now(), gpu = null, heroInView = true;
 const hbProgress = () => +hbTabs[hbCur].style.getPropertyValue('--p') || 0;
+let hbPaused = false;
+// Each card's place in the HYPERPC row: 0 in the middle, -1 / +1 peeking at the sides (the one that wraps around jumps
+// without sliding across the screen)
+function hbPlace(moved) {
+  if (!HYPER) return;
+  const n = hbSlides.length;
+  hbSlides.forEach((el, j) => {
+    let o = ((j - hbCur) % n + n) % n; if (o > n / 2) o -= n;
+    const was = +el.style.getPropertyValue('--o') || 0;
+    el.classList.toggle('hb-jump', !!moved && Math.abs(o - was) > 1);
+    el.style.setProperty('--o', o);
+  });
+}
+hbPlace();
+// Film slides (HYPERPC: the picture first, the film loading behind it): the film loads a moment after the page, plays
+// from the start each time its card comes round, and the next card follows when it ends. Reduced motion or data saver
+// keep the poster. Phones get the 4:5 film.
+const FILMS = hbSlides.map((el, j) => { const f = HERO_BANNERS[j]?.film, v = $('.hb-vid', el); return f && v ? { f, v, ready: false } : null; });
+function filmLoad(j) {
+  const x = FILMS[j]; if (!x || x.v.src || reduceMotion || navigator.connection?.saveData) return;
+  x.v.src = matchMedia('(max-width: 960px)').matches ? x.f.mobile : x.f.desktop; x.v.preload = 'auto';
+  x.v.addEventListener('canplay', () => { x.ready = true; filmSync(); }, { once: true });
+  x.v.addEventListener('playing', () => x.v.classList.add('on'));
+  x.v.addEventListener('ended', () => { if (hbCur === j) hbGo(j + 1); });
+}
+function filmSync() {
+  FILMS.forEach((x, j) => { if (!x) return; const on = j === hbCur && heroInView && !document.hidden && !hbPaused;
+    if (on && x.ready) x.v.play().catch(() => {}); else x.v.pause(); });
+}
+const slideMs = i => (FILMS[i] ? (FILMS[i].ready && FILMS[i].v.duration > 0 ? FILMS[i].v.duration * 1000 : 13200) : HERO_BANNERS[i]?.ms || SLIDE_MS);
+// the films start loading only once the first card's picture is in, so they never slow it down
+if (FILMS.some(Boolean)) {
+  const first = $('.hb-slide[data-slide="0"] .hb-img', hb);
+  let started = false;
+  const start = () => { if (started) return; started = true; setTimeout(() => FILMS.forEach((x, j) => x && filmLoad(j)), 600); };
+  if (!first || (first.complete && first.naturalWidth)) start();
+  else { first.addEventListener('load', start, { once: true }); first.addEventListener('error', start, { once: true }); setTimeout(start, 10000); }
+}
 const STAGES = new Map();   // slide key → Promise of its live 3D stage (pc3d.js, transparent over the CSS set)
 function hbStage(i) {
   const s = HERO_BANNERS[i]; if (!s?.stage) return null;
   if (!STAGES.has(s.key)) {
     const cv = $(`[data-hb-3d="${s.key}"]`, hb), p = byId(s.product), build = p?.build || p?.family?.default?.build;
-    STAGES.set(s.key, !cv || !build ? Promise.resolve(null) : import('./pc3d.js?v=63a0d973d9').then(m => m.createStage(cv, {
+    STAGES.set(s.key, !cv || !build ? Promise.resolve(null) : import('./pc3d.js?v=5b6f982e54').then(m => m.createStage(cv, {
       mode: 'config', transparent: true, bloom: false, accent: s.stage.accent, glyph: SERIES[p.series]?.glyph || 'ankh',
       config: { ...buildTo3D(build), finish: s.stage.finish, accent: s.stage.accent }, yaw: -.62 }))
       .then(st => { if (s.stage.open) setTimeout(() => st.focus?.('mobo'), 900); return st; })
@@ -82,9 +133,21 @@ function hbGo(i) {
   hbSlides.forEach((el, j) => { const on = j === i; el.classList.toggle('on', on); el.setAttribute('aria-hidden', !on); $$('a', el).forEach(a => (a.tabIndex = on ? 0 : -1)); });
   hbTabs.forEach((b, j) => { b.setAttribute('aria-selected', j === i); b.style.setProperty('--p', 0); });
   hbCur = i; hbStart = performance.now(); hbRun(i);
+  hbPlace(true);
+  if (FILMS[i]) { filmLoad(i); FILMS[i].v.currentTime = 0; }
+  filmSync();
   if (gpu) i === 0 && heroInView ? gpu.resume() : gpu.pause();
 }
 hb.addEventListener('click', e => {
+  // HYPERPC: a peeking card is a way to it; the pause button stops the cards (and the film)
+  const peek = HYPER && e.target.closest('.hb-slide:not(.on)');
+  if (peek) { e.preventDefault(); return hbGo(+peek.dataset.slide); }
+  const pz = e.target.closest('[data-hb-pause]');
+  if (pz) {
+    hbPaused = !hbPaused; pz.setAttribute('aria-pressed', hbPaused); pz.setAttribute('aria-label', hbPaused ? t('hb.play', 'Play') : t('hb.pause', 'Pause'));
+    if (!hbPaused) hbStart = performance.now() - slideMs(hbCur) * hbProgress();
+    return filmSync();
+  }
   const tb = e.target.closest('[data-hb-tab]'); if (tb) return hbGo(+tb.dataset.hbTab);
   const step = e.target.closest('[data-hb-step]'); if (step) return hbGo(hbCur + +step.dataset.hbStep);
   const sw = e.target.closest('[data-hb-light]');
@@ -101,8 +164,8 @@ $('.hb-tabs', hb).addEventListener('keydown', e => {
   if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
   hbGo(hbCur + (e.key === 'ArrowRight' ? 1 : -1) * (isAr() ? -1 : 1)); hbTabs[hbCur].focus();
 });
-hb.addEventListener('pointerenter', () => (hbHover = true));
-hb.addEventListener('pointerleave', () => { hbHover = false; hbStart = performance.now() - SLIDE_MS * hbProgress(); });
+hb.addEventListener('pointerenter', () => (hbHover = !HYPER));   // HYPERPC keeps going under the pointer (it has a pause button)
+hb.addEventListener('pointerleave', () => { hbHover = false; hbStart = performance.now() - slideMs(hbCur) * hbProgress(); });
 // swipe on touch screens (not on the live card, which turns when dragged)
 let hbSx = null;
 hb.addEventListener('touchstart', e => { hbSx = e.target.closest('#gpu-canvas') ? null : e.touches[0].clientX; }, { passive: true });
@@ -112,15 +175,18 @@ hb.addEventListener('touchend', e => {
 });
 (function auto(now) {
   requestAnimationFrame(auto);
-  if (reduceMotion || hbHover || hbHeld || document.hidden || !heroInView) { hbStart = now - SLIDE_MS * hbProgress(); return; }
-  const p = Math.min(1, (now - hbStart) / SLIDE_MS); hbTabs[hbCur].style.setProperty('--p', p.toFixed(4));
+  const ms = slideMs(hbCur), film = FILMS[hbCur];
+  if (reduceMotion || hbHover || hbHeld || hbPaused || document.hidden || !heroInView) { hbStart = now - ms * hbProgress(); return; }
+  // a playing film fills its dot as it plays and moves on when it ends ('ended' above)
+  if (film?.ready && film.v.duration > 0) { hbTabs[hbCur].style.setProperty('--p', Math.min(1, film.v.currentTime / film.v.duration).toFixed(4)); return; }
+  const p = Math.min(1, (now - hbStart) / ms); hbTabs[hbCur].style.setProperty('--p', p.toFixed(4));
   if (p >= 1) hbGo(hbCur + 1);
 })(performance.now());
 
 const canvas = $('#gpu-canvas'), hbRpm = $('[data-rpm]', hb);
 const hbOnBoost = on => { hbHeld = on; canvas.closest('.hb-visual').classList.toggle('boost', on); };
 const hbOnRpm = v => { if (hbRpm.textContent !== String(v)) hbRpm.textContent = v; };
-const gpuReady = canvas ? import('./gpu3d.js?v=63a0d973d9')
+const gpuReady = canvas ? import('./gpu3d.js?v=5b6f982e54')
   .then(m => m.createGPUStage(canvas, { accent: 'ivory', reduceMotion, onBoost: hbOnBoost, onRpm: hbOnRpm }))
   .then(s => { gpu = s; target = 92; if (hbCur === 0 && heroInView) s.resume(); return s; })
   .catch(err => {   // no WebGL: a real graphics-card photo stands in for the live one
@@ -128,11 +194,16 @@ const gpuReady = canvas ? import('./gpu3d.js?v=63a0d973d9')
     const p = PRODUCTS.find(x => x.cat === 'graphics-cards' && x.media?.kind === 'img' && !x.media.placeholder && !x.colors);
     canvas.closest('.hb-visual').innerHTML = p ? mediaHTML(p.media, { size: 900, alt: p.name }) : '';
   }) : Promise.resolve();
-new IntersectionObserver(([e]) => { heroInView = e.isIntersecting; if (gpu) heroInView && hbCur === 0 && !document.hidden ? gpu.resume() : gpu.pause(); hbRun(hbCur); }).observe(hb);
+new IntersectionObserver(([e]) => { heroInView = e.isIntersecting; if (gpu) heroInView && hbCur === 0 && !document.hidden ? gpu.resume() : gpu.pause(); hbRun(hbCur); filmSync(); }).observe(hb);
 // warm the next banner's 3D set once the page has settled, so the first switch is instant
 setTimeout(() => hbStage(1)?.then(st => st && hbCur !== 1 && st.pause()), 6000);
-document.addEventListener('visibilitychange', () => { if (gpu) !document.hidden && heroInView && hbCur === 0 ? gpu.resume() : gpu.pause(); });
-Promise.race([gpuReady, new Promise(r => setTimeout(r, 4000))]).then(() => { target = 100; setTimeout(reveal, reduceMotion ? 0 : 380); });
+document.addEventListener('visibilitychange', () => { if (gpu) !document.hidden && heroInView && hbCur === 0 ? gpu.resume() : gpu.pause(); filmSync(); });
+// The page opens as soon as it is ready (owner, 2026-11-30: "the page takes too much on the first visit, I want it super
+// fast"): the 3D card gets at most 0.7 s to appear first, then it fades in inside the hero when it is built; later
+// visits in the same session open at once
+const seen = (() => { try { return sessionStorage.getItem('giltro.pl') === '1'; } catch { return false; } })();
+try { sessionStorage.setItem('giltro.pl', '1'); } catch { /* private mode */ }
+Promise.race([gpuReady, new Promise(r => setTimeout(r, seen ? 0 : 700))]).then(() => { target = 100; setTimeout(reveal, reduceMotion || seen ? 0 : 160); });
 function reveal() { count.textContent = '100'; pre.classList.add('done'); html.classList.add('loaded'); setTimeout(() => pre.remove(), 1500); }
 
 $('[data-trust]').innerHTML = TRUST.slice(0, 3).map(x => `<li>${ICON.check}<span>${t(x.key, x.en)}</span></li>`).join('');
@@ -143,71 +214,17 @@ if (finePointer && !reduceMotion) $$('.magnetic').forEach(b => {
   b.addEventListener('pointerleave', () => (b.style.transform = ''));
 });
 
-// ── Series ("Choose your deity") ────────────────────────────────────────────
-const PAN = ['anubis', 'osiris', 'amun', 'bastet'];
-const pan = $('.pantheon'), tabs = $('[data-pan-tabs]'), info = $('[data-pan-info]'), panMedia = $('[data-pan-media]');
-// the model each series is shown with: the one whose maker photo shows a complete, lit build (owner, 2026-11-28:
-// "premium photos … like real builds"), else the best seller, else the flagship
-const SHOWCASE = { anubis: 'anubis-2', osiris: 'osiris-3', amun: 'amun-2', bastet: 'bastet-1' };
-const heroOf = k => { const items = seriesProducts(k); return items.find(p => p.id === SHOWCASE[k] && p.photo) || items.find(p => p.tags.includes('best')) || items[items.length - 1]; };
-tabs.innerHTML = PAN.map((k, i) => `<button role="tab" id="tab-${k}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-k="${k}" style="--ca:${ACCENT_HEX[SERIES[k].accent]}">
-  <span class="pt-glyph">${glyph(SERIES[k].glyph, { size: 30 })}</span><span class="pt-name">${esc(L(SERIES[k], 'name'))}</span></button>`).join('');
-let cur = null;
-function showSeries(k, instant = false) {
-  const s = SERIES[k], items = seriesProducts(k), hero = heroOf(k), from = fromPrice(k);
-  pan.style.setProperty('--sa', ACCENT_HEX[s.accent]);
-  $$('button', tabs).forEach(b => { const on = b.dataset.k === k; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
-  const body = `<p class="eyebrow">${esc(L(s, 'epithet'))}</p>
-    <h3 class="pan-name">${esc(L(s, 'name'))}</h3>
-    <p class="lead">${esc(L(s, 'desc'))}</p>
-    <ul class="pan-hl">${Llist(s.highlights, s.highlightsAr).map((h, i) => `<li style="--i:${i}">${ICON.check}<span>${esc(h)}</span></li>`).join('')}</ul>
-    <div class="pan-models">${items.map(p => `<a href="product.html?id=${p.id}" class="pan-model"><span>${esc(p.name)}</span><small>${esc(p.short)}</small><b data-price="${p.price}">${money(p.price)}</b></a>`).join('')}</div>
-    <div class="pan-price"><span class="muted">${t('pan.from', 'From')}</span><strong data-price="${from}">${money(from)}</strong><small data-tax-note>${taxNote()}</small></div>
-    ${market().tabby ? `<p class="tabby">${t('pan.tabby', 'or 4 interest-free payments of {x} with Tabby', { x: `<span data-quarter="${from}">${money(from / 4)}</span>` })}</p>` : ''}
-    <div class="pan-ctas"><a class="btn btn-gold" href="configure.html?preset=${hero.id}">${t('cta.customize', 'Customise')} ${ICON.arrow}</a><a class="btn btn-ghost" href="shop.html?series=${k}">${t('cta.viewSeries', 'View the series')}</a></div>`;
-  const swap = () => { info.innerHTML = body; info.classList.remove('out'); void info.offsetWidth; info.classList.add('in'); };
-  if (instant || reduceMotion) swap(); else { info.classList.remove('in'); info.classList.add('out'); setTimeout(swap, 260); }
-  // Shape-morph the render in: a circle grows from the selected glyph.
-  const layer = document.createElement('div'); layer.className = 'pan-layer';
-  // the series' real case photo on the 3D stage (drag turns it through the maker's angles); 3D render only without one
-  layer.innerHTML = hero.photo ? stageHTML(hero.photo, { alt: hero.name }) : hero.video ? filmHTML(hero) : mediaHTML(hero.media, { size: 960, alt: hero.name });
-  const tb = $(`[data-k="${k}"] .pt-glyph`, tabs).getBoundingClientRect(), mb = panMedia.getBoundingClientRect();
-  layer.style.setProperty('--ox', `${tb.left + tb.width / 2 - mb.left}px`); layer.style.setProperty('--oy', `${tb.top + tb.height / 2 - mb.top}px`);
-  panMedia.append(layer); hydrateMedia(layer); mountStage(layer.querySelector('[data-ps3]'));
-  requestAnimationFrame(() => requestAnimationFrame(() => layer.classList.add('in')));
-  $$('.pan-layer', panMedia).slice(0, -1).forEach(old => setTimeout(() => old.remove(), 900));
-  cur = k;
-}
-tabs.addEventListener('click', e => { const b = e.target.closest('[data-k]'); b && b.dataset.k !== cur && showSeries(b.dataset.k); });
-tabs.addEventListener('keydown', e => {
-  const i = PAN.indexOf(cur), d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return;
-  const n = PAN[(i + (isAr() ? -d : d) + PAN.length) % PAN.length]; showSeries(n); $(`[data-k="${n}"]`, tabs).focus();
-});
-showSeries('anubis', true);
-document.addEventListener('market:change', () => showSeries(cur, true));
-// Warm the render cache for the other series so switching is instant.
-setTimeout(() => PAN.forEach(k => { const h = heroOf(k); if (h.photo) new Image().src = h.photo.angles?.[0]?.src || h.photo.src;
-  else if (!h.video) import('./studio.js?v=63a0d973d9').then(s => s.shot(h.media, 960)); }), 2500);
-
 // ── Film cards (owner, 2026-11-28, after porsche.com): the four series and four "Explore" films ──────────────────────
 // Large dark cards: a muted, looping film fills each (our own GILTRO films; a YouTube clip plays in YouTube's own player
 // and is credited to its channel), the name on top, a tag and one line at the foot, and the whole card is the way in.
 // Films load and play only while their card is on screen, and pause when it leaves.
-const FILM = { anubis: 'anubis-2-black', osiris: 'osiris-3-black', amun: 'amun-2-black', bastet: 'bastet-1-white' };
-const firstSentence = x => (String(x || '').match(/^.*?[.!?](?=\s|$)/) || [String(x || '')])[0].replace(/[.!?]$/, '');
-const filmHTMLx = name => `<video class="xc-film" muted loop playsinline preload="none" poster="media/video/${name}.jpg" data-src="media/video/${name}-1080.mp4" aria-hidden="true"></video>`;
+// the still sits over the film (porsche.com): on a computer it fades away while the film plays under the pointer
+const filmHTMLx = name => `<video class="xc-film" muted loop playsinline preload="none" poster="media/video/${name}.jpg" data-src="media/video/${name}-1080.mp4" aria-hidden="true"></video>
+  <img class="xc-still" src="media/video/${name}.jpg" alt="" loading="lazy" decoding="async">`;
+const ctaHTML = () => `<span class="xc-cta" aria-hidden="true"><span class="xc-cta-t">${t('xc.explore', 'Explore')}</span>${ICON.arrow}</span>`;
 const ytPoster = r => `https://i.ytimg.com/vi/${r.yt}/${(r.ratio || 16 / 9) < 1 ? 'oar2' : 'maxresdefault'}.jpg`;
 const ytHTML = r => `<img class="xc-poster" src="${ytPoster(r)}" alt="" loading="lazy" decoding="async" data-fallback="https://i.ytimg.com/vi/${r.yt}/hqdefault.jpg">
   <span class="xc-yt" data-yt="${esc(r.yt)}" data-start="${r.start || 0}" data-end="${r.end || 0}" data-title="${esc(r.credit || '')}" style="--r:${r.ratio || 16 / 9}"></span>`;
-const deityCard = k => {
-  const s = SERIES[k], from = fromPrice(k), name = L(s, 'name');
-  return `<article class="xc" style="--ca:${ACCENT_HEX[s.accent]}">
-    <a class="xc-link" href="shop.html?series=${k}" aria-label="${esc(name)} — ${esc(L(s, 'epithet'))}"></a>
-    <div class="xc-media">${filmHTMLx(FILM[k])}</div>
-    <header class="xc-top"><span class="xc-glyph">${glyph(s.glyph, { size: 26 })}</span><h3 class="xc-name">${esc(name)}</h3><p class="xc-sub">${esc(L(s, 'epithet'))}</p></header>
-    <footer class="xc-foot"><div class="xc-copy"><span class="xc-tag">${t('pan.from', 'From')} <b data-price="${from}">${money(from)}</b></span><p>${esc(firstSentence(L(s, 'desc')))}</p></div>
-      <span class="xc-go" aria-hidden="true">${ICON.arrow}</span></footer></article>`;
-};
 const reelCard = r => {
   const title = t(r.title[0], r.title[1]);
   return `<article class="xc xc-reel xc-${r.key}">
@@ -216,14 +233,83 @@ const reelCard = r => {
     <header class="xc-top"><h3 class="xc-name">${esc(title)}</h3></header>
     <footer class="xc-foot"><div class="xc-copy"><span class="xc-tag">${esc(t(r.tag[0], r.tag[1]))}</span><p>${esc(t(r.text[0], r.text[1]))}</p>
       ${r.yt && r.credit ? `<a class="xc-credit" href="https://www.youtube.com/watch?v=${esc(r.yt)}${r.start ? `&t=${r.start}s` : ''}" target="_blank" rel="noopener">${t('xc.video', 'Video')}: ${esc(r.credit)} · YouTube</a>` : ''}</div>
-      <span class="xc-cta" aria-hidden="true">${t('xc.explore', 'Explore')} ${ICON.arrow}</span></footer></article>`;
+      ${ctaHTML()}</footer></article>`;
 };
+// The four Explore films take the place of the four series film cards (owner, 2026-11-29: "remove the 4 cards 'Choose
+// your deity' fully, put the 'Made by hand, made for you' 4 videos instead"), under their own heading, and the separate
+// Explore section further down is gone. The "Choose your deity" series panel that stood under them has its own page now,
+// gaming-pcs.html, which the Gaming PCs film opens (owner, 2026-12-03: "when the customer clicks Explore he goes there
+// directly and finds these builds").
 const deities = $('[data-deities]');
-if (deities) { deities.innerHTML = PAN.map(deityCard).join(''); refreshPrices(deities); }
-const reels = $('[data-reels]');
-if (reels) reels.innerHTML = `<div class="container"><header class="sec-head center"><p class="eyebrow">${t('xc.eyebrow', 'Explore')}</p>
-  <h2 class="h-1 ink">${t('xc.title', 'Made by hand, made for you')}</h2></header><div class="xc-grid">${REELS.map(reelCard).join('')}</div></div>`;
+if (deities) {
+  const panHead = deities.previousElementSibling?.classList.contains('sec-head') ? deities.previousElementSibling : null;
+  deities.insertAdjacentHTML('beforebegin', `<header class="sec-head center" id="explore"><p class="eyebrow">${t('xc.eyebrow', 'Explore')}</p>
+    <h2 class="h-1 ink">${t('xc.title', 'Made by hand, made for you')}</h2></header>`);
+  deities.innerHTML = REELS.map(reelCard).join('');
+  if (panHead) deities.after(panHead);
+}
+$('[data-reels]')?.remove();
 $$('.xc-poster[data-fallback]').forEach(img => img.addEventListener('error', () => { if (img.src !== img.dataset.fallback) img.src = img.dataset.fallback; }, { once: true }));
+
+// ── Gaming PCs: two builds and "Build your own" (owner, 2026-11-29, after hyperpc.ae's three cards) ─────────────────
+// Right under the hero, three cards alike — Porsche's card size and corners, HYPERPC's violet with a crystal floor —
+// each showing one of the owner's own builds (media/home/s3-*.webp: the owner's photos, the PC cut out along its outline,
+// sharpened, with its reflection on the floor). Under each card, as on hyperpc.ae: the build's name, the series'
+// graphics range, what it is, and the series' price range. The button opens that exact build in the configurator, on the
+// real photo of its case: Anubis III Max (about AED 18,000) and Osiris Apex (over AED 50,000, built in the same ASUS ROG
+// Hyperion case as the photo). The third card opens the configurator. "Compare models" jumps to the comparison table.
+const S3 = [
+  { series: 'anubis', fam: 'anubis-3', tier: 'max', color: 'black', img: 'media/home/s3-build-1.webp', what: ['s3.whatAnubis', 'Liquid-cooled gaming PC'] },
+  { series: 'osiris', fam: 'osiris-3', tier: 'max', color: 'black', img: 'media/home/s3-build-2.webp', what: ['s3.whatOsiris', 'Premium 4K gaming PC'] },
+];
+const S3_OWN = 'media/home/s3-build-own.webp';
+const shortGpu = s => (String(s || '').match(/(?:GeForce |Radeon )?(?:RTX PRO \d{4}|RTX \d{4}(?: Ti| SUPER)?|RX \d{4}(?: XTX| XT| GRE)?)/i) || [''])[0].replace(/^(RTX|RX)/, m => (m === 'RX' ? 'Radeon RX' : 'GeForce RTX'));
+// by speed class, not by the model number (2026-12-03: a Radeon RX 9070 is not faster than an RTX 5090 because 9070 > 5090);
+// within a class GeForce first
+const gpuRank = g => (/PRO/i.test(g) ? 1e5 : 0) + [/5090/, /5080|7900 XTX/, /5070 Ti|9070 XT|7900 XT/, /5070|9070/, /5060 Ti|9060 XT/]
+  .reduce((r, rx, i) => r || (rx.test(g) ? (5 - i) * 10 : 0), 0) + (/RTX/.test(g) ? 1 : 0);
+// the series' graphics range, e.g. "GeForce RTX 5060 to RTX 5080 graphics"
+const seriesGpus = k => {
+  const gs = [...new Set(seriesProducts(k).flatMap(p => (p.family ? p.family.variants : [p]).map(v => shortGpu(v.specs?.Graphics))).filter(Boolean))].sort((a, b) => gpuRank(a) - gpuRank(b));
+  if (!gs.length) return '';
+  const lo = gs[0], hi = gs.at(-1).replace(/^GeForce |^Radeon /, '');
+  return lo === gs.at(-1) ? t('s3.gpu1', '{a} graphics', { a: lo }) : t('s3.gpus', '{a} to {b} graphics', { a: lo, b: hi });
+};
+const seriesRange = k => {
+  const ps = seriesProducts(k).flatMap(p => (p.family ? p.family.variants.map(v => v.price) : [p.price])).filter(x => x != null);
+  return ps.length ? [Math.min(...ps), Math.max(...ps)] : [null, null];
+};
+const s3Price = (a, b) => (b != null && b !== a
+  ? t('s3.range', 'from {a} to {b}', { a: `<span data-price="${a}">${money(a)}</span>`, b: `<span data-price="${b}">${money(b)}</span>` })
+  : t('s3.from', 'from {a}', { a: `<span data-price="${a}">${money(a)}</span>` }));
+const s3Card = ({ href, badge, made, img, alt, name, l1, l2, price, cta }) => `<article class="s3-card">
+    <a class="s3-media" href="${href}" tabindex="-1" aria-hidden="true"><img class="s3-img" src="${img}" alt="${esc(alt)}" loading="lazy" decoding="async"><span class="s3-badge${made ? ' is-made' : ''}">${badge}</span></a>
+    <h3 class="s3-name"><a href="${href}">${esc(name)}</a></h3><p class="s3-l1">${esc(l1)}</p><p class="s3-l2">${esc(l2)}</p>
+    <p class="s3-price">${price}</p><a class="s3-btn" href="${href}">${cta}</a></article>`;
+{
+  const hero = $('#hero');
+  if (hero) {
+    const cards = S3.flatMap(c => {
+      const p = byId(c.fam), v = p?.family && variantOf(p.family, c.tier, c.color);
+      if (!v) return [];
+      const name = `${p.name}${v.tier && v.tier !== 'std' ? ` ${TIERS[v.tier] || v.tier}` : ''}`, [lo, hi] = seriesRange(c.series);
+      // view=photo: the configurator opens on the real photo of that build's case
+      return [s3Card({ href: `configure.html?preset=${c.fam}&tier=${v.tier}&color=${v.color}&view=photo`, badge: t('s3.stock', 'In stock'),
+        img: c.img, alt: name, name, l1: seriesGpus(c.series), l2: t(c.what[0], c.what[1]), price: s3Price(lo, hi), cta: t('s3.models', 'Configurations and prices') })];
+    });
+    const low = Math.min(...S3.map(c => seriesRange(c.series)[0]).filter(x => x != null));
+    cards.push(s3Card({ href: 'configure.html', badge: t('s3.made', 'Made to order'), made: true, img: S3_OWN, alt: t('s3.own', 'Build your own'),
+      name: t('s3.own', 'Build your own'), l1: t('s3.ownL1', 'Any configuration, to your specs'), l2: t('s3.ownL2', 'Custom gaming PC'),
+      price: s3Price(low), cta: t('s3.configurator', 'Configurator') }));
+    const sec = document.createElement('section');
+    sec.className = 'section s3'; sec.id = 'gaming-pcs'; sec.setAttribute('aria-labelledby', 's3-title');
+    sec.innerHTML = `<div class="s3-wrap"><header class="s3-head"><h2 class="s3-title" id="s3-title">${t('s3.title', 'Gaming PCs.')} <span>${t('s3.sub', '{a} and {b} series', { a: esc(L(SERIES.anubis, 'name')), b: esc(L(SERIES.osiris, 'name')) })}</span></h2>
+      <a class="s3-compare" href="#compare">${t('s3.compare', 'Compare models')}</a></header><div class="s3-grid">${cards.join('')}</div></div>`;
+    hero.after(sec);
+    refreshPrices(sec);
+    const fin = $('[data-finder]'); if (fin && !fin.id) fin.id = 'compare';
+  }
+}
 
 // YouTube clips: the player is created when its card comes into view; a cut clip (start/end) loops on its own part
 const YT = new Map();
@@ -252,13 +338,42 @@ addEventListener('message', e => {
   if (state === 0) { ytPost(y.f, 'seekTo', [y.start || 0, true]); ytPost(y.f, 'playVideo'); }
   if (state === 2 && y.slot.closest('.xc') === ytActive) ytPost(y.f, 'playVideo');   // paused by YouTube, still our turn
 });
-// our own films: every card in view plays
+// Our own films, the porsche.com way (owner, 2026-11-29: "the size, the movement"). With a mouse, each card shows its
+// still; the card under the pointer (or keyboard focus) widens to 55 % while the card beside it narrows to 45 %, and its
+// film fades in and plays; leaving fades the still back and rewinds. Touch screens have no hover: every card in view plays.
+const HOVER = matchMedia('(hover: hover) and (pointer: fine)');
+const filmOn = card => {
+  const v = $('video.xc-film', card); if (!v || reduceMotion) return;
+  if (!v.src) v.src = v.dataset.src;
+  card.dataset.want = '1';
+  const show = () => { if (card.dataset.want) card.classList.add('is-playing'); };
+  if (!v.paused && v.readyState > 2) show(); else v.addEventListener('playing', show, { once: true });
+  v.play().catch(() => {});
+};
+const filmOff = card => {
+  const v = $('video.xc-film', card); delete card.dataset.want; card.classList.remove('is-playing');
+  if (v) setTimeout(() => { if (!card.dataset.want) { v.pause(); if (HOVER.matches) try { v.currentTime = 0; } catch { /* not loaded */ } } }, 650);
+};
 const filmIO = new IntersectionObserver(entries => entries.forEach(en => {
-  const v = $('video.xc-film', en.target); if (!v) return;
-  if (en.isIntersecting && !reduceMotion) { if (!v.src) { v.src = v.dataset.src; v.addEventListener('playing', () => v.classList.add('on'), { once: true }); } v.play().catch(() => {}); }
-  else v.pause();
+  if (HOVER.matches) return;
+  if (en.isIntersecting) filmOn(en.target); else filmOff(en.target);
 }), { rootMargin: '160px 0px', threshold: .12 });
-$$('.xc').forEach(c => filmIO.observe(c));
+const partnerOf = card => { const list = [...card.parentElement.children], i = list.indexOf(card); return list[i ^ 1] || null; };
+const widen = (card, on) => {
+  const p = partnerOf(card);
+  card.classList.toggle('is-wide', on && innerWidth > 760 && !!p);
+  p?.classList.toggle('is-narrow', on && innerWidth > 760);
+};
+// Any real mouse or touchpad widens the card, even on a laptop with a touchscreen, whose browser reports "touch" as the
+// main pointer (owner, 2026-11-29: "when I stand on the 4 cards the size doesn't enlarge"); a finger tap does not.
+const byMouse = e => e.pointerType === 'mouse' || e.pointerType === 'pen';
+$$('.xc').forEach(c => {
+  filmIO.observe(c);
+  const enter = e => { if (e.type === 'pointerenter' && !byMouse(e)) return; widen(c, true); filmOn(c); };
+  const leave = e => { if (e.type === 'pointerleave' && !byMouse(e)) return; widen(c, false); if (HOVER.matches) filmOff(c); };
+  c.addEventListener('pointerenter', enter); c.addEventListener('pointerleave', leave);
+  c.addEventListener('focusin', enter); c.addEventListener('focusout', leave);
+});
 // YouTube plays one embedded video at a time (a clip that starts pauses the others), so one card plays: the one under
 // the pointer, else the one most in view. The others show their poster until it is their turn.
 const ytCards = $$('.xc').filter(c => $('[data-yt]', c)), ytSeen = new Map();
@@ -302,16 +417,7 @@ if (toned.length) {
   tone();
 }
 
-// ── Featured tabs ───────────────────────────────────────────────────────────
-const featGrid = $('[data-feat-grid]');
-function showFeat(tag) {
-  const list = byTag(tag).sort((a, b) => (b.series ? 1 : 0) - (a.series ? 1 : 0)).slice(0, 8);
-  featGrid.classList.add('swap');
-  setTimeout(() => { featGrid.innerHTML = list.map(p => productCard(p)).join(''); hydrateMedia(featGrid); featGrid.classList.remove('swap'); }, featGrid.innerHTML ? 220 : 0);
-  $$('[data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tag));
-}
-$('[data-feat-tabs]').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); b && showFeat(b.dataset.tab); });
-showFeat('new');
+// (the "Fresh from the atelier" featured tabs were here; removed 2026-12-02, owner: "delete this")
 
 mountFinder();
 mountNews();
@@ -319,105 +425,73 @@ mountNews();
 // ── GPU servers banner (original 3D render of our 4U server) ──
 { const m = $('[data-srv-media]'); if (m) { m.innerHTML = mediaHTML({ kind: 'server', u: 4 }, { size: 900, alt: 'GPU server' }); hydrateMedia(m); } }
 
-// ── Luxury phones (partner atelier) ─────────────────────────────────────────
-$('[data-lux]').innerHTML = PRODUCTS.filter(p => p.cat === 'luxury-phones').map(p => `<a class="lux-card tilt" href="product.html?id=${p.id}">
-  <div class="lux-media">${mediaHTML(p.media, { alt: p.name })}</div>
-  <span class="lux-col">${esc(p.collection)}</span><h3>${esc(p.edition)}</h3><small>${esc(p.device)}</small>
-  <div class="lux-foot"><b data-price="${p.price}">${money(p.price)}</b>${p.limited ? `<em>${t('lux.of', '1 of {n}', { n: p.limited })}</em>` : ''}</div></a>`).join('');
+// (the "Flagship phones" and "Atelier phones" sections are gone: the "Make it yours" card's Explore opens the phones,
+// owner 2026-12-02; a phone shelf inside the card was tried and dropped the same day)
 
-// ── Configurator teaser ─────────────────────────────────────────────────────
-const tb = { cpu: 'r7-9800x3d', mobo: 'x870e-strix', ram: 'ddr5-32-6000', gpu: 'rtx5070ti', storage: '990pro-2tb', cooling: 'aio-360b', psu: 'psu-1000p', case: 'obelisk-obsidian', os: 'win11-home' };
-const TOPTS = [['gpu', t('ct.gpu', 'Graphics'), ['rtx5070ti', 'rtx5080', 'rtx5090']], ['cpu', t('ct.cpu', 'Processor'), ['r7-9800x3d', 'r9-9950x3d', 'cu9-285k']], ['ram', t('ct.ram', 'Memory'), ['ddr5-32-6000', 'ddr5-64-6000', 'ddr5-96-6400']]];
-// catalogue CPU names are long ("AMD Ryzen 7 9800X3D Desktop Processor, 8 Cores / 16 Threads…") — chips show "Ryzen 7 9800X3D"
-const short = (k, p) => k === 'gpu' ? p.chip : k === 'ram' ? `${p.capacity} GB`
-  : p.name.split(',')[0].replace(/ Desktop Processor| Processor/, '').replace(/^(AMD|Intel) /, '').replace('Core Ultra', 'Ultra');
-$('[data-cfgt]').innerHTML = TOPTS.map(([k, label, ids]) => `<div class="opt-row"><span class="opt-label">${label}</span><div class="chips">${ids.map(id => `<button class="chip${tb[k] === id ? ' on' : ''}" data-k="${k}" data-id="${id}">${esc(short(k, part(k, id)))}</button>`).join('')}</div></div>`).join('');
-function teaser() {
-  const cpu = part('cpu', tb.cpu);
-  tb.mobo = cpu.socket === 'LGA1851' ? 'z890-tomahawk' : 'x870e-strix';
-  const est = cpu.power + part('gpu', tb.gpu).power + 75, rec = Math.ceil(est * 1.3 / 50) * 50;
-  tb.psu = PARTS.psu.filter(p => p.form === 'ATX' && p.watt >= rec).sort((a, b) => a.watt - b.watt)[0].id;
-  const lines = Object.keys(tb).map(k => [k, part(k, tb[k])]);
-  const total = lines.reduce((s, [, p]) => s + p.price, 0) + ASSEMBLY_FEE;
-  const box = $('[data-cfgt-receipt]');
-  if (!box.dataset.ready) {
-    box.dataset.ready = 1;
-    box.innerHTML = `<div class="rc-head"><span class="eyebrow">${t('ct.your', 'Your build')}</span>${glyph('ankh', { size: 22 })}</div><ul class="rc-lines" data-lines></ul>
-      <div class="rc-power"><span>${t('ct.power', 'Estimated load')}</span><b data-watt></b><i><em data-meter></em></i></div>
-      <div class="rc-total"><span>${t('ct.total', 'Total')}</span><strong data-total></strong></div><p class="muted small" data-tax-note></p>`;
-  }
-  $('[data-lines]', box).innerHTML = lines.map(([k, p]) => `<li class="${TOPTS.some(o => o[0] === k) || k === 'psu' || k === 'mobo' ? 'hot' : ''}"><span>${esc(p.brand === 'house' ? BRAND.name : p.brand)} ${esc(p.name)}</span><b data-price="${p.price}">${money(p.price)}</b></li>`).join('')
-    + `<li><span>${t('ct.assembly', 'Assembly, cable work & burn-in test')}</span><b data-price="${ASSEMBLY_FEE}">${money(ASSEMBLY_FEE)}</b></li>`;
-  $('[data-watt]', box).textContent = `${est} W → ${part('psu', tb.psu).watt} W PSU`;
-  $('[data-meter]', box).style.setProperty('--p', est / part('psu', tb.psu).watt);
-  const tot = $('[data-total]', box); tot.dataset.price = total; animateNumber(tot, total, v => money(v));
-  refreshPrices(box);
-}
-$('[data-cfgt]').addEventListener('click', e => {
-  const b = e.target.closest('.chip'); if (!b) return;
-  tb[b.dataset.k] = b.dataset.id; $$(`.chip[data-k="${b.dataset.k}"]`).forEach(c => c.classList.toggle('on', c === b)); teaser();
-});
-teaser();
-document.addEventListener('market:change', () => { const tot = $('[data-total]'); delete tot.dataset.val; teaser(); });
+// (the "Change a part. Watch it reprice." teaser is part of "Which GILTRO is right for you?" now: finder.js, owner 2026-12-02)
 
-// ── Atelier (pinned horizontal gallery on desktop) ──────────────────────────
-const LOOKS = [
-  { n: 'Nile at Night', ar: 'النيل ليلاً', finish: 'obsidian', accent: 'lapis', glyph: 'eye', d: 'Obsidian chassis, lapis light and the Eye on the pump.', dar: 'هيكل أسود، ضوء لازوردي، والعين على المضخة.' },
-  { n: 'Desert Gold', ar: 'ذهب الصحراء', finish: 'sand', accent: 'gold', glyph: 'ankh', d: 'Brushed sand-gold frame with warm amber light.', dar: 'إطار ذهبي رملي مصقول مع ضوء كهرماني دافئ.' },
-  { n: 'Alabaster Temple', ar: 'معبد المرمر', finish: 'alabaster', accent: 'ivory', glyph: 'djed', d: 'White stone finish, ivory light, the Djed of stability.', dar: 'لمسة حجرية بيضاء، ضوء عاجي، وعمود جد للثبات.' },
-  { n: 'Emerald Field', ar: 'حقل الزمرد', finish: 'obsidian', accent: 'emerald', glyph: 'djed', d: 'The green of Osiris over a black-metal core.', dar: 'أخضر أوزوريس فوق قلب من المعدن الأسود.' },
-  { n: 'Crimson Dynasty', ar: 'السلالة القرمزية', finish: 'obsidian', accent: 'crimson', glyph: 'was', d: 'Maroon-red light and a gold Was sceptre.', dar: 'ضوء أحمر قرمزي وصولجان واس ذهبي.' },
-  { n: 'Moon of Thoth', ar: 'قمر تحوت', finish: 'alabaster', accent: 'lapis', glyph: 'moon', d: 'Cool lapis on white — made for the studio.', dar: 'لازوردي بارد على الأبيض — صُنع للاستوديو.' },
-];
-const track = $('[data-atelier]');
-track.innerHTML = LOOKS.map((x, i) => `<article class="look tilt" style="--ca:${ACCENT_HEX[x.accent]}">
-  <div class="look-media">${mediaHTML(lookPhoto(x.n) || { kind: 'pc', finish: x.finish, accent: x.accent, glyph: x.glyph, angle: i % 2 ? 'front' : '34' }, { size: 900, alt: x.n })}</div>
-  <div class="look-text"><span class="look-num">${String(i + 1).padStart(2, '0')}</span><h3>${esc(tr(x.n, x.ar))}</h3><p>${esc(tr(x.d, x.dar))}</p>
-  <a class="link-arrow" href="configure.html?finish=${x.finish}&accent=${x.accent}&glyph=${x.glyph}">${t('at.build', 'Build this look')} ${ICON.arrow}</a></div></article>`).join('');
-hydrateMedia(track);
+// (the "Custom atelier · Finishes with a story" looks were here; removed 2026-12-01, owner: "remove this fully")
 
 if (gsap && ScrollTrigger && !reduceMotion) {
   const mm = gsap.matchMedia();
-  mm.add('(min-width: 900px)', () => {
-    const dist = () => Math.max(0, track.scrollWidth - innerWidth);
-    gsap.to(track, { x: () => (isAr() ? 1 : -1) * dist(), ease: 'none',
-      scrollTrigger: { trigger: '#atelier', start: 'top top', end: () => '+=' + dist(), pin: true, scrub: 1, invalidateOnRefresh: true, anticipatePin: 1 } });
-  });
   gsap.fromTo('[data-steps-line]', { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrigger: { trigger: '#process', start: 'top 70%', end: 'bottom 60%', scrub: true } });
-  gsap.timeline({ scrollTrigger: { trigger: '#phones', start: 'top bottom', end: 'bottom top', scrub: true } })
-    .fromTo('.phones-stage .p1', { xPercent: 20, rotate: -2, yPercent: 12 }, { xPercent: -62, rotate: -14, yPercent: -4, ease: 'none' }, 0)
-    .fromTo('.phones-stage .p3', { xPercent: -20, rotate: 2, yPercent: 12 }, { xPercent: 62, rotate: 14, yPercent: -4, ease: 'none' }, 0)
-    .fromTo('.phones-stage .p2', { yPercent: 16, scale: .94 }, { yPercent: -8, scale: 1.04, ease: 'none' }, 0);
   addEventListener('load', () => ScrollTrigger.refresh());
   document.fonts?.ready.then(() => ScrollTrigger.refresh());
   setTimeout(() => ScrollTrigger.refresh(), 1200); // after async sections (featured grid) settle
 }
 
 // ── Services ────────────────────────────────────────────────────────────────
-const SVC = [
-  ['eye', t('sv.1t', 'Upgrades'), t('sv.1p', 'Next-generation GPUs and CPUs fitted, tuned and benchmarked.')],
-  ['djed', t('sv.2t', 'Maintenance'), t('sv.2p', 'Deep clean, fresh thermal paste and a full diagnostic.')],
-  ['feather', t('sv.3t', 'Customisation'), t('sv.3p', 'Vinyl wraps, custom paint and engraved glyph plates.')],
-  ['was', t('sv.4t', 'Trade-in'), t('sv.4p', 'Bring your old PC and put its value towards the next one.')],
-];
-$('[data-services]').innerHTML = SVC.map(([g, h, p]) => `<article class="svc tilt"><span class="svc-glyph">${glyph(g, { size: 34 })}</span><h3>${h}</h3><p>${p}</p></article>`).join('');
+// Two tabs of large cards (owner, 2026-12-01: "replace this ugly … this very good … remove PC rental"): a title, one line
+// and a big line icon each (our own drawings), sliding sideways with arrows and dots; the Business tab has no PC rental.
+const SVX_ICON = {
+  upgrade: '<rect x="58" y="22" width="36" height="76" rx="5"/><path d="M67 35h18M67 45h12"/><circle cx="76" cy="84" r="3"/><path d="M32 98V46M18 60l14-14 14 14"/>',
+  maintain: '<rect x="14" y="22" width="70" height="70" rx="12"/><circle cx="49" cy="57" r="6"/><path d="M49 51c0-12 8-19 17-15M55 57c12 0 19 8 15 17M49 63c0 12-8 19-17 15M43 57c-12 0-19-8-15-17"/><path d="M100 62c-6 8-9 13-9 18a9 9 0 0 0 18 0c0-5-3-10-9-18z"/>',
+  custom: '<rect x="18" y="22" width="40" height="76" rx="5"/><path d="M27 35h22M27 45h14"/><path d="M102 20L78 60"/><path d="M78 60c-7-2-13 2-13 9 0 5-3 8-7 9 9 5 22 2 24-9 1-4-1-7-4-9z"/>',
+  repair: '<path d="M60 14l36 13v27c0 25-16 42-36 52-20-10-36-27-36-52V27z"/><path d="M43 60l12 12 23-25"/>',
+  events: '<path d="M40 18h40v28a20 20 0 0 1-40 0z"/><path d="M40 26H25c0 15 7 23 17 25M80 26h15c0 15-7 23-17 25"/><path d="M60 66v16M48 82h24v16H48zM40 98h40"/>',
+  clubs: '<rect x="12" y="26" width="28" height="20" rx="2"/><rect x="46" y="26" width="28" height="20" rx="2"/><rect x="80" y="26" width="28" height="20" rx="2"/><path d="M26 46v8M60 46v8M94 46v8M6 58h108M16 58v38M104 58v38"/><path d="M42 98c0-9 6-15 15-15h6c9 0 15 6 15 15"/>',
+};
+const SVX = {
+  center: [['upgrade', t('sv.1t', 'Upgrades'), t('sv.1p', 'Next-generation GPUs and CPUs fitted, tuned and benchmarked.'), 'page.html?id=upgrade'],
+    ['maintain', t('sv.2t', 'Maintenance'), t('sv.2p', 'Deep clean, fresh thermal paste and a full diagnostic.'), 'page.html?id=maintenance'],
+    ['custom', t('sv.3t', 'Customisation'), t('sv.3p', 'Vinyl wraps, custom paint and engraved glyph plates.'), 'page.html?id=modding'],
+    ['repair', t('sv.5t', 'Repairs'), t('sv.5p', 'Diagnosis and repair by the technicians who build our machines, in or out of warranty.'), 'page.html?id=service-center']],
+  business: [['events', t('sv.evT', 'Cyber events'), t('sv.evP', 'Tournament-ready machines, networking and technicians on site for LAN events and tournaments.'), 'page.html?id=business#esports'],
+    ['clubs', t('sv.clT', 'Gaming clubs'), t('sv.clP', 'Turnkey fit-outs for esports arenas and gaming clubs: matched machines, peripherals and upkeep.'), 'page.html?id=business#esports']],
+};
+const svxTrack = $('[data-svx-track]'), svxDots = $('[data-svx-dots]'), svxNav = $('[data-svx-nav]');
+const svxStep = () => { const c = svxTrack.querySelector('.svx-card'); return c ? c.getBoundingClientRect().width + parseFloat(getComputedStyle(svxTrack).columnGap || 18) : 1; };
+const svxMarks = () => {    // one dot per position the row can stop at; no arrows or dots when everything fits
+  const n = svxTrack.children.length, fit = Math.max(1, Math.round(svxTrack.clientWidth / svxStep())), stops = Math.max(1, n - fit + 1);
+  svxNav.hidden = stops < 2;
+  svxDots.innerHTML = Array.from({ length: stops }, (_, i) => `<button type="button" data-svx-go="${i}" aria-label="${i + 1}"></button>`).join('');
+  svxOn();
+};
+const svxOn = () => { const i = Math.round(Math.abs(svxTrack.scrollLeft) / svxStep()); $$('[data-svx-go]', svxDots).forEach((d, k) => d.setAttribute('aria-current', k === i)); };
+const svxDraw = tab => {
+  svxTrack.innerHTML = SVX[tab].map(([ic, h, p, href]) => `<a class="svx-card" href="${href}"><h3>${h}</h3><p>${p}</p>
+    <span class="svx-ico" aria-hidden="true"><svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${SVX_ICON[ic]}</svg></span></a>`).join('');
+  $$('[data-svx-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.svxTab === tab));
+  svxTrack.scrollLeft = 0; svxMarks();
+};
+svxDraw('center');
+$$('[data-svx-step]').forEach(b => b.setAttribute('aria-label', +b.dataset.svxStep < 0 ? t('hb.prev', 'Previous') : t('hb.next', 'Next')));
+$('[data-svx-tabs]').addEventListener('click', e => { const b = e.target.closest('[data-svx-tab]'); if (b) svxDraw(b.dataset.svxTab); });
+svxNav.addEventListener('click', e => {
+  const st = e.target.closest('[data-svx-step]'), go = e.target.closest('[data-svx-go]'), dir = isAr() ? -1 : 1;
+  if (st) svxTrack.scrollBy({ left: dir * +st.dataset.svxStep * svxStep(), behavior: reduceMotion ? 'auto' : 'smooth' });
+  if (go) svxTrack.scrollTo({ left: dir * +go.dataset.svxGo * svxStep(), behavior: reduceMotion ? 'auto' : 'smooth' });
+});
+svxTrack.addEventListener('scroll', () => requestAnimationFrame(svxOn), { passive: true });
+addEventListener('resize', svxMarks);
 
 // ── Markets ─────────────────────────────────────────────────────────────────
 $('[data-mk-row]') && ($('[data-mk-row]').innerHTML = Object.entries(MARKETS).filter(([, m]) => !m.restricted).map(([code, m]) => `<button class="mk-card" data-market="${code}">
-  <b>${code}</b><span>${esc(L(m, 'name'))}</span><em>${m.cur} · ${m.incl ? (m.vat ? `${Math.round(m.vat * 100)}% ${m.tax}` : t('mk.novat', 'no VAT')) : t('mk.excl', 'tax at checkout')}</em><small>${m.eta} ${t('mk.days', 'working days')}</small></button>`).join(''));
+  <b>${code}</b><span>${esc(L(m, 'name'))}</span><em>${m.cur}${m.incl && m.vat ? ` · ${Math.round(m.vat * 100)}% ${m.tax}` : ''}</em><small>${m.eta} ${t('mk.days', 'working days')}</small></button>`).join(''));
 
 // ── FAQ ─────────────────────────────────────────────────────────────────────
-const FAQ = [
-  ['Which countries do you deliver to?', 'إلى أي الدول توصلون؟', 'Almost every country in the world — the full list of exceptions is on our shipping page. Choose where we deliver in the bar at the top and every price, tax line and delivery estimate updates.', 'إلى معظم دول العالم — والقائمة الكاملة للاستثناءات في صفحة الشحن. اختر بلد التوصيل من الشريط أعلى الصفحة وستتحدّث جميع الأسعار والضرائب ومواعيد التوصيل.'],
-  ['How can I pay?', 'كيف يمكنني الدفع؟', 'By credit or debit card, bank transfer, crypto, Apple Pay or Google Pay. Card and wallet payments are confirmed by your bank or device; bank transfers and crypto payments are confirmed before your build starts.', 'بالبطاقة الائتمانية أو بطاقة الخصم، أو بالتحويل البنكي، أو بالعملات الرقمية، أو عبر Apple Pay أو Google Pay. تُؤكَّد مدفوعات البطاقات والمحافظ من بنكك أو جهازك، أما التحويل البنكي والعملات الرقمية فتُؤكَّد قبل بدء تجميع جهازك.'],
-  ['How long does delivery take?', 'كم يستغرق التوصيل؟', 'Every order takes 3–7 working days to prepare, depending on the build: parts are checked and packed, and PCs are assembled and burn-in tested. In the UAE it reaches you within that time; across the GCC add 2–4 days and anywhere else 2–6 days by express, tracked and insured.', 'يستغرق تجهيز كل طلب 3–7 أيام عمل حسب التجميعة: نفحص القطع ونغلّفها، ونجمّع الأجهزة ونختبرها تحت الضغط. داخل الإمارات يصلك خلال هذه المدة، وفي دول الخليج أضف 2–4 أيام، وفي باقي العالم 2–6 أيام بالشحن السريع، مع التتبّع والتأمين.'],
-  ['What warranty do I get?', 'ما الضمان الذي أحصل عليه؟', 'Everything we sell comes with a 1-year warranty from us, handled by our own service team, wherever you are. On any electronic product over AED 500 you can extend it to 2 or 3 years when you order. Gaming chairs and PC cases are not included in the extension.', 'كل ما نبيعه يأتي بضمان لمدة سنة منّا، عبر مركز الخدمة في دبي. ويمكنك تمديده إلى سنتين أو 3 سنوات عند الطلب على أي منتج إلكتروني يزيد سعره على 500 درهم. كراسي الألعاب وهياكل الأجهزة غير مشمولة بالتمديد.'],
-  ['Are prices shown with VAT?', 'هل الأسعار شاملة ضريبة القيمة المضافة؟', 'Where your market expects it — for example 5% in the UAE, 15% in Saudi Arabia and 20% in the UK. In the US and Canada, sales tax is calculated at checkout.', 'حسب ما يتوقعه سوقك — مثلاً 5% في الإمارات و15% في السعودية و20% في المملكة المتحدة. في الولايات المتحدة وكندا تُحسب ضريبة المبيعات عند الدفع.'],
-  ['Can I upgrade later?', 'هل يمكنني الترقية لاحقاً؟', 'Any time. The upgrade centre fits next-generation parts, re-tunes the system and offers trade-in credit for what comes out.', 'في أي وقت. يركّب مركز الترقية قطع الجيل التالي ويعيد ضبط الجهاز ويقدّم رصيد استبدال للقطع القديمة.'],
-];
-$('[data-faq]').innerHTML = FAQ.map(([q, qa, a, aa], i) => `<div class="acc">
-  <button class="acc-btn" data-acc aria-expanded="${i === 0}" aria-controls="faq-${i}"><span>${esc(tr(q, qa))}</span><i class="acc-plus"></i></button>
-  <div class="acc-panel" id="faq-${i}"><div><p>${esc(tr(a, aa))}</p></div></div></div>`).join('');
+// questions grouped by topic, in detail (owner, 2026-11-29: "more detailed Like Hyper PC … Premium and Minamilist"): faq.js
+mountFaq($('[data-faq]'));
 
 hydrateMedia(); refreshPrices();
 
@@ -457,4 +531,19 @@ hydrateMedia(); refreshPrices();
     if (reduceMotion) land(0);
     else { addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(frame); }, { passive: true }); addEventListener('resize', frame, { passive: true }); frame(); }
   }
+}
+
+// the GPU Servers card (index.html .pro-card): NVIDIA Vera Rubin NVL72 (no "Flagship", owner 2026-12-02) and its lead time (owner, 2026-11-29: "on my
+// servers card you can add verarubin"; later the same day: the card stays, without its price — "i dont want the 195
+// million Price here in card"; 2026-12-02: no "KYC applicable" chip here — it stays on the servers page and product page)
+// 2026-12-03 (owner, with a picture of it: "REMOVE THIS FROM THE GPU SERVER CARD"): the card no longer shows the Vera Rubin
+// NVL72 line or its lead time; SHOW_VERA = true brings it back
+const SHOW_VERA = false;
+{
+  const box = $('[data-pro-vera]'), p = byId('smc-vera-rubin-nvl72');
+  if (SHOW_VERA && box && p) {
+    const lead = Array.isArray(p.lead) ? p.lead : null;
+    box.innerHTML = `<small>${esc('NVIDIA Vera Rubin NVL72')}</small>
+      ${lead ? `<span>${esc(tr(`Estimated lead time: ${lead[0]}`, `مدة التوريد المتوقعة: ${lead[1]}`))}</span>` : ''}`;
+  } else box?.remove();
 }

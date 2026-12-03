@@ -1,16 +1,18 @@
 // Home page: "Which GILTRO is right for you?" (series comparison), "Find your match" quiz, why-us numbers and
-// secure-checkout payment chips. Everything is computed from the real builds — no invented FPS figures.
-import { $, $$, t, esc, money, mediaHTML, hydrateMedia, refreshPrices, ICON, glyph, reduceMotion, swapMedia } from './ui.js?v=63a0d973d9';
-import { PRODUCTS, SERIES, TIERS } from './catalog.js?v=63a0d973d9';
-import { part, fullName } from './parts.js?v=63a0d973d9';
-import { PAYMENTS, PAY_MARKS, BRAND, PARTNERS, PARTNER_ICONS } from './config.js?v=63a0d973d9';
-import { ACCENT_HEX } from './art.js?v=63a0d973d9';
+// our partners (the payment cards now live on shipping.html, paycards.js). Everything is computed from the real builds — no invented FPS figures.
+import { $, $$, t, tr, esc, L, money, taxNote, animateNumber, mediaHTML, hydrateMedia, refreshPrices, ICON, glyph, reduceMotion, swapMedia } from './ui.js?v=5b6f982e54';
+import { PRODUCTS, SERIES, TIERS, seriesProducts } from './catalog.js?v=5b6f982e54';
+import { SERIES_ORDER } from './lineup.js?v=5b6f982e54';
+import { part, fullName } from './parts.js?v=5b6f982e54';
+import { BRAND, PARTNERS, PARTNER_ICONS } from './config.js?v=5b6f982e54';
+import { ACCENT_HEX } from './art.js?v=5b6f982e54';
+import { toggleXp } from './paycards.js?v=5b6f982e54';
 
 // Business numbers shown on the page — edit to match your operations.
 export const PROMISE = { deliveryDays: '3–7' };   // working days to prepare an order (depends on the build), then transit
 
 const FAMS = PRODUCTS.filter(p => p.family);
-const rankOf = chip => { const c = String(chip || ''); return /PRO|Ada/.test(c) ? 7 : /5090/.test(c) ? 6 : /5080/.test(c) ? 5 : /5070 Ti|9070 XT/.test(c) ? 4 : /5070|9070/.test(c) ? 3 : /5060 Ti|9060/.test(c) ? 2 : 1; };
+const rankOf = chip => { const c = String(chip || ''); return /PRO|Ada/.test(c) ? 7 : /5090/.test(c) ? 6 : /5080|7900 XTX/.test(c) ? 5 : /5070 Ti|9070 XT|7900 XT/.test(c) ? 4 : /5070|9070/.test(c) ? 3 : /5060 Ti|9060/.test(c) ? 2 : 1; };
 const short = s => String(s || '').replace(/[®™]/g, '').replace(/\s*\[.*?\]/g, '').replace(/\(F\)/, 'F').replace(/ Desktop Processor.*$/, '').replace(/^(NVIDIA|AMD|Intel)\s+/, '').replace(/\s+/g, ' ').trim();
 const bestRange = (lo, hi) => { const a = bestFor(lo), b = bestFor(hi); return a === b ? a : `${a.split(' ')[0]} → ${b}`; };
 const variants = fam => fam.family.variants.map(v => ({ fam, v, gpu: part('gpu', v.build.gpu), cpu: part('cpu', v.build.cpu), ram: part('ram', v.build.ram), ssd: part('storage', v.build.storage) }))
@@ -18,35 +20,113 @@ const variants = fam => fam.family.variants.map(v => ({ fam, v, gpu: part('gpu',
 const bestFor = r => (r >= 5 ? '4K gaming + creation' : r >= 3 ? '1440p gaming + streaming' : '1080p gaming');
 const range = arr => { const u = [...new Set(arr.filter(Boolean))]; return u.length > 2 ? `${u[0]} – ${u.at(-1)}` : u.join(' or '); };
 
-// ── Series comparison ─────────────────────────────────────────────────────
-// The Colours row picks the colour for that series (owner, 2026-11-27): the column's picture, its "from" price and
-// its Configure link all follow the dot, in place.
+// ── Build & reprice (the "Choose your deity" panel, gaming-pcs.js) ───────────────────
+// "Which GILTRO is right for you?" and "Change a part. Watch it reprice." live inside the four-gods panel now (owner,
+// 2026-12-02: "leave the 4 builds as they are … merge which GILTRO is right for you into the 4 gods"). Each series is
+// a set of real variants; picking a model, graphics, processor, memory, storage or colour snaps to the nearest real
+// GILTRO variant, its parts and exact price follow (not a sum of loose parts), and Customise opens that very variant.
 const PC_DOT = { black: ['#2b2b30', '#0b0b0d'], white: ['#f4f2ee', '#c9c6bf'] };
 const colourWord = c => (c === 'white' ? t('pdp.white', 'White') : t('pdp.black', 'Black'));
 let COLS = [];
-function compareHTML() {
-  const cols = ['anubis', 'osiris', 'amun', 'bastet'].map(k => {
-    const fams = FAMS.filter(p => p.series === k); if (!fams.length) return null;
-    const all = fams.flatMap(variants).sort((a, b) => a.v.price - b.v.price);
-    const top = all.at(-1), low = all[0], S = SERIES[k];
-    const colors = [...new Set(all.map(x => x.v.color))].sort((a, b) => (a === top.v.color ? -1 : b === top.v.color ? 1 : 0));
-    return { k, S, fams, low, top, all, colors,
-      gpu: range(all.map(x => x.gpu?.chip).sort((a, b) => rankOf(a) - rankOf(b))), cpu: range(all.map(x => short(x.cpu?.name)).sort()),
-      ram: range([...new Set(all.map(x => x.ram?.capacity))].sort((a, b) => a - b).map(c => `${c} GB`)), ssd: range([...new Set(all.map(x => x.ssd?.capacity))].sort((a, b) => a - b).map(c => `${c} TB`)) };
+// The four series' own build photos on the stage. `model` / `tier` / `color` say which variant each photo is: the
+// panel opens on that build, and shows the photo while that model in that colour is chosen. Anubis III Max and Osiris
+// Apex are the owner's own builds; Amun a black Lian Li build, Bastet a white dual-chamber one. `refl: false`: no mirror
+// image under the build (owner, 2026-12-02: the reflection under the Anubis build "not nice").
+export const SERIES_PHOTO = {
+  anubis: { src: 'assets/img/home/pan-anubis.webp', w: 855, h: 1091, model: 'anubis-3', tier: 'plus', color: 'black', refl: false },
+  osiris: { src: 'assets/img/home/pan-osiris.webp', w: 848, h: 1089, model: 'osiris-1', tier: 'pro', color: 'black' },
+  // Horus: the owner's HYTE Y70 photo (2026-12-02), cut out like the others
+  horus: { src: 'assets/img/home/pan-horus.webp', w: 1200, h: 1206, model: 'horus-1', tier: 'max', color: 'black', refl: false },
+  amun: { src: 'assets/img/home/pan-amun.webp', w: 486, h: 608, model: 'amun-classic-2', color: 'black' },
+  bastet: { src: 'assets/img/home/pan-bastet.webp', w: 1392, h: 1599, model: 'bastet-3', tier: 'ultra', color: 'white' },
+};
+// a range reads "RTX 5060 → RTX 5080", "16 GB or 32 GB": the joining words in a quieter tone
+const cmpVal = v => esc(v).replace(/ (–|→) /g, ' <i class="cmp-sep">→</i> ').replace(/ or /g, ` <i class="cmp-sep">${esc(tr('or', 'أو'))}</i> `);
+const tierWord = v => (v.tier === 'std' ? '' : TIERS[v.tier] || '');
+// the choices a series offers; a row with a single option is not shown
+const DIMS = [
+  ['model', () => tr('Model', 'الطراز'), x => x.fam.name],
+  ['gpu', () => t('ct.gpu', 'Graphics'), x => x.gpu?.chip || ''],
+  ['cpu', () => t('ct.cpu', 'Processor'), x => short(x.cpu?.name).replace(/^Core Ultra/, 'Ultra')],
+  ['ram', () => t('ct.ram', 'Memory'), x => (x.ram?.capacity ? `${x.ram.capacity} GB` : '')],
+  ['ssd', () => t('cmp.ssd', 'Storage'), x => (x.ssd?.capacity ? `${x.ssd.capacity} TB` : '')],
+  ['color', () => tr('Colour', 'اللون'), x => x.v.color],
+];
+const dimOf = d => DIMS.find(x => x[0] === d)[2];
+const optionsOf = (c, d) => { const f = dimOf(d), low = new Map();
+  c.all.forEach(x => { const k = f(x); if (k && (!low.has(k) || x.v.price < low.get(k))) low.set(k, x.v.price); });
+  return [...low.keys()].sort((a, b) => low.get(a) - low.get(b)); };
+// the nearest real variant with this choice: as few other changes as possible (the colour counts most), then the
+// closest price
+function snap(c, d, val) {
+  const f = dimOf(d), cand = c.all.filter(x => f(x) === val);
+  const cost = x => DIMS.reduce((s, [k, , g]) => s + (k !== d && g(x) !== g(c.cur) ? (k === 'color' ? 4 : k === 'model' ? 2 : 1) : 0), 0);
+  return cand.sort((a, b) => cost(a) - cost(b) || Math.abs(a.v.price - c.cur.v.price) - Math.abs(b.v.price - c.cur.v.price))[0] || c.cur;
+}
+// what is inside besides the choices above
+const INSIDE = [['cooling', () => tr('Cooling', 'التبريد')], ['mobo', () => tr('Motherboard', 'اللوحة الأم')],
+  ['psu', () => tr('Power supply', 'مزود الطاقة')], ['case', () => tr('Case', 'الهيكل')]];
+const partName = p => { if (!p) return '';
+  const n = short(String(p.name || '').split(',')[0]).replace(/ (Graphics Card|Internal SSD|Desktop Memory)$/i, '');
+  const b = p.brand === 'house' ? BRAND.name : p.brand || '';
+  return b && !n.toLowerCase().startsWith(b.toLowerCase()) ? `${b} ${n}` : n; };
+// a single-build model (no tiers) as one variant
+const asVariant = p => { const v = { tier: p.tier || 'std', color: p.color || 'black', price: p.price, build: p.build || {}, photo: p.photo, media: p.media, single: true };
+  const x = { fam: p, v, gpu: part('gpu', v.build.gpu), cpu: part('cpu', v.build.cpu), ram: part('ram', v.build.ram), ssd: part('storage', v.build.storage) };
+  return { ...x, rank: rankOf(x.gpu?.chip || x.gpu?.name), cores: x.cpu?.cores || 0 }; };
+
+function seriesCols() {
+  return SERIES_ORDER.map(k => {   // cheapest first (lineup.js price bands, 2026-12-02)
+    const all = seriesProducts(k).filter(p => p.price != null && (p.family || p.build))
+      .flatMap(p => (p.family ? variants(p) : [asVariant(p)])).sort((a, b) => a.v.price - b.v.price);
+    if (!all.length) return null;
+    const top = all.at(-1), low = all[0], S = SERIES[k], o = SERIES_PHOTO[k] || {};
+    const cur = all.find(x => x.fam.id === o.model && (!o.tier || x.v.tier === o.tier) && x.v.color === o.color)
+      || all.find(x => x.fam.id === o.model) || top;
+    return { k, S, low, top, all, cur, best: bestRange(Math.min(...all.map(x => x.rank)), Math.max(...all.map(x => x.rank))) };
   }).filter(Boolean);
-  COLS = cols;
-  const row = (label, ic, f) => `<div class="cmp-row"><span class="cmp-label">${ic ? glyph(ic, { size: 16 }) : ''}${label}</span>${cols.map(c => `<span>${f(c)}</span>`).join('')}</div>`;
-  return `<div class="cmp" style="--n:${cols.length}">
-    <div class="cmp-row cmp-head"><span></span>${cols.map(c => `<a class="cmp-col" href="shop.html?series=${c.k}" style="--ca:${ACCENT_HEX[c.S.accent]}" data-cmp-col="${c.k}">
-      <span class="cmp-media" data-cmp-media>${mediaHTML(c.top.v.photo || c.top.v.media, { size: 360, alt: c.S.name })}</span><i class="cmp-bar"></i><b>${esc(c.S.name)}</b><small>${t('pan.from', 'From')} <span data-price="${c.low.v.price}" data-cmp-from>${money(c.low.v.price)}</span></small></a>`).join('')}</div>
-    ${row(t('cmp.best', 'Best for'), '', c => esc(bestRange(Math.min(...c.all.map(x => x.rank)), Math.max(...c.all.map(x => x.rank)))))}
-    ${row(t('cmp.gpu', 'Graphics'), 'eye', c => esc(c.gpu))}
-    ${row(t('cmp.cpu', 'Processor'), 'djed', c => esc(c.cpu))}
-    ${row(t('cmp.ram', 'Memory'), 'was', c => esc(c.ram))}
-    ${row(t('cmp.ssd', 'Storage'), 'feather', c => esc(c.ssd))}
-    ${row(t('cmp.colours', 'Colours'), '', c => `<span class="card-colors cmp-colors" role="radiogroup" aria-label="${esc(c.S.name)} · ${t('cmp.colours', 'Colours')}">${c.colors.map((cl, i) => `<button type="button" class="card-sw" role="radio" aria-checked="${i === 0}" data-cmp-sw="${c.k}:${cl}" aria-label="${esc(colourWord(cl))}" title="${esc(colourWord(cl))}" style="--c1:${PC_DOT[cl]?.[0] || '#555'};--c2:${PC_DOT[cl]?.[1] || '#222'}"><i></i></button>`).join('')}<span class="card-sw-name" data-cmp-name="${c.k}">${esc(colourWord(c.colors[0]))}</span></span>`)}
-    <div class="cmp-row cmp-cta"><span></span>${cols.map(c => `<a class="cmp-btn" style="--ca:${ACCENT_HEX[c.S.accent]}" href="configure.html?preset=${c.fams[0].id}&color=${c.colors[0]}" data-cmp-cfg="${c.k}">${t('cmp.configure', 'Configure')}</a>`).join('')}</div>
-  </div>`;
+}
+export const seriesBuild = k => (COLS.length ? COLS : (COLS = seriesCols())).find(c => c.k === k);
+const isShowcase = c => { const o = SERIES_PHOTO[c.k]; return !!o && c.cur.fam.id === o.model && c.cur.v.color === o.color; };
+// the stage picture of the chosen build: the series photo for its own build, else that build's maker photo (or render)
+export const buildPhoto = c => (isShowcase(c) ? { kind: 'img', cut: true, ...SERIES_PHOTO[c.k] } : c.cur.v.photo || c.cur.fam.photo || null);
+export const buildMedia = c => c.cur.v.media || c.cur.fam.media;
+export const buildLink = c => { const x = c.cur;
+  return x.v.single ? `configure.html?preset=${x.fam.id}` : `configure.html?preset=${x.fam.id}&tier=${x.v.tier}&color=${x.v.color}${isShowcase(c) ? '&view=photo' : ''}`; };
+// a choice: snap to the nearest variant; returns the build before (or null when nothing changed)
+export function snapBuild(c, d, val) { const before = c.cur, next = snap(c, d, val); if (next === before) return null; c.cur = next; return before; }
+// the choices, what else is inside, and the exact price
+export function buildHTML(c, before = null) {
+  const x = c.cur, v = x.v, build = v.build || {}, prev = before?.v.build || {};
+  // every choice is a tile of a compact spec console (owner, 2026-12-02: "minimise this, more oriented, without
+  // removing, more futuristic"): the current value between arrows that step through the options, a counter, and a
+  // lit segment bar in price order where every option is one click away. A choice the series does not vary stays as
+  // a fixed tile, so every series shows the same six.
+  const rows = DIMS.map(([d, label]) => [d, label(), optionsOf(c, d)]).filter(r => r[2].length);
+  const cur = d => dimOf(d)(x);
+  const word = (d, o) => (d === 'color' ? colourWord(o) : o);
+  const dot = o => `--c1:${PC_DOT[o]?.[0] || '#888'};--c2:${PC_DOT[o]?.[1] || '#444'}`;
+  const tile = ([d, label, opts]) => {
+    const n = opts.length, i = Math.max(0, opts.indexOf(cur(d))), fixed = n < 2, moved = !!before && dimOf(d)(before) !== cur(d);
+    const step = s => opts[(i + s + n) % n];
+    const arrow = (s, name) => `<button type="button" class="gbt-arr" data-dir="${s}" data-cb-k="${d}" data-cb-v="${esc(step(s))}" aria-label="${esc(name)} ${esc(label)}: ${esc(word(d, step(s)))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>`;
+    return `<div class="gbt${fixed ? ' fixed' : ''}${moved ? ' chg' : ''}" data-gbt="${d}">
+        <div class="gbt-top"><span class="gbt-label">${esc(label)}</span><span class="gbt-n">${String(i + 1).padStart(2, '0')}<i>/</i>${String(n).padStart(2, '0')}</span></div>
+        <div class="gbt-val">${fixed ? '' : arrow(-1, tr('Previous', 'السابق'))}<b title="${esc(word(d, cur(d)))}">${d === 'color' ? `<span class="cb-dot" style="${dot(cur(d))}"></span>` : ''}<span>${esc(word(d, cur(d)))}</span></b>${fixed ? '' : arrow(1, tr('Next', 'التالي'))}</div>
+        <div class="gbt-bar" role="group" aria-label="${esc(label)}">${opts.map((o, j) => `<button type="button" class="gbt-seg${j < i ? ' lit' : ''}${j === i ? ' on' : ''}" data-cb-k="${d}" data-cb-v="${esc(o)}" aria-pressed="${j === i}" title="${esc(word(d, o))}" aria-label="${esc(label)}: ${esc(word(d, o))}"${d === 'color' ? ` style="${dot(o)}"` : ''}${fixed ? ' tabindex="-1"' : ''}></button>`).join('')}</div>
+      </div>`;
+  };
+  const href = x.v.single ? `product.html?id=${x.fam.id}` : `product.html?id=${x.fam.id}&tier=${v.tier}&color=${v.color}`;
+  return `<p class="gb-best"><small>${esc(t('cmp.best', 'Best for'))}</small><span>${cmpVal(c.best)}</span></p>
+    <div class="gb-console">${rows.map(tile).join('')}</div>
+    ${rows.every(r => r[2].length < 2) ? `<p class="cb-one">${esc(tr('One build, perfected: every part is chosen for you.', 'تجميعة واحدة مُتقنة: اخترنا لك كل قطعة.'))}</p>` : ''}
+    <div class="gb-sum">
+      <p class="gb-model"><b>${esc(x.fam.name)}</b>${tierWord(v) ? `<em>${esc(tierWord(v))}</em>` : ''}<span>${esc(colourWord(v.color))}</span>
+        <a href="${href}">${t('tc.details', 'Details')} ${ICON.arrow}</a></p>
+      <ul class="gb-inside">${INSIDE.filter(([k]) => build[k]).map(([k, label]) => `<li class="${before && prev[k] !== build[k] ? 'chg' : ''}"><small>${esc(label())}</small><span>${esc(partName(part(k, build[k])))}</span></li>`).join('')}</ul>
+    </div>
+    <div class="pan-price"><span class="muted">${esc(tr('Your build', 'تجميعتك'))}</span><strong data-pan-total data-price="${v.price}">${money(before ? before.v.price : v.price)}</strong><small data-tax-note>${esc(taxNote())}</small>
+      ${before && before.v.price !== v.price ? `<em class="cb-delta ${v.price > before.v.price ? 'up' : 'down'}">${v.price > before.v.price ? '+' : '−'} ${money(Math.abs(v.price - before.v.price))}</em>` : ''}</div>`;
 }
 
 // ── Find your match ───────────────────────────────────────────────────────
@@ -82,135 +162,38 @@ function renderMatch() {
   hydrateMedia(box); refreshPrices(box);
 }
 
-// ── Partners + payments ───────────────────────────────────────────────────
-// Payment cards open in place (aria-expanded) to show the details — no page jump.
-
-// Card art: GILTRO's own illustrations (no third-party logos — see PAY_MARKS in config.js for official marks).
-const PAY_ART = {
-  card: `<svg viewBox="0 0 320 200" aria-hidden="true"><defs>
-      <linearGradient id="pa-c1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2A3038"/><stop offset=".55" stop-color="#14181D"/><stop offset="1" stop-color="#0A0C0F"/></linearGradient>
-      <linearGradient id="pa-c2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3B424C"/><stop offset="1" stop-color="#1A1F25"/></linearGradient>
-      <linearGradient id="pa-chip" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E9E7E1"/><stop offset=".5" stop-color="#9DA1A7"/><stop offset="1" stop-color="#D9DADC"/></linearGradient></defs>
-    <g transform="rotate(-9 200 90)"><rect x="96" y="22" width="196" height="124" rx="14" fill="url(#pa-c2)" stroke="rgba(242,240,234,.16)"/><path d="M96 54h196" stroke="rgba(0,0,0,.55)" stroke-width="18"/></g>
-    <rect x="26" y="58" width="214" height="134" rx="15" fill="url(#pa-c1)" stroke="rgba(242,240,234,.22)"/>
-    <path class="pa-sheen" d="M26 120 L240 70 L240 96 L26 146z" fill="rgba(242,240,234,.05)"/>
-    <rect x="46" y="90" width="34" height="26" rx="5" fill="url(#pa-chip)"/><path d="M46 103h34M63 90v26M55 90v26M71 90v26" stroke="rgba(20,24,29,.45)" stroke-width="1"/>
-    <g class="pa-acc" fill="none" stroke-width="2.2" stroke-linecap="round"><path d="M96 96a12 12 0 0 1 0 14"/><path d="M103 91a20 20 0 0 1 0 24"/><path d="M110 86a28 28 0 0 1 0 34"/></g>
-    <text x="46" y="148" class="pa-num">•••• •••• •••• 2026</text><text x="46" y="174" class="pa-small">CREDIT · DEBIT</text><text x="222" y="174" text-anchor="end" class="pa-small">12/29</text>
-    <text x="222" y="84" text-anchor="end" class="pa-mark">GILTRO</text></svg>`,
-  bank: `<svg viewBox="0 0 320 200" aria-hidden="true"><defs><linearGradient id="pa-b1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#23292F"/><stop offset="1" stop-color="#0C0F12"/></linearGradient></defs>
-    <rect x="30" y="34" width="260" height="146" rx="16" fill="url(#pa-b1)" stroke="rgba(242,240,234,.2)"/>
-    <g fill="none" stroke="rgba(242,240,234,.85)" stroke-width="2" stroke-linejoin="round"><path d="M56 82l26-14 26 14z"/><path d="M60 86h44M62 112h40M66 88v22M77 88v22M88 88v22M99 88v22"/></g>
-    <text x="128" y="80" class="pa-small">IBAN</text><text x="128" y="98" class="pa-num">AE•• •••• •••• 2026</text>
-    <text x="128" y="122" class="pa-small">SWIFT / BIC</text><text x="128" y="140" class="pa-num">•••• AE AD</text>
-    <g class="pa-acc" fill="none" stroke-width="2.2" stroke-linecap="round"><path d="M56 156h150"/><path d="M196 148l10 8-10 8"/></g>
-    <circle cx="232" cy="156" r="10" class="pa-dot"/><text x="254" y="160" class="pa-small">OK</text></svg>`,
-  crypto: `<svg viewBox="0 0 320 200" aria-hidden="true"><defs><linearGradient id="pa-k1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#20262D"/><stop offset="1" stop-color="#0A0C0F"/></linearGradient>
-      <pattern id="pa-hex" width="28" height="24" patternUnits="userSpaceOnUse"><path d="M7 0h14l7 12-7 12H7L0 12z" fill="none" stroke="rgba(242,240,234,.06)"/></pattern></defs>
-    <rect x="30" y="34" width="260" height="146" rx="16" fill="url(#pa-k1)" stroke="rgba(242,240,234,.2)"/><rect x="30" y="34" width="260" height="146" rx="16" fill="url(#pa-hex)"/>
-    <g class="pa-coins" font-family="Manrope, system-ui, sans-serif" font-weight="700" text-anchor="middle">
-      <circle cx="118" cy="104" r="40" fill="#14181D" stroke="rgba(242,240,234,.55)" stroke-width="2"/><text x="118" y="118" font-size="40" fill="#F2F0EA">₿</text>
-      <circle cx="172" cy="114" r="36" fill="#171B20" stroke="rgba(242,240,234,.4)" stroke-width="2"/><text x="172" y="127" font-size="34" fill="#CFCDC7">Ξ</text>
-      <circle cx="222" cy="104" r="32" fill="#1B2026" class="pa-coin" stroke-width="2"/><text x="222" y="116" font-size="32" class="pa-coin-t">₮</text></g>
-    <text x="52" y="166" class="pa-small">ON-CHAIN · PRICE LOCKED</text></svg>`,
-  apple: `<svg viewBox="0 0 320 200" aria-hidden="true"><defs><linearGradient id="pa-p1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2B3139"/><stop offset="1" stop-color="#0B0D10"/></linearGradient></defs>
-    <rect x="112" y="14" width="96" height="176" rx="20" fill="url(#pa-p1)" stroke="rgba(242,240,234,.3)" stroke-width="2"/><rect x="146" y="22" width="28" height="7" rx="3.5" fill="#050607"/>
-    <path d="M210 54v26" stroke="rgba(242,240,234,.5)" stroke-width="3" stroke-linecap="round"/>
-    <g class="pa-acc" fill="none" stroke-width="2" stroke-linecap="round"><path d="M220 58h10M220 66h14M220 74h10"/></g>
-    <rect x="122" y="70" width="76" height="48" rx="7" fill="#1B2026" stroke="rgba(242,240,234,.25)"/><rect x="126" y="62" width="68" height="42" rx="7" fill="#262C33" stroke="rgba(242,240,234,.3)"/>
-    <rect x="132" y="76" width="14" height="10" rx="2" fill="#C9CBCE"/>
-    <g fill="none" stroke="rgba(242,240,234,.75)" stroke-width="2" stroke-linecap="round"><path d="M146 138h-6v6M174 138h6v6M146 166h-6v-6M174 166h6v-6"/></g>
-    <circle cx="160" cy="152" r="5" class="pa-dot"/></svg>`,
-  google: `<svg viewBox="0 0 320 200" aria-hidden="true"><defs><linearGradient id="pa-g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2B3139"/><stop offset="1" stop-color="#0B0D10"/></linearGradient></defs>
-    <rect x="70" y="20" width="92" height="166" rx="18" fill="url(#pa-g1)" stroke="rgba(242,240,234,.3)" stroke-width="2" transform="rotate(-8 116 103)"/>
-    <g transform="rotate(-8 116 103)"><circle cx="116" cy="34" r="3.5" fill="#050607"/><rect x="84" y="66" width="64" height="40" rx="7" fill="#262C33" stroke="rgba(242,240,234,.3)"/><rect x="90" y="78" width="13" height="9" rx="2" fill="#C9CBCE"/>
-      <path d="M92 128h48M92 140h32" stroke="rgba(242,240,234,.3)" stroke-width="5" stroke-linecap="round"/></g>
-    <g class="pa-acc" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M182 90a16 16 0 0 1 0 24"/><path d="M192 82a28 28 0 0 1 0 40"/><path d="M202 74a40 40 0 0 1 0 56"/></g>
-    <rect x="222" y="66" width="64" height="86" rx="10" fill="#14181D" stroke="rgba(242,240,234,.25)"/><rect x="230" y="76" width="48" height="26" rx="4" fill="#0A0C0F" stroke="rgba(242,240,234,.15)"/>
-    <path d="M232 116h12M250 116h12M268 116h8M232 130h12M250 130h12M268 130h8" stroke="rgba(242,240,234,.35)" stroke-width="4" stroke-linecap="round"/></svg>`,
-};
-const PAY_INFO = {
-  card: { sub: ['pay.cardS', 'Visa · Mastercard · American Express'], when: ['pay.instant', 'Instant'], marks: ['visa', 'mastercard', 'amex'],
-    pts: [['pay.card1', 'Credit or debit, charged in your local currency'], ['pay.card2', 'Verified with your bank by 3‑D Secure'], ['pay.card3', 'Your card number never touches our servers']] },
-  bank: { sub: ['pay.bankS', 'Local & international · IBAN / SWIFT'], when: ['pay.cleared', 'When the transfer clears'], marks: [],
-    pts: [['pay.bank1', 'Our bank details arrive with your order confirmation'], ['pay.bank2', 'Ideal for large, business and government orders'], ['pay.bank3', 'Your build starts the moment the funds arrive']] },
-  crypto: { sub: ['pay.cryptoS', 'USDT · USDC · BTC · ETH'], when: ['pay.chain', 'After on-chain confirmation'], marks: [],
-    pts: [['pay.crypto1', 'Through a licensed crypto payment provider'], ['pay.crypto2', 'The price is locked in your currency at checkout'], ['pay.crypto3', 'Pay from any wallet or exchange account']] },
-  apple: { sub: ['pay.appleS', 'iPhone · iPad · Mac · Apple Watch'], when: ['pay.instant', 'Instant'], marks: ['applepay'],
-    pts: [['pay.apple1', 'Confirm with Face ID, Touch ID or a double-click'], ['pay.apple2', 'Your card number is never shared with us'], ['pay.apple3', 'Works in Safari and on any device with Wallet']] },
-  google: { sub: ['pay.googleS', 'Android · Chrome · Wear OS'], when: ['pay.instant', 'Instant'], marks: ['googlepay'],
-    pts: [['pay.google1', 'Pay with the cards saved in your Google account'], ['pay.google2', 'Protected by your phone’s screen lock'], ['pay.google3', 'One tap in Chrome or on Android']] },
-};
-const tt = ([k, en], vars) => t(k, en, vars);
-const plus = '<i class="xp-plus" aria-hidden="true"></i>';
-const more = (id, body) => `<div class="xp-more" id="${id}" role="region"><div class="xp-in">${body}</div></div>`;
-const list = pts => `<ul class="xp-list">${pts.map(p => `<li>${ICON.check}<span>${p}</span></li>`).join('')}</ul>`;
+// ── Partners ──────────────────────────────────────────────────────────────
+// The payment cards moved to the Shipping & delivery page's "Ways to pay" (owner, 2026-12-02): paycards.js.
 
 // "Our partners" — once on the home page, where the "Why GILTRO" numbers used to be (owner, 2026-11-27: those four facts
-// already live in How it works, the service centre, shipping and the payment box below). Brands: config.js PARTNERS.
+// already live in How it works, the service centre, shipping and its Ways to pay). Brands: config.js PARTNERS.
 function partnersHTML() {
   const src = p => p.src || `${PARTNER_ICONS}${p.icon}.svg`;
-  // a slow advertising ticker (owner, 2026-11-28): the marks drift past and loop seamlessly — the list is shown twice,
-  // the copy hidden from screen readers — and stop while the pointer rests on them
-  const marks = hidden => PARTNERS.map(p => `<li title="${esc(p.name)}"${hidden ? ' aria-hidden="true"' : ''}>
-      <img src="${esc(src(p))}" alt="${hidden ? '' : esc(p.name)}" loading="lazy" decoding="async" class="${p.src ? '' : 'pt-mono'}${p.wide ? ' pt-wide' : ''}"></li>`).join('');
-  return `<div class="pt-line"><p class="eyebrow">${t('pt.eyebrow', 'Our partners')}</p><div class="pt-marquee"><ul class="pt-row" role="list">${marks(false)}${marks(true)}</ul></div></div>`;
+  // HYPERPC's way, quieter (owner, 2026-11-29: "Make My Partner same way as Hyper PC dun Make it like advertising make it
+  // Luxury more minamilist"): a still heading and one even grid of tiles, each the maker's mark in white — no ticker.
+  if (!document.querySelector('link[data-ptx-css]')) {
+    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('../css/partners.css', import.meta.url).href; l.dataset.ptxCss = ''; document.head.append(l);
+  }
+  return `<section class="ptx" aria-labelledby="ptx-h"><h2 class="ptx-h" id="ptx-h">${t('pt.eyebrow', 'Our partners')}</h2>
+    <ul class="ptx-grid" role="list">${PARTNERS.map((p, i) => `<li class="ptx-tile" style="--i:${i}" title="${esc(p.name)}">
+      <img src="${esc(src(p))}" alt="${esc(p.name)}" loading="lazy" decoding="async" class="${p.src ? '' : 'ptx-mono'}${p.wide ? ' ptx-wide' : ''}"></li>`).join('')}</ul></section>`;
 }
 
-function payHTML() {
-  const marks = keys => keys.filter(k => PAY_MARKS[k]).map(k => `<img src="${esc(PAY_MARKS[k])}" alt="${esc(k)}" loading="lazy">`).join('');
-  const pays = PAYMENTS.map(p => { const I = PAY_INFO[p.key]; if (!I) return '';
-    return `<article class="pay-card xp" data-xp id="pay-${p.key}" data-pay="${p.key}">
-      <button class="xp-top" type="button" aria-expanded="false" aria-controls="pay-x-${p.key}">
-        <span class="pay-art">${PAY_ART[p.key]}</span>
-        <span class="pay-name">${t('pay.' + p.key, p.en)}</span><small class="pay-sub">${marks(I.marks) || tt(I.sub)}</small>${plus}</button>
-      ${more('pay-x-' + p.key, `${list(I.pts.map(x => tt(x)))}<p class="pay-when"><span>${t('pay.when', 'Confirmed')}</span><b>${tt(I.when)}</b></p>`)}</article>`; }).join('');
-  return `<div class="pay-box"><p class="eyebrow">${t('pay.secure', 'Secure checkout')}</p><h3>${t('pay.title', 'Pay the way that suits you.')}</h3>
-      <p class="muted">${t('pay.text2', 'Five ways to pay, each confirmed before your build begins. Tap a card for the details.')}</p>
-      <div class="pay-grid">${pays}</div></div>`;
-}
-function toggleXp(box, open = box.querySelector('.xp-top').getAttribute('aria-expanded') !== 'true') {
-  box.classList.toggle('open', open); box.querySelector('.xp-top').setAttribute('aria-expanded', open);
-}
 
 export function mountFinder() {
-  const first = $('[data-finder]'); if (!first) return;
-  // "Which GILTRO" here; "Three questions", partners and payments in the section after the Explore cards (home page),
-  // or right below it when a page has no second section
-  const second = $('[data-finder-2]');
-  const compare = `<header class="sec-head"><p class="eyebrow">${t('cmp.eyebrow', 'Compare')}</p><h2 class="h-1 ink">${t('cmp.title', 'Which {brand} is right for you?', { brand: BRAND.name })}</h2></header>
-    <div class="cmp-scroll">${compareHTML()}</div>`;
-  const rest = `<header class="sec-head"${second ? '' : ' style="margin-top:clamp(40px,5vw,72px)"'}><p class="eyebrow">${t('qz.eyebrow', 'Find your match')}</p><h2 class="h-1 ink">${t('qz.title', 'Three questions. One perfect build.')}</h2></header>
-    ${quizHTML()}
-    ${partnersHTML()}
-    ${payHTML()}`;
-  if (second) { first.innerHTML = `<div class="container">${compare}</div>`; second.innerHTML = `<div class="container">${rest}</div>`; }
-  else first.innerHTML = `<div class="container">${compare}${rest}</div>`;
-  const roots = [first, second].filter(Boolean);
-  roots.forEach(r => { hydrateMedia(r); refreshPrices(r); });
+  // "Which GILTRO is right for you?" lives in the "Choose your deity" panel now (gaming-pcs.js, owner 2026-12-02/03); this
+  // section keeps our partners. The quiz, why-us numbers and payment cards left the home page earlier.
+  const box = $('[data-finder-2]') || $('[data-finder]'); if (!box) return;
+  box.innerHTML = `<div class="container">${partnersHTML()}</div>`;
+  hydrateMedia(box); refreshPrices(box);
   renderMatch();
-  const root = document;   // the handlers below look across both sections
-  roots.forEach(r => r.addEventListener('click', e => {
+  box.addEventListener('click', e => {
     const jump = e.target.closest('[data-open-pay]');
-    if (jump) { e.preventDefault(); const c = $(`#pay-${jump.dataset.openPay}`, root); if (!c) return; toggleXp(c, true);
+    if (jump) { e.preventDefault(); const c = $(`#pay-${jump.dataset.openPay}`); if (!c) return; toggleXp(c, true);
       c.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' }); return; }
     const x = e.target.closest('.xp-top'); if (x) return toggleXp(x.closest('[data-xp]'));
-    const sw = e.target.closest('[data-cmp-sw]');
-    if (sw) {
-      e.preventDefault(); if (sw.getAttribute('aria-checked') === 'true') return;
-      const [k, cl] = sw.dataset.cmpSw.split(':'), c = COLS.find(x => x.k === k); if (!c) return;
-      const mine = c.all.filter(x => x.v.color === cl), top = mine.at(-1), low = mine[0]; if (!top) return;
-      $$(`[data-cmp-sw^="${k}:"]`, root).forEach(b => b.setAttribute('aria-checked', b === sw));
-      const name = $(`[data-cmp-name="${k}"]`, root); if (name) name.textContent = colourWord(cl);
-      const col = $(`[data-cmp-col="${k}"]`, root), from = $('[data-cmp-from]', col);
-      if (from) { from.dataset.price = low.v.price; from.textContent = money(low.v.price); }
-      col.href = `shop.html?series=${k}`;
-      const cfg = $(`[data-cmp-cfg="${k}"]`, root); if (cfg) cfg.href = `configure.html?preset=${top.fam.id}&tier=${top.v.tier}&color=${cl}`;
-      swapMedia($('[data-cmp-media]', col), top.v.photo || top.v.media, { size: 360, alt: c.S.name });
-      return;
-    }
     const b = e.target.closest('[data-q]'); if (!b) return;
     const [k, v] = b.dataset.q.split(':'); Q[k] = v;
-    $$(`[data-q^="${k}:"]`, root).forEach(x => x.setAttribute('aria-pressed', x === b)); renderMatch();
-  }));
+    $$(`[data-q^="${k}:"]`, box).forEach(y => y.setAttribute('aria-pressed', y === b)); renderMatch();
+  });
 }

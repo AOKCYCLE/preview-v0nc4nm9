@@ -1,0 +1,46 @@
+/* KYC notice (kyc.js): Ra's quiet word on the page, and the legal dialog before a quote. Calm, formal, on the dark theme. */
+.kyc-ra { display: flex; align-items: flex-start; gap: 18px; padding: 22px 24px; border-radius: 22px; border: 1px solid rgba(242, 240, 234, .08);
+  background: radial-gradient(120% 140% at 0% 0%, rgba(196, 160, 92, .10), transparent 60%), rgba(242, 240, 234, .025); }
+.kyc-ra-av { flex: none; width: 64px; height: 64px; display: grid; place-items: center; }
+.kyc-ra-av svg { width: 64px; height: 64px; }
+.kyc-ra-say { position: relative; min-width: 0; }
+.kyc-ra-say > b { font: 600 13px var(--font-display); letter-spacing: .06em; color: var(--gold, #C4A05C); }
+.kyc-ra-say p { margin: 6px 0 14px; color: var(--text-2); font-size: 15px; line-height: 1.6; max-width: 70ch; }
+.kyc-ra-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+.kyc-ra-btns .btn { display: inline-flex; align-items: center; gap: 8px; }
+.kyc-ra-btns .btn svg { width: 16px; height: 16px; }
+.kyc-ra-link { display: inline-flex; align-items: center; gap: 6px; font: 600 13px var(--font-display); color: var(--text); }
+.kyc-ra-link svg, .kyc-forms svg { width: 14px; height: 14px; }
+[dir='rtl'] .kyc-ra-link svg, [dir='rtl'] .kyc-forms svg { transform: scaleX(-1); }
+
+.kyc-dlg { width: min(640px, calc(100vw - 32px)); max-height: calc(100vh - 48px); margin: auto; padding: 0; border: 1px solid rgba(242, 240, 234, .12); border-radius: 24px;
+  background: #0E1013; color: var(--text); box-shadow: 0 40px 120px rgba(0, 0, 0, .6); overflow: auto; animation: kyc-in .35s var(--ease-out, ease) both; }
+.kyc-dlg::backdrop { background: rgba(5, 6, 8, .72); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); animation: kyc-fade .3s ease both; }
+.kyc-dlg.out { animation: kyc-out .22s ease both; }
+@keyframes kyc-in { from { opacity: 0; transform: translateY(14px) scale(.985); } }
+@keyframes kyc-out { to { opacity: 0; transform: translateY(8px); } }
+@keyframes kyc-fade { from { opacity: 0; } }
+.kyc-in { display: grid; gap: 20px; padding: 28px clamp(20px, 4vw, 34px) 26px; margin: 0; }
+.kyc-in header { display: flex; align-items: flex-start; gap: 16px; }
+.kyc-in header > div { flex: 1; min-width: 0; }
+.kyc-badge { flex: none; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 14px; color: var(--gold, #C4A05C); background: rgba(196, 160, 92, .1); border: 1px solid rgba(196, 160, 92, .25); }
+.kyc-badge svg { width: 24px; height: 24px; }
+.kyc-eyebrow { margin: 0 0 4px; font: 600 11px var(--font-mono, monospace); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.kyc-in h2 { margin: 0; font: 600 clamp(20px, 2.4vw, 26px)/1.2 var(--font-display); letter-spacing: -.01em; }
+.kyc-prod { margin: 6px 0 0; color: var(--text-2); font-size: 14px; }
+.kyc-x { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgba(242, 240, 234, .12); background: transparent; color: var(--text-2); cursor: pointer; }
+.kyc-x svg { width: 16px; height: 16px; }
+.kyc-x:hover { color: var(--text); border-color: rgba(242, 240, 234, .3); }
+.kyc-list { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1px solid rgba(242, 240, 234, .08); }
+.kyc-list li { display: flex; gap: 16px; padding: 16px 0; border-bottom: 1px solid rgba(242, 240, 234, .08); animation: kyc-in .45s var(--ease-out, ease) both; animation-delay: calc(80ms + var(--i) * 50ms); }
+.kyc-list li > span { flex: none; font: 600 12px var(--font-mono, monospace); color: var(--gold, #C4A05C); padding-top: 3px; }
+.kyc-list b { font: 600 15.5px var(--font-display); }
+.kyc-list p { margin: 4px 0 0; color: var(--text-2); font-size: 14.5px; line-height: 1.6; }
+.kyc-ok { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 14px; background: rgba(242, 240, 234, .04); border: 1px solid rgba(242, 240, 234, .1); cursor: pointer; font-size: 14px; line-height: 1.55; color: var(--text-2); }
+.kyc-ok input { flex: none; width: 18px; height: 18px; margin-top: 2px; accent-color: var(--gold, #C4A05C); }
+.kyc-in footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
+.kyc-forms { display: inline-flex; align-items: center; gap: 6px; font: 600 13px var(--font-display); color: var(--text-2); }
+.kyc-forms:hover { color: var(--text); }
+.kyc-in footer .btn[disabled] { opacity: .45; cursor: not-allowed; }
+@media (max-width: 560px) { .kyc-ra { flex-direction: column; } .kyc-in footer { flex-direction: column-reverse; align-items: stretch; } .kyc-in footer .btn { justify-content: center; } }
+@media (prefers-reduced-motion: reduce) { .kyc-dlg, .kyc-dlg::backdrop, .kyc-list li { animation: none; } }

@@ -1,0 +1,385 @@
+/* GILTRO AK workstations — landing page (workstations.html, assets/js/workstations.js).
+   Obsidian theme tokens (obsidian.css); each family has its series accent (art.js ACCENT_HEX). */
+.page-ws { --ws-ivory: #EDE5D3; --ws-lapis: #5F7FC2; --ws-gold: #C8A96E; --ws-teal: #5FA8A3;
+  /* one vivid colour per family (owner, 2026-11-29: "fix the colors … 10 out of 10"): crimson, sapphire, gold, aqua */
+  --ws-ak5: #EC5B67; --ws-ak7: #5B8DEF; --ws-ak9: #E7B661; --ws-akx: #33C7B5; }
+/* the family's colour on its eyebrow dash, instead of the site's lime */
+.page-ws .ws-fam-head .eyebrow::before, .page-ws .ws-stage-item .eyebrow::before { background: var(--ac); }
+.page-ws main { overflow-x: clip; }
+
+/* ── Hero: the four AK cases on one dark stage ─────────────────────────────────────────────────── */
+.ws-hero { position: relative; padding: clamp(40px, 7vw, 96px) 0 clamp(24px, 4vw, 48px); isolation: isolate; }
+.ws-hero-glow { position: absolute; inset: -10% -20% auto; height: 120%; z-index: -1; pointer-events: none;
+  background: radial-gradient(60% 50% at 50% 70%, rgba(200, 169, 110, .14), transparent 70%),
+              radial-gradient(40% 40% at 20% 85%, rgba(95, 127, 194, .12), transparent 70%),
+              radial-gradient(40% 40% at 80% 85%, rgba(95, 168, 163, .12), transparent 70%); }
+.ws-hero-in { display: grid; justify-items: center; text-align: center; gap: 14px; }
+.ws-h1 { font: 700 clamp(38px, 6.4vw, 84px)/1.02 var(--font-display); letter-spacing: -.025em; margin: 0; max-width: 16ch; text-wrap: balance; }
+.ws-lead { max-width: 62ch; margin: 0; color: var(--text-2); text-wrap: pretty; }
+.ws-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 10px; }
+.ws-cta .btn { padding-inline: 26px; }
+
+.ws-stage { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(8px, 2vw, 28px); margin-top: clamp(28px, 5vw, 56px);
+  padding-bottom: 28px; position: relative; }
+.ws-stage::after { content: ''; position: absolute; inset: auto 4% 0; height: 1px; background: linear-gradient(90deg, transparent, var(--line-2), transparent); }
+.ws-stage-item { position: relative; display: grid; justify-items: center; gap: 4px; padding: 12px 8px 18px; border-radius: 22px; text-align: center;
+  color: var(--text); transition: background .4s var(--ease), transform .4s var(--ease); }
+.ws-stage-item::before { content: ''; position: absolute; inset: 10% 8% 30%; z-index: -1; border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--ac) 30%, transparent), transparent); filter: blur(18px); opacity: .55; transition: opacity .4s var(--ease); }
+.ws-stage-item:hover { background: rgba(242, 240, 234, .03); transform: translateY(-4px); }
+.ws-stage-item:hover::before { opacity: 1; }
+.ws-stage-item { min-width: 0; align-content: start; }
+.ws-stage-img { position: relative; display: block; width: 100%; aspect-ratio: 3 / 4; min-width: 0; }
+.ws-stage-img img { position: absolute; inset: 0 7%; width: 86%; height: 100%; object-fit: contain; object-position: 50% 100%;
+  filter: drop-shadow(0 30px 30px rgba(0, 0, 0, .55)); -webkit-box-reflect: below 2px linear-gradient(transparent 82%, rgba(0, 0, 0, .18)); }
+.ws-stage-name { margin-top: 10px; font: 700 clamp(22px, 2.6vw, 34px)/1 var(--font-display); letter-spacing: -.01em; }
+.ws-stage-name::after { content: ''; display: block; width: 28px; height: 2px; margin: 8px auto 0; border-radius: 2px; background: var(--ac); }
+.ws-stage-sub { font-size: 13px; color: var(--muted); text-wrap: balance; }
+.ws-stage-from { font-size: 13px; color: var(--muted); } .ws-stage-from b { color: var(--text); font-weight: 600; }
+
+/* ── Sticky family bar ─────────────────────────────────────────────────────────────────────────────── */
+.ws-famnav { position: sticky; top: calc(var(--nav-h, 64px) + var(--top-h, 0px)); z-index: 20; background: rgba(9, 11, 13, .82); backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px); border-block: 1px solid var(--line); }
+.ws-famnav-in { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding-block: 8px; }
+.ws-famnav-in::-webkit-scrollbar { display: none; }
+.ws-famnav a { flex: none; padding: 8px 16px; border-radius: 999px; font: 600 13px var(--font-display); letter-spacing: .04em; color: var(--muted);
+  transition: color .3s var(--ease), background .3s var(--ease); }
+.ws-famnav a:hover, .ws-famnav a.on { color: var(--text); background: var(--surface-2); }
+
+/* ── A family ─────────────────────────────────────────────────────────────────────────────────────── */
+.ws-family { scroll-margin-top: 120px; }
+.ws-fam-head { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(20px, 4vw, 56px); align-items: end; margin-bottom: clamp(20px, 3vw, 36px); }
+.ws-fam-head .eyebrow { color: var(--ac); }
+.ws-fam-name { font: 700 clamp(48px, 8vw, 104px)/.9 var(--font-display); letter-spacing: -.03em; margin: 6px 0 12px;
+  background: linear-gradient(170deg, var(--text) 35%, color-mix(in srgb, var(--ac) 85%, var(--text)) 100%); -webkit-background-clip: text;
+  background-clip: text; color: transparent; -webkit-text-fill-color: transparent; padding-bottom: .04em; }
+.ws-family { position: relative; isolation: isolate; }
+.ws-family::before { content: ''; position: absolute; inset: 0 0 auto; height: 420px; z-index: -1; pointer-events: none;
+  background: radial-gradient(60% 100% at 15% 0%, color-mix(in srgb, var(--ac) 13%, transparent), transparent 70%); }
+.ws-fam-head .lead { margin: 0; max-width: 56ch; color: var(--text-2); }
+.ws-highlights { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ws-highlights li { padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); font-size: 14px; line-height: 1.35; }
+.ws-highlights li::before { content: ''; display: block; width: 14px; height: 2px; margin-bottom: 8px; border-radius: 2px; background: var(--ac); }
+
+.ws-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.ws-card { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; min-width: 0; border-radius: 22px; border: 1px solid var(--line); background: var(--surface);
+  overflow: hidden; scroll-margin-top: 140px; transition: border-color .35s var(--ease), transform .35s var(--ease); }
+.ws-card::before { content: ''; position: absolute; inset: 0 0 auto; height: 2px; z-index: 2; background: linear-gradient(90deg, transparent, var(--ac), transparent); opacity: .85; }
+.ws-card:hover { border-color: color-mix(in srgb, var(--ac) 45%, var(--line-2)); transform: translateY(-3px);
+  box-shadow: 0 24px 60px -30px color-mix(in srgb, var(--ac) 55%, transparent); }
+/* the compare button (compare.css .card-cmp) sits above the card's accent edge and the photo */
+.ws-card > .ws-cmp { top: 16px; inset-inline-end: 16px; z-index: 4; }
+.ws-card-tags { position: absolute; inset: auto auto 14px 14px; z-index: 2; display: flex; flex-wrap: wrap; gap: 6px; }
+[dir='rtl'] .ws-card-tags { inset: auto 14px 14px auto; }
+.ws-card-tags b { padding: 6px 10px; border-radius: 999px; font: 600 11.5px var(--font-display); letter-spacing: .02em; color: var(--text);
+  background: rgba(9, 11, 13, .72); border: 1px solid color-mix(in srgb, var(--ac) 45%, transparent); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.ws-card.is-flash { animation: ws-flash 1.6s var(--ease); }
+@keyframes ws-flash { 0%, 60% { box-shadow: 0 0 0 2px var(--ac); } 100% { box-shadow: 0 0 0 0 transparent; } }
+.ws-card-img { position: relative; display: block; aspect-ratio: 1 / 1; min-width: 0; overflow: hidden;
+  background: radial-gradient(70% 60% at 50% 55%, color-mix(in srgb, var(--ac) 24%, transparent), transparent 75%),
+  linear-gradient(180deg, color-mix(in srgb, var(--ac) 6%, var(--bg-2)), var(--bg-2)); }
+.ws-card-img img { position: absolute; inset: 7% 10%; width: 80%; height: 86%; object-fit: contain; filter: drop-shadow(0 18px 22px rgba(0, 0, 0, .5));
+  transition: transform .6s var(--ease); }
+.ws-card:hover .ws-card-img img { transform: scale(1.04); }
+.ws-card-body { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto 1fr auto; min-width: 0; gap: 8px; padding: 16px 18px 18px; }
+.ws-tier { justify-self: start; margin: 0; padding: 4px 10px; border-radius: 999px; font: 600 10.5px var(--font-mono); letter-spacing: .18em; text-transform: uppercase;
+  color: var(--ac); background: color-mix(in srgb, var(--ac) 14%, transparent); border: 1px solid color-mix(in srgb, var(--ac) 35%, transparent); }
+.ws-name { margin: 0; font: 700 24px/1.1 var(--font-display); letter-spacing: -.01em; }
+.ws-name a { color: inherit; }
+.ws-purpose { margin: 0; font-size: 14px; line-height: 1.45; color: var(--text-2); }
+.ws-parts { list-style: none; margin: 6px 0 0; padding: 12px 0 0; display: grid; gap: 9px; border-top: 1px solid var(--line); align-content: start; }
+.ws-parts li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; align-items: start; font-size: 13.5px; line-height: 1.3; }
+.ws-parts svg { color: var(--muted); margin-top: 1px; }
+.ws-parts small { display: block; color: var(--muted); font-size: 12px; }
+.ws-buy { display: grid; gap: 12px; padding-top: 14px; border-top: 1px solid var(--line); margin-top: 6px; }
+.ws-from { display: grid; gap: 2px; }
+.ws-price { font: 700 22px/1 var(--font-display); letter-spacing: -.01em; }
+.ws-from small { color: var(--muted); font-size: 12px; }
+.ws-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ws-btns .btn { justify-content: center; padding: 11px 10px; font-size: 12px; }
+
+/* ── By field ─────────────────────────────────────────────────────────────────────────────────────── */
+.ws-field-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.ws-field { display: grid; align-content: start; gap: 8px; padding: 22px; border-radius: 20px; border: 1px solid var(--line); background: var(--surface); }
+.ws-field h3 { margin: 0; font: 700 21px/1.15 var(--font-display); }
+.ws-field p { margin: 0 0 6px; font-size: 14px; line-height: 1.45; }
+.ws-field ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.ws-field a { display: flex; justify-content: space-between; gap: 10px; padding: 9px 12px; border-radius: 12px; background: var(--surface-2); color: var(--text);
+  font-size: 14px; transition: background .3s var(--ease); }
+.ws-field a:hover { background: var(--surface-3); }
+.ws-field a b { font-weight: 600; color: var(--text-2); white-space: nowrap; }
+
+/* ── By software: one card per program, with its mark (Simple Icons, app-logos.js) in its brand colour ──────── */
+.ws-appcats { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 0 22px; padding: 5px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--bg-2); width: max-content; max-width: 100%; }
+.ws-appcats::-webkit-scrollbar { display: none; }
+.ws-appcats button { flex: none; height: 38px; padding: 0 18px; border-radius: 999px; font-size: 14px; color: var(--muted); cursor: pointer;
+  transition: color .3s var(--ease), background .3s var(--ease); }
+.ws-appcats button:hover { color: var(--text); }
+.ws-appcats button[aria-selected='true'] { background: var(--text); color: #090B0D; }
+.ws-app-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.ws-app { display: grid; grid-template-rows: auto auto 1fr auto auto; gap: 10px; padding: 24px; border-radius: 22px; border: 1px solid var(--line);
+  background: var(--surface); min-width: 0; transition: border-color .35s var(--ease), transform .35s var(--ease); }
+.ws-app[hidden] { display: none; }
+.ws-app:hover { border-color: var(--line-2); transform: translateY(-2px); }
+.ws-app-logos { display: flex; gap: 10px; margin-bottom: 4px; }
+.ws-logo { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 18px; flex: none;
+  background: radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--brand) 26%, transparent), color-mix(in srgb, var(--brand) 10%, var(--surface-2)) 70%);
+  border: 1px solid color-mix(in srgb, var(--brand) 38%, transparent); box-shadow: 0 14px 30px -18px color-mix(in srgb, var(--brand) 70%, transparent); }
+.ws-logo svg { width: 32px; height: 32px; fill: var(--brand); }
+.ws-logo.is-solid { background: linear-gradient(160deg, color-mix(in srgb, var(--brand) 82%, #fff), var(--brand)); border-color: rgba(242, 240, 234, .16); }
+.ws-logo.is-solid svg { fill: #fff; }
+.ws-logo.is-wide { width: 140px; }
+.ws-logo.is-wide svg { width: 108px; height: 36px; }
+.ws-logo.is-mono b { font: 700 24px/1 var(--font-display); letter-spacing: -.02em; color: var(--brand); }
+.ws-app h3 { margin: 0; font: 700 21px/1.15 var(--font-display); letter-spacing: -.01em; }
+.ws-app-pts { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; align-content: start; }
+.ws-app-pts li { position: relative; padding-inline-start: 16px; font-size: 14px; line-height: 1.45; color: var(--text-2); }
+.ws-app-pts li::before { content: ''; position: absolute; inset-inline-start: 0; top: .6em; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
+.ws-app-h { margin: 6px 0 0; font: 600 11px var(--font-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.ws-app-models { display: grid; gap: 6px; }
+.ws-app-models a { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 12px; background: var(--surface-2);
+  color: var(--text); font-size: 14px; border-inline-start: 3px solid var(--ac); transition: background .3s var(--ease); }
+.ws-app-models a:hover { background: var(--surface-3); }
+.ws-app-models b { font-weight: 600; color: var(--text-2); white-space: nowrap; }
+
+/* ── Compare ──────────────────────────────────────────────────────────────────────────────────────── */
+.ws-table-wrap { overflow-x: auto; border-radius: 20px; border: 1px solid var(--line); background: var(--surface); }
+.ws-table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 14px; }
+.ws-table th, .ws-table td { padding: 13px 16px; text-align: start; vertical-align: top; border-bottom: 1px solid var(--line); }
+.ws-table thead th { font: 700 17px var(--font-display); background: var(--surface-2); position: sticky; top: 0; }
+.ws-table thead th a { color: var(--text); }
+.ws-table tbody th { color: var(--muted); font-weight: 500; white-space: nowrap; position: sticky; inset-inline-start: 0; background: var(--surface); }
+.ws-table td { color: var(--text-2); }
+.ws-row-price td b { font: 700 18px var(--font-display); color: var(--text); }
+.ws-row-act td, .ws-row-act th { border-bottom: 0; }
+.ws-row-act .btn { padding: 9px 16px; font-size: 12px; }
+
+/* ── Promise and close ────────────────────────────────────────────────────────────────────────────── */
+.ws-promise-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.ws-promise-grid > div { display: grid; align-content: start; gap: 8px; padding: 22px; border-radius: 20px; border: 1px solid var(--line); background: var(--surface); }
+.ws-promise-grid svg { width: 26px; height: 26px; color: var(--gold); }
+.ws-promise-grid h3 { margin: 4px 0 0; font: 700 19px var(--font-display); }
+.ws-promise-grid p { margin: 0; font-size: 14px; line-height: 1.45; }
+.ws-final { display: grid; justify-items: center; text-align: center; gap: 8px; margin-top: clamp(40px, 6vw, 72px); }
+.ws-final h2 { margin: 0; text-wrap: balance; }
+.ws-final p { margin: 0; max-width: 56ch; }
+
+/* ── Responsive ───────────────────────────────────────────────────────────────────────────────────── */
+@media (max-width: 1180px) { .ws-grid, .ws-app-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ws-card-img { aspect-ratio: 16 / 11; } }
+@media (max-width: 900px) {
+  .ws-fam-head, .ws-field-grid { grid-template-columns: minmax(0, 1fr); }
+  .ws-promise-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ws-stage { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 18px; }
+}
+@media (max-width: 560px) {
+  .ws-grid, .ws-promise-grid, .ws-app-grid { grid-template-columns: minmax(0, 1fr); }
+  .ws-highlights { grid-template-columns: minmax(0, 1fr); }
+  .ws-cta { flex-direction: column; align-items: stretch; width: 100%; } .ws-cta .btn { justify-content: center; }
+  .ws-stage-img img { -webkit-box-reflect: unset; }
+}
+@media (prefers-reduced-motion: reduce) { .ws-stage-item, .ws-card, .ws-card-img img { transition: none; } .ws-card.is-flash { animation: none; } }
+
+/* ── Five in a row (owner, 2026-12-03: "5 each category and then 5 in the row … orient them"): each family's five models
+   side by side, cheapest on the left (Plus → Pro → Max → Ultra → AI). Below 1200 px the row keeps its five and slides
+   sideways in its own track (snap, the next card peeking), so the page itself never scrolls sideways. Workstations page
+   only: the servers page and the gaming page load this file too. */
+.page-ws .ws-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.page-ws .ws-card-body { padding: 14px 14px 16px; }
+.page-ws .ws-name { font-size: 21px; }
+.page-ws .ws-price { font-size: 20px; }
+.page-ws .ws-parts li { font-size: 13px; }
+.page-ws .ws-btns .btn { padding-inline: 6px; }
+.page-ws .ws-card-tags { inset: auto auto 10px 10px; gap: 4px; }
+[dir='rtl'] .page-ws .ws-card-tags { inset: auto 10px 10px auto; }
+.page-ws .ws-card-tags b { padding: 5px 8px; font-size: 11px; }
+@media (max-width: 1199px) {
+  .page-ws .ws-grid { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(250px, calc((100% - 24px) / 3.2));
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; padding: 4px 0 14px; scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--ac) 45%, transparent) transparent; }
+  .page-ws .ws-card { scroll-snap-align: start; }
+  .page-ws .ws-card-img { aspect-ratio: 1 / 1; }
+}
+@media (max-width: 560px) { .page-ws .ws-grid { grid-auto-columns: 80%; } }
+
+/* ── Home: "Professional solutions" — Workstations beside GPU Servers (index.html) ─────────────────── */
+.pro-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.pro-card { position: relative; display: grid; grid-template-rows: auto 1fr; min-height: clamp(420px, 44vw, 560px); padding: clamp(24px, 3.4vw, 44px);
+  border-radius: 28px; border: 1px solid var(--line); background: radial-gradient(80% 70% at 70% 80%, rgba(242, 240, 234, .06), transparent 70%), var(--surface);
+  overflow: hidden; isolation: isolate; color: var(--text); transition: border-color .4s var(--ease), transform .4s var(--ease); }
+.pro-card:hover { border-color: var(--line-2); transform: translateY(-3px); }
+.pro-copy { position: relative; z-index: 2; display: grid; justify-items: start; align-content: start; gap: 10px; max-width: 30ch; }
+.pro-title { margin: 0; font: 700 clamp(32px, 4vw, 52px)/1 var(--font-display); letter-spacing: -.02em; }
+.pro-sub { margin: 0; font-size: clamp(15px, 1.3vw, 17px); line-height: 1.45; color: var(--text-2); }
+.pro-btn { margin-top: 10px; display: inline-flex; align-items: center; gap: 8px; padding: 13px 22px; border-radius: 999px; background: var(--text); color: #090B0D;
+  font: 600 13px var(--font-display); letter-spacing: .06em; text-transform: uppercase; transition: background .3s var(--ease), box-shadow .3s var(--ease); }
+.pro-card:hover .pro-btn { background: #fff; box-shadow: 0 0 0 4px rgba(242, 240, 234, .12); }
+.pro-media { position: absolute; inset: 38% 0 0 22%; z-index: 1; pointer-events: none; }
+.pro-media > .media { position: absolute; inset: 0; }
+.pro-media .media img, .pro-media .media canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 80% 100%; }
+.pro-media > img { position: absolute; inset: 0 4% 0 auto; width: 62%; height: 100%; object-fit: contain; object-position: 100% 100%;
+  filter: drop-shadow(0 24px 30px rgba(0, 0, 0, .6)); transition: transform .8s var(--ease); }
+.pro-card:hover .pro-media > img { transform: translateY(-6px) scale(1.02); }
+[dir='rtl'] .pro-media { inset: 38% 22% 0 0; }
+/* a rack server is wide: it fills the card's lower half */
+.pro-media.pro-media-wide { inset: 42% 0 4% 8%; }
+.pro-media.pro-media-wide > img { inset: 0 2% 0 auto; width: 92%; object-position: 100% 100%; }
+[dir='rtl'] .pro-media.pro-media-wide { inset: 42% 8% 4% 0; }
+[dir='rtl'] .pro-media.pro-media-wide > img { inset: 0 auto 0 2%; object-position: 0 100%; }
+[dir='rtl'] .pro-media > img { inset: 0 auto 0 6%; object-position: 0 100%; }
+
+/* special edition (owner, 2026-11-29: "More Dark and Black Like its special edition with My Brand Glitro … elegant"):
+   a black stage under one soft spotlight, the machine in graphite black, the GILTRO mark engraved behind it in gold */
+.pro-card { border-color: rgba(242, 240, 234, .07);
+  background: radial-gradient(46% 40% at 72% 70%, rgba(196, 160, 92, .07), transparent 72%), radial-gradient(120% 90% at 50% -10%, #15171B, #060708 62%); }
+.pro-card::before { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(30% 46% at 72% 34%, rgba(242, 240, 234, .07), transparent 70%); transition: opacity .6s var(--ease); }
+.pro-card::after { content: ''; position: absolute; inset-inline: 26% 6%; bottom: 13%; height: 1px; z-index: 0; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(196, 160, 92, .38), transparent); }
+.pro-card:hover { border-color: rgba(196, 160, 92, .28); }
+.pro-mark { position: absolute; z-index: 0; width: 58%; inset-inline-end: -6%; top: 6%; color: rgba(196, 160, 92, .085); pointer-events: none;
+  transition: color .6s var(--ease), transform 1.2s var(--ease); }
+.pro-card:hover .pro-mark { color: rgba(196, 160, 92, .14); transform: rotate(-4deg) scale(1.03); }
+.pro-tag { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 2px; font: 600 11px var(--font-mono); letter-spacing: .32em; color: var(--gold, #C4A05C); }
+.pro-plinth { position: absolute; z-index: 2; inset-inline-start: clamp(24px, 3.4vw, 44px); bottom: clamp(16px, 2vw, 24px); font: 600 10.5px var(--font-mono);
+  letter-spacing: .6em; color: rgba(196, 160, 92, .5); pointer-events: none; }
+.pro-media > img { filter: brightness(.86) contrast(1.12) saturate(.6) drop-shadow(0 30px 34px rgba(0, 0, 0, .75));
+  -webkit-box-reflect: below 2px linear-gradient(transparent 78%, rgba(0, 0, 0, .18)); }
+/* the rack server in graphite black, its silver turned to anodised metal */
+.pro-media.pro-media-wide > img { filter: grayscale(1) brightness(.52) contrast(1.3) drop-shadow(0 30px 34px rgba(0, 0, 0, .8)); }
+.pro-card:hover .pro-media > img { filter: brightness(.95) contrast(1.12) saturate(.7) drop-shadow(0 34px 40px rgba(0, 0, 0, .75)); }
+.pro-card:hover .pro-media.pro-media-wide > img { filter: grayscale(1) brightness(.6) contrast(1.3) drop-shadow(0 34px 40px rgba(0, 0, 0, .8)); }
+.pro-media.pro-media-ws > img { width: 56%; }
+@media (max-width: 760px) { .pro-mark { width: 74%; } .pro-media > img { -webkit-box-reflect: unset; } }
+@media (prefers-reduced-motion: reduce) { .pro-mark, .pro-card::before { transition: none; } .pro-card:hover .pro-mark { transform: none; } }
+[dir='rtl'] .pro-media .media img, [dir='rtl'] .pro-media .media canvas { object-position: 20% 100%; }
+@media (max-width: 900px) { .pro-pair { grid-template-columns: minmax(0, 1fr); } .pro-card { min-height: 440px; } }
+@media (prefers-reduced-motion: reduce) { .pro-card, .pro-media > img { transition: none; } }
+
+/* the compare table's family tabs (owner, 2026-11-29: "the aks up right not clickable" → "make it clearer"): the chosen
+   family lit in its own colour, the others plainly buttons */
+.page-ws [data-cmp-tabs] button { cursor: pointer; color: var(--text-2); font-weight: 500; }
+.page-ws [data-cmp-tabs] button:hover { color: var(--text); background: rgba(255, 255, 255, .07); }
+.page-ws [data-cmp-tabs] [data-cmptab="ak5"] { --fc: var(--ws-ak5); }
+.page-ws [data-cmp-tabs] [data-cmptab="ak7"] { --fc: var(--ws-ak7); }
+.page-ws [data-cmp-tabs] [data-cmptab="ak9"] { --fc: var(--ws-ak9); }
+.page-ws [data-cmp-tabs] [data-cmptab="akx"] { --fc: var(--ws-akx); }
+.page-ws [data-cmp-tabs] button[aria-selected='true'] { background: var(--fc); color: #0B0C0E; font-weight: 700;
+  box-shadow: 0 0 0 1px var(--fc), 0 8px 22px -8px var(--fc); }
+
+/* the buttons back, as the owner's reference shows them (owner, 2026-11-29: "get back the configurator on my cards") */
+.pro-btn { text-transform: none; letter-spacing: 0; font: 600 14px var(--font-display); padding: 12px 22px; }
+/* cinematic (owner, 2026-11-29: "make the images dark Premium as cinematic shoots"): the machine in the dark under one
+   warm key light from above, a cool rim behind it, haze on the floor, the edges falling to black */
+.pro-media::before { content: ''; position: absolute; inset: -18% -10% 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(38% 46% at 62% 48%, rgba(196, 160, 92, .22), transparent 70%), radial-gradient(30% 30% at 82% 30%, rgba(120, 150, 255, .10), transparent 70%); filter: blur(10px); }
+.pro-media::after { content: ''; position: absolute; inset: auto -10% -2% 0; height: 22%; z-index: 2; pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgba(6, 7, 8, .55) 55%, #060708); }
+.pro-card .pro-media > img { filter: brightness(.82) contrast(1.22) saturate(.75) sepia(.08) drop-shadow(0 34px 40px rgba(0, 0, 0, .8)); }
+.pro-card:hover .pro-media > img { filter: brightness(.94) contrast(1.2) saturate(.85) sepia(.06) drop-shadow(0 38px 44px rgba(0, 0, 0, .8)); }
+.pro-card { box-shadow: inset 0 0 120px 40px rgba(0, 0, 0, .55); }
+/* the NVIDIA Vera Rubin NVL72 rack: tall, standing on the right like the workstation's case */
+.pro-media.pro-media-rack { inset: 8% 2% 4% 52%; }
+.pro-media.pro-media-rack > img { inset: 0 6% 0 auto; width: 88%; height: 100%; object-fit: contain; object-position: 100% 100%; }
+.pro-card .pro-media.pro-media-rack > img { filter: brightness(.9) contrast(1.24) saturate(.9) drop-shadow(0 34px 40px rgba(0, 0, 0, .85)) drop-shadow(0 0 26px rgba(196, 160, 92, .18)); }
+.pro-card:hover .pro-media.pro-media-rack > img { filter: brightness(1) contrast(1.2) saturate(1) drop-shadow(0 38px 44px rgba(0, 0, 0, .85)) drop-shadow(0 0 34px rgba(196, 160, 92, .28)); }
+[dir='rtl'] .pro-media.pro-media-rack { inset: 8% 52% 4% 2%; }
+[dir='rtl'] .pro-media.pro-media-rack > img { inset: 0 auto 0 6%; object-position: 0 100%; }
+/* the flagship's price plate under the button */
+.pro-vr { display: grid; justify-items: start; gap: 4px; margin: 14px 0 0; padding: 12px 14px; border-radius: 16px; max-width: min(100%, 250px);
+  border: 1px solid rgba(196, 160, 92, .22); background: linear-gradient(160deg, rgba(196, 160, 92, .08), rgba(6, 7, 8, .4)); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.pro-vr:empty { display: none; }
+.pro-vr small { font: 600 10.5px var(--font-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--gold, #C4A05C); }
+.pro-vr b { font: 700 clamp(20px, 2vw, 26px)/1.1 var(--font-display); letter-spacing: -.01em; color: var(--text); }
+.pro-vr span:not(.kyc-chip) { font-size: 13px; color: var(--text-2); }
+.pro-vr .kyc-chip { margin-top: 4px; }
+@media (max-width: 760px) {
+  /* on a phone the rack stands under the price plate */
+  .pro-card:has(.pro-vr:not(:empty)) { min-height: 830px; }
+  .pro-media.pro-media-rack { inset: auto 0 3% 40%; height: 50%; }
+  [dir='rtl'] .pro-media.pro-media-rack { inset: auto 40% 3% 0; }
+}
+/* the owner's open quad-GPU workstation (owner, 2026-11-29: "use this for the workstation card"): graded dark in the file
+   itself (assets/img/home/ws-quad-gpu.webp), shown large in the card's lower right */
+.pro-media.pro-media-open { inset: 46% 3% 3% 20%; }
+.pro-media.pro-media-open > img { inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 100% 100%; -webkit-box-reflect: unset; }
+.pro-card .pro-media.pro-media-open > img { filter: brightness(1.38) contrast(1.08) saturate(1.05) drop-shadow(0 0 22px rgba(196, 160, 92, .2)) drop-shadow(0 30px 40px rgba(0, 0, 0, .85)); }
+.pro-card:hover .pro-media.pro-media-open > img { filter: brightness(1.55) contrast(1.08) saturate(1.08) drop-shadow(0 0 30px rgba(196, 160, 92, .3)) drop-shadow(0 34px 44px rgba(0, 0, 0, .85)); }
+[dir='rtl'] .pro-media.pro-media-open { inset: 46% 20% 3% 3%; }
+[dir='rtl'] .pro-media.pro-media-open > img { object-position: 0 100%; }
+@media (max-width: 760px) {
+  .pro-card:has(.pro-media-open) { min-height: 510px; }
+  .pro-media.pro-media-open { inset: auto 2% 3% 4%; height: 54%; }
+  [dir='rtl'] .pro-media.pro-media-open { inset: auto 4% 3% 2%; }
+}
+/* tablets and small laptops: the cards are narrow, so the photos start lower and the servers text keeps left of the rack */
+@media (min-width: 761px) { .pro-card:has(.pro-media-rack) .pro-copy { max-width: min(30ch, 56%); } }
+@media (min-width: 761px) and (max-width: 1300px) {
+  .pro-media.pro-media-rack { inset: 8% 2% 4% 58%; }
+  [dir='rtl'] .pro-media.pro-media-rack { inset: 8% 58% 4% 2%; }
+}
+
+/* ── HYPERPC's way (owner, 2026-12-03: "images for the device … zoomed and aggressive, and the title the same way"):
+   the title centred at the top with one grey line and the button under it, then the machine huge, zoomed in and cropped
+   by the card's edges: the workstation's open side filling the lower two thirds, the GPU server at an angle running
+   off the edge. GILTRO's own photos only. */
+.pro-card { grid-template-rows: auto; min-height: clamp(540px, 48vw, 740px); padding: 0; text-align: center; }
+.pro-card::after { display: none; }                                   /* the floor line belonged to the small floating machine */
+.pro-copy { justify-items: center; max-width: none; gap: 12px; padding: clamp(32px, 3.8vw, 56px) clamp(20px, 3vw, 40px) 0; }
+.pro-tag { justify-content: center; }
+.pro-title { font-size: clamp(36px, 4vw, 60px); }
+.pro-sub { max-width: 36ch; font-size: clamp(14.5px, 1.15vw, 16.5px); color: var(--muted); }
+.pro-btn { margin-top: 8px; }
+.pro-mark { width: 70%; inset-inline-end: 15%; top: 2%; color: rgba(196, 160, 92, .05); }
+.pro-plinth { display: none; }
+.pro-card .pro-media.pro-zoom { z-index: 1; }
+.pro-card .pro-media.pro-zoom > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; -webkit-box-reflect: unset;
+  transform-origin: 50% 30%; transition: transform 1.2s var(--ease), filter .6s var(--ease); }
+.pro-card:hover .pro-media.pro-zoom > img { transform: scale(1.04); }
+/* the workstation: its open side panel, wider than the card, from under the button to past the bottom edge */
+.pro-media.pro-zoom-ws { inset: 36% -8% -10% -8%; }
+.pro-media.pro-zoom-ws > img { object-position: 30% 62%; transform-origin: 30% 60%; }
+.pro-card .pro-media.pro-zoom-ws > img { filter: brightness(.9) contrast(1.18) saturate(.8) drop-shadow(0 30px 40px rgba(0, 0, 0, .8)); }
+/* the GPU server: big, tilted, running off the right and the bottom */
+.pro-media.pro-zoom-srv { inset: 44% -34% -16% -4%; }
+.pro-media.pro-zoom-srv > img { object-fit: contain; object-position: 0% 0%; transform: rotate(-6deg) scale(1.08); transform-origin: 30% 30%; }
+.pro-card:hover .pro-media.pro-zoom-srv > img { transform: rotate(-6deg) scale(1.12); }
+.pro-card .pro-media.pro-zoom-srv > img { filter: grayscale(.5) brightness(.66) contrast(1.28) drop-shadow(0 40px 50px rgba(0, 0, 0, .85)); }
+[dir='rtl'] .pro-media.pro-zoom-srv { inset: 44% -4% -16% -34%; }
+[dir='rtl'] .pro-media.pro-zoom-srv > img { object-position: 100% 0%; transform: rotate(6deg) scale(1.08); transform-origin: 70% 30%; }
+/* the photo fades in under the button (a mask on the photo itself, so no edge shows) */
+.pro-card .pro-media.pro-zoom > img { -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 24%); mask-image: linear-gradient(180deg, transparent 0%, #000 24%); }
+.pro-media.pro-zoom::after { height: 18%; }
+@media (max-width: 900px) {
+  .pro-card { min-height: clamp(480px, 118vw, 620px); }
+  .pro-media.pro-zoom-ws { inset: 42% -24% -10% -24%; }
+  .pro-media.pro-zoom-srv { inset: 50% -46% -14% -6%; }
+}
+@media (prefers-reduced-motion: reduce) { .pro-card .pro-media.pro-zoom > img { transition: none; } }
+
+/* the GPU Servers card: the whole NVIDIA Vera Rubin NVL72 rack again, nothing cut, standing tall and lit in the right
+   half of the card as in its first version (owner, 2026-12-03: "show more, the Vera Rubin is not noticed … the full pic
+   like the first one"; a close-up and a half-cut rack were tried before). The rack takes the space under the button (a
+   grid row of its own), so it never runs into the title or the button however tall the copy gets; the small GILTRO
+   mark over both titles is gone ("no need"). */
+.pro-card:has(.pro-zoom-vera) { grid-template-rows: auto 1fr; }
+.pro-media.pro-zoom-vera { position: relative; inset: auto; margin: clamp(16px, 2vw, 26px) clamp(16px, 2.4vw, 32px) clamp(14px, 2.2vw, 30px); }
+.pro-media.pro-zoom-vera::before { inset: -6% 0 0 40%; height: auto; z-index: -1; filter: blur(16px);
+  background: radial-gradient(40% 50% at 62% 56%, rgba(196, 160, 92, .24), transparent 72%); }
+.pro-media.pro-zoom-vera::after { inset: auto -10% -6% -10%; height: 12%; }
+.pro-card .pro-media.pro-zoom-vera > img { inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 78% 100%;
+  transform-origin: 78% 100%; -webkit-mask-image: none; mask-image: none;
+  filter: brightness(1.04) contrast(1.16) drop-shadow(0 30px 36px rgba(0, 0, 0, .85)) drop-shadow(0 0 26px rgba(196, 160, 92, .26)); }
+.pro-card:hover .pro-media.pro-zoom-vera > img { transform: translateY(-4px) scale(1.02);
+  filter: brightness(1.12) contrast(1.14) drop-shadow(0 34px 40px rgba(0, 0, 0, .85)) drop-shadow(0 0 34px rgba(196, 160, 92, .36)); }
+[dir='rtl'] .pro-media.pro-zoom-vera::before { inset: -6% 40% 0 0; }
+[dir='rtl'] .pro-card .pro-media.pro-zoom-vera > img { object-position: 22% 100%; transform-origin: 22% 100%; }
+
+/* the GPU Servers card in the workstation's style (owner, 2026-12-03: "make it match same style as the workstation"): the
+   opened eight-GPU server, wider than the card, from under the button to past the bottom edge, with the workstation's
+   grade, fade and hover zoom (pro-zoom-ws above) */
+.pro-media.pro-zoom-gpu { inset: 36% -8% -10% -8%; }
+.pro-media.pro-zoom-gpu > img { object-position: 58% 38%; transform-origin: 58% 40%; }
+.pro-card .pro-media.pro-zoom-gpu > img { filter: brightness(.8) contrast(1.22) saturate(.8) drop-shadow(0 30px 40px rgba(0, 0, 0, .8)); }
+.pro-card:hover .pro-media.pro-zoom-gpu > img { filter: brightness(.92) contrast(1.2) saturate(.85) drop-shadow(0 30px 40px rgba(0, 0, 0, .8)); }
+@media (max-width: 900px) { .pro-media.pro-zoom-gpu { inset: 42% -24% -10% -24%; } }

@@ -1,12 +1,22 @@
 // Shared site chrome + motion system: header/mega menu, footer, market & currency, cart,
 // search, page transitions, word reveals, tilt cards, lazy 3D product media.
-import { BRAND, MARKETS, DEFAULT_MARKET, PAYMENTS, TABBY, NO_SHIP, CURRENCIES, COUNTRY_CURRENCY, PARTNER_ICONS } from './config.js?v=63a0d973d9';
-import { t, tr, tx, getLang, setLang, applyI18n, numLocale, langInfo, LANGS } from './i18n.js?v=63a0d973d9';
-import { CATEGORIES, GROUPS, SERIES, PRODUCTS, byId, byNumber, idOfNumber, NUMBER_QUERY, seriesProducts, fromPrice, cat, catCount, PC_FINDER, pcMatches, TIERS } from './catalog.js?v=63a0d973d9';
-import { glyph, LOGO, wordmark, productSVG, phoneArt, ACCENT_HEX } from './art.js?v=63a0d973d9';
-import { search } from './search.js?v=63a0d973d9';
-import { REMOTE } from './config.js?v=63a0d973d9';
-import { track } from './track.js?v=63a0d973d9';
+import { BRAND, MARKETS, DEFAULT_MARKET, PAYMENTS, PAY_MARKS, TABBY, NO_SHIP, CURRENCIES, COUNTRY_CURRENCY, PARTNER_ICONS, COUNTRY_SITES } from './config.js?v=5b6f982e54';
+import { t, tr, tx, getLang, setLang, applyI18n, numLocale, langInfo, LANGS } from './i18n.js?v=5b6f982e54';
+import { reprice } from './catalog.js?v=5b6f982e54';
+import { shelfNet, shelfCat } from './pricing.js?v=5b6f982e54';
+import { CATEGORIES, GROUPS, SERIES, PRODUCTS, byId, byNumber, idOfNumber, NUMBER_QUERY, seriesProducts, fromPrice, cat, catCount, PC_FINDER, pcMatches, TIERS, OFF_LIST, SEARCHABLE, pageOf } from './catalog.js?v=5b6f982e54';
+import * as CATALOG from './catalog.js?v=5b6f982e54';   // CATALOG.PX: every photo's sizes (read this way so an older catalog.js still loads)
+import { glyph, LOGO, wordmark, productSVG, phoneArt, ACCENT_HEX } from './art.js?v=5b6f982e54';
+import { search } from './search.js?v=5b6f982e54';
+import { REMOTE, PROCESSING_FEE } from './config.js?v=5b6f982e54';
+import { track, gaItem } from './track.js?v=5b6f982e54';
+import { cmpCount, inCmp, toggleCmp, CMP_MAX } from './compare.js?v=5b6f982e54';
+import { serverChoices, formLabel, socketsLabel, SERVER_LINES } from './server-facts.js?v=5b6f982e54';   // the Servers menu (owner, 2026-11-29)
+
+// The server writes a storefront page's <title> for search engines (backend/seo.py marks it data-seo). In English
+// it stays: page scripts that set document.title (product.js, shop.js…) leave it as Google indexed it.
+{ const seoTitle = document.querySelector('title[data-seo]');
+  if (seoTitle && getLang() === 'en') Object.defineProperty(document, 'title', { configurable: true, get: () => seoTitle.textContent, set() {} }); }
 
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -20,6 +30,7 @@ export const L = (o, f = 'en') => (isAr() ? o[f === 'en' || f === 'name' ? 'ar' 
 export const Llist = (en = [], ar = []) => en.map((x, i) => tr(x, ar?.[i] ?? x));
 
 export const ICON = {
+  chart: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 20v-8M10 20V5M15 20v-6M20 20V9"/></svg>',
   search: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>',
   user: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.4-3.6 4.2-5.3 7.5-5.3s6.1 1.7 7.5 5.3"/></svg>',
   bag: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 016 0V8"/></svg>',
@@ -32,6 +43,7 @@ export const ICON = {
   chev: '<svg class="chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
   globe: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.6 5.4 3.6 8.5s-1.1 5.9-3.6 8.5c-2.5-2.6-3.6-5.4-3.6-8.5S9.5 6.1 12 3.5z"/></svg>',
   pin: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M12 21s-6.5-5.7-6.5-11.2a6.5 6.5 0 0113 0C18.5 15.3 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.3"/></svg>',
+  heart: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0112 7.3a4.3 4.3 0 017.5 2.5C19.5 15.4 12 20 12 20z"/></svg>',
   trash: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 7h14M10 11v6M14 11v6M7 7l1 12h8l1-12M9.5 7V5h5v2"/></svg>',
 };
 
@@ -72,6 +84,42 @@ function guessCountry() {
   if (tz.startsWith('America/')) return 'US';
   return DEFAULT_MARKET;
 }
+// ── Country websites (owner, 2026-11-29, after microless.com) ─────────────────────────────────────────────────────
+// uae.giltro.com, ksa.giltro.com, eg.giltro.com … open in that country: its currency, prices with its tax, delivery.
+// giltro.com sends a visitor to their country's site; choosing another country moves to that site, and the cart,
+// language and currency come along (each address keeps its own browser storage). Off giltro.com (this PC, the preview)
+// nothing changes.
+const SITES = COUNTRY_SITES, HOST = (location.hostname || '').toLowerCase();
+const ON_SITE = !!SITES?.domain && (HOST === SITES.domain || HOST.endsWith('.' + SITES.domain));
+const HOST_LABEL = ON_SITE && HOST !== SITES.domain && !HOST.startsWith('www.') ? HOST.slice(0, -(SITES.domain.length + 1)) : '';
+const HOST_COUNTRY = Object.keys(SITES?.labels || {}).find(c => SITES.labels[c] === HOST_LABEL) || '';
+// an address that is not (or no longer) a country site, e.g. ru.giltro.com: back to giltro.com
+if (ON_SITE && HOST_LABEL && !HOST_COUNTRY) location.replace(`https://${SITES.domain}${location.pathname}${location.search}`);
+const CARRY = ['cart.v1', 'lang', 'cur', 'curPinned'];
+const b64 = { enc: s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''),
+  dec: s => decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/')))) };
+const siteFor = code => `https://${SITES.labels[code] ? SITES.labels[code] + '.' : ''}${SITES.domain}`;
+export const countrySite = code => (ON_SITE ? siteFor(code) : null);
+function goToSite(code) {
+  const carry = { country: code };
+  for (const k of CARRY) { const v = localStorage.getItem(k); if (v != null) carry[k] = v; }
+  location.assign(`${siteFor(code)}${location.pathname}${location.search}#carry=${b64.enc(JSON.stringify(carry))}`);
+}
+if (ON_SITE && location.hash.startsWith('#carry=')) {   // arriving from another country's site
+  let langNow = getLang(), carried = null;
+  try { carried = JSON.parse(b64.dec(location.hash.slice(7))); } catch {}
+  history.replaceState(null, '', location.pathname + location.search);
+  if (carried) {
+    for (const k of CARRY) if (typeof carried[k] === 'string') localStorage.setItem(k, carried[k]);
+    if (typeof carried.country === 'string') localStorage.setItem('country', carried.country);
+    if (carried.lang && carried.lang !== langNow) location.reload();   // the page loads again in that language
+  }
+}
+if (HOST_COUNTRY) localStorage.setItem('country', HOST_COUNTRY);      // this address is that country
+else if (ON_SITE && !HOST_LABEL && !/bot|crawl|spider|slurp|facebookexternalhit|whatsapp|telegram|preview|lighthouse|headless/i.test(navigator.userAgent)) {   // giltro.com itself: to the visitor's country site (not crawlers: see seo.py hreflang)
+  const want = localStorage.getItem('country') || guessCountry();
+  if (SITES.labels[want]) goToSite(want);
+}
 const marketOf = c => (MARKETS[c] && !MARKETS[c].restricted ? c : 'WW');
 let countryCode = localStorage.getItem('country') || (MARKETS[localStorage.getItem('market')] && localStorage.getItem('market') !== 'WW' ? localStorage.getItem('market') : guessCountry());
 if (!canShip(countryCode)) countryCode = DEFAULT_MARKET;
@@ -80,13 +128,18 @@ const defaultCur = c => (CURRENCIES[COUNTRY_CURRENCY[c]] ? COUNTRY_CURRENCY[c] :
 let curCode = CURRENCIES[localStorage.getItem('cur')] ? localStorage.getItem('cur') : defaultCur(countryCode);
 export const market = () => ({ ...MARKETS[marketCode], code: marketCode, country: countryCode, countryName: countryName(countryCode),
   cur: curCode, rate: CURRENCIES[curCode], tabby: TABBY && !!MARKETS[marketCode].tabby && curCode === MARKETS[marketCode].cur });
+// every price in the catalogue ends in 99 on this market's shelf, in this currency (catalog.js reprice, pricing.js)
+const shelfMarket = () => ({ ...MARKETS[marketCode], rate: CURRENCIES[curCode] });
+reprice(shelfMarket());
 function localeChanged() {
+  reprice(shelfMarket()); rechargeCart();
   paintLocale(); refreshPrices(); renderCart();
   document.dispatchEvent(new CustomEvent('market:change'));
 }
 // Delivery country: tax and delivery follow it; the currency follows too unless the reader picked one themselves.
 export function setCountry(code) {
   if (!canShip(code)) return;
+  if (ON_SITE && (SITES.labels[code] || '') !== HOST_LABEL) return goToSite(code);   // another country's website
   countryCode = code; marketCode = marketOf(code); localStorage.setItem('country', code); localStorage.setItem('market', marketCode);
   if (!localStorage.getItem('curPinned')) { curCode = defaultCur(code); localStorage.setItem('cur', curCode); }
   localeChanged();
@@ -119,12 +172,20 @@ const NF = new Map();
 export function money(net, { tax = true, m = market() } = {}) {
   if (net == null) return t('price.quote', 'Price on request');
   const v = net * m.rate * (tax && m.incl ? 1 + m.vat : 1);
-  const k = m.cur + getLang();
-  if (!NF.has(k)) NF.set(k, new Intl.NumberFormat(numLocale(), { style: 'currency', currency: m.cur, minimumFractionDigits: 0, maximumFractionDigits: 0 }));
+  // small amounts that are not whole (the AED 5 processing fee in KWD or GBP: KWD 0.43, £1.07) keep their cents
+  const dp = Math.abs(v) < 10 && Math.abs(v - Math.round(v)) > 0.004 ? 2 : 0;
+  const k = m.cur + getLang() + dp;
+  if (!NF.has(k)) NF.set(k, new Intl.NumberFormat(numLocale(), { style: 'currency', currency: m.cur, minimumFractionDigits: dp, maximumFractionDigits: dp }));
   return NF.get(k).format(v);
 }
+// the AED 5 processing fee, shown before the cart too (owner, 2026-11-29: "the 5 aed processing fee its hidden should be
+// showed to customer"): the same amount the cart and checkout add, in the customer's currency
+export function feeNote(m = market()) {
+  if (!PROCESSING_FEE) return '';
+  return t('fee.note', '+ {x} processing fee per order', { x: money(PROCESSING_FEE / (m.incl ? 1 + (+m.vat || 0) : 1)) });
+}
 export function taxNote(m = market()) {
-  if (!m.incl) return t('tax.excl', '{tax} calculated at checkout', { tax: m.tax });
+  if (!m.incl) return '';   // owner, 2026-11-29: VAT is mentioned on prices for UAE customers only
   if (!m.vat) return t('tax.none', 'No VAT in {country}', { country: m.countryName || L(m, 'name') });
   return t('tax.incl', 'Incl. {rate}% {tax}', { rate: Math.round(m.vat * 100), tax: m.tax });
 }
@@ -132,6 +193,7 @@ export function refreshPrices(root = document) {
   $$('[data-price]', root).forEach(el => (el.textContent = money(+el.dataset.price)));
   $$('[data-quarter]', root).forEach(el => (el.textContent = money(+el.dataset.quarter / 4)));
   $$('[data-tax-note]', root).forEach(el => (el.textContent = taxNote()));
+  $$('[data-fee-note]', root).forEach(el => (el.textContent = feeNote()));
   $$('[data-eta]', root).forEach(el => (el.textContent = t('ship.eta', 'Delivery to {country}: {eta} working days', { country: market().countryName, eta: market().eta })));
 }
 
@@ -152,12 +214,38 @@ function fitStyle({ w, h, edge }, box = 1) {
   const mask = cut.map((c, i) => c && `linear-gradient(${dirs[i]}, #000 80%, transparent 100%)`).filter(Boolean);
   return `--fw:${(fw * 100).toFixed(1)}%;--fh:${(fh * 100).toFixed(1)}%${mask.length ? `;--mask:${mask.join(',')}` : ''}`;
 }
-export function mediaHTML(media, { size = 640, alt = '', cls = '', box = 1 } = {}) {
+// Every product photo in three sizes (tools/catalog/cutouts.py; owner, 2026-11-29: "all the images 4K crispy"): the card
+// copy (cutout-sm, 640 px), the page copy (cutout, 1600 px) and, where the maker's original allows, the 4K copy
+// (cutout-xl, up to 3840 px). The browser takes the smallest one that is sharp at the size and screen it is shown on.
+const PHOTO = /^media\/products\/(cutout|cutout-hi)\/([^/]+)\.webp$/;
+export const SM_PX = 640;
+export function srcsetOf(src, ownW) {
+  const m = PHOTO.exec(src || ''), d = m && CATALOG.PX?.[m[2]];
+  if (!d) return '';
+  const [w, h, xl] = d, sw = Math.round(w * Math.min(1, SM_PX / Math.max(w, h))), set = [];
+  if (sw < w * .87) set.push(`media/products/cutout-sm/${m[2]}.webp ${sw}w`);
+  set.push(`media/products/cutout/${m[2]}.webp ${w}w`);
+  if (m[1] === 'cutout-hi' && ownW > w && !(xl > ownW)) set.push(`${src} ${ownW}w`);   // the house PCs' large first view
+  if (xl) set.push(`media/products/cutout-xl/${m[2]}.webp ${xl}w`);
+  return set.join(', ');
+}
+// the largest copy there is of a photo: what the product pages' zoom opens
+export function largestOf(src) {
+  const m = PHOTO.exec(src || ''), d = m && CATALOG.PX?.[m[2]];
+  return d?.[2] ? `media/products/cutout-xl/${m[2]}.webp` : src;
+}
+// a card or 4K copy the server does not have yet (a photo added since the last deploy/photos.py): use the page copy
+document.addEventListener('error', e => { const im = e.target;
+  if (im?.tagName === 'IMG' && im.hasAttribute('srcset') && /\/cutout-(?:sm|xl)\//.test(im.currentSrc || '')) { im.removeAttribute('srcset'); im.removeAttribute('sizes'); } }, true);
+// no "auto" in sizes: browsers lay out an auto-sized image as 300 × 150 (contain: size), which pushed the card photos
+// down out of their frame on phones (2026-11-30); the card is about half the screen on a phone, its size/2 px elsewhere
+const sizesAttr = (src, size, own, sizes) => { const s = srcsetOf(src, own); return s ? ` srcset="${esc(s)}" sizes="${sizes || `(max-width: 700px) 46vw, ${Math.round(Math.min(size, 1400) / 2)}px`}"` : ''; };
+export function mediaHTML(media, { size = 640, alt = '', cls = '', box = 1, sizes = '' } = {}) {
   if (!media) return '';
   if (media.kind === 'svg') return `<div class="media media-svg ${cls}">${productSVG(media.art, media.accent)}</div>`;
   if (media.kind === 'phone') return `<div class="media media-phone ${cls}">${phoneArt(media)}</div>`;
   // Real product photo, or a replaceable placeholder file (assets/img/placeholders/<category>.svg).
-  if (media.kind === 'img') return `<div class="media media-img ${media.placeholder ? 'is-placeholder' : ''}${media.dark ? ' is-dark' : ''}${media.stage ? ' is-stage' : ''} ${cls}"><img src="${esc(media.src)}" alt="${esc(alt || media.alt || '')}" loading="lazy" decoding="async"${media.cut && media.w ? ` style="${fitStyle(media, box)}"` : ''}></div>`;
+  if (media.kind === 'img') return `<div class="media media-img ${media.placeholder ? 'is-placeholder' : ''}${media.dark ? ' is-dark' : ''}${media.stage ? ' is-stage' : ''} ${cls}"><img src="${esc(media.src)}"${media.placeholder ? '' : sizesAttr(media.src, size, media.w, sizes)} alt="${esc(alt || media.alt || '')}" loading="lazy" decoding="async"${media.cut && media.w ? ` style="${fitStyle(media, box)}"` : ''}></div>`;
   const spec = JSON.stringify({ ...media, size }).replace(/'/g, '&#39;');
   return `<div class="media media-3d ${cls}" data-shot='${spec}' role="img" aria-label="${esc(alt)}"><i class="skel"></i></div>`;
 }
@@ -166,7 +254,7 @@ const mio = new IntersectionObserver(entries => entries.forEach(async e => {
   if (!e.isIntersecting) return; mio.unobserve(e.target);
   const el = e.target, { size, ...spec } = JSON.parse(el.dataset.shot);
   try {
-    studio ||= await import('./studio.js?v=63a0d973d9');
+    studio ||= await import('./studio.js?v=5b6f982e54');
     const url = await studio.shot(spec, size);
     const img = new Image(); img.alt = el.getAttribute('aria-label') || ''; img.src = url;
     await img.decode().catch(() => {});
@@ -182,7 +270,10 @@ export function hydrateMedia(root = document) {
 
 // ── Product card ────────────────────────────────────────────────────────────
 const TAG = { new: ['tag.new', 'New'], best: ['tag.best', 'Best seller'], offer: ['tag.offer', 'Offer'] };
-export const stockLabel = s => ({ in: t('stock.in', 'In stock'), low: t('stock.low', 'Only a few left'), made: t('stock.made', 'Built to order'), quote: t('stock.quote', 'Configured with an engineer'), ask: t('stock.ask', 'Availability on request'), out: t('stock.out', 'Out of stock') }[s] || '');
+// "KYC applicable" on every server, small (owner, 2026-11-29: "add this KYC applicable small on all servers")
+export const kycChip = () => `<span class="kyc-chip" title="${esc(tr('End-user verification applies before we quote', 'يخضع للتحقق من المستخدم النهائي قبل عرض السعر'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3 4 6v6c0 4.6 3.4 8.4 8 9 4.6-.6 8-4.4 8-9V6l-8-3Z"/><path d="m8.5 12 2.4 2.4 4.6-4.8"/></svg>${esc(tr('KYC applicable', 'يخضع لـ KYC'))}</span>`;
+export const stockLabel = s => ({ in: t('stock.in', 'In stock'), low: t('stock.low', 'Only a few left'), made: t('stock.made', 'Built to order'), quote: t('stock.quote', 'Configured with an engineer'), ask: t('stock.ask', 'Availability on request'), out: t('stock.out', 'Out of stock'),
+  usa: t('stock.usa', 'Ships from outside the UAE') }[s] || '');   // no price (price on request / quotation): sourced from abroad (owner, 2026-11-29)
 // HYPERPC-style coloured studio tiles behind every product photo, one colour family per category (brand pink / green / violet).
 const STUDIO = {
   'graphics-cards': ['#5B3FD6', '#A48BFF'], processors: ['#1F6E5A', '#4FE3A6'], motherboards: ['#14506E', '#4CC3F0'], memory: ['#B0246A', '#FF7AB8'],
@@ -286,7 +377,7 @@ export const idsHTML = q => (q.model ? `<p class="card-ids" data-ids><span title
 const shortOf = p => String(p.short || '').split(' · ').filter(x => x && !/^(TBC|to be confirmed|n\/a)$/i.test(x.trim())).join(' · ');
 const priceHTML = (price, from, was) => (price == null ? `<span class="quote">${t('price.quote', 'Price on request')}</span>`
   : `${from ? `<small class="from">${t('pan.from', 'From')}</small>` : ''}<span data-price="${price}">${money(price)}</span>${was ? `<s data-price="${was}">${money(was)}</s>` : ''}`);
-const addHTML = (q, href, variant) => (q.price == null ? `<a class="card-add" href="${href}" aria-label="${t('a11y.quote', 'Request a quote')}">${ICON.arrow}</a>`
+const addHTML = (q, href, variant) => (q.price == null || q.system ? `<a class="card-add" href="${href}" aria-label="${t('a11y.quote', 'Request a quote')}">${ICON.arrow}</a>`
   : `<button class="card-add" data-add="${esc(q.id)}"${variant ? ` data-variant="${esc(variant)}"` : ''} aria-label="${t('a11y.add', 'Add to cart')}: ${esc(q.name)}">${ICON.plus}</button>`);
 const filmAttr = q => (q.photo ? '' : q.assembly ? `data-video="${q.assembly.src}" data-once` : q.video ? `data-video="${q.video.src}"` : '');
 // Component and accessory cards use one landscape picture frame (owner, 2026-11-28: "all my processor picture boxes
@@ -296,16 +387,18 @@ const TALL = new Set(['gaming-pcs', 'workstations', 'servers', 'luxury-phones', 
 export const isWide = p => !TALL.has(p.cat);
 export function productCard(p, { size = 560, pick } = {}) {
   const eds = cardEditions(p), ed = eds && (eds.find(e => e.key === pick) || eds[0]);
-  const q = ed ? ed.item : p, href = ed ? ed.href : `product.html?id=${encodeURIComponent(p.id)}`;
+  const q = ed ? ed.item : p, href = ed && !OFF_LIST.has(p.series) ? ed.href : pageOf(p);
   const price = ed ? ed.price : p.price, from = ed ? ed.from : p.fromPrice;
   const accent = ACCENT_HEX[p.media?.accent] || '#C8A96E', [s1, s2] = studioOf(p.cat), wide = isWide(p);
   const tags = (p.tags || []).map(x => TAG[x] && `<span class="tag tag-${x}">${t(...TAG[x])}</span>`).join('');
   return `<article class="card tilt${wide ? ' card-wide' : ''}" style="--ca:${accent};--s1:${s1};--s2:${s2}"${eds ? ` data-card="${esc(p.id)}" data-size="${size}"${p.pickTier ? ` data-tier="${esc(p.pickTier)}"` : ''}` : ''}>
     <a class="card-media" href="${href}" tabindex="-1" aria-hidden="true" ${filmAttr(q)}>${mediaHTML(q.photo || q.media, { size, alt: q.name, box: wide ? CARD_BOX : 1 })}<span class="card-sheen"></span>${(eds ? eds.some(e => e.item.illustration) : p.illustration) ? `<span class="illus-tag"${q.illustration ? '' : ' hidden'}>${t('img.illus', 'Illustration')}</span>` : ''}</a>
     <span class="stock card-stock stock-${q.stock}">${stockLabel(q.stock)}</span>
+    <button class="card-cmp" type="button" data-cmp="${esc(p.id)}" aria-pressed="${inCmp(p.id)}" aria-label="${tr('Compare', 'قارن')}: ${esc(q.name)}" title="${tr('Add to compare', 'أضف إلى المقارنة')}">${ICON.chart}</button>
+    ${REMOTE ? `<button class="card-wish" type="button" data-wish="${esc(p.id)}" aria-pressed="false" aria-label="${t('wish.save', 'Save to wishlist')}: ${esc(q.name)}" title="${t('wish.save', 'Save to wishlist')}">${ICON.heart}</button>` : ''}
     <div class="card-tags">${tags}</div>
     <div class="card-body">
-      <div class="card-meta"><span>${esc(p.brand)}</span></div>
+      <div class="card-meta"><span>${esc(p.brand)}</span>${p.cat === 'servers' ? kycChip() : ''}</div>
       <h3 class="card-title" title="${esc(q.name)}"><a href="${href}">${esc(cardName(q))}</a></h3>
       ${idsHTML(q)}
       <p class="card-short">${esc(shortOf(q))}</p>
@@ -328,7 +421,7 @@ function readyMedia(media, size, alt, frameBox = 1) {
   el.dataset.h = 1;
   const ready = (async () => {
     const { size: s, ...spec } = JSON.parse(el.dataset.shot);
-    studio ||= await import('./studio.js?v=63a0d973d9');
+    studio ||= await import('./studio.js?v=5b6f982e54');
     const img = new Image(); img.alt = alt || ''; img.src = await studio.shot(spec, s); await img.decode().catch(() => {});
     el.append(img); el.classList.add('loaded');
   })().catch(() => el.classList.add('failed'));
@@ -386,7 +479,7 @@ export function swapMedia(frame, media, { size = 560, alt = '', box = 1 } = {}) 
 // Three drop-down menus open when the pointer rests on Gaming PCs, Workstations or Catalog (owner, 2026-11-27):
 // big "model range" links on the left, then columns of ways in. Every finder link opens the shop filtered by the real
 // builds (catalog.js → PC_FINDER), and a choice that matches no build is left out.
-const MEGA_SERIES = ['anubis', 'osiris', 'amun', 'bastet'];   // the phone menu's series row
+const MEGA_SERIES = ['anubis', 'osiris', 'horus', 'bastet', 'amun'].filter(k => !OFF_LIST.has(k));   // the phone menu's series row (not ELIXIR: catalog.js OFF_LIST)
 const finderCol = (cat, pcs, title, key, extra = '') => {
   const items = Object.entries(PC_FINDER[key]).filter(([v]) => pcs.some(p => pcMatches(p, { [key]: v })))
     .map(([v, [label]]) => `<li><a href="shop.html?cat=${cat}&${key}=${v}">${esc(t(`finder.${key}.${v}`, label))}</a></li>`).join('');
@@ -395,24 +488,23 @@ const finderCol = (cat, pcs, title, key, extra = '') => {
 const rangeCol = links => `<div class="mc-col mc-range"><span class="mc-head">${t('mc.range', 'Model range')}</span><ul>${links.map(([href, label]) => `<li><a href="${href}">${label}</a></li>`).join('')}</ul></div>`;
 function megaGaming() {
   const pcs = PRODUCTS.filter(p => p.cat === 'gaming-pcs'), col = (...a) => finderCol('gaming-pcs', pcs, ...a);
+  // no "Series" column in this drop-down (owner, 2026-11-29: "remove this series, no need here")
   return `<div class="mega mega-catalog" id="mega-pcs"><div class="container mc-grid">
     ${rangeCol([['shop.html?cat=gaming-pcs', t('mc.all', 'All models')], ['shop.html?cat=gaming-pcs&stock=1', t('mc.stock', 'In stock')],
       ['shop.html?cat=gaming-pcs&help=1', t('mc.help', 'Help me choose')], ['configure.html', t('mc.cfg', 'Configurator')]])}
     <div class="mc-stack">${col(t('mc.tasks', 'Select by task'), 'task')}${col(t('mc.feature', 'Select by feature'), 'feature')}</div>
     <div class="mc-stack">${col(t('mc.game', 'Select by game'), 'game', `<li><a href="shop.html?cat=gaming-pcs&help=1">${t('mc.allGames', 'View all games')}</a></li>`)}${col(t('mc.price', 'Select by price'), 'under')}</div>
-    <div class="mc-stack">${col(t('mc.gpu', 'Select by graphics card'), 'gpu')}${col(t('mc.cpu', 'Select by processor'), 'cpu')}
-      <div class="mc-col"><span class="mc-head">${t('mc.series', 'Series')}</span><ul>${Object.keys(SERIES).filter(k => seriesProducts(k).some(p => p.cat === 'gaming-pcs'))
-        .map(k => `<li><a href="shop.html?series=${k}">${esc(L(SERIES[k], 'name'))}</a></li>`).join('')}</ul></div></div>
+    <div class="mc-stack">${col(t('mc.gpu', 'Select by graphics card'), 'gpu')}${col(t('mc.cpu', 'Select by processor'), 'cpu')}</div>
   </div></div>`;
 }
 function megaWork() {
   const pcs = PRODUCTS.filter(p => p.cat === 'workstations'), col = (...a) => finderCol('workstations', pcs, ...a);
   return `<div class="mega mega-catalog" id="mega-work"><div class="container mc-grid">
-    ${rangeCol([['shop.html?cat=workstations', t('mc.all', 'All models')], ['server.html', t('mc.servers', 'GPU servers')],
+    ${rangeCol([['workstations.html', t('mc.ak', 'AK workstations')], ['shop.html?cat=workstations', t('mc.all', 'All models')], ['servers.html', t('mc.servers', 'GPU servers')],
       ['shop.html?cat=workstations&stock=1', t('mc.stock', 'In stock')], ['configure.html?preset=thoth-pro', t('mc.cfg', 'Configurator')]])}
     <div class="mc-stack">${col(t('mc.use', 'Select by purpose'), 'use')}</div>
     <div class="mc-stack">${col(t('mc.app', 'Select by software'), 'app', `<li><a href="shop.html?cat=workstations">${t('mc.allApps', 'View all programs')}</a></li>`)}</div>
-    <div class="mc-stack">${col(t('mc.gpu', 'Select by graphics card'), 'wgpu')}${col(t('mc.cpu', 'Select by processor'), 'cpu')}</div>
+    <div class="mc-stack">${col(t('mc.gpu', 'Select by graphics card'), 'wgpu')}${col(t('mc.cpu', 'Select by processor'), 'wcpu')}</div>
   </div></div>`;
 }
 // Catalog: every part and accessory we sell, the way a flagship store files them (accessories · hardware · modding).
@@ -431,6 +523,43 @@ function megaCatalog() {
   </div></div>`;
 }
 
+// Servers (owner, 2026-11-29: "when i click server it should scroll down show the related … as per what i have"): every
+// way in comes from the servers we sell (server-facts.js) and opens servers.html on just those servers, or on that line
+function megaServers() {
+  const srv = PRODUCTS.filter(p => p.cat === 'servers' && SERVER_LINES.includes(p.series)), C = serverChoices(srv);   // what servers.html shows
+  const lines = SERVER_LINES.filter(k => SERIES[k] && srv.some(p => p.series === k));
+  const li = (href, label) => `<li><a href="${href}">${esc(label)}</a></li>`;
+  const col = (head, items) => (items ? `<div class="mc-col"><span class="mc-head">${head}</span><ul>${items}</ul></div>` : '');
+  const q = (k, v) => `servers.html?${k}=${encodeURIComponent(v)}#sv-results`;
+  return `<div class="mega mega-catalog" id="mega-servers"><div class="container mc-grid">
+    ${rangeCol([['servers.html', t('mc.allServers', 'All servers')], ['server.html', t('mc.srvCfg', 'Server configurator')],
+      ['servers.html#sv-compare', t('mc.srvCmp', 'Compare servers')], ['compliance.html', t('mc.kyc', 'KYC and compliance')]])}
+    <div class="mc-stack">${col(t('mc.line', 'Select by line'), lines.map(k => li(`servers.html#sv-${k}`, L(SERIES[k], 'name'))).join(''))}</div>
+    <div class="mc-stack">${col(t('mc.gpu', 'Select by graphics card'), C.gpu.map(v => li(q('gpu', v), v)).join(''))}</div>
+    <div class="mc-stack">${col(t('mc.cpu', 'Select by processor'), C.cpu.map(v => li(q('cpu', v), v)).join('') + C.cpus.map(n => li(q('cpus', n), socketsLabel(n))).join(''))}
+      ${col(t('mc.height', 'Select by height'), C.u.map(v => li(q('u', v), formLabel(v))).join(''))}</div>
+  </div></div>`;
+}
+
+// The menu word of the page you are on, in lime (owner, 2026-11-29: "when i click … server word should be highlighted,
+// clicked on catalog then the word highlighted"): the page's own section, worked out from its address
+const SERVICE_PAGES = ['services', 'upgrade', 'modding', 'maintenance', 'repairs', 'assembly'];
+const SUPPORT_PAGES = ['service-center', 'warranty', 'returns', 'answers', 'contact', 'support'];
+export function activeNav() {
+  const file = (location.pathname.split('/').pop() || 'index.html').toLowerCase(), q = new URLSearchParams(location.search);
+  const id = q.get('id'), s = q.get('series');
+  const p = file === 'product.html' && id ? byId(id) : file === 'configure.html' && q.get('preset') ? byId(q.get('preset')) : null;
+  const pc = p?.cat || q.get('cat') || (s && (SERIES[s]?.cat || 'gaming-pcs'));
+  if (/^servers?\.html$/.test(file) || file === 'compliance.html' || pc === 'servers') return 'servers';
+  if (file === 'workstations.html' || pc === 'workstations') return 'work';
+  if (pc === 'gaming-pcs' || file === 'configure.html') return 'pcs';
+  if (pc === 'luxury-phones' || pc === 'smartphones') return 'phones';
+  if (file === 'catalog.html' || pc) return 'catalog';
+  if (file === 'page.html' && SERVICE_PAGES.includes(id)) return 'services';
+  if ((file === 'page.html' && SUPPORT_PAGES.includes(id)) || ['shipping.html', 'contact.html', 'order.html'].includes(file)) return 'support';
+  return null;
+}
+
 // Smartphones (owner, 2026-11-28): Custom iPhone · Custom Samsung · Other · Choice — built from the editions we actually
 // sell (partner-phones.js), so the menu never lists a phone we don't have; Choice filters by who it's for.
 function megaPhones() {
@@ -441,12 +570,13 @@ function megaPhones() {
   const link = (q, label) => `<li><a href="shop.html?cat=luxury-phones&q=${encodeURIComponent(q)}">${esc(label)}</a></li>`;
   const col = (head, items) => `<div class="mc-stack"><div class="mc-col"><span class="mc-head">${head}</span><ul>${items}</ul></div></div>`;
   const iphone = grouped(devices(/^iPhone/)).map(([q, label]) => link(q, `${t('ph.custom', 'Custom')} ${label}`)).join('');
-  const samsung = devices(/^Galaxy/).map(d => link(d, `Samsung ${d}`)).join('');
+  const samsung = devices(/^Galaxy/).map(d => link(d, `Samsung ${d}`)).join('')
+    || `<li><a href="phone-configurator.html?c=v1.s26u.0.black.c.none.none.signature...">${t('ph.s26', 'Design your Galaxy S26 Ultra')}</a></li><li><a href="phone-configurator.html?c=v1.zfold.0.black.l-croc-black.none.none.signature...">${t('ph.fold', 'Design your Galaxy Z Fold')}</a></li>`;
   const other = devices(/^(?!iPhone|Galaxy)/).map(d => link(d, `${t('ph.custom', 'Custom')} ${d}`)).join('')
     || `<li><a href="page.html?id=about#contact">${t('ph.other', 'Other phones, on request')}</a></li>`;
   return `<div class="mega mega-catalog mega-phones" id="mega-phones"><div class="container mc-grid">
     ${col(t('ph.iphone', 'Custom iPhone'), iphone)}${col(t('ph.samsung', 'Custom Samsung'), samsung)}${col(t('ph.otherH', 'Other'), other)}
-    ${col(t('ph.choice', 'Choice'), `<li><a href="shop.html?cat=luxury-phones&for=him">${t('ph.him', 'For him')}</a></li><li><a href="shop.html?cat=luxury-phones&for=her">${t('ph.her', 'For her')}</a></li><li><a href="page.html?id=about#contact">${t('ph.personal', 'Personal design')}</a></li>`)}
+    ${col(t('ph.choice', 'Choice'), `<li><a href="shop.html?cat=luxury-phones&for=him">${t('ph.him', 'For him')}</a></li><li><a href="shop.html?cat=luxury-phones&for=her">${t('ph.her', 'For her')}</a></li><li><a href="phone-configurator.html"><b>${t('ph.configure', 'Design your own phone')}</b></a></li>`)}
   </div></div>`;
 }
 
@@ -455,7 +585,7 @@ function renderHeader() {
   const m = market();
   h.innerHTML = `
   <div class="topbar"><div class="container topbar-in">
-    <button class="tb-btn tb-loc" data-open-locale="country" aria-haspopup="dialog">${flagHTML(m.country, { cls: 'flag-xs', attr: 'data-country-flag' })}<span class="tb-k">${t('tb.deliver', 'Deliver to')}</span><b class="tb-country" data-country-label>${esc(m.countryName)}</b><b class="tb-code" data-country-code>${m.country}</b></button>
+    <button class="tb-btn tb-loc tb-geo" data-open-locale="country" aria-haspopup="dialog"><svg class="tb-pin" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 3 10.5l7.5 3 3 7.5z"/></svg><span class="tb-k sr-only">${t('tb.deliver', 'Deliver to')}</span><b class="tb-country" data-country-label>${esc(m.countryName)}</b><b class="tb-code" data-country-code>${m.country}</b></button>
     <div class="tb-end">
       <nav class="tb-help" aria-label="${t('tb.help', 'Help')}"><a href="shipping.html">${t('tb.ship', 'Shipping')}</a><a href="page.html?id=warranty">${t('foot.warrantyOnly', 'Warranty')}</a><a href="page.html?id=returns">${t('tb.returns', 'Returns')}</a></nav>
       <span class="tb-sep" aria-hidden="true"></span>
@@ -464,24 +594,43 @@ function renderHeader() {
     </div>
   </div></div>
   <nav class="nav" aria-label="Main"><div class="container nav-in">
-    <a class="brand" href="index.html" aria-label="${BRAND.name}">${LOGO}<span>${wordmark(BRAND.name)}</span></a>
+    <a class="brand" href="index.html" aria-label="${BRAND.name}"><span>${wordmark(BRAND.name)}</span></a>
     <ul class="menu">
-      <li data-mega="pcs"><a href="shop.html?cat=gaming-pcs" aria-haspopup="true">${t('nav.gaming', 'Gaming PCs')}${ICON.chev}</a></li>
-      <li data-mega="work"><a href="shop.html?cat=workstations" aria-haspopup="true">${t('nav.work', 'Workstations')}${ICON.chev}</a></li>
-      <li><a href="server.html">${t('nav.servers', 'Servers')}</a></li>
-      <li data-mega="catalog"><a href="catalog.html" aria-haspopup="true">${t('nav.catalog', 'Catalog')}${ICON.chev}</a></li>
-      <li data-mega="phones"><a href="shop.html?cat=luxury-phones" aria-haspopup="true">${t('nav.phones', 'Smartphones')}${ICON.chev}</a></li>
-      <li><a href="page.html?id=services">${t('nav.services', 'Services')}</a></li>
-      <li><a href="page.html?id=service-center">${t('nav.support', 'Support')}</a></li>
+      <!-- no arrows: the list drops down when the pointer rests on the word (owner, 2026-11-29: "remove this ugly arrow") -->
+      <li data-nav="pcs" data-mega="pcs"><a href="shop.html?cat=gaming-pcs" aria-haspopup="true">${t('nav.gaming', 'Gaming PCs')}</a></li>
+      <li data-nav="work" data-mega="work"><a href="workstations.html" aria-haspopup="true">${t('nav.work', 'Workstations')}</a></li>
+      <li data-nav="servers" data-mega="servers"><a href="servers.html" aria-haspopup="true">${t('nav.servers', 'Servers')}</a></li>
+      <li data-nav="catalog" data-mega="catalog"><a href="catalog.html" aria-haspopup="true">${t('nav.catalog', 'Catalog')}</a></li>
+      <li data-nav="phones" data-mega="phones"><a href="shop.html?cat=luxury-phones" aria-haspopup="true">${t('nav.phones', 'Smartphones')}</a></li>
+      <li data-nav="services"><a href="page.html?id=services">${t('nav.services', 'Services')}</a></li>
+      <li data-nav="support"><a href="page.html?id=service-center">${t('nav.support', 'Support')}</a></li>
     </ul>
     <div class="nav-actions">
-      <a class="btn btn-sm btn-gold nav-cfg" href="configure.html">${t('nav.configure', 'Configure')}</a>
       <button class="icon-btn" data-open-search aria-label="${t('a11y.search', 'Search')}">${ICON.search}</button>
-      <button class="icon-btn hide-sm" data-toast="${t('toast.account', 'Accounts, wishlists and saved builds connect to the backend in production.')}" aria-label="${t('a11y.account', 'Account')}">${ICON.user}</button>
+      ${REMOTE   // with the back office: the buyer's own orders page (orders placed in this browser); the static preview keeps the note (QA audit 2026-11-29)
+        // customer accounts (retail audit 2026-11-30): sign in / your account, and the wishlist beside it
+        ? `<a class="icon-btn hide-sm" href="account.html" data-acc-link aria-label="${t('acc.signin', 'Sign in or create an account')}" title="${t('acc.title', 'Your account')}">${ICON.user}</a>
+           <a class="icon-btn hdr-wish" href="account.html#wishlist" aria-label="${t('wish.title', 'Wishlist')}" title="${t('wish.title', 'Wishlist')}">${ICON.heart}<span class="cart-count wish-count" data-wish-count>0</span></a>`
+        : `<button class="icon-btn hide-sm" data-toast="${t('toast.account', 'Accounts, wishlists and saved builds connect to the backend in production.')}" aria-label="${t('a11y.account', 'Account')}">${ICON.user}</button>`}
+      <a class="icon-btn hdr-cmp" href="compare.html" aria-label="${tr('Compare', 'قارن')}" title="${tr('Compare', 'قارن')}">${ICON.chart}<span class="cart-count cmp-count" data-cmp-count>0</span></a>
       <button class="icon-btn cart-btn" data-open-cart aria-label="${t('a11y.cart', 'Cart')}">${ICON.bag}<span class="cart-count" data-cart-count>0</span></button>
       <button class="icon-btn burger" data-open-menu aria-label="${t('a11y.menu', 'Menu')}"><i></i><i></i></button>
     </div>
-  </div>${megaGaming()}${megaWork()}${megaCatalog()}${megaPhones()}</nav>`;
+  </div>${megaGaming()}${megaWork()}${megaServers()}${megaCatalog()}${megaPhones()}</nav>`;
+
+  // every drop-down keeps the same width, columns and type sizes (owner, 2026-11-29: "do my gaming PC and others same
+  // sizes without removing anything"), and each one ends just under its own last link: stretching them all to the
+  // tallest one's height left a big empty black space under the shorter ones (owner, 2026-11-29: "minimise this empty")
+
+  // the page's own menu word in lime, and the word you click lights at once (also for a link inside its drop-down)
+  const lightNav = key => $$('.menu > li[data-nav]', h).forEach(li => { const on = li.dataset.nav === key, a = $('a', li);
+    li.classList.toggle('is-active', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  lightNav(activeNav());
+  h.addEventListener('click', e => {
+    const li = e.target.closest('.menu > li[data-nav]'), mega = e.target.closest('.mega a') && e.target.closest('.mega');
+    const key = li?.dataset.nav || (mega && $(`[data-mega="${mega.id.replace('mega-', '')}"]`, h)?.dataset.nav);
+    if (key) lightNav(key);
+  });
 
   // Mega menus: rest the pointer on a menu item for a moment and its panel drops down (a pass over the bar on the way
   // somewhere else opens nothing); once one is open, moving along the bar switches at once. Keyboard: focus opens it.
@@ -499,7 +648,61 @@ function renderHeader() {
   });
 }
 
+// ── Product lists (owner, 2026-11-29: analytics built in): any container marked data-track-list="<name>" reports the
+// products it shows when it comes into view — and again when its products change (a filter) — as view_item_list, and
+// a click on one of them as select_item, with its place in the list. Product links are product.html?id=… links.
+const listIds = el => { const ids = []; el.querySelectorAll('a[href*="product.html?id="]').forEach(a => {
+  const id = new URL(a.getAttribute('href'), location.href).searchParams.get('id'); if (id && !ids.includes(id)) ids.push(id); }); return ids; };
+const listSent = new WeakMap(), listShown = new WeakSet(), listWatched = new WeakSet();
+function sendList(el) {
+  const ids = listIds(el).slice(0, 30), sig = ids.join(','), name = el.dataset.trackList || 'List';
+  if (!ids.length || listSent.get(el) === sig) return;
+  listSent.set(el, sig);
+  track('view_item_list', { list: name, items: ids.map((id, i) => gaItem(byId(id) || { id }, { index: i, list: name })) });
+}
+let listIO = null;
+function watchLists() {
+  if (listIO) return;
+  // any part of a list on screen counts (a 24-card grid is taller than the screen, so a share of it never would)
+  listIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { listShown.add(e.target); sendList(e.target); } else listShown.delete(e.target); }), { threshold: 0, rootMargin: '0px 0px -80px 0px' });
+  const scan = () => $$('[data-track-list]').forEach(el => {
+    if (!listWatched.has(el)) { listWatched.add(el); listIO.observe(el); }
+    else if (listShown.has(el)) sendList(el);              // its products changed while in view
+  });
+  let t = 0; new MutationObserver(() => { clearTimeout(t); t = setTimeout(scan, 400); }).observe(document.body, { childList: true, subtree: true });
+  scan();
+  document.addEventListener('click', e => {
+    const a = e.target.closest?.('a[href*="product.html?id="]'), el = a?.closest('[data-track-list]'); if (!el) return;
+    const id = new URL(a.getAttribute('href'), location.href).searchParams.get('id'), name = el.dataset.trackList || 'List';
+    track('select_item', { list: name, items: [gaItem(byId(id) || { id }, { index: Math.max(0, listIds(el).indexOf(id)), list: name })] });
+  }, true);
+}
+
 // Popular searches — shown in the search panel and the footer; only searches that find products are listed
+// The footer's payment tiles (owner, 2026-12-02: "make what I have the same logos like this"): one white tile per way to
+// pay, the card one as Visa + Mastercard. Wordmarks are simple-icons used as a mask in the brand's colour; an official
+// file listed in PAY_MARKS (config.js, from the brand's merchant kit) replaces the drawn tile.
+const PAY_TILES = { card: ['visa', 'mastercard'], bank: ['bank'], crypto: ['crypto'], apple: ['apple'], google: ['google'] };
+function payTile(k, label) {
+  if (PAY_MARKS[k]) return `<span class="pm"><img src="${esc(PAY_MARKS[k])}" alt="${esc(label)}" loading="lazy"></span>`;
+  const mark = n => `<i aria-hidden="true" style="--logo:url(${PARTNER_ICONS}${n}.svg)"></i>`;
+  const tile = (inner, name = label) => `<span class="pm pm-${k}" role="img" aria-label="${esc(name)}">${inner}</span>`;
+  switch (k) {
+    case 'visa': return tile(mark('visa'), 'Visa');
+    case 'mastercard': return tile('<svg viewBox="0 0 32 20" aria-hidden="true"><circle cx="11" cy="10" r="8" fill="#EB001B"/><circle cx="21" cy="10" r="8" fill="#F79E1B"/>'
+      + '<path d="M16 3.755A8 8 0 0 1 16 16.245 8 8 0 0 1 16 3.755z" fill="#FF5F00"/></svg>', 'Mastercard');
+    case 'apple': return tile(`${mark('apple')}<b>Pay</b>`);
+    case 'google': return tile(mark('googlepay'));
+    case 'crypto': return tile(`${mark('bitcoin')}<b>${esc(label)}</b>`);
+    case 'bank': return tile(`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 9.5 12 4l9 5.5M5.5 11v6.5M10 11v6.5M14 11v6.5M18.5 11v6.5M3 20h18"/></svg><b>${esc(label)}</b>`);
+  }
+  return tile(`<b>${esc(label)}</b>`);
+}
+// cards and wallets first, then bank transfer and crypto: where the footer column is narrow they wrap as two tidy rows
+const PAY_ORDER = ['visa', 'mastercard', 'apple', 'google', 'bank', 'crypto'];
+const payMarks = () => PAYMENTS.flatMap(p => (PAY_TILES[p.key] || [p.key]).map(k => [k, k === 'visa' || k === 'mastercard' ? k : t('pay.' + p.key, p.en)]))
+  .sort((a, b) => (PAY_ORDER.indexOf(a[0]) + 1 || 99) - (PAY_ORDER.indexOf(b[0]) + 1 || 99)).map(([k, l]) => payTile(k, l)).join('');
+
 const POPULAR = ['RTX 5090', 'RTX 5080', 'RTX 5070 Ti', 'RX 9070 XT', '9800X3D', 'Core Ultra 9', 'OLED monitor', '240Hz', 'Wireless headset',
   'Gaming mouse', 'DDR5 32GB', '2TB SSD', '360 liquid cooler', 'IronWolf', 'iPhone 17 Pro', 'Osiris'];
 let popularCache = null;
@@ -512,11 +715,11 @@ function renderFooter() {
   const group = (title, links) => `<div class="foot-group"><h4>${title}</h4><ul>${links.map(([href, label]) => `<li><a href="${href}">${label}</a></li>`).join('')}</ul></div>`;
   const catLink = id => [`shop.html?cat=${id}`, esc(L(cat(id) || { en: id }) || id)];   // names (and Arabic) from the catalogue
   const cols = [
-    [group(t('nav.gaming', 'Gaming PCs'), [['shop.html?cat=gaming-pcs', t('foot.allModels', 'All models')], ['index.html#pantheon', t('foot.series', 'Compare the series')],
+    [group(t('nav.gaming', 'Gaming PCs'), [['shop.html?cat=gaming-pcs', t('foot.allModels', 'All models')], ['gaming-pcs.html', t('foot.series', 'Compare the series')],
         ['configure.html', t('foot.configurator', 'Configurator')], ['shop.html?cat=gaming-pcs&help=1', t('mc.help', 'Help me choose')], ['configure.html?mode=guided', t('foot.ka', 'Build with Ra')]]),
-     group(t('nav.work', 'Workstations'), [['shop.html?cat=workstations', t('foot.allModels', 'All models')], ['configure.html?preset=thoth-pro', t('foot.configurator', 'Configurator')],
+     group(t('nav.work', 'Workstations'), [['workstations.html', t('mc.ak', 'AK workstations')], ['shop.html?cat=workstations', t('foot.allModels', 'All models')], ['configure.html?preset=thoth-pro', t('foot.configurator', 'Configurator')],
         ['page.html?id=business#studios', t('foot.studios', 'For studios & engineering')]])],
-    [group(t('nav.servers', 'Servers & AI'), [['shop.html?cat=servers', t('foot.allServers', 'All servers')], ['server.html', t('foot.serverCfg', 'Server configurator')]]),
+    [group(t('nav.servers', 'Servers & AI'), [['servers.html', t('mc.akr', 'AK R servers')], ['shop.html?cat=servers', t('foot.allServers', 'All servers')], ['server.html', t('foot.serverCfg', 'Server configurator')]]),
      group(t('nav.components', 'Components'), [catLink('graphics-cards'), catLink('processors'),
         catLink('motherboards'), catLink('memory'), catLink('storage'),
         catLink('hdd'), catLink('power-supplies'), catLink('cases'), catLink('cooling')])],
@@ -524,32 +727,44 @@ function renderFooter() {
         catLink('headsets'), catLink('gaming-chairs')]),
      group(t('foot.devices', 'Devices'), [catLink('luxury-phones')])],
     [group(t('foot.services', 'Services'), [['page.html?id=services', t('foot.allServices', 'All services')], ['page.html?id=services#upgrades', t('sv.1t', 'Upgrades')],
-        ['page.html?id=services#maintenance', t('sv.2t', 'Maintenance')], ['page.html?id=services#trade-in', t('sv.4t', 'Trade-in')], ['page.html?id=services#customisation', t('sv.3t', 'Customisation')]]),
-     group(t('foot.buyers', 'For buyers'), [['shipping.html', t('foot.payDelivery', 'Payment & delivery')], ['page.html?id=warranty', t('foot.warrantyOnly', 'Warranty')],
-        ['page.html?id=returns', t('foot.returns', 'Returns & exchange')], ['index.html#faq', t('foot.faq', 'FAQ')]])],
+        ['page.html?id=services#maintenance', t('sv.2t', 'Maintenance')], ['page.html?id=service-center', t('sv.5t', 'Repairs')], ['page.html?id=services#customisation', t('sv.3t', 'Customisation')]]),
+     group(t('foot.buyers', 'For buyers'), [['shipping.html', t('foot.payDelivery', 'Payment & delivery')], ['page.html?id=instalments', tr('Instalments', 'التقسيط')], ['page.html?id=warranty', t('foot.warrantyOnly', 'Warranty')],
+        ['page.html?id=returns', t('foot.returns', 'Returns & exchange')], ['page.html?id=terms', t('foot.terms', 'Terms of sale')],
+        ['page.html?id=privacy', t('foot.privacy', 'Privacy Policy')], ['index.html#faq', t('foot.faq', 'FAQ')]])],
     [group(t('foot.company', 'Company'), [['page.html?id=about', t('foot.aboutUs', 'About us')], [REMOTE ? 'contact.html' : 'page.html?id=about#contact', t('foot.contact', 'Contact')],
-        ['index.html#atelier', t('foot.atelier', 'Custom atelier')], ['index.html#news', t('foot.news', 'News')]]),
+        ['index.html#atelier', t('foot.atelier', 'Custom atelier')], ['index.html#news', t('foot.news', 'News')], ['sitemap.html', t('foot.sitemap', 'Site map')]]),
      group(t('foot.business', 'For business'), [['page.html?id=business', t('foot.corporate', 'Corporate orders')], ['page.html?id=business#esports', t('foot.clubs', 'Game clubs & esports')],
         ['page.html?id=business#servers', t('nav.servers', 'Servers & AI')], ['compliance.html', t('foot.compliance', 'Compliance forms')]])],
   ];
   f.innerHTML = `<div class="container">
     <div class="foot-top">
       <div class="foot-brand">
-        <a class="brand" href="index.html" aria-label="${BRAND.name}">${LOGO}<span>${wordmark(BRAND.name)}</span></a>
-        <p>${tr(BRAND.tagline, BRAND.taglineAr)} ${t('foot.about', 'Hand-built PCs, workstations and servers, delivered worldwide — plus the components, phones and gear around them.')}</p>
+        <!-- the footer logo and the "Power, forged by hand…" line are gone (owner, 2026-12-02: "no need") -->
         <form class="news" data-newsletter><label class="sr-only" for="nl">${t('foot.email', 'Email address')}</label>
           <input id="nl" type="email" required placeholder="${t('foot.email', 'Email address')}"><button class="btn btn-sm btn-gold">${t('foot.subscribe', 'Subscribe')}</button></form>
         <!-- popular searches fill the space under the brand (owner, 2026-11-28) -->
         <div class="foot-popular"><h4>${t('search.popular', 'Popular searches')}</h4><div class="foot-chips">${popularSearches().map(q => `<a class="chip" href="shop.html?q=${encodeURIComponent(q)}">${esc(q)}</a>`).join('')}</div></div>
+        <!-- the ways to pay as logo tiles, under Popular searches instead of a row of words on the bottom line (owner, 2026-12-02) -->
+        <div class="foot-paybox"><h4>${tr('Ways to pay', 'طرق الدفع')}</h4><div class="foot-pay">${payMarks()}</div></div>
       </div>
       <nav class="foot-map" aria-label="${t('foot.sitemap', 'Site map')}">${cols.map(c => `<div class="foot-col">${c.join('')}</div>`).join('')}
 </nav>
     </div>
-    <div class="foot-pay">${PAYMENTS.map(p => `<span class="pill">${t('pay.' + p.key, p.en)}</span>`).join('')}</div>
     <div class="foot-bottom">
-      <span>© ${new Date().getFullYear()} ${BRAND.name}. ${t('foot.rights', 'Prototype — product data and prices are samples.')}</span>
+      <span>© ${new Date().getFullYear()} ${BRAND.name}. ${t('foot.rights', 'All rights reserved.')}</span>
       <div class="foot-ctrl"><button class="tb-btn" data-open-locale="country">${ICON.pin}<span data-market-label>${market().country} · ${market().cur}</span></button><button class="tb-btn" data-open-locale="language">${ICON.globe}<span>${esc(langInfo().name)}</span></button></div>
     </div></div>`;
+  // the knife on the footer line only at the end of a page (owner, 2026-11-30: "when I move from page to page this should
+  // be removed from up, I only asked it down"): while a page is still loading its footer sits right under the header, so
+  // the knife waits until there is about a screen of content above it (main.css → .footer.knife-on)
+  if (!f.dataset.knife) {
+    f.dataset.knife = '1';
+    const knife = () => f.classList.toggle('knife-on', f.getBoundingClientRect().top + scrollY > innerHeight * .9);
+    // measured on the next frame, not inside the observer: Safari reported "ResizeObserver loop completed with undelivered
+    // notifications" on most pages when the page grew while this measured it (2026-12-01 browser check)
+    let kf = 0; const knifeSoon = () => { if (!kf) kf = requestAnimationFrame(() => { kf = 0; knife(); }); };
+    knife(); if ('ResizeObserver' in window) new ResizeObserver(knifeSoon).observe(document.body); addEventListener('resize', knifeSoon, { passive: true });
+  }
 }
 
 function renderOverlays() {
@@ -588,9 +803,10 @@ function renderOverlays() {
     </div>
   </dialog>`;
   const mobileLinks = [
-    ['shop.html?cat=gaming-pcs', t('nav.gaming', 'Gaming PCs')], ['shop.html?cat=workstations', t('nav.work', 'Workstations')], ['shop.html?cat=servers', t('nav.servers', 'Servers')],
-    ['catalog.html', t('nav.catalog', 'Catalog')], ['shop.html?cat=components', t('nav.components', 'Components')], ['shop.html?cat=luxury-phones', t('nav.phones', 'Smartphones')],
+    ['shop.html?cat=gaming-pcs', t('nav.gaming', 'Gaming PCs'), 'pcs'], ['workstations.html', t('nav.work', 'Workstations'), 'work'], ['servers.html', t('nav.servers', 'Servers'), 'servers'],
+    ['catalog.html', t('nav.catalog', 'Catalog'), 'catalog'], ['shop.html?cat=components', t('nav.components', 'Components')], ['shop.html?cat=luxury-phones', t('nav.phones', 'Smartphones'), 'phones'],
     ['shop.html?cat=peripherals', t('nav.peripherals', 'Peripherals')], ['configure.html', t('nav.configure', 'Configure')]];
+  const navNow = activeNav();
   wrap.innerHTML = `
   <aside class="drawer" id="cart" aria-hidden="true"><div class="scrim" data-close></div>
     <div class="drawer-panel" role="dialog" aria-modal="true" aria-label="${t('cart.title', 'Your cart')}">
@@ -601,12 +817,12 @@ function renderOverlays() {
     <div class="search-panel" role="dialog" aria-modal="true" aria-label="${t('a11y.search', 'Search')}">
       <div class="search-bar">${ICON.search}<input type="search" autocomplete="off" data-search-input placeholder="${t('search.ph2', 'What are you looking for?')}"><button class="search-close" data-close>${t('search.close', 'Close')}</button></div>
       <div class="search-home" data-search-home>${searchHome()}</div>
-      <div class="search-results" data-search-results hidden></div>
+      <div class="search-results" data-search-results data-track-list="Search" hidden></div>
     </div></div>
   <div class="mmenu" id="mmenu" aria-hidden="true"><div class="scrim" data-close></div>
     <div class="mmenu-panel" role="dialog" aria-modal="true">
-      <div class="mmenu-head"><a class="brand" href="index.html" aria-label="${BRAND.name}">${LOGO}<span>${wordmark(BRAND.name)}</span></a><button class="icon-btn" data-close aria-label="Close">${ICON.close}</button></div>
-      <nav class="mmenu-links">${mobileLinks.map(([h, l], i) => `<a href="${h}" style="--i:${i}">${l}${ICON.arrow}</a>`).join('')}</nav>
+      <div class="mmenu-head"><a class="brand" href="index.html" aria-label="${BRAND.name}"><span>${wordmark(BRAND.name)}</span></a><button class="icon-btn" data-close aria-label="Close">${ICON.close}</button></div>
+      <nav class="mmenu-links">${mobileLinks.map(([h, l, k], i) => `<a href="${h}" style="--i:${i}"${k && k === navNow ? ' class="is-active" aria-current="page"' : ''}>${l}${ICON.arrow}</a>`).join('')}</nav>
       <div class="mmenu-series">${MEGA_SERIES.map(k => `<a href="shop.html?series=${k}">${glyph(SERIES[k].glyph, { size: 22 })}<span>${L(SERIES[k], 'name')}</span></a>`).join('')}</div>
       <div class="mmenu-foot"><button class="tb-btn" data-open-locale="country">${ICON.pin}<span data-market-label>${market().country} · ${market().cur}</span></button><button class="tb-btn" data-open-locale="language">${ICON.globe}<span>${esc(langInfo().name)}</span></button></div>
     </div></div>
@@ -647,30 +863,97 @@ export function closeLayers() {
 // ── Cart ────────────────────────────────────────────────────────────────────
 const CART_KEY = 'cart.v1';
 let items = []; try { items = JSON.parse(localStorage.getItem(CART_KEY) || '[]'); } catch {}
+// The saved cart can also arrive in a #carry link from another country site, so keep only well-formed lines: a known
+// shape, 1–10 of each (the checkout's limit), a real price, and links to our own pages only (QA audit 2026-11-29).
+const OWN_LINK = /^(product|configure|server)\.html(\?[^"'<>\s`]*)?$/;
+items = (Array.isArray(items) ? items : []).filter(i => i && typeof i === 'object' && typeof i.key === 'string' && typeof i.id === 'string'
+  && Number.isFinite(Number(i.price)) && Number(i.price) >= 0).map(i => ({ ...i, name: String(i.name ?? ''), price: Number(i.price),
+  qty: Math.max(1, Math.min(10, Math.floor(Number(i.qty)) || 1)), href: OWN_LINK.test(i.href || '') ? i.href : `product.html?id=${encodeURIComponent(i.id)}`,
+  // a line for one of our products under a key that is neither the product nor one of its variants: the product itself (its price is refreshed below)
+  key: byId(i.id) && i.key !== i.id && !i.key.startsWith(i.id + '|') ? i.id : i.key }));
 // a price changed in the back office since the item was added: the cart shows today's price
 if (REMOTE) for (const i of items) { if (i.key === i.id) { const p = byId(i.id); if (p && typeof p.price === 'number' && !p.cv && !p.family) i.price = p.price; } }
-const saveCart = () => { localStorage.setItem(CART_KEY, JSON.stringify(items)); renderCart(); };
+// …in this market's 99 endings: a product line takes the product's price, a tier / colour / storage line its variant's
+// (both already repriced for this market); a build or set keeps the amount it was added at (_net) and takes that to the
+// nearest …99 here — always from _net, so switching country back and forth never drifts (warranty lines follow their item)
+function rechargeCart() {
+  const m = shelfMarket();
+  for (const i of items) {
+    const p = byId(i.id);
+    if (i.key === i.id && p && typeof p.price === 'number' && !p.cv && !p.family) { i.price = p.price; continue; }
+    if (i.id === 'warranty') continue;
+    const sku = i.key.startsWith(i.id + '|') ? i.key.slice(i.id.length + 1) : null;
+    const v = sku && [...(p?.family?.variants || []), ...(p?.variants || [])].find(x => x.sku === sku);
+    if (v && typeof v.price === 'number') { i.price = v.price; continue; }
+    if (i._net == null) i._net = i.price;
+    i.price = shelfNet(i._net, m, shelfCat(p) || (i.id === 'phone-builder' ? 'luxury-phones' : undefined));   // a configured phone: phones keep their figures
+  }
+}
+rechargeCart();
+const saveCart = () => { localStorage.setItem(CART_KEY, JSON.stringify(items)); renderCart(); document.dispatchEvent(new CustomEvent('cart:change')); };
 export const cart = {
   get items() { return items; },
-  add(item) { const ex = items.find(i => i.key === item.key); if (ex) ex.qty += item.qty || 1; else items.push({ qty: 1, ...item }); saveCart();
-    if (item.id !== 'warranty') track('add_to_cart', { product: item.id, value: item.price }); },
-  setQty(key, q) { const it = items.find(i => i.key === key); if (!it) return; it.qty = Math.max(0, Math.min(10, q)); if (!it.qty) items = items.filter(i => i !== it); saveCart(); },
-  remove(key) { items = items.filter(i => i.key !== key); saveCart(); },
+  add(item) { const ex = items.find(i => i.key === item.key); if (ex) ex.qty = Math.min(10, ex.qty + (item.qty || 1)); else items.push({ qty: 1, ...item }); saveCart();
+    if (item.id !== 'warranty') { const n = item.qty || 1; track('add_to_cart', { items: [cartItem(item, n)], value: +(item.price * n).toFixed(2) }); } },
+  setQty(key, q) { const it = items.find(i => i.key === key); if (!it) return; const was = it.qty; it.qty = Math.max(0, Math.min(10, q)); if (!it.qty) items = items.filter(i => i !== it); saveCart();
+    if (it.qty < was && it.id !== 'warranty') track('remove_from_cart', { items: [cartItem(it, was - it.qty)], value: +(it.price * (was - it.qty)).toFixed(2) });
+    else if (it.qty > was && it.id !== 'warranty') track('add_to_cart', { items: [cartItem(it, it.qty - was)], value: +(it.price * (it.qty - was)).toFixed(2) }); },
+  remove(key) { const it = items.find(i => i.key === key); items = items.filter(i => i.key !== key); saveCart();
+    if (it && it.id !== 'warranty') track('remove_from_cart', { items: [cartItem(it, it.qty)], value: +(it.price * it.qty).toFixed(2) }); },
+  clear() { items = []; saveCart(); },                 // after an order: emptied, not reported as removed
   count: () => items.reduce((n, i) => n + i.qty, 0),
   subtotal: () => items.reduce((s, i) => s + i.price * i.qty, 0),
 };
-export function addProduct(p, variant) {
-  cart.add({ key: p.id + (variant ? '|' + variant.sku : ''), id: p.id, name: p.name, href: `product.html?id=${p.id}`,
+// a cart line as a GA4 item (the shop's product when it knows it, else the line itself), and the whole cart
+export const cartItem = (i, qty = i.qty) => gaItem(byId(i.id) || { id: i.id, name: i.name }, { qty, price: i.price });
+export const cartItems = () => items.filter(i => i.id !== 'warranty').map(i => cartItem(i));
+// the quantity chosen on a product page ([data-pdp-qty], pdp-extras.js), 1 elsewhere
+export const pageQty = () => Math.max(1, Math.min(10, Math.floor(+document.querySelector('[data-pdp-qty]')?.value || 1)));
+export function addProduct(p, variant, qty = 1) {
+  cart.add({ qty, key: p.id + (variant ? '|' + variant.sku : ''), id: p.id, name: p.name, href: `product.html?id=${p.id}`,
     sub: variant ? `${variant.color} · ${variant.storage}` : p.short, price: variant?.price ?? p.price, sku: variant?.sku || p.sku,
     media: variant ? { ...p.media, c1: variant.c1, c2: variant.c2 } : p.media });
 }
-export function totals(sub, m = market()) {
-  const ship = !sub || m.ship === 0 || (m.freeShip && sub >= m.freeShip) ? 0 : m.ship;
-  const tax = m.incl ? (sub + ship) * m.vat : 0;
-  return { sub, ship, tax, total: sub + ship + tax };
+// Items no UAE shop has in stock ship from the USA (stock "usa"). Owner, 2026-11-29: the whole order then waits for them —
+// 21 days plus the market's usual working days — and the cart and checkout say so, naming the items, so the customer
+// knows before paying. Recomputed on every cart or country change; backend/orders.py notes the same on the order.
+export const USA_DAYS = 21;
+export function orderEta(list = items, m = market()) {
+  const usa = list.filter(i => byId(i.id)?.stock === 'usa');
+  // ELIXIR builds are built to order (owner, 2026-11-30): up to 21 days before they ship (elixir-data.js buildDays)
+  const built = list.filter(i => byId(i.id)?.series === 'elixir');
+  if (!usa.length && built.length) {
+    const [lo, hi = lo] = (String(m.eta || '').match(/\d+/g) || []).map(Number);
+    const total = lo ? (hi > lo ? `${lo + USA_DAYS}–${hi + USA_DAYS}` : `${lo + USA_DAYS}`) : `${USA_DAYS}+`;
+    const shown = esc([...new Set(built.map(i => i.name))].join(', '));
+    return { total, names: built.map(i => i.name), html: `<div class="cart-eta" role="note"><b>${t('cart.etaTitle', 'Delivery in about {total} days', { total })}</b><span>${t('cart.etaBuilt', 'Built to order for you ({items}): up to {d} days to build and test, then {eta} working days for delivery.', { items: shown, d: USA_DAYS, eta: m.eta })}</span></div>` };
+  }
+  if (!usa.length) return null;
+  const [lo, hi = lo] = (String(m.eta || '').match(/\d+/g) || []).map(Number);
+  const total = lo ? (hi > lo ? `${lo + USA_DAYS}–${hi + USA_DAYS}` : `${lo + USA_DAYS}`) : `${USA_DAYS}+`;
+  const names = usa.map(i => i.name), shown = esc(names.length > 3 ? `${names.slice(0, 3).join(', ')}…` : names.join(', '));
+  const why = usa.length === 1
+    ? t('cart.etaUsa1', '{items} ships from the USA, so your whole order ships together: about {usa} days + {eta} working days.', { items: shown, usa: USA_DAYS, eta: m.eta })
+    : t('cart.etaUsaN', '{n} items ship from the USA ({items}), so your whole order ships together: about {usa} days + {eta} working days.', { n: usa.length, items: shown, usa: USA_DAYS, eta: m.eta });
+  return { total, names, html: `<div class="cart-eta" role="note"><b>${t('cart.etaTitle', 'Delivery in about {total} days', { total })}</b><span>${why}</span></div>` };
 }
+// checkout: true for the cart and checkout — in the GCC, VAT added as a percentage (owner, 2026-11-29) — and, in the
+// checkout, the order's processing fee (AED 5 as the customer sees it); backend/orders.py totals charges exactly this.
+// The fee shows only in the checkout's last step, right before paying, never on product pages or in the cart (owner,
+// 2026-12-02: "the processing fee only at checkout … outside it looks like a scam"): the cart passes fee: false.
+// Elsewhere (the builder) a total is a price: VAT only where the shelf includes it (the UAE), no fee.
+export function totals(sub, m = market(), { checkout = false, fee: withFee = checkout } = {}) {
+  const ship = !sub || m.ship === 0 || (m.freeShip && sub >= m.freeShip) ? 0 : m.ship;
+  const fee = withFee && sub ? PROCESSING_FEE / (m.incl ? 1 + (+m.vat || 0) : 1) : 0;
+  const rate = m.incl || (checkout && m.vatAtCheckout) ? (+m.vat || 0) : 0;
+  const tax = (sub + fee + ship) * rate;
+  return { sub, ship, fee, tax, total: sub + fee + ship + tax };
+}
+// a cart line's link; an ELIXIR build has no product page, so its line opens the ELIXIR page at that build
+const lineHref = i => { const p = byId(i.id); return p && OFF_LIST.has(p.series) ? pageOf(p) : i.href; };
 export function renderCart() {
   const n = cart.count();
+  paintCmp();
   $$('[data-cart-count]').forEach(el => { el.textContent = n; el.classList.toggle('has', n > 0); });
   const body = $('[data-cart-items]'), foot = $('[data-cart-foot]'); if (!body) return;
   if (!items.length) {
@@ -684,7 +967,7 @@ export function renderCart() {
         <button type="button" class="btn btn-ghost" data-cart-help data-cart-ra-mood="wave">${t('cart.help', 'Help me choose, Ra')}</button>
       </div></div>`;
     foot.innerHTML = '';
-    import('./ka.js?v=63a0d973d9').then(({ kaSVG }) => {   // loaded on demand: ka.js itself imports this file
+    import('./ka.js?v=5b6f982e54').then(({ kaSVG }) => {   // loaded on demand: ka.js itself imports this file
       const spot = $('[data-cart-ra]', body); if (!spot || spot.firstChild) return;
       spot.innerHTML = kaSVG(132); const ra = $('.ka', spot); if (!ra) return;
       ra.dataset.mood = 'sad';
@@ -700,12 +983,16 @@ export function renderCart() {
     return;
   }
   body.innerHTML = items.map(i => `<div class="cart-item">
-      <a class="cart-thumb" href="${i.href}">${mediaHTML(i.media, { size: 240, alt: i.name })}</a>
-      <div class="cart-info"><a href="${i.href}" class="cart-name">${esc(i.name)}</a><span class="muted">${esc(i.sub || '')}</span>
+      <a class="cart-thumb" href="${esc(lineHref(i))}">${mediaHTML(i.media, { size: 240, alt: i.name })}</a>
+      <div class="cart-info"><a href="${esc(lineHref(i))}" class="cart-name">${esc(i.name)}</a><span class="muted">${esc(i.sub || '')}</span>${byId(i.id)?.stock === 'usa' ? `<span class="stock stock-usa cart-usa">${stockLabel('usa')}</span>` : ''}
         <div class="qty"><button data-qty="${esc(i.key)}" data-d="-1" aria-label="−">${ICON.minus}</button><span>${i.qty}</span><button data-qty="${esc(i.key)}" data-d="1" aria-label="+">${ICON.plus}</button>
         <button class="rm" data-rm="${esc(i.key)}" aria-label="${t('cart.remove', 'Remove')}">${ICON.trash}</button></div></div>
       <strong data-price="${i.price * i.qty}">${money(i.price * i.qty)}</strong></div>`).join('');
-  const m = market(), tt = totals(cart.subtotal());
+  const m = market(), tt = totals(cart.subtotal(), m, { checkout: true, fee: false });
+  // the delivery price and the processing fee show in the checkout's last step, right before paying (owner, 2026-11-30
+  // and 2026-12-02); the cart says when delivery is free and how far the free-delivery line is, and its total is before
+  // delivery
+  const pre = tt.ship ? totals(cart.subtotal(), { ...m, ship: 0 }, { checkout: true, fee: false }) : tt;
   const left = m.freeShip ? Math.max(0, m.freeShip - tt.sub) : 0;
   // several graphics cards, or any server, workstation or professional GPU: the business may need the compliance forms
   const gpus = items.reduce((n, i) => n + (byId(i.id)?.cat === 'graphics-cards' ? i.qty : 0), 0), needsForms = gpus >= 3 || items.some(i => controlled(byId(i.id)));
@@ -713,11 +1000,12 @@ export function renderCart() {
     ${m.freeShip ? `<div class="ship-bar"><span>${left ? t('cart.toFree', '{x} away from free delivery', { x: money(left) }) : t('cart.free', 'Free insured delivery unlocked')}</span><i style="--p:${Math.min(1, tt.sub / m.freeShip)}"></i></div>` : ''}
     <dl class="totals">
       <dt>${t('cart.sub', 'Subtotal')}</dt><dd>${money(tt.sub)}</dd>
-      <dt>${t('cart.ship', 'Delivery')}</dt><dd>${tt.ship ? money(tt.ship) : t('cart.freeShort', 'Free')}</dd>
-      ${m.incl ? '' : `<dt>${esc(m.tax)}</dt><dd>${t('cart.atCheckout', 'At checkout')}</dd>`}
-      <dt class="grand">${t('cart.total', 'Total')}</dt><dd class="grand">${money(tt.total, { tax: false })}</dd>
+      <dt>${t('cart.ship', 'Delivery')}</dt><dd>${tt.ship ? t('cart.shipAtCheckout', 'At checkout') : t('cart.freeShort', 'Free')}</dd>
+      ${!m.incl && pre.tax ? `<dt>${t('cart.vatAdd', 'VAT ({rate}%)', { rate: Math.round(m.vat * 100) })}</dt><dd>${money(pre.tax, { tax: false })}</dd>` : ''}
+      <dt class="grand">${tt.ship ? t('cart.totalPre', 'Total before delivery') : t('cart.total', 'Total')}</dt><dd class="grand">${money(pre.total, { tax: false })}</dd>
     </dl>
-    ${m.incl && m.vat ? `<p class="muted small">${t('cart.vatIncl', 'Includes {tax} of {x}', { tax: m.tax, x: money(tt.tax, { tax: false }) })}</p>` : ''}
+    ${orderEta(items, m)?.html || ''}
+    ${m.incl && m.vat ? `<p class="muted small">${t('cart.vatIncl', 'Includes {tax} of {x}', { tax: m.tax, x: money(pre.tax, { tax: false }) })}</p>` : ''}
     ${needsForms ? complianceHTML(t('cf.n.cart', 'Ordering for a business?')) : ''}
     ${m.tabby ? `<p class="tabby">${t('cart.tabby', 'or 4 interest-free payments of {x} with Tabby', { x: money(tt.total / 4, { tax: false }) })}</p>` : ''}
     <button class="btn btn-gold btn-block" ${REMOTE ? 'data-checkout' : `data-toast="${t('toast.checkout', 'Checkout connects to card, bank transfer, crypto, Apple Pay and Google Pay in production.')}"`}>${t('cart.checkout', 'Secure checkout')} ${ICON.arrow}</button>`;
@@ -765,7 +1053,8 @@ function searchHome() {
     .filter((p, i, a) => p && a.indexOf(p) === i).slice(0, 4).sort((a, b) => a.price - b.price);
   const chips = PC_GPU_CHIPS.map(([maker, list]) => {
     const live = list.filter(([k]) => PC_FINDER.gpu[k] && pcs.some(p => pcMatches(p, { gpu: k })));
-    return live.length ? `<span class="sh-maker"><img src="${PARTNER_ICONS}${maker}.svg" alt="${maker === 'amd' ? 'AMD' : 'NVIDIA'}" loading="lazy"></span>${live.map(([k, l]) => `<a class="sh-chip" href="shop.html?cat=gaming-pcs&gpu=${k}">${l}</a>`).join('')}` : '';
+    // the makers' logos in their own colours (owner, 2026-12-02): NVIDIA green, AMD red — the icon used as a mask
+    return live.length ? `<span class="sh-maker sh-${maker}" role="img" aria-label="${maker === 'amd' ? 'AMD' : 'NVIDIA'}" style="--logo:url(${PARTNER_ICONS}${maker}.svg)"></span>${live.map(([k, l]) => `<a class="sh-chip" href="shop.html?cat=gaming-pcs&gpu=${k}">${l}</a>`).join('')}` : '';
   }).join('');
   return `<div class="sh-grid">
       <div class="sh-pop"><h4>${t('search.popular', 'Popular searches')}</h4><div class="sh-pop-list">${popularSearches().slice(0, 12).map(x => `<button type="button" data-q="${esc(x)}">${ICON.search}<span>${esc(x)}</span></button>`).join('')}</div></div>
@@ -779,9 +1068,9 @@ function runSearch(q) {
   const home = $('[data-search-home]'); if (home) home.hidden = !!q.trim(); box.hidden = !q.trim();
   if (!q.trim()) { box.innerHTML = ''; return; }
   const num = q.trim().match(/^(?:#|sku\s*:?\s*|no\.?\s*)?(\d{1,6})$/i)?.[1], byNo = num && byNumber(num);
-  const all = byNo ? [byNo, ...search(q, PRODUCTS).filter(p => p !== byNo)] : search(q, PRODUCTS), res = all.slice(0, 7);
+  const all = byNo ? [byNo, ...search(q, SEARCHABLE).filter(p => p !== byNo)] : search(q, SEARCHABLE), res = all.slice(0, 7);   // ELIXIR too
   clearTimeout(runSearch.t); runSearch.t = setTimeout(() => q.trim().length > 1 && track('search', { query: q.trim().slice(0, 80), value: all.length }), 1500);
-  box.innerHTML = res.length ? res.map(p => `<a class="sr" href="product.html?id=${p.id}">
+  box.innerHTML = res.length ? res.map(p => `<a class="sr" href="${pageOf(p)}">
       <span class="sr-thumb">${mediaHTML(p.media, { size: 200, alt: p.name })}</span>
       <span class="sr-text"><strong>${esc(p.name)}</strong><small>${esc(L(cat(p.cat)))} · ${esc(p.short || '')}</small></span>
       <span class="sr-price">${p.price == null ? '' : `<span data-price="${p.price}">${money(p.price)}</span>`}</span></a>`).join('')
@@ -900,7 +1189,7 @@ function bindGlobal() {
     const el = e.target.closest('[data-checkout],[data-open-search],[data-open-cart],[data-open-menu],[data-open-market],[data-open-locale],[data-loc-tab],[data-loc-country],[data-loc-cur],[data-loc-lang],[data-close-modal],[data-lang-toggle],[data-close],[data-add],[data-toast],[data-acc],[data-qty],[data-rm],[data-market],[data-q]');
     if (!el) return;
     if (el.matches('[data-open-search]')) { openLayer('search'); }
-    else if (el.matches('[data-open-cart]')) { renderCart(); openLayer('cart'); }
+    else if (el.matches('[data-open-cart]')) { renderCart(); openLayer('cart'); if (items.length) track('view_cart', { items: cartItems(), value: +cart.subtotal().toFixed(2) }); }
     else if (el.matches('[data-open-menu]')) openLayer('mmenu');
     else if (el.matches('[data-open-market],[data-open-locale]')) { closeLayers(); openLocale(el.dataset.openLocale || 'country'); }
     else if (el.matches('[data-loc-tab]')) locTab(el.dataset.locTab);
@@ -925,7 +1214,7 @@ function bindGlobal() {
       toast(t('toast.added', 'Added to cart: {name}', { name: p.name }));
     }
     else if (el.matches('[data-toast]')) { e.preventDefault(); toast(el.dataset.toast); }
-    else if (el.matches('[data-checkout]')) { e.preventDefault(); closeLayers(); import('./checkout.js?v=63a0d973d9').then(m => m.openCheckout()).catch(err => { console.error(err); toast(t('co.fail', 'The checkout could not open. Please try again.')); }); }
+    else if (el.matches('[data-checkout]')) { e.preventDefault(); closeLayers(); import('./checkout.js?v=5b6f982e54').then(m => m.openCheckout()).catch(err => { console.error(err); toast(t('co.fail', 'The checkout could not open. Please try again.')); }); }
     else if (el.matches('[data-acc]')) { const open = el.getAttribute('aria-expanded') === 'true'; if (el.closest('[data-acc-single]')) $$('[data-acc]', el.closest('[data-acc-single]')).forEach(b => b.setAttribute('aria-expanded', 'false')); el.setAttribute('aria-expanded', String(!open)); }
     else if (el.matches('[data-qty]')) { const it = items.find(i => i.key === el.dataset.qty); it && cart.setQty(it.key, it.qty + +el.dataset.d); }
     else if (el.matches('[data-rm]')) cart.remove(el.dataset.rm);
@@ -968,18 +1257,48 @@ export function initPage() {
   // today's occasion, if any: Ra's outfit, the logo, the snow (all automatic). A ?event= preview is kept for the visit
   // right away, before a page rewrites its address.
   try { const ev = new URLSearchParams(location.search).get('event'); if (ev) sessionStorage.setItem('sekhem.event', ev); } catch { /* private mode */ }
-  import('./events.js?v=63a0d973d9').catch(() => {});
+  import('./events.js?v=5b6f982e54').catch(() => {});
   applyI18n();
   // brand name has one source of truth (config.js BRAND.name): page titles and [data-brand] text follow it
   document.title = document.title.split('GILTRO').join(BRAND.name); $$('[data-brand]').forEach(el => (el.textContent = BRAND.name)); $$('[data-wordmark]').forEach(el => (el.innerHTML = wordmark(BRAND.name)));
   initScroll(); initVeil(); initReveals(); initTilt(); bindGlobal();
   renderCart(); refreshPrices(); hydrateMedia();
   track('page_view');
-  const pid = /product\.html$/.test(location.pathname) && new URLSearchParams(location.search).get('id'); if (pid) track('product_view', { product: pid });
+  const pid = /product\.html$/.test(location.pathname) && new URLSearchParams(location.search).get('id');
+  if (pid) { const pp = byId(pid); track('view_item', { items: [gaItem(pp || { id: pid })], value: pp?.price ?? undefined }); }
+  watchLists();
+  if (REMOTE) import('./shopper.js?v=5b6f982e54').then(m => m.init()).catch(e => console.warn('shopper', e));
   // motion layer (GSAP + ScrollTrigger + Lenis, React Bits ports) starts once the page script has rendered its content
-  if (window.gsap) import('./motion.js?v=63a0d973d9').then(m => setTimeout(m.initMotion, 0)).catch(e => console.warn('motion', e));
+  if (window.gsap) import('./motion.js?v=5b6f982e54').then(m => setTimeout(m.initMotion, 0)).catch(e => console.warn('motion', e));
   // Ra, the offline chat assistant (kabot.js): every page but the catalogue and the PC builder, which have Ra built in
-  if (!document.body.matches('.page-catalog, .page-cfg')) setTimeout(() => import('./kabot.js?v=63a0d973d9').then(m => m.mountKa()).catch(e => console.warn('Ra', e)), 1200);
+  if (!document.body.matches('.page-catalog, .page-cfg')) setTimeout(() => import('./kabot.js?v=5b6f982e54').then(m => m.mountKa()).catch(e => console.warn('Ra', e)), 1200);
 }
 
 export { t, tr, L as loc, glyph, CATEGORIES, SERIES, PRODUCTS, byId, fromPrice };
+
+// ── Compare (owner, 2026-11-29: "this comparison beside my cart"; compare.js keeps the list, compare.html shows it) ──
+// compare.css styles the header icon, the card and product-page buttons and compare.html; it is loaded from here so no
+// page head has to change
+if (!document.querySelector('link[href*="compare.css"]')) document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL('../css/compare.css', import.meta.url).href }));
+function paintCmp() {
+  const n = cmpCount();
+  $$('[data-cmp-count]').forEach(el => { el.textContent = n; el.classList.toggle('has', n > 0); });
+  $$('[data-cmp]').forEach(b => b.setAttribute('aria-pressed', String(inCmp(b.dataset.cmp))));
+}
+document.addEventListener('compare:change', paintCmp);
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-cmp]'); if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  const p = byId(b.dataset.cmp); if (!p) return;
+  const r = toggleCmp(p);
+  const msg = r.full ? tr(`Up to ${CMP_MAX} of a kind can be compared: remove one first.`, `يمكن مقارنة ${CMP_MAX} منتجات من النوع نفسه كحد أقصى: احذف واحداً أولاً.`)
+    : r.on ? tr(`Added to compare · ${r.n} of ${CMP_MAX}`, `أُضيف إلى المقارنة · ${r.n} من ${CMP_MAX}`) : tr('Removed from compare', 'أُزيل من المقارنة');
+  const box = $('.toasts');
+  if (box) {
+    const el = document.createElement('div'); el.className = 'toast';
+    el.innerHTML = `${ICON.chart}<span>${esc(msg)}</span>${r.on || r.full ? `<a class="toast-link" href="compare.html#${esc(r.group)}">${tr('Compare now', 'قارن الآن')}</a>` : ''}`;
+    box.append(el); requestAnimationFrame(() => el.classList.add('in'));
+    setTimeout(() => { el.classList.remove('in'); setTimeout(() => el.remove(), 500); }, 3800);
+  }
+  $$('.hdr-cmp').forEach(x => { x.classList.remove('bump'); void x.offsetWidth; x.classList.add('bump'); });
+}, true);

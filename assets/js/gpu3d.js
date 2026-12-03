@@ -5,9 +5,9 @@
 //   · press and hold: the fans spin up to full speed and the light swells; let go and they wind down
 //   · setAccent(): the light colour (the swatches under the card)
 // ─────────────────────────────────────────────────────────────────────────────
-import * as THREE from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { makeMats, makeGPU, ACCENTS } from './pc3d.js?v=63a0d973d9';
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/+esm';
+import { RoomEnvironment } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/environments/RoomEnvironment.js/+esm';
+import { makeMats, makeGPU, ACCENTS } from './pc3d.js?v=5b6f982e54';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const lerp = (a, b, t) => a + (b - a) * t;

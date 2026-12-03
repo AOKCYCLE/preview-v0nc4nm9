@@ -169,8 +169,8 @@ em { font-style: normal; }
 .mmenu-links { padding: 12px 20px; }
 .mmenu-links a { display: flex; justify-content: space-between; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--line); font: 500 22px var(--font-display); opacity: 0; transform: translateX(calc(30px * var(--dir))); transition: opacity .6s var(--ease), transform .6s var(--ease); transition-delay: calc(var(--i) * 40ms + 120ms); }
 .open .mmenu-links a { opacity: 1; transform: none; }
-.mmenu-series { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 8px 20px; }
-.mmenu-series a { display: grid; justify-items: center; gap: 6px; padding: 12px 4px; border: 1px solid var(--line); border-radius: 12px; font-size: 12px; color: var(--gold); }
+.mmenu-series { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; padding: 8px 20px; }   /* five series, one row */
+.mmenu-series a { display: grid; justify-items: center; gap: 6px; padding: 12px 2px; border: 1px solid var(--line); border-radius: 12px; font-size: 11px; color: var(--gold); min-width: 0; }
 .mmenu-series span { color: var(--text); }
 .mmenu-foot { margin-top: auto; display: flex; gap: 8px; padding: 16px 20px; border-top: 1px solid var(--line); }
 
@@ -219,7 +219,7 @@ em { font-style: normal; }
 
 /* Market modal */
 .modal { width: min(760px, 100% - 32px); max-height: 86vh; padding: 0; border-radius: var(--radius); border: 1px solid var(--line-2); background: var(--bg-2); color: var(--text); }
-.modal::backdrop { background: rgba(0, 0, 0, .6); backdrop-filter: blur(6px); }
+.modal::backdrop { background: rgba(0, 0, 0, .6); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .modal[open] { animation: pop .5s var(--ease); }
 @keyframes pop { from { opacity: 0; transform: translateY(12px) scale(.98); } }
 .modal header { display: flex; justify-content: space-between; align-items: center; padding: 18px 22px 4px; }
@@ -235,7 +235,7 @@ em { font-style: normal; }
 
 /* Toast */
 .toasts { position: fixed; inset-inline: 0; bottom: 24px; z-index: 200; display: grid; justify-items: center; gap: 8px; pointer-events: none; }
-.toast { display: inline-flex; align-items: center; gap: 10px; max-width: min(92vw, 520px); padding: 12px 18px; border-radius: 14px; background: rgba(20, 20, 26, .94); border: 1px solid var(--line-2); backdrop-filter: blur(12px); font-size: 14px; box-shadow: 0 20px 60px -20px #000; opacity: 0; transform: translateY(16px) scale(.96); transition: all .5s var(--ease); }
+.toast { display: inline-flex; align-items: center; gap: 10px; max-width: min(92vw, 520px); padding: 12px 18px; border-radius: 14px; background: rgba(20, 20, 26, .94); border: 1px solid var(--line-2); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); font-size: 14px; box-shadow: 0 20px 60px -20px #000; opacity: 0; transform: translateY(16px) scale(.96); transition: all .5s var(--ease); }
 .toast svg { color: var(--gold); flex: none; }
 .toast.in { opacity: 1; transform: none; }
 
@@ -328,7 +328,7 @@ em { font-style: normal; }
 .card-sheen { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, .09), transparent 45%); opacity: 0; transition: opacity .4s; }
 .card:hover .card-sheen { opacity: 1; }
 .card-tags { position: absolute; top: 14px; inset-inline-start: 14px; display: flex; gap: 6px; z-index: 2; }
-.tag { height: 24px; padding: 0 10px; border-radius: 999px; font: 600 11px/24px var(--font-body); letter-spacing: .04em; background: rgba(5, 5, 6, .7); border: 1px solid var(--line-2); backdrop-filter: blur(8px); }
+.tag { height: 24px; padding: 0 10px; border-radius: 999px; font: 600 11px/24px var(--font-body); letter-spacing: .04em; background: rgba(5, 5, 6, .7); border: 1px solid var(--line-2); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 .tag-new { color: var(--gold-2); border-color: rgba(var(--acc-rgb),  .45); }
 .tag-offer { color: #E9E4DA; border-color: rgba(217, 219, 224, .45); }
 .card-body { display: flex; flex-direction: column; gap: 6px; padding: 16px 18px 18px; flex: 1; }
@@ -395,8 +395,8 @@ em { font-style: normal; }
 
 /* ── Pantheon ───────────────────────────────────────────────────────────── */
 .pantheon { overflow: hidden; transition: --sa 1s var(--ease); }
-.pantheon::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(50% 60% at 28% 58%, color-mix(in srgb, var(--sa) 16%, transparent), transparent 70%); }
-[dir='rtl'] .pantheon::before { background: radial-gradient(50% 60% at 72% 58%, color-mix(in srgb, var(--sa) 16%, transparent), transparent 70%); }
+.pantheon::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(50% 60% at 28% 58%, color-mix(in srgb, var(--sa, #C8A96E) 16%, transparent), transparent 70%); }
+[dir='rtl'] .pantheon::before { background: radial-gradient(50% 60% at 72% 58%, color-mix(in srgb, var(--sa, #C8A96E) 16%, transparent), transparent 70%); }
 .pan-tabs { display: flex; justify-content: center; gap: clamp(10px, 3vw, 40px); margin-bottom: 40px; }
 .pan-tabs button { display: grid; justify-items: center; gap: 10px; padding: 8px 4px; color: var(--muted); transition: color .4s; }
 .pt-glyph { display: grid; place-items: center; width: 70px; height: 70px; border-radius: 50%; border: 1px solid var(--line-2); color: var(--muted); transition: all .6s var(--ease); }
@@ -406,19 +406,66 @@ em { font-style: normal; }
 .pt-name { font: 600 13px var(--font-mark); letter-spacing: .2em; text-transform: uppercase; }
 :lang(ar) .pt-name { font-family: var(--font-ar); letter-spacing: 0; font-size: 15px; }
 .pan-body { display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(24px, 5vw, 80px); align-items: center; }
+/* the text starts at the same height for every deity, however many models it lists (owner, 2026-11-29: Bastet's "GO DOWN") */
+.pan-body > [data-pan-info] { align-self: start; }
 .pan-media { position: relative; aspect-ratio: 1; }
-.pan-halo { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--sa); stroke-opacity: .35; stroke-width: 1; animation: spin 80s linear infinite; transition: stroke 1s; }
+.pan-halo { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--sa, #C8A96E); stroke-opacity: .35; stroke-width: 1; animation: spin 80s linear infinite; transition: stroke 1s; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .pan-img { position: absolute; inset: 0; }
-.pan-layer { position: absolute; inset: 0; clip-path: circle(0px at var(--ox, 50%) var(--oy, 0%)); transition: clip-path 1.1s var(--ease-io); }
-.pan-layer:first-child, .pan-layer.in { clip-path: circle(150% at var(--ox, 50%) var(--oy, 0%)); }
+/* switching deity (owner, 2026-11-29: "make the transactions smooth"): the new build rises in from a soft blur while the
+   one before fades back and away; the text follows line by line (.pan-info.in) and the dial turns with it */
+.pan-layer { position: absolute; inset: 0; opacity: 0; transform: translateY(14px) scale(.965); filter: blur(10px);
+  transition: opacity .9s var(--ease-out, ease) .12s, transform 1.25s var(--ease) .12s, filter .9s var(--ease-out, ease) .12s; }
+.pan-layer:first-child, .pan-layer.in { opacity: 1; transform: none; filter: none; }
+.pan-layer.leaving { opacity: 0; transform: translateY(-6px) scale(1.03); filter: blur(8px); transition-duration: .55s, .7s, .55s; transition-delay: 0s; }
 .pan-info { display: grid; gap: 18px; transition: opacity .3s, transform .4s var(--ease), filter .3s; }
 .pan-info.out { opacity: 0; transform: translateY(8px); filter: blur(6px); }
+.pan-info.in > * { animation: pan-rise .75s var(--ease) both; animation-delay: calc(var(--d, 0) * 65ms); }
+.pan-info > :nth-child(2) { --d: 1; } .pan-info > :nth-child(3) { --d: 2; } .pan-info > :nth-child(4) { --d: 3; } .pan-info > :nth-child(5) { --d: 4; }
+.pan-info > :nth-child(6) { --d: 5; } .pan-info > :nth-child(n+7) { --d: 6; }
+@keyframes pan-rise { from { opacity: 0; transform: translateY(14px); filter: blur(4px); } }
+
+/* the four deity symbols on the circle: the dial turns the chosen one to the top (home.js turnDial) */
+@property --rot { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
+.pan-media { container-type: inline-size; }
+.pan-dial { position: absolute; inset: 0; z-index: 1; pointer-events: none; transition: --rot 1.25s var(--ease-io); }
+.pan-sym { position: absolute; left: 50%; top: 50%; display: grid; place-items: center; width: 42px; height: 42px; margin: -21px 0 0 -21px; border-radius: 50%;
+  color: var(--muted); background: rgba(11, 13, 15, .9); border: 1px solid color-mix(in srgb, var(--sa, #C8A96E) 30%, transparent); opacity: .55;
+  transform: rotate(calc(var(--a) + var(--rot, 0deg))) translateY(calc(-1 * var(--pan-r, 47.5cqw))) rotate(calc(-1 * (var(--a) + var(--rot, 0deg))));
+  transition: color .8s, opacity .8s, border-color .8s, box-shadow .8s; }
+.pan-sym svg { transform: scale(.8); transition: transform .8s var(--ease); }
+.pan-sym.on { color: var(--ca); opacity: 1; border-color: var(--ca); box-shadow: 0 0 26px -4px var(--ca), inset 0 0 12px -4px var(--ca); }
+.pan-sym.on svg { transform: scale(1.12); }
+/* each symbol opens its series (owner, 2026-12-02: "when I click on these dial signs it takes me to the other 3 series") */
+.pan-dial { z-index: 3; }                 /* above the stage (2), which otherwise takes the click; the dial itself lets clicks through */
+.pan-sym { pointer-events: auto; cursor: pointer; }
+.pan-sym:not(.on):hover { color: var(--ca); opacity: 1; border-color: var(--ca); box-shadow: 0 0 18px -6px var(--ca); }
+.pan-sym:not(.on):hover svg { transform: scale(1); }
+.pan-img { z-index: 2; }
+
+/* a water-crystal floor under the build (owner, 2026-11-29: "reflect as water crystal"): the reflection clearer and
+   gently rippled, a glassy sheen on the floor in the deity's colour, slow light lines drifting on the water */
+.pantheon .ps3-refl { opacity: .3; filter: url(#pan-water) blur(.6px) saturate(1.15);
+  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, .95), rgba(0, 0, 0, .45) 20%, transparent 44%); mask-image: linear-gradient(to top, rgba(0, 0, 0, .95), rgba(0, 0, 0, .45) 20%, transparent 44%); }
+.pan-water { position: absolute; left: -12%; right: -12%; top: 99%; height: 30%; pointer-events: none; overflow: hidden; transform: translateZ(-1px);
+  background: radial-gradient(55% 38% at 50% 0%, color-mix(in srgb, var(--sa, #C8A96E) 20%, transparent), transparent 72%), linear-gradient(180deg, rgba(242, 240, 234, .07), transparent 40%);
+  -webkit-mask-image: radial-gradient(62% 100% at 50% 0%, #000 35%, transparent 78%); mask-image: radial-gradient(62% 100% at 50% 0%, #000 35%, transparent 78%); }
+.pan-water::before { content: ''; position: absolute; inset: -60% -10% 0; opacity: .8;
+  background: repeating-linear-gradient(180deg, transparent 0 9px, rgba(242, 240, 234, .05) 10px, transparent 12px);
+  animation: pan-water 7s linear infinite; }
+.pan-water::after { content: ''; position: absolute; left: 8%; right: 8%; top: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--sa, #C8A96E) 55%, #fff), transparent); opacity: .45; }
+@keyframes pan-water { to { transform: translateY(36%); } }
+@media (max-width: 600px) { .pan-sym { width: 34px; height: 34px; margin: -17px 0 0 -17px; } .pan-sym svg { transform: scale(.68); } .pan-sym.on svg { transform: scale(.95); } }
+@media (prefers-reduced-motion: reduce) {
+  .pan-layer, .pan-layer.leaving, .pan-dial, .pan-sym, .pan-sym svg { transition: none; }
+  .pan-info.in > *, .pan-water::before { animation: none; }
+}
 .pan-name { font: 600 clamp(54px, 7vw, 104px)/.9 var(--font-mark); letter-spacing: .04em; background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
 :lang(ar) .pan-name { font-family: var(--font-ar); font-weight: 700; line-height: 1.15; letter-spacing: 0; }
 .pan-hl { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; }
 .pan-hl li { display: flex; gap: 10px; font-size: 14.5px; }
-.pan-hl svg { flex: none; color: var(--sa); margin-top: 4px; }
+.pan-hl svg { flex: none; color: var(--sa, #C8A96E); margin-top: 4px; }
 .pan-info.in .pan-hl li { animation: rise .7s var(--ease) both; animation-delay: calc(var(--i) * 60ms + 120ms); }
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
 .pan-models { display: grid; border-top: 1px solid var(--line); }
@@ -565,7 +612,8 @@ form.news input:focus { border-color: var(--gold); }
 
 /* ── Inner pages (shop, product, configurator) ──────────────────────────── */
 .page-inner main { padding-top: calc(var(--nav-h) + var(--top-h)); }
-.crumbs { display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px; color: var(--muted); padding-block: 22px 8px; }
+.crumbs { display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px; color: var(--muted); padding-block: 20px 6px; }
+.crumbs a { padding-block: 2px; }   /* QA audit 2026-11-29: 24 px touch height; the bar keeps its size */
 .crumbs a:hover { color: var(--text); }
 .crumbs span[aria-hidden] { color: var(--dim); }
 .page-hero { padding-block: 26px 40px; display: grid; gap: 14px; }
@@ -707,7 +755,7 @@ form.news input:focus { border-color: var(--gold); }
 .power-bar b { position: absolute; inset-block: -3px; width: 2px; background: #fff; inset-inline-start: calc(var(--r) * 100%); transition: inset-inline-start .8s var(--ease); }
 .summary { display: grid; gap: 8px; padding: 22px; border-radius: var(--radius); border: 1px solid rgba(var(--acc-rgb),  .28); background: linear-gradient(180deg, #111113, #09090A); margin-top: 14px; }
 .summary .totals { font-size: 13.5px; }
-.cfg-bar { position: fixed; inset: auto 0 0; z-index: 50; display: none; align-items: center; justify-content: space-between; gap: 12px; padding: 12px var(--pad) calc(12px + env(safe-area-inset-bottom)); background: rgba(0, 0, 0, .92); backdrop-filter: blur(16px); border-top: 1px solid var(--line); }
+.cfg-bar { position: fixed; inset: auto 0 0; z-index: 50; display: none; align-items: center; justify-content: space-between; gap: 12px; padding: 12px var(--pad) calc(12px + env(safe-area-inset-bottom)); background: rgba(0, 0, 0, .92); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-top: 1px solid var(--line); }
 .cfg-bar strong { font: 600 22px var(--font-display); display: block; }
 .saved { display: grid; gap: 8px; margin-top: 10px; }
 .saved-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); font-size: 13.5px; }
@@ -764,6 +812,8 @@ form.news input:focus { border-color: var(--gold); }
   .shop { grid-template-columns: 1fr; }
   .filters { position: fixed; inset: 0; z-index: 95; max-height: none; padding: 20px; background: var(--bg-2); transform: translateX(calc(-100% * var(--dir))); transition: transform .5s var(--ease); }
   .filters.open { transform: none; }
+  /* QA audit 2026-11-29: while the drawer is closed (off-screen) the keyboard cannot tab into it */
+  .filters:not(.open) { visibility: hidden; transition: transform .5s var(--ease), visibility 0s linear .5s; }
   .filter-toggle { display: inline-flex; }
   .f-head { display: flex; }
   .gallery { position: static; }
@@ -805,6 +855,7 @@ form.news input:focus { border-color: var(--gold); }
   .look { scroll-snap-align: center; width: 82vw; }
   .phones-stage .ph { width: 40%; left: 30%; }
   .buy-actions { flex-direction: column; }
+  .buy-actions .btn { flex: none; }   /* QA audit 2026-11-29: stacked buttons keep their 52 px height (flex: 1 squashed them to 22 px) */
 }
 @media (max-width: 899px) { .atelier-track { overflow-x: auto; width: auto; scroll-snap-type: x mandatory; scrollbar-width: none; } .look { scroll-snap-align: start; } }
 
@@ -876,6 +927,17 @@ form.news input:focus { border-color: var(--gold); }
 .mc-range a { font: 700 clamp(20px, 2vw, 28px)/1.25 var(--font-display); }
 .mc-range ul { gap: 14px; }
 @media (max-width: 1100px) { .mega-catalog .mc-grid { grid-template-columns: 1fr 1fr; } }
+/* Every group in its own column, side by side, so each drop-down is as short as it can be (owner, 2026-11-30: "move
+   here this so u can minimize this card size for all"): a group stacked under another one moves into the free space on
+   the right. Gaming PCs has seven groups, so it spreads out only where each fits on one line (1440 px and wider). */
+@media (min-width: 1280px) {
+  :is(#mega-work, #mega-servers, #mega-catalog) .mc-grid { grid-template-columns: minmax(max-content, 1.15fr); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: clamp(24px, 2vw, 40px); }
+  :is(#mega-work, #mega-servers, #mega-catalog) .mc-stack { display: contents; }
+}
+@media (min-width: 1440px) {
+  #mega-pcs .mc-grid { grid-template-columns: minmax(max-content, 1.15fr); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: clamp(24px, 2vw, 40px); }
+  #mega-pcs .mc-stack { display: contents; }
+}
 .help-chooser { display: grid; gap: 18px; padding: clamp(18px, 3vw, 32px); border: 1px solid var(--line); border-radius: 20px; margin-bottom: 26px;
   background: radial-gradient(120% 140% at 0% 0%, rgba(var(--acc-rgb), .09), transparent 55%), var(--surface, #0E0E10); }
 .hc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
@@ -1023,7 +1085,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   background: radial-gradient(70% 60% at 50% 60%, color-mix(in srgb, var(--s2) 18%, transparent), transparent 70%), radial-gradient(120% 80% at 50% -10%, #1c1c20 0%, #0b0b0d 55%, #000 100%); }
 .nw-art img { width: 70%; height: 78%; object-fit: contain; filter: drop-shadow(0 16px 18px rgba(0, 0, 0, .4)); transition: transform .7s var(--ease); }
 .nw-card:hover .nw-art img { transform: translateY(-4%) scale(1.05); }
-.nw-art em { position: absolute; left: 12px; top: 12px; font: 600 11px/1 var(--font-body); font-style: normal; letter-spacing: .1em; text-transform: uppercase; padding: 7px 10px; border-radius: 999px; background: rgba(0, 0, 0, .45); color: #fff; backdrop-filter: blur(6px); }
+.nw-art em { position: absolute; left: 12px; top: 12px; font: 600 11px/1 var(--font-body); font-style: normal; letter-spacing: .1em; text-transform: uppercase; padding: 7px 10px; border-radius: 999px; background: rgba(0, 0, 0, .45); color: #fff; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .nw-meta, .nw-title, .nw-blurb, .nw-more { padding-inline: 8px; }
 .nw-meta { font-size: 12.5px; color: var(--muted); } .nw-meta b { color: var(--text-2); font-weight: 600; }
 .nw-title { font: 650 17px/1.3 var(--font-display); letter-spacing: -.01em; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
@@ -1037,5 +1099,114 @@ html, body { overflow-x: clip; }
 /* "Watch it being built" (product page, PCs) */
 .build-film { position: relative; max-width: 760px; margin-inline: auto; aspect-ratio: 1; border-radius: var(--radius); overflow: hidden; background: #060608; border: 1px solid var(--line); }
 .build-film video { width: 100%; height: 100%; object-fit: cover; display: block; }
-.build-replay { position: absolute; right: 16px; bottom: 16px; padding: 10px 16px; border-radius: 999px; border: 1px solid var(--line-2); background: rgba(0, 0, 0, .55); color: #fff; font: 600 13px var(--font-body); cursor: pointer; backdrop-filter: blur(8px); }
+.build-replay { position: absolute; right: 16px; bottom: 16px; padding: 10px 16px; border-radius: 999px; border: 1px solid var(--line-2); background: rgba(0, 0, 0, .55); color: #fff; font: 600 13px var(--font-body); cursor: pointer; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 .build-replay:hover { border-color: var(--green); }
+
+/* the processing fee under a product's price (ui.js feeNote) */
+.buy-price .fee-note { display: block; font-size: 12.5px; }
+
+/* "KYC applicable" on every server, small (owner, 2026-11-29; ui.js kycChip) */
+.kyc-chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px 3px 7px; border-radius: 999px; font: 600 10px/1.2 var(--font-mono);
+  letter-spacing: .12em; text-transform: uppercase; color: #E7B661; border: 1px solid rgba(231, 182, 97, .42); background: rgba(231, 182, 97, .08);
+  white-space: nowrap; vertical-align: middle; }
+.kyc-chip svg { width: 12px; height: 12px; flex: none; }
+.card-meta:has(.kyc-chip) { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pdp-kyc { margin: -4px 0 10px; }
+.st-title small .kyc-chip { margin-inline-start: 6px; }
+
+/* the menu word of the page you are on, or just clicked, in lime (owner, 2026-11-29; ui.js activeNav) */
+.nav .menu > li.is-active > a, .nav .menu > li.is-active > a:hover { color: var(--lime, #B7F34A); }
+.nav .menu > li.is-active > a svg { opacity: 1; }
+.mmenu-links a.is-active { color: var(--lime, #B7F34A); }
+
+/* ── Home News, livelier (owner, 2026-11-29: "Picture are Boring here and the news Boring … games ESPORTS GTA"): each story's
+   own picture fills its tile, the first story leads large, a Trending row of the games in the news, arrows along the row */
+.nw-art.is-photo { place-items: stretch; background: #0b0c0e; }
+.nw-art.is-photo .nw-photo { width: 100%; height: 100%; object-fit: cover; filter: none; transform: scale(1.01); transition: transform .9s var(--ease), filter .6s; }
+.nw-card:hover .nw-art.is-photo .nw-photo { transform: scale(1.07); filter: saturate(1.12) brightness(1.04); }
+.nw-art.is-photo::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(0, 0, 0, .38), transparent 34%); }
+.nw-art em { z-index: 1; }
+[dir='rtl'] .nw-art em { left: auto; right: 12px; }
+/* the lead story: two cards wide, its picture behind the whole card, the headline over it */
+.nw-card.nw-lead { grid-column: span 2; position: relative; isolation: isolate; justify-content: flex-end; min-height: 100%; padding: 22px; overflow: hidden; }
+.nw-card.nw-lead .nw-art { position: absolute; inset: 0; z-index: -1; aspect-ratio: auto; border-radius: 0; }
+.nw-card.nw-lead .nw-art::after { background: linear-gradient(180deg, rgba(0, 0, 0, .3) 0%, transparent 30%, rgba(0, 0, 0, .55) 58%, rgba(0, 0, 0, .92) 100%); }
+.nw-card.nw-lead .nw-art em { left: 22px; top: 22px; }
+[dir='rtl'] .nw-card.nw-lead .nw-art em { left: auto; right: 22px; }
+.nw-card.nw-lead .nw-title { font-size: clamp(20px, 1.8vw, 27px); line-height: 1.2; -webkit-line-clamp: 3; text-shadow: 0 2px 18px rgba(0, 0, 0, .6); }
+.nw-card.nw-lead .nw-meta, .nw-card.nw-lead .nw-meta b, .nw-card.nw-lead .nw-blurb { color: rgba(255, 255, 255, .82); }
+.nw-card.nw-lead .nw-more { margin-top: 4px; }
+/* Trending: the games in the news, with how many stories each has */
+.nw-hot { margin-top: 2px; }
+.nw-hot button { display: inline-flex; align-items: center; gap: 7px; }
+.nw-hot button small { font: 600 10.5px/1 var(--font-mono); padding: 3px 6px; border-radius: 999px; background: rgba(255, 255, 255, .07); color: var(--muted); }
+.nw-hot button[aria-pressed="true"] small { background: rgba(0, 0, 0, .12); color: #000; }
+.nw-hot .nw-brands-l { color: #FF6B4A; }
+.nw-hot .nw-brands-l::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-inline-end: 7px; border-radius: 50%; background: #FF6B4A;
+  box-shadow: 0 0 0 0 rgba(255, 107, 74, .6); animation: nw-pulse 1.8s ease-out infinite; vertical-align: 1px; }
+@keyframes nw-pulse { 70% { box-shadow: 0 0 0 7px rgba(255, 107, 74, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 107, 74, 0); } }
+/* arrows along the row */
+.nw-rail { position: relative; }
+.nw-arrow { position: absolute; top: calc(50% - 30px); z-index: 3; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; cursor: pointer;
+  border: 1px solid var(--line-2); background: rgba(10, 10, 12, .84); color: var(--text); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  transition: opacity .3s, transform .3s, border-color .3s; }
+.nw-prev { inset-inline-start: -16px; } .nw-next { inset-inline-end: -16px; }
+.nw-next svg, [dir='rtl'] .nw-prev svg { transform: scaleX(-1); }
+[dir='rtl'] .nw-next svg { transform: none; }
+.nw-arrow:hover { border-color: var(--text); transform: scale(1.06); }
+.nw-arrow[disabled] { opacity: 0; pointer-events: none; }
+@media (max-width: 760px) { .nw-arrow { display: none; } .nw-card.nw-lead { grid-column: span 1; min-height: 420px; } }
+@media (prefers-reduced-motion: reduce) { .nw-hot .nw-brands-l::before { animation: none; } .nw-art.is-photo .nw-photo { transition: none; } }
+
+/* ── The knife on the line (owner, 2026-11-29: "i like this knife on the end of the page, add it on my website, sizing
+   should be the right fonts"): a craft knife stands on the footer's top edge and, as the page ends, cuts along it; the
+   part already cut glows. Drawn here (no image file); scroll-linked where the browser can, still in the middle otherwise. */
+@property --cut { syntax: '<percentage>'; inherits: true; initial-value: 46%; }
+.footer { --cut: 46%; --kh: clamp(26px, 2.7vw, 52px); }   /* half the size (owner, 2026-12-02: "so big, make it half") */
+.footer::before { content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 1px; pointer-events: none; z-index: 1;
+  background: linear-gradient(90deg, rgba(242, 240, 234, .12), rgba(242, 240, 234, .62) var(--cut), transparent var(--cut)); }
+.footer::after { content: ''; position: absolute; z-index: 2; pointer-events: none; top: calc(-1 * var(--kh) - 1px); height: var(--kh); width: calc(var(--kh) * 100 / 106);
+  left: calc(var(--cut) - var(--kh) * 4 / 106);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 106'%3E%3Cdefs%3E%3Cmask id='m'%3E%3Crect x='-20' y='-200' width='200' height='300' fill='white'/%3E%3Crect x='8' y='-116' width='8' height='30' rx='4' fill='black'/%3E%3C/mask%3E%3C/defs%3E%3Cg transform='translate(4 106) rotate(36)'%3E%3Cpath mask='url(%23m)' fill='%23D9D9D9' d='M0 -120a12 12 0 0 1 24 0V-46L0 -40Z'/%3E%3Cpath fill='%23C6C6C6' d='M0 -35L24 -41V-22L0 0Z'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, .55)); }
+@supports (animation-timeline: view()) {
+  .footer { animation: foot-cut linear both; animation-timeline: view(); animation-range: entry 0% cover 35%; }
+}
+@keyframes foot-cut { from { --cut: 8%; } to { --cut: 46%; } }
+@media (prefers-reduced-motion: reduce) { .footer { animation: none; --cut: 46%; } }
+/* only at the end of a page: hidden while a page loads and its footer still sits under the header (ui.js → knife-on) */
+.footer::before, .footer::after { transition: opacity .45s ease; }
+.footer:not(.knife-on)::before, .footer:not(.knife-on)::after { opacity: 0; }
+
+/* ── Catalog menu: a line drawing for every category (owner, 2026-11-29: "I need here like this drawing under each
+   category"). Our own simple line art, drawn as masks so it takes the text colour: white, gold on hover. */
+#mega-catalog .mc-col a { display: inline-flex; align-items: center; gap: 12px; }
+#mega-catalog .mc-col a::before { content: ''; flex: none; width: 26px; height: 26px; background: currentColor; opacity: .78;
+  -webkit-mask: var(--ico) center / contain no-repeat; mask: var(--ico) center / contain no-repeat; transition: opacity .2s, transform .35s var(--ease); }
+#mega-catalog .mc-col a:hover::before { opacity: 1; transform: translateY(-1px) scale(1.06); }
+#mega-catalog .mc-col ul { gap: 6px; }
+#mega-catalog .mc-range a { gap: 16px; }
+#mega-catalog .mc-range a::before { width: 52px; height: 52px; opacity: .9; }
+#mega-catalog .mc-range ul { gap: 18px; }
+#mega-catalog a:not([href*='cat='])::before { display: none; }
+#mega-catalog a[href='shop.html?cat=monitors'] { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='26' height='17' rx='2'/%3E%3Cpath d='M13 22v4M19 22v4M10 27h12M6 19h20'/%3E%3C/svg%3E"); }
+#mega-catalog a[href='shop.html?cat=mice'] { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='10' y='4' width='12' height='24' rx='6'/%3E%3Cpath d='M16 4v7M10 13h12'/%3E%3Cpath d='M16 7v2'/%3E%3C/svg%3E"); }
+#mega-catalog a[href='shop.html?cat=keyboards'] { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='9' width='28' height='15' rx='2'/%3E%3Cpath d='M6 13h2M10 13h2M14 13h2M18 13h2M22 13h2M26 13h0M6 17h2M10 17h2M14 17h2M18 17h2M22 17h4M10 21h12'/%3E%3C/svg%3E"); }
+#mega-catalog a[href='shop.html?cat=headsets'] { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 19v-4a9 9 0 0 1 18 0v4'/%3E%3Crect x='4' y='17' width='6' height='9' rx='2'/%3E%3Crect x='22' y='17' width='6' height='9' rx='2'/%3E%3Cpath d='M7 26c0 3 3 4 7 4'/%3E%3C/svg%3E"); }
+#mega-catalog a[href='shop.html?cat=gaming-chairs'] { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3h8a2 2 0 0 1 2 2v12H10V5a2 2 0 0 1 2-2z'/%3E%3Cpath d='M8 17h16v3H8zM7 12v6M25 12v6M16 20v5M10 29l6-4 6 4M13 7h6'/%3E%3C/svg%3E"); }
+#mega-catalog a[href='shop.html?cat=graphics-cards'] { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='8' width='28' height='14' rx='2'/%3E%3Ccircle cx='10' cy='15' r='4'/%3E%3Ccircle cx='22' cy='15' r='4'/%3E%3Cpath d='M10 13v4M8 15h4M22 13v4M20 15h4M8 22v3h14v-3'/%3E%3C/svg%3E"); }
+#mega-catalog a[href='shop.html?cat=processors'] { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='8' y='8' width='16' height='16' rx='2'/%3E%3Crect x='12' y='12' width='8' height='8' rx='1'/%3E%3Cpath d='M12 4v4M16 4v4M20 4v4M12 24v4M16 24v4M20 24v4M4 12h4M4 16h4M4 20h4M24 12h4M24 16h4M24 20h4'/%3E%3C/svg%3E"); }
+#mega-catalog a[href='shop.html?cat=motherboards'] { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='3' width='24' height='26' rx='1.5'/%3E%3Crect x='8' y='7' width='8' height='8' rx='1'/%3E%3Cpath d='M20 6v10M23 6v10M8 20h16M8 24h11M25 23v3'/%3E%3C/svg%3E"); }
+#mega-catalog a[href='shop.html?cat=memory'] { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 10h28v9h-14v3h-2v-3H2z'/%3E%3Crect x='5' y='12' width='4' height='5'/%3E%3Crect x='11' y='12' width='4' height='5'/%3E%3Crect x='17' y='12' width='4' height='5'/%3E%3Crect x='23' y='12' width='4' height='5'/%3E%3Cpath d='M4 22v2M8 22v2M20 22v2M24 22v2M28 22v2'/%3E%3C/svg%3E"); }
+#mega-catalog a[href='shop.html?cat=storage'] { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='11' width='26' height='10' rx='1.5'/%3E%3Crect x='8' y='13' width='6' height='6' rx='.5'/%3E%3Crect x='16' y='13' width='5' height='6' rx='.5'/%3E%3Ccircle cx='25.5' cy='16' r='1.3'/%3E%3Cpath d='M3 13.5h2M3 16h2M3 18.5h2'/%3E%3C/svg%3E"); }
+#mega-catalog a[href='shop.html?cat=hdd'] { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='6' y='3' width='20' height='26' rx='2'/%3E%3Ccircle cx='16' cy='13' r='6'/%3E%3Ccircle cx='16' cy='13' r='1'/%3E%3Cpath d='M22 25l-5-10M9 6h0M23 6h0M9 26h0'/%3E%3C/svg%3E"); }
+#mega-catalog a[href='shop.html?cat=cooling'] { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 5h18M7 8h18M7 11h18M7 14h18M7 17h18M7 20h18'/%3E%3Cpath d='M7 5v15M25 5v15'/%3E%3Cpath d='M12 20v6M16 20v6M20 20v6M10 27h12'/%3E%3C/svg%3E"); }
+#mega-catalog a[href='shop.html?cat=power-supplies'] { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='7' width='26' height='18' rx='2'/%3E%3Ccircle cx='12' cy='16' r='5'/%3E%3Cpath d='M9 16h6M12 13v6M10 14l4 4M14 14l-4 4'/%3E%3Crect x='21' y='10' width='4' height='5' rx='.5'/%3E%3Crect x='20.5' y='18' width='5' height='4' rx='.5'/%3E%3C/svg%3E"); }
+#mega-catalog a[href='shop.html?cat=cases'] { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='8' y='2' width='16' height='28' rx='1.5'/%3E%3Ccircle cx='17' cy='10' r='3.5'/%3E%3Ccircle cx='17' cy='19' r='3.5'/%3E%3Cpath d='M12 6v20M10.5 26h0'/%3E%3C/svg%3E"); }
+#mega-catalog a[href='shop.html?cat=liquid-cooling'] { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='26' height='7' rx='1'/%3E%3Cpath d='M7 5v3M11 5v3M15 5v3M19 5v3M23 5v3'/%3E%3Cpath d='M9 10v9a5 5 0 0 0 5 5M23 10v9a5 5 0 0 1-5 5'/%3E%3Ccircle cx='16' cy='24' r='4'/%3E%3Cpath d='M16 22c-1 1.3-1.5 2.1-1.5 2.8a1.5 1.5 0 0 0 3 0c0-.7-.5-1.5-1.5-2.8z'/%3E%3C/svg%3E"); }
+#mega-catalog a[href='shop.html?cat=thermal-paste'] { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 3h6M16 3v4'/%3E%3Crect x='12' y='7' width='8' height='14' rx='1'/%3E%3Cpath d='M12 11h3M12 15h3M14 21h4l-1 5h-2z'/%3E%3Ccircle cx='16' cy='29' r='1'/%3E%3C/svg%3E"); }
+#mega-catalog a[href='shop.html?cat=pc-accessories'] { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 28c0-7 6-6 8-11s5-9 11-9'/%3E%3Crect x='23' y='4' width='6' height='8' rx='1'/%3E%3Cpath d='M25 4V2M27 4V2M3 28h4'/%3E%3C/svg%3E"); }
+#mega-catalog a[href='shop.html?cat=case-fans'] { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='4' width='24' height='24' rx='3'/%3E%3Ccircle cx='16' cy='16' r='8.5'/%3E%3Ccircle cx='16' cy='16' r='2'/%3E%3Cpath d='M16 14c0-3 1.5-5 4-5.5M18 16.5c2.5 1.5 3.5 4 2.5 6M14.2 17.2c-2.5 1.5-5.3 1.2-6.5-.8'/%3E%3Cpath d='M7 7h0M25 7h0M7 25h0M25 25h0'/%3E%3C/svg%3E"); }
+#mega-catalog a[href='shop.html?cat=peripherals'] { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12V9a6 6 0 0 1 12 0v3'/%3E%3Crect x='2' y='11' width='4' height='6' rx='1.5'/%3E%3Crect x='14' y='11' width='4' height='6' rx='1.5'/%3E%3Crect x='2' y='21' width='19' height='8' rx='1.5'/%3E%3Cpath d='M5 24h1M8 24h1M11 24h1M14 24h1M17 24h1M7 27h8'/%3E%3Crect x='23' y='17' width='7' height='12' rx='3.5'/%3E%3Cpath d='M26.5 17v4'/%3E%3C/svg%3E"); }
+#mega-catalog a[href='shop.html?cat=components'] { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='17' y='2' width='12' height='26' rx='1.5'/%3E%3Ccircle cx='23' cy='9' r='3'/%3E%3Ccircle cx='23' cy='17' r='3'/%3E%3Crect x='2' y='14' width='13' height='8' rx='1'/%3E%3Ccircle cx='6.5' cy='18' r='2.2'/%3E%3Ccircle cx='11' cy='18' r='2.2'/%3E%3Cpath d='M4 22v2h7v-2M21 28v2M25 28v2'/%3E%3C/svg%3E"); }
+#mega-catalog a[href='shop.html?cat=luxury-phones'] { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='3' width='14' height='26' rx='3'/%3E%3Cpath d='M14 6h4M15 26h2'/%3E%3Cpath d='M27 7l1-2.5 1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1z'/%3E%3Cpath d='M3 21l.6-1.6L5.2 19l-1.6-.6L3 17l-.6 1.4L1 19l1.4.4z'/%3E%3C/svg%3E"); }

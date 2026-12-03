@@ -11,19 +11,24 @@
 // plus a few intents with their own logic: product search, "a PC for <game / resolution> under <budget>", series,
 // categories. Questions he could not answer are kept on this device (localStorage "ka.unanswered") so the owner can see
 // what to teach him next: open the browser console and run kaUnanswered().
-import { $, $$, t, esc, money, mediaHTML, hydrateMedia, ICON } from './ui.js?v=63a0d973d9';
-import { PRODUCTS, CATEGORIES, SERIES, cat, catCount, catsFor, PC_FINDER, pcMatches, pcBuilds } from './catalog.js?v=63a0d973d9';
-import { search } from './search.js?v=63a0d973d9';
-import { kaSVG, setMood, trackEyes } from './ka.js?v=63a0d973d9';
-import { BRAND, WARRANTY_YEARS, PAYMENTS, MARKETS } from './config.js?v=63a0d973d9';
-import { PROMISE } from './finder.js?v=63a0d973d9';
-import { WTY_MAX } from './warranty.js?v=63a0d973d9';
-import { eventGreeting } from './events.js?v=63a0d973d9';
+import { $, $$, t, esc, money, mediaHTML, hydrateMedia, ICON } from './ui.js?v=5b6f982e54';
+import { PRODUCTS, CATEGORIES, SERIES, cat, catCount, catsFor, PC_FINDER, pcMatches, pcBuilds, pageOf } from './catalog.js?v=5b6f982e54';
+import { search } from './search.js?v=5b6f982e54';
+import { kaSVG, setMood, trackEyes } from './ka.js?v=5b6f982e54';
+import { BRAND, WARRANTY_YEARS, PAYMENTS, MARKETS, API_BASE, REMOTE } from './config.js?v=5b6f982e54';
+import { PROMISE } from './finder.js?v=5b6f982e54';
+import { WTY_MAX } from './warranty.js?v=5b6f982e54';
+import { eventGreeting } from './events.js?v=5b6f982e54';
 
-const KB = await fetch(new URL('../../data/ka/knowledge.json?v=63a0d973d9', import.meta.url)).then(r => (r.ok ? r.json() : { entries: [] })).catch(() => ({ entries: [] }));
+const KB = await fetch(new URL('../../data/ka/knowledge.json?v=5b6f982e54', import.meta.url)).then(r => (r.ok ? r.json() : { entries: [] })).catch(() => ({ entries: [] }));
 // 3. the site's news and blog feed (data/news.json, refreshed by tools/news/fetch_news.py): Ra stays up to date with
 //    every launch, leak and trend the news section carries (owner, 2026-11-28: "learn from the blogs so he's always trendy").
-const NEWS = await fetch(new URL('../../data/news.json?v=63a0d973d9', import.meta.url)).then(r => (r.ok ? r.json() : { items: [] })).then(j => j.items || []).catch(() => []);
+// 4. Ra's own blog (data/blog.json, written by tools/news/ra_blog.py after every news refresh): his articles on each game,
+//    brand and field, and his dictionary of the words the news uses (owner, 2026-12-02: "keep feeding Ra with this news").
+//    Asked about the news, he answers with his own articles first; asked "what is DLSS?", from his dictionary.
+const BLOG_P = fetch(new URL('../../data/blog.json?v=5b6f982e54', import.meta.url)).then(r => (r.ok ? r.json() : null)).catch(() => null);
+const NEWS = await fetch(new URL('../../data/news.json?v=5b6f982e54', import.meta.url)).then(r => (r.ok ? r.json() : { items: [] })).then(j => j.items || []).catch(() => []);
+const BLOG = (await BLOG_P) || { posts: [], glossary: {}, games: {} };
 const siteLang = () => document.documentElement.lang || 'en';
 let lang = siteLang();
 const L4 = (o, l = lang) => (typeof o === 'string' ? o : o?.[l] || o?.en || '');
@@ -46,6 +51,12 @@ const UI = {
   news: { en: 'Here’s what’s new from our news desk:', ar: 'إليك آخر الأخبار من قسم الأخبار لدينا:', fr: 'Les dernières nouvelles de notre rubrique :', es: 'Lo último de nuestra sección de noticias:' },
   nonews: { en: 'Nothing on that in our news yet — here’s the latest instead:', ar: 'لا أخبار عن ذلك بعد، وهذه آخر الأخبار:', fr: 'Rien là-dessus pour l’instant, voici les dernières :', es: 'Aún nada sobre eso; esto es lo último:' },
   trend: { en: 'Trending', ar: 'رائج الآن', fr: 'Tendance', es: 'Tendencia' },
+  blog: { en: 'I wrote about that on my blog:', ar: 'كتبت عن ذلك في مدوّنتي:', fr: 'J’en ai parlé sur mon blog :', es: 'Escribí sobre eso en mi blog:' },
+  blogNew: { en: 'Here’s the latest from my blog, in plain words:', ar: 'إليك أحدث ما كتبته في مدوّنتي، بكلمات بسيطة:', fr: 'Les derniers articles de mon blog, en mots simples :', es: 'Lo último de mi blog, en palabras sencillas:' },
+  wire: { en: 'Headlines', ar: 'العناوين', fr: 'Titres', es: 'Titulares' },
+  blogName: { en: 'Ra’s blog', ar: 'مدوّنة رع', fr: 'Le blog de Ra', es: 'El blog de Ra' },
+  dict: { en: 'In plain words:', ar: 'بكلمات بسيطة:', fr: 'En mots simples :', es: 'En palabras sencillas:' },
+  dictMore: { en: 'I explain it in these articles:', ar: 'أشرحها في هذه المقالات:', fr: 'Je l’explique dans ces articles :', es: 'Lo explico en estos artículos:' },
   unknown: { en: 'I only know about {brand}: our PCs, workstations, servers, parts, delivery, warranty and payments. Try one of these, or ask our engineers.',
     ar: 'أعرف فقط ما يخص {brand}: الأجهزة ومحطات العمل والخوادم والقطع والتوصيل والضمان والدفع. جرّب أحد هذه الخيارات، أو اسأل مهندسينا.',
     fr: 'Je ne connais que {brand} : PC, stations, serveurs, pièces, livraison, garantie et paiement. Essayez l’une de ces questions.',
@@ -143,7 +154,7 @@ const WANTS_CATS = q => /what do you (sell|have|offer)|categories|catalog|catalo
 const PRODUCTISH = q => /\d{3,5}|rtx|rx ?\d|ryzen|core ?(i\d|ultra)|ddr\d|nvme|\b(ssd|ram|gpu|cpu|case|psu|fans?|hdd)\b|monitor|keyboard|mouse|headset|chair|cooler|asus|msi|gigabyte|corsair|kingston|samsung|nzxt|lian li|be quiet|noctua|logitech|razer|hyperx|كرت|معالج|رام|شاشه|ماوس|كيبورد|سماعه|كرسي/i.test(q);
 
 // ── answers ─────────────────────────────────────────────────────────────────────────────────────────────────────
-const productLine = p => `<a class="kb-p" href="product.html?id=${encodeURIComponent(p.id)}"><span class="kb-pm">${mediaHTML(p.photo || p.media, { size: 160, alt: '' })}</span>
+const productLine = p => `<a class="kb-p" href="${pageOf(p)}"><span class="kb-pm">${mediaHTML(p.photo || p.media, { size: 160, alt: '' })}</span>
   <span class="kb-pt"><b>${esc(p.name)}</b><small>${esc(String(p.short || '').split(' · ').slice(0, 3).join(' · '))}</small></span>
   <span class="kb-pp">${p.price != null ? `<small>${L4(UI.from)}</small><b data-price="${p.price}">${money(p.price)}</b>` : ''}</span></a>`;
 function recommendPCs(q) {
@@ -242,27 +253,58 @@ function newsFor(q, n = 3) {
   return { hits: hits.slice(0, n), latest: recent.slice(0, n), asked: w.length > 0 };
 }
 const newsLine = it => `<a class="kb-n" href="${esc(it.url)}" target="_blank" rel="noopener"><b>${esc(it.title)}</b><small>${esc(it.source || '')} · ${ago(it.date)}</small></a>`;
+// Ra's own articles (data/blog.json) for a question: the game, brand or field it names, newest first
+const PL = o => (lang === 'ar' ? o?.ar : o?.en) || o?.en || '';
+function postsFor(q, n = 3) {
+  const w = words(q).filter(x => !FILLER.has(x) && !/^(news|latest|new|trend|trends|trending|blog|article|اخبار|خبر|جديد|ترند)$/.test(x));
+  const recent = [...BLOG.posts].sort((a, b) => (b.date > a.date ? 1 : -1));
+  const score = p => { const hay = norm(`${p.title?.en} ${p.title?.ar} ${p.topic?.name?.en || ''} ${(p.brands || []).join(' ')} ${(p.games || []).map(g => `${BLOG.games?.[g]?.en || ''} ${g}`).join(' ')} ${p.field}`);
+    return w.reduce((s, x) => s + (hay.includes(x) ? (x.length > 3 ? 2 : 1) : 0), 0) + (p.type !== 'desk' ? 0.5 : 0); };
+  const hits = w.length ? recent.map(p => [score(p), p]).filter(([s]) => s >= 1).sort((a, b) => b[0] - a[0] || (b[1].date > a[1].date ? 1 : -1)).map(([, p]) => p) : [];
+  return { hits: hits.slice(0, n), latest: recent.slice(0, n) };
+}
+const postLine = p => `<a class="kb-n" href="article.html?p=${encodeURIComponent(p.id)}"><b>${esc(PL(p.title))}</b><small>${esc(L4(UI.blogName))} · ${ago(p.date)}</small></a>`;
 function newsAnswer(q) {
-  const { hits, latest, asked } = newsFor(q);
+  const { hits, latest, asked } = newsFor(q), mine = postsFor(q);
+  const posts = mine.hits.length ? mine.hits : asked ? [] : mine.latest;
+  const blogLinks = [['blog.html', L4(UI.blogName)], ['index.html#news', t('nw.eyebrow', 'News')]];
+  if (posts.length) {   // Ra's own articles first, his summary of the top one, then the matching headlines
+    const wire = hits.filter(h => !posts.some(p => p.title?.en === h.title)).slice(0, 2);
+    return { html: `${L4(mine.hits.length ? UI.blog : UI.blogNew)}<div class="kb-news">${posts.map(postLine).join('')}</div><p class="kb-note">${esc(PL(posts[0].dek))}</p>`
+      + (wire.length ? `<p class="kb-trend">${L4(UI.wire)}</p><div class="kb-news">${wire.map(newsLine).join('')}</div>` : ''), links: blogLinks, chips: ['recommend', 'cats'] };
+  }
   const list = hits.length ? hits : latest; if (!list.length) return null;
-  return { html: `${L4(hits.length || !asked ? UI.news : UI.nonews)}<div class="kb-news">${list.map(newsLine).join('')}</div>`, links: [['index.html#news', t('nw.eyebrow', 'News')]], chips: ['recommend', 'cats'] };
+  return { html: `${L4(hits.length || !asked ? UI.news : UI.nonews)}<div class="kb-news">${list.map(newsLine).join('')}</div>`, links: blogLinks, chips: ['recommend', 'cats'] };
+}
+// "what is DLSS?", "ما هو VRAM؟": Ra's dictionary (the words his articles explain), with the articles that use the word
+const DICT_Q = q => /\b(what('?s| is| are| does)|meaning|means|explain|define|definition)\b|ما هو|ما هي|ماذا يعني|ما معنى|معنى|يعني|qu.est|c.est quoi|signifie|qué es|que es|significa/i.test(q)
+  && !/\b(best|recommend|which|buy|price|cost|cheap|need|budget|for my|new|latest|news)\b/i.test(q);
+function dictAnswer(q) {
+  const hay = norm(q);
+  const hit = Object.entries(BLOG.glossary || {}).find(([, g]) => { try { return new RegExp(g.rx, 'i').test(q) || hay.includes(norm(g.name)); } catch { return false; } });
+  if (!hit) return null;
+  const [key, g] = hit, posts = BLOG.posts.filter(p => p.terms?.includes(key)).slice(0, 2);
+  return { html: `${L4(UI.dict)}<p><b>${esc(g.name)}</b>: ${esc(lang === 'ar' ? g.ar : g.en)}</p>${posts.length ? `<p class="kb-trend">${L4(UI.dictMore)}</p><div class="kb-news">${posts.map(postLine).join('')}</div>` : ''}`,
+    links: [['blog.html', L4(UI.blogName)]], chips: ['recommend', 'news'] };
 }
 function answer(q) {
   if (/[؀-ۿ]/.test(q)) lang = 'ar'; else lang = siteLang() === 'ar' && /[a-z]{3}/i.test(q) ? 'en' : siteLang();
   const k = knowledge(q), mk = DELIVERY(q) && marketOf(q);
   if (mk) return deliveryTo(mk);
-  if (NEWS_Q(q) && !WANTS_PC(q) && !(k && k.s >= 2.2)) { const nw = newsAnswer(q); if (nw) return nw; }
+  // the news: Ra's own articles when he has written about it (even over the knowledge file's general News answer)
+  if (NEWS_Q(q) && !WANTS_PC(q) && (postsFor(q).hits.length || !(k && k.s >= 2.2))) { const nw = newsAnswer(q); if (nw) return nw; }
+  if (DICT_Q(q) && !WANTS_PC(q) && !(k && k.s >= 2.2)) { const d = dictAnswer(q); if (d) return d; }
   // a strong knowledge match (warranty, delivery, payment …) wins; otherwise the catalogue logic decides
   if (k && k.s >= 2 && !(WANTS_PC(q) && (BUDGET(q) || RES(q) || GAME(q)))) return kbAnswer(k.e);
   if (WANTS_CATS(q)) return catsAnswer();
   if (WANTS_PC(q) && (BUDGET(q) || RES(q) || GAME(q) || /recommend|suggest|best|which|اقترح|افضل|انسب|conseil|recomiend/i.test(q))) return recommendPCs(q);
-  if (WANTS_SERIES(q) && !PRODUCTISH(q.replace(/\b(anubis|osiris|amun|bastet|thoth|ptah)\b/ig, ''))) return seriesAnswer(q);
+  if (WANTS_SERIES(q) && !PRODUCTISH(q.replace(/\b(anubis|osiris|horus|amun|bastet|thoth|ptah)\b/ig, ''))) return seriesAnswer(q);
   if (PRODUCTISH(q)) { const p = productAnswer(q); if (p) return p; }
   if (k) return kbAnswer(k.e);
   if (words(q).length <= 4) { const p = productAnswer(q); if (p) return p; }
   if (WANTS_PC(q)) return recommendPCs(q);
   remember(q);
-  return { html: fill(L4(UI.unknown)), chips: ['recommend', 'cats', 'quality', 'contact'] };
+  return { html: fill(L4(UI.unknown)), chips: REMOTE ? ['human', 'recommend', 'cats', 'contact'] : ['recommend', 'cats', 'quality', 'contact'] };
 }
 function kbAnswer(e) {
   return { html: fill(esc(L4(e.a)).replace(/&lt;b&gt;|&lt;\/b&gt;/g, m => (m.includes('/') ? '</b>' : '<b>'))), links: e.links || [], chips: e.chips || [] };
@@ -316,11 +358,129 @@ function bye() {
   busy = busy.then(async () => { setMood('wave', 1800); await wait(1500); box.classList.add('leaving'); await wait(480); box.classList.remove('leaving'); minimise(); });
 }
 let minimise = () => {};
+
+// ── a real person (owner, 2026-11-29: "a chat option so a person can chat, with Ra") ───────────────────────────────
+// "Talk to a person" hands the chat to the team (Helpdesk › Live chats in the back office), with what was said to Ra
+// attached for them. Only when the shop runs with its back office (REMOTE); a static copy keeps the contact answer.
+// The chat follows the shopper from page to page (localStorage "ra.live": the chat number and its private key).
+const LIVE = {
+  head: { en: 'Talk to a person', ar: 'تحدث مع شخص', fr: 'Parler à une personne', es: 'Hablar con una persona' },
+  ask: { en: 'Of course! Someone from our team will join this chat. Your name, e-mail and question:', ar: 'بالتأكيد! سينضم أحد أفراد فريقنا إلى هذه المحادثة. اسمك وبريدك الإلكتروني وسؤالك:',
+    fr: 'Bien sûr ! Quelqu’un de notre équipe va rejoindre la conversation. Votre nom, e-mail et question :', es: '¡Claro! Alguien de nuestro equipo se unirá al chat. Tu nombre, e-mail y pregunta:' },
+  name: { en: 'Your name', ar: 'اسمك', fr: 'Votre nom', es: 'Tu nombre' },
+  email: { en: 'E-mail', ar: 'البريد الإلكتروني', fr: 'E-mail', es: 'E-mail' },
+  msg: { en: 'Your question', ar: 'سؤالك', fr: 'Votre question', es: 'Tu pregunta' },
+  go: { en: 'Start chat', ar: 'ابدأ المحادثة', fr: 'Démarrer le chat', es: 'Empezar chat' },
+  queue: { en: 'You’re in the queue: someone from our team will be with you shortly. Keep browsing if you like, this chat comes with you.',
+    ar: 'أنت في قائمة الانتظار: سينضم إليك أحد أفراد فريقنا قريباً. يمكنك متابعة التصفح، فالمحادثة تبقى معك.',
+    fr: 'Vous êtes dans la file : quelqu’un de notre équipe arrive. Continuez à naviguer si vous voulez, la conversation vous suit.',
+    es: 'Estás en la cola: alguien de nuestro equipo te atenderá enseguida. Puedes seguir navegando, el chat te acompaña.' },
+  role: { en: 'Live with our team', ar: 'مباشر مع فريقنا', fr: 'En direct avec notre équipe', es: 'En directo con nuestro equipo' },
+  with: { en: 'Live with {n}', ar: 'مباشر مع {n}', fr: 'En direct avec {n}', es: 'En directo con {n}' },
+  ph: { en: 'Write to our team…', ar: 'اكتب لفريقنا…', fr: 'Écrivez à notre équipe…', es: 'Escribe a nuestro equipo…' },
+  end: { en: 'End chat', ar: 'إنهاء المحادثة', fr: 'Terminer le chat', es: 'Terminar chat' },
+  ended: { en: 'This chat has ended. Thank you for talking to us! I’m right here if you need anything else.', ar: 'انتهت المحادثة. شكراً لتواصلك معنا! أنا هنا إن احتجت أي شيء آخر.',
+    fr: 'La conversation est terminée. Merci ! Je reste là si vous avez besoin d’autre chose.', es: 'El chat ha terminado. ¡Gracias por hablar con nosotros! Sigo aquí si necesitas algo más.' },
+  fail: { en: 'I couldn’t reach the team just now. Please try again in a moment, or use the contact page.', ar: 'تعذّر الوصول إلى الفريق الآن. حاول بعد لحظات أو استخدم صفحة التواصل.',
+    fr: 'Impossible de joindre l’équipe pour l’instant. Réessayez dans un instant ou utilisez la page contact.', es: 'No pude contactar con el equipo ahora. Inténtalo en un momento o usa la página de contacto.' },
+};
+UI.chips.human = LIVE.head;
+const PERSON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';
+const LIVE_CSS = `.kb-live-form{display:grid;gap:8px;margin-top:10px}
+.kb-live-form input,.kb-live-form textarea{width:100%;min-height:38px;padding:8px 12px;border-radius:12px;border:1px solid var(--line-2);background:rgba(242,240,234,.04);color:var(--text);font:500 13px var(--font-ui);resize:vertical;box-sizing:border-box}
+.kb-live-form .kg-chip{justify-self:start}
+.kb-live-form .kb-live-hp{position:absolute;left:-9999px;width:1px;height:1px;min-height:0;opacity:0;padding:0;border:0}
+.kb-live-err{margin:0;color:#ef6b6b;font-size:12px}
+.kb-live-who{display:block;margin-bottom:2px;color:var(--lime);font:700 11px var(--font-ui);letter-spacing:.04em}
+.kg-msg.kb-live-event{justify-self:center;max-width:94%;background:none;color:var(--muted);font-size:12px;padding:2px 8px;text-align:center}`;
+const LIVE_STORE = 'ra.live';
+let live = null, liveTimer = 0;
+const liveSave = () => { try { if (live) localStorage.setItem(LIVE_STORE, JSON.stringify({ id: live.id, key: live.key, at: Date.now() })); else localStorage.removeItem(LIVE_STORE); } catch {} };
+const liveLoad = () => { try { const v = JSON.parse(localStorage.getItem(LIVE_STORE) || 'null'); return v && v.id && v.key && Date.now() - v.at < 12 * 3600e3 ? v : null; } catch { return null; } };
+async function liveApi(path, body) {
+  const r = await fetch(API_BASE + 'store/chat' + path, { method: body ? 'POST' : 'GET', credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json', ...(live?.key ? { 'X-Chat-Key': live.key } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error([j.error, ...Object.values(j.fields || {})].filter(Boolean).join(' ') || `HTTP ${r.status}`), { status: r.status });
+  return j;
+}
+const liveRole = txt => { const el = $('.kg-id small', box); if (el) el.innerHTML = `<i class="ka-dot"></i>${esc(txt)}`; };
+function liveShow(msgs) {
+  for (const m of msgs || []) {
+    if (!live || m.id <= live.after) continue;
+    live.after = m.id;
+    if (m.kind === 'in') push(esc(m.body).replace(/\n/g, '<br>'), true);
+    else if (m.kind === 'out') push(`<small class="kb-live-who">${esc(m.name)}</small>${esc(m.body).replace(/\n/g, '<br>')}`);
+    else if (m.kind === 'event') push(esc(m.body)).classList.add('kb-live-event');
+  }
+}
+function liveHead(j) { if (j?.agent) liveRole(L4(LIVE.with).replace('{n}', j.agent)); }
+function liveMode() {
+  box.classList.add('kb-live');
+  const i = $('[data-kb-form] input', box); i.placeholder = L4(LIVE.ph); i.setAttribute('aria-label', L4(LIVE.ph));
+  liveRole(L4(LIVE.role));
+  busy = busy.then(() => { $('[data-kb-chips]', box).innerHTML = `<button type="button" class="kg-chip kg-chip-soft" data-kb-live-end>${esc(L4(LIVE.end))}</button>`; });
+}
+function livePoll(now = false) {
+  clearTimeout(liveTimer);
+  if (!live) return;
+  liveTimer = setTimeout(async () => {
+    if (!live) return;
+    try { const j = await liveApi(`/${live.id}?after=${live.after}`); liveShow(j.messages); liveHead(j); if (j.state === 'ended') return liveEnd(); }
+    catch (e) { if (e.status === 404) return liveEnd(); }
+    livePoll();
+  }, now ? 0 : document.hidden ? 15000 : 3000);
+}
+function liveEnd() {
+  clearTimeout(liveTimer); live = null; liveSave();
+  box.classList.remove('kb-live');
+  const i = $('[data-kb-form] input', box); i.placeholder = L4(UI.ph); i.setAttribute('aria-label', L4(UI.ph));
+  liveRole(L4(UI.role));
+  reply({ html: esc(L4(LIVE.ended)), chips: ['recommend', 'cats', 'quality', 'human'] });
+}
+async function liveLeave() {
+  if (!live) return;
+  try { await liveApi(`/${live.id}/leave`, {}); } catch { /* ended or gone: close it here anyway */ }
+  liveEnd();
+}
+async function liveSay(q) {
+  q = String(q || '').trim(); if (!q || !live) return;
+  try { const j = await liveApi(`/${live.id}`, { text: q, after: live.after }); liveShow(j.messages); if (j.state === 'ended') liveEnd(); }
+  catch (e) { if (e.status === 404 || e.status === 409) liveEnd(); else push(esc(L4(LIVE.fail))).classList.add('kb-live-event'); }
+}
+function humanStart() {
+  if (live) { $('[data-kb-form] input', box).focus(); return; }
+  if (!REMOTE) { const e = KB.entries.find(x => x.id === 'contact'); reply(e ? kbAnswer(e) : { html: fill(L4(UI.unknown)) }); return; }
+  $('[data-kb-chips]', box).innerHTML = '';
+  busy = busy.then(() => push(esc(L4(LIVE.head)), true));
+  reply({ html: `${esc(L4(LIVE.ask))}<form class="kb-live-form" data-kb-live-form novalidate>
+    <input name="name" maxlength="80" autocomplete="name" placeholder="${esc(L4(LIVE.name))}" aria-label="${esc(L4(LIVE.name))}" required>
+    <input name="email" type="email" maxlength="120" autocomplete="email" placeholder="${esc(L4(LIVE.email))}" aria-label="${esc(L4(LIVE.email))}" required>
+    <textarea name="message" rows="2" maxlength="2000" placeholder="${esc(L4(LIVE.msg))}" aria-label="${esc(L4(LIVE.msg))}" required></textarea>
+    <input name="website" class="kb-live-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <button type="submit" class="kg-chip">${esc(L4(LIVE.go))}</button><p class="kb-live-err" role="alert" hidden></p></form>` });
+  busy = busy.then(() => $('[data-kb-live-form] input', box)?.focus({ preventScroll: true }));
+}
+async function liveBegin(f) {
+  const err = $('.kb-live-err', f), btn = $('button', f);
+  const transcript = [...log.children].filter(m => !m.classList.contains('kg-typing') && !m.querySelector('form'))
+    .map(m => ({ me: m.classList.contains('me'), text: m.innerText.trim() })).filter(x => x.text).slice(-40);
+  btn.disabled = true; err.hidden = true;
+  try {
+    const j = await liveApi('', { name: f.name.value, email: f.email.value, message: f.message.value, website: f.website.value, page: location.pathname, transcript });
+    live = { id: j.chat, key: j.key, after: 0 }; liveSave();
+    f.remove();
+    liveShow(j.messages);
+    reply({ html: esc(L4(LIVE.queue)), chips: [] });
+    liveMode(); livePoll();
+  } catch (e) { err.textContent = e.status === 422 || e.status === 429 ? e.message : L4(LIVE.fail); err.hidden = false; btn.disabled = false; }
+}
 export function mountKa() {
   if (document.body.matches('.page-catalog, .page-cfg') || $('[data-kb]')) return;   // those pages have Ra built in
   box = document.createElement('aside'); box.className = 'kg kb min'; box.dataset.kb = ''; box.setAttribute('aria-label', 'Ra');
   box.innerHTML = `<div class="kg-panel" role="log" aria-live="polite">
     <header class="kg-head"><span class="kg-av">${kaSVG(44)}</span><div class="kg-id"><b>Ra</b><small><i class="ka-dot"></i>${esc(L4(UI.role))}</small></div>
+      ${REMOTE ? `<button class="kg-min" type="button" data-kb-human aria-label="${esc(L4(LIVE.head))}" title="${esc(L4(LIVE.head))}">${PERSON}</button>` : ''}
       <button class="kg-min" type="button" data-kb-min aria-label="${t('kg.min', 'Minimise')}">${ICON.close}</button></header>
     <div class="kg-log" data-kb-log></div><div class="kg-chips" data-kb-chips></div>
     <form class="kb-form" data-kb-form><input type="text" maxlength="200" autocomplete="off" placeholder="${esc(L4(UI.ph))}" aria-label="${esc(L4(UI.ph))}"><button type="submit" aria-label="Send">${ICON.arrow}</button></form>
@@ -333,21 +493,30 @@ export function mountKa() {
   document.body.append(box); log = $('[data-kb-log]', box); trackEyes();
   let greeted = false;
   // guide: Ra opens with "which one sounds like you?"; kaAsk (a question from a page button) skips it and answers
-  const open = (guide = true) => { box.classList.remove('min', 'ra-away'); box.classList.add('in'); setMood('wave', 1500); $('input', box).focus({ preventScroll: true });
+  const open = (guide = true) => { box.classList.remove('min', 'ra-away'); box.classList.add('in'); setMood('wave', 1500); $('[data-kb-form] input', box).focus({ preventScroll: true });
     if (!greeted) { greeted = true; if (eventGreeting()) reply({ html: esc(eventGreeting()) }); reply({ html: fill(L4(UI.hello)) }); if (guide) reply({ html: L4(GQ.who), go: WHO }); }
     else if (guide && !$('[data-kb-chips]', box).children.length) reply({ html: L4(GQ.back), go: WHO }); };
   minimise = () => { box.classList.add('min'); setMood('idle'); syncAway(); };
   $('[data-kb-fab]', box).addEventListener('click', () => { open(); $('[data-kb-peek]', box)?.classList.remove('on'); });
   $('[data-kb-min]', box).addEventListener('click', minimise);
-  $('[data-kb-form]', box).addEventListener('submit', e => { e.preventDefault(); const i = $('input', box); ask(i.value); i.value = ''; });
+  $('[data-kb-form]', box).addEventListener('submit', e => { e.preventDefault(); const i = $('[data-kb-form] input', box); if (live) liveSay(i.value); else ask(i.value); i.value = ''; });
+  box.addEventListener('submit', e => { const f = e.target.closest('[data-kb-live-form]'); if (f) { e.preventDefault(); liveBegin(f); } });
   box.addEventListener('click', e => {
+    if (e.target.closest('[data-kb-human]')) return humanStart();
+    if (e.target.closest('[data-kb-live-end]')) return liveLeave();
     const g = e.target.closest('[data-kb-go]'); if (g) return go(g.dataset.kbGo);
-    const c = e.target.closest('[data-kb-chip]'); if (c) ask(CHIP_Q[c.dataset.kbChip] || KB.entries.find(x => x.id === c.dataset.kbChip)?.keys?.[0] || c.textContent); });
+    const c = e.target.closest('[data-kb-chip]'); if (c?.dataset.kbChip === 'human') return humanStart(); if (c) ask(CHIP_Q[c.dataset.kbChip] || KB.entries.find(x => x.id === c.dataset.kbChip)?.keys?.[0] || c.textContent); });
   window.kaAsk = q => { open(false); ask(q); };
+  if (REMOTE) {
+    document.head.append(Object.assign(document.createElement('style'), { textContent: LIVE_CSS }));
+    const saved = liveLoad();          // a chat with the team still going from another page: reopen it where it was
+    if (saved) { live = { id: saved.id, key: saved.key, after: 0 }; greeted = true; box.classList.remove('min'); box.classList.add('in'); liveMode(); livePoll(true); }
+  }
 
   // One Ra at a time (owner, 2026-11-28): while Ra is already on the page (a category's intro strip, the empty cart,
   // the catalogue header) the corner Ra steps aside, and comes back when that one scrolls away. An open chat stays.
-  const HERE = '.ci-ra, .cart-ra, .cat-ka, [data-ra-here]', inView = new Set(), watched = new WeakSet();
+  // (the home page's "How it works" Ra, .pf-ka, too: owner, 2026-11-29, "Ra shouldn't be shown two times")
+  const HERE = '.ci-ra, .cart-ra, .cat-ka, .pf-ka, [data-ra-here]', inView = new Set(), watched = new WeakSet();
   const syncAway = () => box.classList.toggle('ra-away', inView.size > 0 && box.classList.contains('min'));
   const io = new IntersectionObserver(es => { es.forEach(e => (e.isIntersecting && e.target.getClientRects().length ? inView.add(e.target) : inView.delete(e.target))); syncAway(); }, { threshold: .2 });
   const watch = () => { $$(HERE).forEach(el => { if (!watched.has(el)) { watched.add(el); io.observe(el); } }); inView.forEach(el => { if (!el.isConnected) inView.delete(el); }); syncAway(); };

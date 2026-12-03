@@ -1,0 +1,25 @@
+/* Our partners (finder.js → partnersHTML): HYPERPC's still grid of tiles, made quieter — one even row of dark tiles,
+   each maker's mark in white at rest-brightness, brighter on hover. No ticker, no colour (owner, 2026-11-29). */
+.ptx { display: grid; gap: clamp(18px, 2.4vw, 28px); margin: clamp(40px, 5vw, 72px) 0; }
+.finder-2 .ptx { margin-bottom: 0; }   /* the section's own padding is the gap (owner, 2026-12-02: "remove all these spaces") */
+/* No empty band above the partners (owner, 2026-11-29: "i dont want see the space like this in the main landing page"):
+   on the home page they follow the Workstations / GPU Servers cards, whose section padding is already the gap; the
+   partners' own top margin and the next section's top padding had stacked another 164px of nothing on top of it. */
+.ptx:first-child { margin-top: 0; }
+.pro-solutions + .finder-2 { padding-top: 0; }
+.ptx-h { margin: 0; font: 600 clamp(24px, 2.6vw, 34px)/1.1 var(--font-display); letter-spacing: -.015em; }
+.ptx-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.ptx-tile { position: relative; display: grid; place-items: center; aspect-ratio: 2.1 / 1; border-radius: 18px; border: 1px solid rgba(242, 240, 234, .06);
+  background: linear-gradient(180deg, rgba(242, 240, 234, .045), rgba(242, 240, 234, .015)); overflow: hidden;
+  transition: border-color .5s var(--ease-out, ease), background .5s var(--ease-out, ease); }
+.ptx-tile::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .6s ease;
+  background: radial-gradient(60% 80% at 50% 120%, rgba(242, 240, 234, .10), transparent 70%); }
+.ptx-tile:hover { border-color: rgba(242, 240, 234, .16); }
+.ptx-tile:hover::after { opacity: 1; }
+.ptx-tile img { position: relative; z-index: 1; display: block; height: 40px; width: auto; opacity: .72; transition: opacity .5s var(--ease-out, ease), transform .5s var(--ease-out, ease); }
+.ptx-tile img.ptx-mono { filter: invert(1); }                                 /* Simple Icons marks are black: white on the dark page */
+.ptx-tile img.ptx-wide { width: 112px; height: 36px; object-fit: cover; }     /* a wordmark in a square frame: keep its band */
+.ptx-tile:hover img { opacity: 1; transform: scale(1.04); }
+@media (min-width: 1100px) { .ptx-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); } .ptx-tile { aspect-ratio: 1.35 / 1; } .ptx-tile img.ptx-wide { width: 100px; height: 32px; } }
+@media (max-width: 560px) { .ptx-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ptx-tile img { height: 34px; } .ptx-tile img.ptx-wide { width: 100px; height: 32px; } }
+@media (prefers-reduced-motion: reduce) { .ptx-tile, .ptx-tile img, .ptx-tile::after { transition: none; } }

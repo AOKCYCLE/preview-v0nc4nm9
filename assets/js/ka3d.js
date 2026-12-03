@@ -7,8 +7,8 @@
 // Kas cost one GPU context. Big Kas get real fur (shells); small ones (chat avatars) are framed head-and-shoulders.
 // Moods: idle · talk · think · happy · wow · wave · oops · point · celebrate · sleep · giggle · sad (+ walking on the promise rail).
 // Idle has its own little life: blinks, breathes, looks at the pointer, now and then tosses the orb, yawns, winks or dances.
-import * as THREE from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/+esm';
+import { RoomEnvironment } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/environments/RoomEnvironment.js/+esm';
 
 const RES = 512;
 const C = {

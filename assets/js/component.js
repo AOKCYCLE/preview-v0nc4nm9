@@ -3,32 +3,40 @@
 // Key Specs / Dimensions / Inside the Box / Warranty / Resources), then scroll sections: exploded view where
 // every part separates as you scroll, a measured drawing, key numbers, the maker's resources and related items.
 // Images are ORIGINAL 3D renders (no brand photos are copied); every product keeps a replaceable image field.
-import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { buildObject } from './pc3d.js?v=63a0d973d9';
-import { initPage, $, $$, t, esc, money, taxNote, mediaHTML, hydrateMedia, productCard, refreshPrices, cart, flyToCart, toast, ICON, stockLabel, reduceMotion, colourName, cardName, controlled, complianceHTML } from './ui.js?v=63a0d973d9';
-import { PRODUCTS, byId, cat, GROUPS, optionsFor, optionPick, COLOUR_HEX } from './catalog.js?v=63a0d973d9';
-import { BRAND } from './config.js?v=63a0d973d9';
-import { numLocale } from './i18n.js?v=63a0d973d9';
-import { familyOf, familyKey } from './families.js?v=63a0d973d9';
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/+esm';
+import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js/+esm';
+import { RoomEnvironment } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/environments/RoomEnvironment.js/+esm';
+import { buildObject } from './pc3d.js?v=5b6f982e54';
+import { pageQty, initPage, $, $$, t, esc, money, taxNote, mediaHTML, hydrateMedia, productCard, refreshPrices, cart, flyToCart, toast, ICON, stockLabel, reduceMotion, colourName, cardName, controlled, complianceHTML } from './ui.js?v=5b6f982e54';
+import { PRODUCTS, byId, cat, GROUPS, optionsFor, optionPick, COLOUR_HEX } from './catalog.js?v=5b6f982e54';
+import { BRAND } from './config.js?v=5b6f982e54';
+import { numLocale } from './i18n.js?v=5b6f982e54';
+import { familyOf, familyKey } from './families.js?v=5b6f982e54';
 
 // A video poster that fails to load falls back to the video's own thumbnail (data-fallback). One listener instead of
 // inline onerror attributes, so the page's Content-Security-Policy can forbid inline script.
 document.addEventListener('error', e => { const img = e.target; if (img?.tagName === 'IMG' && img.dataset.fallback) { const f = img.dataset.fallback; delete img.dataset.fallback; img.src = f; } }, true);
-import { WTY_BASE, wtyEligible, wtyFee, yearsTxt, wtyGroupHTML, renderWty, wtyCartLine } from './warranty.js?v=63a0d973d9';
-import { hasPower, powerHTML, mountPower } from './power.js?v=63a0d973d9';
+import { WTY_BASE, wtyEligible, wtyFee, yearsTxt, wtyGroupHTML, renderWty, wtyCartLine } from './warranty.js?v=5b6f982e54';
+import { hasPower, powerHTML, mountPower } from './power.js?v=5b6f982e54';
+import { inCmp } from './compare.js?v=5b6f982e54';
+import { tr as trCmp } from './i18n.js?v=5b6f982e54';
+import * as UI from './ui.js?v=5b6f982e54';                 // UI.srcsetOf (namespace: an older ui.js still loads)
+import { openZoom, zoomLabel } from './zoom.js?v=5b6f982e54';   // the 4K zoom (owner, 2026-11-29: "all the images 4K crispy")
+// the product photo is about 660 px wide on a computer and nearly the screen's width on a phone
+const PAGE_SIZES = '(max-width: 900px) 84vw, 660px';
+const srcsetOf = src => UI.srcsetOf?.(src) || '';
+const photoSet = (src, sizes) => { const s = srcsetOf(src); return s ? ` srcset="${esc(s)}" sizes="${sizes}"` : ''; };
 
 initPage();
 const q = new URLSearchParams(location.search || document.querySelector('meta[name="sekhem-page"]')?.content || '');   // a real product page names its product in a meta tag
 let P = byId(q.get('id'));   // switches in place when a spec option is picked (same model family, same category)
 const C = cat(P.cat);
 // Official brand videos (data/catalog/videos.json — uploader verified as the brand's own channel).
-const VIDEOS = await fetch(new URL('../../data/catalog/videos.json?v=63a0d973d9', import.meta.url)).then(r => (r.ok ? r.json() : { videos: [] })).catch(() => ({ videos: [] }));
+const VIDEOS = await fetch(new URL('../../data/catalog/videos.json?v=5b6f982e54', import.meta.url)).then(r => (r.ok ? r.json() : { videos: [] })).catch(() => ({ videos: [] }));
 const videoHit = (v, name) => (v.pattern ? new RegExp(v.pattern, 'i').test(name) : name.toUpperCase().includes(v.match.toUpperCase()));
 const videosFor = p => VIDEOS.videos.find(v => videoHit(v, p.name))?.items || [];
 // Which official videos passed the premium gate (tools/catalog/video_quality.py: 1080p+ brand files, HD YouTube).
-const VQ = await fetch(new URL('../../data/catalog/video-quality.json?v=63a0d973d9', import.meta.url)).then(r => (r.ok ? r.json() : {})).catch(() => ({}));
+const VQ = await fetch(new URL('../../data/catalog/video-quality.json?v=5b6f982e54', import.meta.url)).then(r => (r.ok ? r.json() : {})).catch(() => ({}));
 const canEmbed = window.top === window;   // embedded players are blocked inside sandboxed previews; link out there
 let V = P.cv ? P.cv.find(v => v.id === q.get('id')) || P.cv[0] : null;   // selected colour edition
 const cur = () => ({ ...P, ...(V || {}) });
@@ -38,7 +46,7 @@ const cur = () => ({ ...P, ...(V || {}) });
 const DETAIL = new Map();
 const detailOf = o => {
   if (!o?.maker?.slim) return Promise.resolve();
-  if (!DETAIL.has(o.id)) DETAIL.set(o.id, fetch(new URL(`../../data/catalog/details/${encodeURIComponent(o.id)}.json?v=63a0d973d9`, import.meta.url)).then(r => (r.ok ? r.json() : null)).catch(() => null));
+  if (!DETAIL.has(o.id)) DETAIL.set(o.id, fetch(new URL(`../../data/catalog/details/${encodeURIComponent(o.id)}.json?v=5b6f982e54`, import.meta.url)).then(r => (r.ok ? r.json() : null)).catch(() => null));
   return DETAIL.get(o.id).then(d => { if (d?.maker) o.maker = d.maker; });
 };
 const details = () => Promise.all([detailOf(P), detailOf(V)]);
@@ -452,9 +460,10 @@ function render() {
         <div class="cp-stage" data-mode="${photos.length ? 'photo' : '3d'}">${is3D ? `<canvas data-cp-canvas aria-label="${esc(p.name)} — 3D, drag to rotate"></canvas>
           <span class="cp-hint">${t('cfg.drag', 'Drag to rotate')}</span>
           <button class="cp-split" data-split aria-pressed="false">${t('cp.split', 'Split into parts')}</button>` : photos.length ? '' : mediaHTML(p.media, { size: 900, alt: p.name })}
-          ${photos.length ? `<img class="cp-photo" data-cp-photo src="${esc(photos[0])}" alt="${esc(p.name)}">` : ''}
+          ${photos.length ? `<img class="cp-photo" data-cp-photo src="${esc(photos[0])}"${photoSet(photos[0], PAGE_SIZES)} alt="${esc(p.name)}" tabindex="0" role="button" aria-label="${esc(zoomLabel(p.name))}" title="${esc(zoomLabel(''))}">
+          <span class="cp-zoom-hint" aria-hidden="true">${ICON.search || ''}${esc(zoomLabel(''))}</span>` : ''}
           ${p.illustration ? `<span class="illus-tag cp-illus">${t('cp.render', '3D render · photo coming soon')}</span>` : ''}</div>
-        ${photos.length || is3D ? `<div class="cp-thumbs" role="tablist">${photos.map((src, i) => `<button role="tab" aria-selected="${i === 0}" data-photo="${esc(src)}" title="${t('cp.photo', 'Photo')} ${i + 1}"><img src="${esc(src)}" alt="" loading="lazy"></button>`).join('')}
+        ${photos.length || is3D ? `<div class="cp-thumbs" role="tablist">${photos.map((src, i) => `<button role="tab" aria-selected="${i === 0}" data-photo="${esc(src)}" title="${t('cp.photo', 'Photo')} ${i + 1}"><img src="${esc(src)}"${photoSet(src, '120px')} alt="" loading="lazy"></button>`).join('')}
           ${is3D ? (photos.length ? `<button role="tab" aria-selected="false" data-angle="34" title="3D" class="cp-thumb-parts"><span>3D</span><small>${t('cp.rotate', 'Rotate')}</small></button>`
             : ANGLES.map(([k, l, y, pi], i) => `<button role="tab" aria-selected="${i === 0}" data-angle="${k}" title="${esc(l)}">${mediaHTML({ ...specOf(), yaw: y, pitch: pi }, { size: 200, alt: l })}</button>`).join(''))
           + `<button role="tab" aria-selected="false" data-angle="parts" title="${t('cp.parts', 'Parts')}" class="cp-thumb-parts"><span>${ICON.plus}</span><small>${t('cp.parts', 'Parts')}</small></button>` : ''}</div>` : ''}
@@ -463,7 +472,7 @@ function render() {
         <p class="cp-brand">${esc(p.brand)}</p>
         <h1 class="cp-model">${esc(model)}</h1>
         <p class="cp-sub">${esc(sub)}</p>
-        <p class="cp-ids">${p.no ? `<span>${t('card.sku', 'SKU')}: <b>${p.no}</b></span>` : ''}${p.model ? `<span>${t('cp.modelNo', 'Model')}: <a href="shop.html?q=${encodeURIComponent(p.model)}" title="${t('cp.findModel', 'Find everything with this model number')}">${esc(p.model)}</a></span>` : ''}${p.mpn ? `<span>${t('cp.partNo', 'Part no.')}: ${esc(p.mpn)}</span>` : ''}${p.no ? '' : `<span>SKU: <b>${esc(p.sku)}</b></span>`}</p>
+        <p class="cp-ids">${p.no ? `<span>${t('card.sku', 'SKU')}: <b>${p.no}</b></span>` : ''}${p.model ? `<span>${t('cp.modelNo', 'Model')}: <a href="shop.html?q=${encodeURIComponent(p.model)}" title="${t('cp.findModel', 'Find everything with this model number')}">${esc(p.model)}</a></span>` : ''}${p.no ? '' : `<span>SKU: <b>${esc(p.sku)}</b></span>`}</p>
         <div class="cp-rule"></div>
         ${optionsHTML(p)}${chipMatesHTML(p)}
         ${P.cv && !optionsFor(p.id)?.dims.some(dm => dm.key === 'colour') ? `<div class="cp-row"><span>${t('pdp.color', 'Colour')}</span><div class="cp-pills" role="radiogroup">${P.cv.map(v => `<button class="cp-pill" role="radio" aria-checked="${v.id === p.id}" data-cv="${esc(v.id)}"><i style="--c1:${v.hex[0]};--c2:${v.hex[1]}"></i>${esc(v.color)}</button>`).join('')}</div></div>` : ''}
@@ -471,6 +480,7 @@ function render() {
         <div class="cp-price">${p.price != null ? `<strong data-cp-total data-price="${p.price + wtyNow(p)}">${money(p.price + wtyNow(p))}</strong>` : `<strong>${t('price.quote', 'Price on request')}</strong>`}<small>${taxNote()}</small><small class="cp-wty-note" data-cp-wty-note hidden></small></div>
         <button class="cp-cta" data-cp-add ${p.price == null ? 'disabled' : ''}>${t('a11y.add', 'Add to cart')} ${ICON.arrow}</button>
         ${p.part ? `<a class="cp-cta ghost" href="${builderHref(p)}">${t('pdp.useBuilder', 'Use in PC builder')}</a>` : ''}
+        <button class="cp-cta ghost cp-cmp" type="button" data-cmp="${esc(p.id)}" aria-pressed="${inCmp(p.id)}">${ICON.chart}<span>${trCmp('Compare', 'قارن')}</span></button>
         <p class="cp-note">${stockLabel(p.stock)}${p.priceStatus === 'estimate' ? ` · ${t('pdp.notePrice', 'Price is an estimate and will be confirmed at order.')}` : ''}</p>
         ${controlled(p) || p.cat === 'graphics-cards' && /5090/.test(p.chip || p.name) ? complianceHTML() : ''}
         <div class="cp-acc">
@@ -610,7 +620,14 @@ function onScroll() {
 }
 addEventListener('scroll', onScroll, { passive: true });
 
+// the product photo opens in the 4K zoom, at the photo that is showing
+const zoomPhoto = () => {
+  const p = cur(), srcs = p.gallery || [], img = $('[data-cp-photo]'); if (!img || !srcs.length) return;
+  const at = srcs.indexOf(img.getAttribute('src')); openZoom(srcs, Math.max(0, at), p.name);
+};
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('[data-cp-photo]')) { e.preventDefault(); zoomPhoto(); } });
 document.addEventListener('click', e => {
+  if (e.target.closest('[data-cp-photo]')) { zoomPhoto(); return; }
   const yt = e.target.closest('[data-yt]');
   if (yt && canEmbed) {
     e.preventDefault();
@@ -627,7 +644,9 @@ document.addEventListener('click', e => {
   }
   if (el.matches('[data-photo]')) {
     $$('.cp-thumbs [role=tab]').forEach(b => b.setAttribute('aria-selected', b === el));
-    const img = $('[data-cp-photo]'); img.classList.remove('swap'); void img.offsetWidth; img.src = el.dataset.photo; img.classList.add('swap');
+    const img = $('[data-cp-photo]'); img.classList.remove('swap'); void img.offsetWidth;
+    const set = srcsetOf(el.dataset.photo); if (set) img.srcset = set; else img.removeAttribute('srcset');
+    img.src = el.dataset.photo; img.classList.add('swap');
     $('.cp-stage').dataset.mode = 'photo'; return;
   }
   if (el.matches('[data-angle]')) {
@@ -642,8 +661,10 @@ document.addEventListener('click', e => {
     details().then(() => { const y = scrollY; render(); scrollTo(0, y); });
   } else if (el.matches('[data-cp-add]')) {
     const p = cur();
-    cart.add({ key: p.id, id: p.id, name: p.name, sub: p.color ? `${p.color} · ${p.sku}` : p.sku, price: p.price, href: `product.html?id=${encodeURIComponent(p.id)}`, media: p.media });
-    if (wtyNow(p)) cart.add(wtyCartLine({ key: p.id, name: splitName(p.name).model, price: p.price, years: wtyYears, href: `product.html?id=${encodeURIComponent(p.id)}` }));
+    const qty = pageQty();
+    cart.add({ qty, key: p.id, id: p.id, name: p.name, sub: p.color ? `${p.color} · ${p.sku}` : p.sku, price: p.price, href: `product.html?id=${encodeURIComponent(p.id)}`, media: p.media });
+    // full audit 2026-12: one warranty per item bought (it used to go in once whatever the quantity)
+    if (wtyNow(p)) cart.add({ ...wtyCartLine({ key: p.id, name: splitName(p.name).model, price: p.price, years: wtyYears, href: `product.html?id=${encodeURIComponent(p.id)}` }), qty });
     flyToCart(el); toast(t('toast.added', 'Added to cart: {name}', { name: splitName(p.name).model }));
   }
 });

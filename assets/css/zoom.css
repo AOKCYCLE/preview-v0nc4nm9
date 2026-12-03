@@ -1,0 +1,39 @@
+/* Product photo zoom (zoom.js): the maker's photo at up to 4K on the same white as the product page's photo. */
+html.zoom-open, html.zoom-open body { overflow: hidden; }
+.zoom { position: fixed; inset: 0; z-index: 2000; background: #fff; color: #111; opacity: 0; transition: opacity .28s var(--ease, ease); }
+.zoom.open { opacity: 1; }
+.zoom[hidden] { display: none; }
+.zoom-stage { position: absolute; inset: 0; overflow: hidden; cursor: zoom-in; touch-action: none; }
+.zoom.full .zoom-stage { cursor: zoom-out; }
+.zoom.nozoom .zoom-stage { cursor: default; }
+.zoom-img { position: absolute; left: 0; top: 0; max-width: none; user-select: none; -webkit-user-drag: none; will-change: transform; }
+.zoom.full .zoom-img { transition: none; }
+.zoom-x, .zoom-nav { position: absolute; z-index: 1; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border-radius: 50%;
+  border: 1px solid rgba(17, 17, 17, .12); background: rgba(255, 255, 255, .88); color: #111; cursor: pointer; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  transition: background .2s, border-color .2s; }
+.zoom-x:hover, .zoom-nav:hover { background: #fff; border-color: rgba(17, 17, 17, .3); }
+.zoom-x:focus-visible, .zoom-nav:focus-visible { outline: 2px solid #111; outline-offset: 2px; }
+.zoom-x { top: 18px; inset-inline-end: 18px; }
+.zoom-nav { top: 50%; translate: 0 -50%; }
+.zoom-nav.prev { inset-inline-start: 18px; } .zoom-nav.next { inset-inline-end: 18px; }
+[dir="rtl"] .zoom-nav svg { transform: scaleX(-1); }
+.zoom.single .zoom-nav { display: none; }
+.zoom-bar { position: absolute; left: 50%; bottom: 18px; translate: -50% 0; margin: 0; display: flex; gap: 14px; align-items: center; white-space: nowrap;
+  padding: 9px 16px; border-radius: 999px; background: rgba(17, 17, 17, .8); color: #fff; pointer-events: none;
+  font: 500 11.5px/1.2 var(--font-label, var(--font-ui, system-ui)); letter-spacing: .12em; text-transform: uppercase; }
+.zoom-bar span:empty { display: none; }
+.zoom-hint { opacity: .7; }
+@media (max-width: 640px) { .zoom-x { top: 10px; inset-inline-end: 10px; } .zoom-nav { width: 40px; height: 40px; } .zoom-nav.prev { inset-inline-start: 8px; } .zoom-nav.next { inset-inline-end: 8px; } .zoom-bar { bottom: 12px; gap: 10px; } }
+@media (prefers-reduced-motion: reduce) { .zoom { transition: none; } }
+/* a tall photo stays inside its square thumbnail (the button's grid row is the button, not the photo's height) */
+.cp-thumbs button { grid-template: 100% / 100%; }
+.cp-thumbs button img { min-width: 0; min-height: 0; }
+/* the product page photo says it can be zoomed */
+.cp-photo, .g-zoomable .media-img img { cursor: zoom-in; }
+.cp-zoom-hint { position: absolute; inset-inline-end: 9%; bottom: 9%; z-index: 2; display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px;
+  background: rgba(17, 17, 17, .72); color: #fff; pointer-events: none; opacity: 0; transition: opacity .25s;
+  font: 500 10.5px/1 var(--font-label, var(--font-ui, system-ui)); letter-spacing: .12em; text-transform: uppercase; }
+.cp-zoom-hint svg { width: 13px; height: 13px; }
+.cp-stage:hover .cp-zoom-hint, .cp-photo:focus-visible + .cp-zoom-hint { opacity: 1; }
+.cp-stage[data-mode="3d"] .cp-zoom-hint { display: none; }
+@media not all and (any-hover: hover) { .cp-zoom-hint { opacity: .9; } }

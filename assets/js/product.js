@@ -1,11 +1,24 @@
-import { initPage, initReveals, filmHTML, $, $$, t, L, esc, money, taxNote, market, mediaHTML, hydrateMedia, productCard, refreshPrices, addProduct, cart, flyToCart, toast, ICON, glyph, stockLabel, animateNumber, isAr, controlled, complianceHTML } from './ui.js?v=63a0d973d9';
-import { PRODUCTS, byId, cat, GROUPS, SERIES, TIERS, variantOf, PC_FINDER } from './catalog.js?v=63a0d973d9';
-import { part } from './parts.js?v=63a0d973d9';
-import { WARRANTY_YEARS, BRAND, BADGES, PARTNER_ICONS } from './config.js?v=63a0d973d9';
-import { WTY_BASE, WTY_MAX, wtyEligible, wtyFee, yearsTxt, wtyGroupHTML, renderWty, wtyCartLine } from './warranty.js?v=63a0d973d9';
-import { ACCENT_HEX } from './art.js?v=63a0d973d9';
-import { promiseHTML, mountPromise } from './kapromise.js?v=63a0d973d9';
+import { pageQty, initPage, kycChip, feeNote, initReveals, filmHTML, $, $$, t, L, esc, money, taxNote, market, mediaHTML, hydrateMedia, productCard, refreshPrices, addProduct, cart, flyToCart, toast, ICON, glyph, stockLabel, animateNumber, isAr, controlled, complianceHTML } from './ui.js?v=5b6f982e54';
+import { PRODUCTS, byId, cat, GROUPS, SERIES, TIERS, variantOf, PC_FINDER, OFF_LIST, pageOf } from './catalog.js?v=5b6f982e54';
+import { part } from './parts.js?v=5b6f982e54';
+import { WARRANTY_YEARS, BRAND, BADGES, PARTNER_ICONS } from './config.js?v=5b6f982e54';
+import { WTY_BASE, WTY_MAX, wtyEligible, wtyFee, yearsTxt, wtyGroupHTML, renderWty, wtyCartLine } from './warranty.js?v=5b6f982e54';
+import { COOLANTS, coolant, coolKey, coolSrc, coolSku, coolExtra, editionIncl, elixirNet, extraNet, isElixir, BUILD_DAYS, madeBadge } from './elixir.js?v=5b6f982e54';
+import { ACCENT_HEX } from './art.js?v=5b6f982e54';
+import { promiseHTML, mountPromise } from './kapromise.js?v=5b6f982e54';
+import { instalmentBanks, instalmentNote, INSTALMENT_MIN_AED } from './instalments.js?v=5b6f982e54';
+import { inCmp } from './compare.js?v=5b6f982e54';
+import { tr as trCmp } from './i18n.js?v=5b6f982e54';
+import { kycRaHTML, kycGate, kycOnEnter, kycConfirmed } from './kyc.js?v=5b6f982e54';   // servers: KYC notice (owner, 2026-11-29)
+import { openZoom } from './zoom.js?v=5b6f982e54';
 
+// schema.org availability per stock status — the same map as backend/seo.py (usa: orderable, ships from the USA)
+const AVAIL = { in: 'InStock', low: 'LimitedAvailability', out: 'OutOfStock', order: 'PreOrder', made: 'PreOrder', quote: 'PreOrder', usa: 'BackOrder' };
+
+// ELIXIR has no product page for customers (owner, 2026-12-01: "hide his builds from product"): a link to one opens the
+// ELIXIR page at that build, before anything of this page is drawn
+{ const id = new URLSearchParams(location.search || document.querySelector('meta[name="sekhem-page"]')?.content || '').get('id'), x = id && byId(id);
+  if (x && OFF_LIST.has(x.series)) { location.replace(pageOf(x)); await new Promise(() => {}); } }
 initPage();
 const q = new URLSearchParams(location.search || document.querySelector('meta[name="sekhem-page"]')?.content || '');   // a real product page names its product in a meta tag
 const p = byId(q.get('id')) || byId('osiris-3');
@@ -14,7 +27,10 @@ let tier = fam ? (fam.tiers.includes(q.get('tier')) ? q.get('tier') : p.tier) : 
 let fcolor = fam ? (fam.colors.includes(q.get('color')) ? q.get('color') : p.color) : null;
 let color = p.colors?.[0], storage = p.storage?.[0];
 let variant = fam ? variantOf(fam, tier, fcolor) : (p.variants?.[0] || null);
-const price = () => variant?.price ?? p.price;
+// ELIXIR (owner, 2026-11-30): sold as built, in black or white and seven coolant colours, each with its own price (elixir.js)
+const elx = fam && isElixir(p);
+let cool = elx ? coolKey(q.get('coolant')) : null;
+const price = () => (elx ? elixirNet(editionIncl(p.id, variant.color) ?? variant.priceIncl, cool, market()) : variant?.price ?? p.price);
 const isPC = p.media.kind === 'pc';
 const curMedia = () => (fam ? variant.media : p.media);
 const curFilm = () => (fam ? p.video?.colors?.[fcolor] : p.video);
@@ -22,8 +38,8 @@ const accent = ACCENT_HEX[p.media?.accent] || p.media?.c1 || ACCENT_HEX.gold;
 const COLOR = { black: [t('pdp.black', 'Black'), '#2b2b30', '#0b0b0d'], white: [t('pdp.white', 'White'), '#f4f2ee', '#c9c6bf'] };
 const tierName = tk => (tk === 'std' ? '' : TIERS[tk]);
 const isBuild = !!(fam || p.build);
-const GPU_CLASS = chip => { const c = String(chip || ''); return /PRO|Ada/.test(c) ? [7, 'Pro visualisation'] : /5090/.test(c) ? [6, '4K ultra'] : /5080/.test(c) ? [5, '4K high']
-  : /5070 Ti|9070 XT/.test(c) ? [4, '1440p ultra'] : /5070|9070/.test(c) ? [3, '1440p high'] : /5060 Ti|9060/.test(c) ? [2, '1080p ultra'] : [1, '1080p high']; };
+const GPU_CLASS = chip => { const c = String(chip || ''); return /PRO|Ada/.test(c) ? [7, 'Pro visualisation'] : /5090/.test(c) ? [6, '4K ultra'] : /5080|7900 XTX/.test(c) ? [5, '4K high']
+  : /5070 Ti|9070 XT|7900 XT/.test(c) ? [4, '1440p ultra'] : /5070|9070/.test(c) ? [3, '1440p high'] : /5060 Ti|9060/.test(c) ? [2, '1080p ultra'] : [1, '1080p high']; };
 // tier cards show the four parts people compare: GPU · CPU · RAM · SSD
 const cpuShort = c => String(c?.name || '').split(',')[0].replace(/ Desktop Processor| Processor/, '').replace(/^(AMD|Intel) /, '').replace('Core Ultra', 'Ultra');
 const capLabel = (n, unit) => (n == null ? '' : unit === 'TB' && n < 1 ? `${Math.round(n * 1000)} GB` : `${n} ${unit}`);
@@ -39,14 +55,15 @@ $('[data-crumbs]').innerHTML = [`<a href="index.html">${t('crumb.home', 'Home')}
 // a real photo of the case first (catalog.js → housePhoto), then the 3D model, films and live 3D as before
 // a real photo of the case: every view is that same case from another side (owner, 2026-11-28) — the 3D model and films
 // show a different, generic case, so they are only used for a colour that has no photo yet
-const curPhoto = () => (fam ? variant?.photo : p.photo);
+const coolPhoto = ph => (ph && elx ? { ...ph, src: coolSrc(ph.src, cool), angles: ph.angles?.map(a => ({ ...a, src: coolSrc(a.src, cool) })) } : ph);
+const curPhoto = () => (fam ? coolPhoto(variant?.photo) : (p.photos?.[color?.n] || p.photo));   // a luxury phone's photos follow its colour
 const angles = () => curPhoto()?.angles || (curPhoto() ? [curPhoto()] : []);
-const photoViews = () => angles().map((_, i) => [`ph${i}`, `${t('pdp.photo', 'Photo')} ${i + 1}`]);
+const photoViews = () => angles().map((a, i) => [`ph${i}`, a.cap || `${t('pdp.photo', 'Photo')} ${i + 1}`]);
 const views = () => curPhoto() ? photoViews()
   : isPC ? [...(curFilm() ? [['film', t('pdp.film', '360° film')]] : []), ['34', t('pdp.v34', 'Three-quarter')], ['front', t('pdp.front', 'Front')], ['side', t('pdp.side', 'Side')], ['3d', t('pdp.live', 'Live 3D')]]
   : p.colors?.length > 1 ? p.colors.map((cl, i) => [String(i), cl.n]) : [];
 const viewMedia = v => (/^ph\d+$/.test(v) && curPhoto() ? { ...(angles()[+v.slice(2)] || curPhoto()), photoView: true } : isPC ? { ...curMedia(), angle: v } : p.colors ? { ...p.media, c1: p.colors[+v || 0].c1, c2: p.colors[+v || 0].c2 } : p.media);
-const viewHTML = (v, size = 1100) => (v === 'film' ? filmHTML({ name: p.name, video: curFilm() }) : mediaHTML(viewMedia(v), { size, alt: p.name }));
+const viewHTML = (v, size = 1100) => (v === 'film' ? filmHTML({ name: p.name, video: curFilm() }) : mediaHTML(viewMedia(v), { size, alt: p.name, sizes: size > 600 ? '(max-width: 900px) 92vw, 700px' : '' }));
 const thumbHTML = v => v === 'film' ? `<img src="${curFilm().poster}" alt=""><span class="g-play">▶</span>`
   : v === '3d' ? `<span style="display:grid;place-items:center;height:100%;font:600 13px var(--font-display);color:var(--gold)">360°</span>` : viewHTML(v, 220);
 let live = null, curView = null;
@@ -67,9 +84,15 @@ function setView(v) {
   if (v === '3d') {
     main.innerHTML = `<canvas style="position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y"></canvas><span class="g-hint">${t('cfg.drag', 'Drag to rotate')}</span>`;
     const m = curMedia();
-    import('./pc3d.js?v=63a0d973d9').then(mod => mod.createStage($('canvas', main), { mode: 'config', accent: m.accent, glyph: m.glyph, finish: m.finish, config: m, bg: 0x0b0b0e })).then(st => (live = st));
+    import('./pc3d.js?v=5b6f982e54').then(mod => mod.createStage($('canvas', main), { mode: 'config', accent: m.accent, glyph: m.glyph, finish: m.finish, config: m, bg: 0x0b0b0e })).then(st => (live = st));
   } else { main.innerHTML = viewHTML(v); hydrateMedia(main); }
+  main.classList.toggle('g-zoomable', /^ph\d+$/.test(v));
 }
+// a photo view opens in the 4K zoom, every angle of the same case (owner, 2026-11-29: "all the images 4K crispy")
+document.addEventListener('click', e => {
+  if (!e.target.closest('.g-zoomable .media-img img') || !/^ph\d+$/.test(curView || '')) return;
+  openZoom(angles().map(a => a.src), +curView.slice(2), p.name);
+});
 
 // ── Buy panel ───────────────────────────────────────────────────────────────
 const KEY = ['Graphics', 'Processor', 'Memory', 'Storage', 'Chassis', 'Cooling'];
@@ -79,6 +102,7 @@ const warranty = (fam || p.build) ? t('pdp.warrantyPC2', '{y} parts & labour war
 const famBlock = () => !fam ? '' : `
   ${fam.tiers.length > 1 ? `<div class="opt-group"><span>${t('pdp.tier', 'Tier')}</span><div class="tiers" role="radiogroup" data-tiers></div></div>` : ''}
   ${fam.colors.length > 1 ? `<div class="opt-group"><span>${t('pdp.color', 'Colour')}: <b data-color-name></b></span><div class="swatches">${fam.colors.map(k => `<button class="swatch" style="--c1:${COLOR[k][1]};--c2:${COLOR[k][2]}" data-fcolor="${k}" aria-label="${COLOR[k][0]}"></button>`).join('')}</div></div>` : ''}
+  ${elx ? `<div class="opt-group pdp-cool"><span>${t('cc.coolantS', 'Coolant')}: <b data-cool-name></b> <em data-cool-x></em></span><div class="cc-cool-dots" role="radiogroup" aria-label="${t('cc.coolant', 'Coolant colour')}">${COOLANTS.map(([k, , hex, key, en]) => `<button type="button" role="radio" class="cc-orb" style="--c:${hex}" data-pdp-cool="${k}" aria-label="${t(key, en)}" title="${t(key, en)}"></button>`).join('')}</div></div>${madeBadge()}` : ''}
   <div class="keyspecs-wrap" data-keyspecs></div>`;
 // ── Add-ons (PC pages): small cards that only tick into the total. The page never leaves the PC and the PC
 //    picture never changes, so the customer always sees what they are building. Added to the cart with the PC.
@@ -109,18 +133,24 @@ const addonsBlock = () => ADDON_SETS.map(([k, label, list], i) => { const xs = l
       <span class="addon-m">${mediaHTML(x.media, { size: 220, alt: '' })}</span><b>${esc(x.name)}</b><small data-price="${x.price}">${money(x.price)}</small><i class="addon-tick" aria-hidden="true"></i></button>`).join('')}</div></div>`; }).join('');
 const priceHTML = `<div class="buy-price">
       <div>${p.price == null ? `<strong>${t('price.quote', 'Price on request')}</strong>` : `<strong data-buy-price></strong>${p.was ? `<s data-price="${p.was}">${money(p.was)}</s>` : ''}`}</div>
-      ${p.price == null ? '' : `<small class="muted" data-tax-note>${taxNote()}</small><p class="tabby" data-tabby hidden></p>`}
+      ${p.price == null ? '' : `<small class="muted" data-tax-note>${taxNote()}</small><p class="tabby" data-tabby hidden></p><p class="pay-monthly" data-inst hidden>${instalmentNote(true)}</p>`}
       ${isBuild ? '<p class="addon-sum" data-addon-sum hidden></p>' : ''}
     </div>`;
-const actionsHTML = `<div class="buy-actions${isBuild ? ' buy-sticky' : ''}">${p.price == null
-      ? `<a class="btn btn-gold" href="mailto:${BRAND.email}?subject=${encodeURIComponent('Quote: ' + p.name)}">${t('pdp.quote', 'Request a quote')} ${ICON.arrow}</a>`
+// a server: KYC applies (kyc.js); a KYC server's quote goes through the end-user notice to the compliance forms, others to
+// the server configurator's quote form with that build
+const isSrv = p.cat === 'servers', quoteHref = p.kyc || !p.srv ? `compliance.html?product=${encodeURIComponent(p.name)}` : `server.html?preset=${encodeURIComponent(p.id)}#srv-quote`;
+// a maker's system (HGX, Vera Rubin) is ordered by quotation after KYC even when it shows a price (owner, 2026-11-29)
+const actionsHTML = `<div class="buy-actions${isBuild ? ' buy-sticky' : ''}">${p.price == null || p.system
+      ? (isSrv ? `<a class="btn btn-gold" data-kyc-quote href="${esc(quoteHref)}">${t('pdp.quote', 'Request a quote')} ${ICON.arrow}</a>`
+        : `<a class="btn btn-gold" href="mailto:${BRAND.email}?subject=${encodeURIComponent('Quote: ' + p.name)}">${t('pdp.quote', 'Request a quote')} ${ICON.arrow}</a>`)
       : `<button class="btn btn-gold" data-buy>${t('pdp.add', 'Add to cart')} ${ICON.bag}</button>`}
-      ${isBuild ? `<a class="btn btn-ghost" data-customise href="#">${t('cta.customize', 'Customise')}</a>` : ''}</div>`;
+      ${isBuild && !elx ? `<a class="btn btn-ghost" data-customise href="#">${t('cta.customize', 'Customise')}</a>` : ''}${p.cat === 'luxury-phones' ? `${/^lux-colours/.test(p.id) ? '' : `<a class="btn btn-ghost" href="phone-configurator.html?design=${encodeURIComponent(p.id)}">${t('pdp.customisePhone', 'Customise this design')}</a>`}<a class="btn btn-ghost" href="page.html?id=about#contact">${t('pdp.manager', 'Contact a manager')}</a>` : ''}<button class="btn btn-ghost pdp-cmp" type="button" data-cmp="${esc(p.id)}" aria-pressed="${inCmp(p.id)}">${ICON.chart}<span>${trCmp('Compare', 'قارن')}</span></button></div>`;
 $('[data-pdp]').innerHTML = `
   <div class="gallery" data-gallery></div>
   <div class="buy">
     <p class="eyebrow">${s ? `${glyph(s.glyph, { size: 16 })}${esc(L(s, 'name'))} · ${esc(L(s, 'epithet'))}` : esc(p.brand)}</p>
     <h1>${esc(p.name)} <span class="tier-name" data-tier-name></span></h1>
+    ${isSrv ? `<p class="pdp-kyc">${kycChip()}</p>` : ''}
     <div class="buy-meta"><span>${t('cp.modelNo', 'Model')}: <a href="shop.html?q=${encodeURIComponent(p.model || p.name)}">${esc(p.model || p.name)}</a></span>${p.no ? `<span>${t('card.sku', 'SKU')}: <b>${p.no}</b></span>` : ''}<span>${p.no ? t('pdp.code', 'Code') : 'SKU'}: <b data-sku>${esc(variant?.sku || p.sku)}</b></span><span class="stock stock-${p.stock}">${stockLabel(p.stock)}</span>${p.limited ? `<span>${t('pdp.limited', 'Limited to {n} pieces', { n: p.limited })}</span>` : ''}</div>
     ${fam ? '' : `<p class="lead">${esc(p.short)}</p>`}
     ${isBuild ? priceHTML : ''}
@@ -129,12 +159,13 @@ $('[data-pdp]').innerHTML = `
       <div class="opt-group"><span>${t('pdp.storage', 'Storage')}</span><div class="chips">${p.storage.map((st, i) => `<button class="chip${i === 0 ? ' on' : ''}" data-storage="${i}">${esc(st.s)}</button>`).join('')}</div></div>` : ''}
     ${isBuild ? (p.price == null ? '' : wtyGroupHTML()) + addonsBlock() : (p.price == null ? '' : wtyGroupHTML()) + priceHTML}
     ${actionsHTML}
-    ${controlled(p) ? complianceHTML() : ''}
+    ${controlled(p) && !isSrv ? complianceHTML() : ''}
     <ul class="perks">
-      <li>${ICON.check}<span data-eta></span></li><li>${ICON.check}<span>${warranty}${!isBuild && wtyOK() ? ` · ${t('pdp.wtyExt', 'extend to {y}', { y: yearsTxt(WTY_MAX) })}` : ''}</span></li>
+      <li>${ICON.check}${p.stock === 'usa' ? `<span>${stockLabel('usa')}${p.lead ? ` · ${esc(trCmp(`Estimated lead time: ${p.lead[0]}.`, `مدة التوريد المتوقعة: ${p.lead[1]}.`))}` : ''}</span>` : '<span data-eta></span>'}</li><li>${ICON.check}<span>${warranty}${!isBuild && wtyOK() ? ` · ${t('pdp.wtyExt', 'extend to {y}', { y: yearsTxt(WTY_MAX) })}` : ''}</span></li>
       ${fam || p.build ? `<li>${ICON.check}<span>${t('pdp.assembly', 'Hand-assembled and burn-in tested before it ships')}</span></li>` : `<li>${ICON.check}<span>${t('pdp.genuine', 'Genuine stock from authorised distributors')}</span></li>`}
       <li>${ICON.check}<span>${t('pdp.returns', '14-day returns on unopened items')}</span></li>
     </ul>
+    ${isSrv ? kycRaHTML({ lead: p.lead || false }) : ''}
     ${!fam && p.build ? '<div class="keyspecs-wrap" data-keyspecs></div>' : ''}
     ${!fam && p.build ? `<dl class="spec-list">${Object.entries(p.specs).slice(0, 5).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}
   </div>`;
@@ -151,8 +182,12 @@ function updateBuy(animate = true) {
     $('[data-tier-name]').textContent = tierName(variant.tier);
     $('[data-keyspecs]').innerHTML = specTiles(variant.build)
       + `<dl class="keyspecs">${['Chassis', 'Cooling'].filter(k => variant.specs[k]).map(k => `<dt>${t('spec.' + k, k)}</dt><dd>${esc(short(variant.specs[k]))}</dd>`).join('')}</dl>`;
-    $('[data-customise]').href = `configure.html?preset=${p.id}&tier=${variant.tier}&color=${variant.color}`;
-    history.replaceState(null, '', `product.html?id=${p.id}&tier=${variant.tier}&color=${variant.color}`);
+    if (elx) {                                  // ELIXIR: the coolant, and no configurator (sold as built)
+      $$('[data-pdp-cool]').forEach(b => b.setAttribute('aria-checked', b.dataset.pdpCool === cool));
+      $('[data-cool-name]').textContent = t(coolant(cool)[3], coolant(cool)[4]);
+      $('[data-cool-x]').textContent = coolExtra(cool) ? `+ ${money(extraNet(cool, market()))}` : t('cc.signature', 'Signature');
+    } else $('[data-customise]').href = `configure.html?preset=${p.id}&tier=${variant.tier}&color=${variant.color}`;
+    history.replaceState(null, '', `product.html?id=${p.id}&tier=${variant.tier}&color=${variant.color}${elx && cool !== 'yellow' ? `&coolant=${cool}` : ''}`);
     renderPerf(); renderSpecs(); renderTechSpecs();
   } else if (p.colors) {
     variant = p.variants.find(v => v.color === color.n && v.storage === storage.s);
@@ -165,10 +200,38 @@ function updateBuy(animate = true) {
   refreshPrices($('.buy')); injectLD(); fbtTotal();
 }
 // price shown = this PC (or product) + any ticked add-ons; the PC itself never changes when an add-on is ticked
+// ── Bottom bar: when the page's own buttons scroll out of view, a slim bar slides up with the name, the price and
+//    Add to cart / Buy now — it presses the page's own buttons, so options, warranty and quantity all count. It replaces
+//    the old sticky button block, which covered the tier cards (owner, 2026-12-02).
+function syncDock() {
+  const d = document.querySelector('.pdp-dock'); if (!d) return;
+  d.querySelector('[data-dock-price]').textContent = money(total());
+  d.querySelector('[data-dock-name]').textContent = [p.name, fam ? tierName(variant?.tier) : '', !fam && color && p.colors?.length > 1 ? color.n : '', storage?.s || ''].filter(Boolean).join(' · ');
+}
+function mountDock() {
+  const acts = $('.buy-actions'); if (!acts || !$('[data-buy]') || document.querySelector('.pdp-dock')) return;
+  const dock = document.createElement('div');
+  dock.className = 'pdp-dock'; dock.setAttribute('aria-hidden', 'true');
+  dock.innerHTML = `<div class="container pdp-dock-in"><div class="pdp-dock-t"><b data-dock-name></b><span data-dock-price></span></div>
+    <div class="pdp-dock-b"><button class="btn btn-gold" type="button" data-dock-add tabindex="-1">${t('pdp.add', 'Add to cart')} ${ICON.bag}</button>
+    <button class="btn btn-ghost" type="button" data-dock-now tabindex="-1">${t('pdp.buyNow', 'Buy now')}</button></div></div>`;
+  document.body.appendChild(dock);
+  const show = on => { dock.classList.toggle('show', on); dock.setAttribute('aria-hidden', String(!on));
+    dock.querySelectorAll('button').forEach(b => b.tabIndex = on ? 0 : -1); document.body.classList.toggle('has-dock', on); if (on) syncDock(); };
+  // shown whenever the page's own buttons are off screen — above (scrolled past) or below (still reading the tiers)
+  new IntersectionObserver(([e]) => show(!e.isIntersecting)).observe(acts);
+  dock.addEventListener('click', e => {
+    if (e.target.closest('[data-dock-add]')) $('[data-buy]')?.click();
+    else if (e.target.closest('[data-dock-now]')) (document.querySelector('[data-buynow]') || $('[data-buy]'))?.click();
+  });
+}
+
 function updateTotal(animate = true) {
   const el = $('[data-buy-price]'); if (!el) return; if (!animate) delete el.dataset.val;
   animateNumber(el, total(), v => money(v));
+  mountDock(); syncDock();
   const tb = $('[data-tabby]'); tb.hidden = !market().tabby; tb.textContent = t('cart.tabby', 'or 4 interest-free payments of {x} with Tabby', { x: money(total() / 4) });
+  const il = $('[data-inst]'); if (il) il.hidden = !!market().tabby || !instalmentBanks(market().country).length || total() < INSTALMENT_MIN_AED;
   const sum = $('[data-addon-sum]');
   if (sum) { const w = wtyPrice(); sum.hidden = !addons.size && !w;
     sum.textContent = [addons.size ? t('pdp.addSum', '{pc} PC + {n} add-on(s) {a}', { pc: money(price()), n: addons.size, a: money(addonTotal()) }) : `${money(price())} PC`,
@@ -176,11 +239,12 @@ function updateTotal(animate = true) {
 }
 
 // ── Sections ────────────────────────────────────────────────────────────────
-const USE = {
-  anubis: [['eye', 'Competitive & AAA', 'High refresh at 1080p and 1440p, with ray tracing on the upper tiers.'], ['feather', 'Quiet under load', 'Every tier runs a 360 mm liquid cooler and a tuned fan curve.'], ['djed', 'Stream & create', 'Enough cores to game, encode and edit at the same time.'], ['ankh', 'Built to grow', 'Standard parts and room for the next graphics card.']],
-  osiris: [['eye', '4K, high refresh', 'Tuned for 4K panels and 240 Hz OLEDs.'], ['djed', 'Showcase chassis', 'Panoramic Lian Li and Phanteks cases, cable-managed by hand.'], ['feather', 'PCIe 5.0 storage', 'Next-generation NVMe for instant loads and big libraries.'], ['ankh', 'Creator-ready', 'Plenty of memory and cores for 3D, video and streaming.']],
-  amun: [['feather', 'Custom hardline loop', 'CPU and GPU water blocks, bent tubing and the coolant colour of your choice.'], ['eye', 'Uncompromised', 'GeForce RTX 5090 and Ryzen 9 9950X3D in every model.'], ['djed', 'A single craftsman', 'One builder takes it from bare chassis to final leak test.'], ['ankh', 'Concierge service', 'A dedicated engineer, white-glove delivery and setup.']],
-  bastet: [['eye', 'Small footprint', 'Micro-ATX power that fits beside a monitor or under a TV.'], ['feather', 'Cool and calm', 'Airflow-first case with quiet fans.'], ['djed', 'Full-size graphics', 'A full GeForce RTX 5070, not a cut-down card.'], ['ankh', 'White edition', 'Finished in white, inside and out.']],
+const USE = {   // per series (2026-12-02: five price bands, lineup.js); true of every model in the series
+  anubis: [['eye', 'High refresh at 1080p and 1440p', 'Esports at high frame rates and AAA games at high settings.'], ['feather', 'Cool and quiet', 'Air or liquid cooling sized to the processor, with a tuned fan curve.'], ['djed', 'Stream & create', 'Enough cores to game, stream and edit at the same time.'], ['ankh', 'Built to grow', 'Standard parts and room for the next graphics card.']],
+  osiris: [['eye', '1440p, high refresh', 'Tuned for 1440p panels at 144 to 240 Hz.'], ['djed', 'Showcase chassis', 'The ASUS ROG Hyperion full tower, cable-managed by hand.'], ['feather', '360 mm liquid cooling', 'A full-size radiator and airflow for long sessions.'], ['ankh', 'Creator-ready', 'Plenty of cores for 3D, video and streaming.']],
+  horus: [['eye', '1440p ultra, 4K ready', 'GeForce RTX 5070 to RTX 5080 class graphics.'], ['was', 'Upright graphics card', 'The HYTE Y70 stands the card upright behind wrap-around glass.'], ['feather', 'Room for everything', 'Full-length graphics cards and 360 mm radiators fit.'], ['ankh', 'Built to grow', 'Standard parts and room for the next upgrade.']],
+  bastet: [['eye', '4K gaming', 'GeForce RTX 5080 class graphics for 4K at high settings.'], ['djed', 'Dual-chamber showcase', 'The Lian Li O11 Dynamic EVO RGB, glass front and side.'], ['feather', 'Fast storage', 'PCIe 4.0 and 5.0 NVMe drives for quick loads.'], ['ankh', 'Black or white', 'Every build in either finish.']],
+  amun: [['feather', 'RTX 5090 in every model', 'The fastest GeForce card, with 32 GB of graphics memory.'], ['eye', 'Uncompromised', 'High-end Ryzen, Core i9 or Core Ultra processors and fast DDR5.'], ['djed', 'A single craftsman', 'One builder takes it from bare chassis to final test.'], ['ankh', 'Concierge service', 'A dedicated engineer, white-glove delivery and setup.']],
 };
 const SCORE = { 'RTX 5060': 1, 'RTX 5060 Ti': 1.25, 'RTX 5070': 1.6, 'RTX 5070 Ti': 2, 'RTX 5080': 2.4, 'RTX 5090': 3.4, 'RTX PRO 6000': 3.4, 'RX 9070': 1.7, 'RX 9070 XT': 2 };
 const perfLabel = x => (x >= .95 ? t('perf.max', 'Maxed out') : x >= .7 ? t('perf.exc', 'Excellent') : x >= .45 ? t('perf.great', 'Great') : t('perf.good', 'Good'));
@@ -209,7 +273,7 @@ const TS_GROUPS = [['ts.perf', 'Performance', ['Graphics', 'Processor', 'Memory'
   ['ts.case', 'Case & extras', ['Fans', 'Lighting', 'Custom cables', 'Chassis', 'Operating system']]];
 const SPOT = { Graphics: [44, 47], Processor: [41, 31], Memory: [56, 31], Storage: [40, 61], Motherboard: [57, 57], Cooling: [52, 19],
   Power: [60, 74], 'Power supply': [60, 74], Fans: [78, 46], Lighting: [74, 27], 'Custom cables': [66, 38], Chassis: [82, 79] };
-const buildPoster = () => (!isPC ? null : fam ? `media/video/${fam.id}-${fcolor}-build.jpg` : p.assembly?.poster || null);
+const buildPoster = () => (!isPC || !p.assembly ? null : fam ? `media/video/${fam.film || fam.id}-${fcolor}-build.jpg` : p.assembly.poster || null);
 function renderTechSpecs() {
   const box = $('[data-ts]'); if (!box) return;
   const specs = variant?.specs || p.specs || {}, poster = buildPoster(), spots = []; let n = 0;
@@ -233,9 +297,13 @@ const STORY = (fam || p.build) ? (USE[p.series] || USE.anubis).map(([g, h, d]) =
   ['eye', t('pdp.o2t', 'Warranty handled locally'), t('pdp.o2p', 'We manage manufacturer claims for you through our service desk.')],
   ['was', t('pdp.o3t', 'Insured delivery'), t('pdp.o3p', 'Tracked, insured and delivered to your door in your market.')],
 ];
-const PAIRS = { 'gaming-pcs': ['pg27ucdm', 'wooting-80he', 'superlight-2'], workstations: ['32gs95ue', 'nova-pro', 'desk-mat-xl'], 'graphics-cards': ['psu-psu-1000p', 'storage-990pro-2tb'],
-  processors: ['mobo-x870e-strix', 'cooling-aio-360b'], motherboards: ['ram-ddr5-32-6000'], memory: ['storage-990pro-2tb'], 'luxury-phones': ['nova-pro', 'desk-mat-xl'], laptops: ['superlight-2', 'nova-pro'], monitors: ['wooting-80he', 'superlight-2'] };
-const pairs = (PAIRS[p.cat] || ['desk-mat-xl', 'superlight-2']).map(byId).filter(x => x && x.id !== p.id && x.price);
+// "Goes well with": one catalogue product with a real photo from each matching category, a best-seller first (it used
+// to name fixed products, several of which were deleted on 2026-11-29)
+const PAIR_CATS = { 'gaming-pcs': ['monitors', 'keyboards', 'mice'], workstations: ['monitors', 'headsets', 'keyboards'], 'graphics-cards': ['power-supplies', 'storage'],
+  processors: ['motherboards', 'cooling'], motherboards: ['memory', 'storage'], memory: ['storage'], 'luxury-phones': ['headsets'], laptops: ['mice', 'headsets'], monitors: ['keyboards', 'mice'] };
+const pairOf = c => PRODUCTS.filter(x => x.cat === c && x.imported && x.price && !x.illustration && x.id !== p.id)
+  .sort((a, b) => (b.tags?.includes('best') ? 1 : 0) - (a.tags?.includes('best') ? 1 : 0))[0];
+const pairs = (PAIR_CATS[p.cat] || ['headsets', 'mice']).map(pairOf).filter(Boolean);
 const related = [...PRODUCTS.filter(x => x.series === p.series && x.id !== p.id), ...PRODUCTS.filter(x => x.cat === p.cat && x.series !== p.series && x.id !== p.id)].slice(0, 4);
 
 // ── Spec tiles (StarForge-style "Pro specs"): the graphics card is the hero tile in its maker's colour, then
@@ -279,7 +347,7 @@ function tiersSection() {
     const g = part('gpu', v.build.gpu), [rank, cls] = GPU_CLASS(g?.chip || g?.name);
     const name = `${p.name} ${tierName(tk)}`.trim();
     return `<article class="tier-card${tk === tier ? ' on' : ''}" style="--i:${fam.tiers.indexOf(tk)}">
-      <a class="tc-media" href="product.html?id=${p.id}&tier=${tk}&color=${v.color}">${mediaHTML(v.media, { size: 520, alt: name })}</a>
+      <a class="tc-media" href="product.html?id=${p.id}&tier=${tk}&color=${v.color}" aria-label="${esc(name)}">${mediaHTML(v.media, { size: 520, alt: name })}</a>
       <div class="tc-colors">${fam.colors.map(c => `<a class="tc-dot${c === v.color ? ' on' : ''}" href="product.html?id=${p.id}&tier=${tk}&color=${c}" style="--c1:${COLOR[c][1]};--c2:${COLOR[c][2]}" title="${COLOR[c][0]}"><i></i><span>${COLOR[c][0]}</span></a>`).join('')}</div>
       <h3 class="tc-name">${esc(name.toUpperCase())}</h3>
       <p class="tc-tag">${esc(L(s, 'epithet'))}. ${esc(p.short || '')}</p>
@@ -299,7 +367,7 @@ function tiersSection() {
 }
 
 // "Watch it being built": the 3D assembly film, played when it scrolls into view (4K master linked).
-const buildSrc = () => (isPC && p.assembly ? (fam ? `media/video/${fam.id}-${fcolor}-build-1080.mp4` : p.assembly.src) : null);
+const buildSrc = () => (isPC && p.assembly ? (fam ? `media/video/${fam.film || fam.id}-${fcolor}-build-1080.mp4` : p.assembly.src) : null);
 const buildSection = () => (buildSrc() ? `<section class="build-sec"><header class="sec-head"><p class="eyebrow">${t('bf.eyebrow', 'Hand-built, shipped worldwide')}</p>
   <h2 class="h-2 ink" data-split>${t('bf.title', 'Watch it being built.')}</h2><p class="muted">${t('bf.text', 'Empty chassis, motherboard, cooler, memory, graphics card, radiator, fans — then the glass closes and it powers on.')}</p></header>
   <div class="build-film"><video data-build-film src="${buildSrc()}" muted playsinline preload="metadata"></video><button class="build-replay" data-build-replay>${t('bf.replay', 'Build it again')} ↻</button></div></section>` : '');
@@ -321,7 +389,7 @@ $('[data-sections]').innerHTML = `
       ${pairs.map(x => `<span class="fbt-plus">+</span><label class="fbt-item"><input type="checkbox" checked data-fbt="${x.id}">${mediaHTML(x.media, { size: 200, alt: x.name })}<span><b>${esc(x.name)}</b><small data-price="${x.price}">${money(x.price)}</small></span></label>`).join('')}</div>
       <div class="fbt-total"><span class="muted">${t('pdp.fbtTotal', 'Total for selected')}</span><strong data-fbt-total></strong><button class="btn btn-gold" data-fbt-add>${t('pdp.fbtAdd', 'Add selected to cart')}</button></div></div></section>` : ''}
   ${related.length ? `<section><header class="sec-head split"><div><p class="eyebrow">${t('pdp.more', 'More in {cat}', { cat: esc(s ? L(s, 'name') : L(c)) })}</p></div><a class="link-arrow" href="shop.html?${s ? `series=${p.series}` : `cat=${c.id}`}">${t('cta.view', 'View')} ${ICON.arrow}</a></header>
-    <div class="grid grid-4">${related.map(x => productCard(x)).join('')}</div></section>` : ''}`;
+    <div class="grid grid-4" data-track-list="Related products">${related.map(x => productCard(x)).join('')}</div></section>` : ''}`;
 
 function fbtTotal() {
   const el = $('[data-fbt-total]'); if (!el) return;
@@ -330,22 +398,29 @@ function fbtTotal() {
 }
 function injectLD() {
   const m = market(), ld = { '@context': 'https://schema.org', '@type': 'Product', name: `${p.name} ${tierName(variant?.tier) || ''}`.trim(), sku: variant?.sku || p.sku, brand: { '@type': 'Brand', name: p.brand }, category: c.en,
-    ...(p.price ? { offers: { '@type': 'Offer', priceCurrency: m.cur, price: (price() * m.rate * (m.incl ? 1 + m.vat : 1)).toFixed(2), availability: `https://schema.org/${p.stock === 'in' || p.stock === 'low' ? 'InStock' : 'PreOrder'}` } } : {}) };
+    ...(p.price ? { offers: { '@type': 'Offer', priceCurrency: m.cur, price: (price() * m.rate * (m.incl ? 1 + m.vat : 1)).toFixed(2), availability: `https://schema.org/${AVAIL[p.stock] || 'InStock'}` } } : {}) };
   let tag = $('#ld'); if (!tag) { tag = document.createElement('script'); tag.type = 'application/ld+json'; tag.id = 'ld'; document.head.append(tag); }
   tag.textContent = JSON.stringify(ld);
 }
 function addThis() {
-  if (fam) cart.add({ key: `${p.id}|${variant.sku}`, id: p.id, name: `${p.name} ${tierName(variant.tier)}`.trim(), sub: `${COLOR[variant.color][0]} · ${p.short}`,
+  const qty = pageQty();                      // the quantity picker beside Add to cart (pdp-extras.js)
+  if (elx) cart.add({ qty, key: `${p.id}|${coolSku(variant.sku, cool)}`, id: p.id, name: p.name, sku: coolSku(variant.sku, cool),
+    sub: [t('cc.edition', '{c} edition', { c: COLOR[variant.color][0] }), `${t('cc.coolantS', 'Coolant')}: ${t(coolant(cool)[3], coolant(cool)[4])}`, t('cc.madeShort', 'Built to order · up to {d} days', { d: BUILD_DAYS })].join(' · '),
+    price: price(), _net: ((editionIncl(p.id, variant.color) ?? variant.priceIncl) + coolExtra(cool)) / 1.05, media: curPhoto() ? { kind: 'img', src: curPhoto().src } : variant.media,
+    href: location.pathname + location.search });
+  else if (fam) cart.add({ qty, key: `${p.id}|${variant.sku}`, id: p.id, name: `${p.name} ${tierName(variant.tier)}`.trim(), sub: `${COLOR[variant.color][0]} · ${p.short}`,
     price: variant.price, sku: variant.sku, media: variant.media, href: `product.html?id=${p.id}&tier=${variant.tier}&color=${variant.color}` });
-  else addProduct(p, variant);
+  else addProduct(p, variant, qty);
   addons.forEach(id => { const x = byId(id); if (x) addProduct(x); });
-  if (wtyPrice()) cart.add(wtyCartLine({ key: `${p.id}|${variant?.sku || p.sku}`, name: `${p.name} ${fam ? tierName(variant.tier) : variant?.storage || ''}`.trim(),
-    price: price(), years: wtyYears, href: location.pathname + location.search }));
+  // full audit 2026-12: one warranty per machine — with a quantity of 2 the warranty line used to go in once (one PC covered)
+  if (wtyPrice()) cart.add({ ...wtyCartLine({ key: `${p.id}|${elx ? coolSku(variant.sku, cool) : variant?.sku || p.sku}`, name: `${p.name} ${fam ? tierName(variant.tier) : variant?.storage || ''}`.trim(),
+    price: price(), years: wtyYears, href: location.pathname + location.search }), qty });
 }
 
 document.addEventListener('click', e => {
-  const el = e.target.closest('[data-view],[data-color],[data-storage],[data-buy],[data-fbt-add],[data-tier],[data-fcolor],[data-addon],[data-res],[data-wty-y]'); if (!el) return;
+  const el = e.target.closest('[data-view],[data-color],[data-storage],[data-buy],[data-fbt-add],[data-tier],[data-fcolor],[data-addon],[data-res],[data-wty-y],[data-pdp-cool]'); if (!el) return;
   if (el.matches('[data-wty-y]')) { wtyYears = +el.dataset.wtyY; renderWtyBox(); return updateTotal(); }
+  if (el.matches('[data-pdp-cool]')) { cool = coolKey(el.dataset.pdpCool); renderGallery(curView); return updateBuy(); }
   if (el.matches('[data-addon]')) {   // tick / untick: only the total changes — no navigation, no picture change
     const id = el.dataset.addon; addons.has(id) ? addons.delete(id) : addons.add(id);
     $$('[data-addon]').forEach(b => b.setAttribute('aria-pressed', addons.has(b.dataset.addon))); updateTotal();
@@ -353,7 +428,7 @@ document.addEventListener('click', e => {
   else if (el.matches('[data-view]')) setView(el.dataset.view);
   else if (el.matches('[data-tier]')) { tier = el.dataset.tier; updateBuy(); }
   else if (el.matches('[data-fcolor]')) { fcolor = el.dataset.fcolor; updateBuy(); renderGallery(curView === '3d' ? '34' : curView); }
-  else if (el.matches('[data-color]')) { color = p.colors[+el.dataset.color]; $$('[data-color]').forEach(b => b.setAttribute('aria-pressed', b === el)); if (views().length) setView(el.dataset.color); updateBuy(); }
+  else if (el.matches('[data-color]')) { color = p.colors[+el.dataset.color]; $$('[data-color]').forEach(b => b.setAttribute('aria-pressed', b === el)); if (p.photos) renderGallery(curView); else if (views().length) setView(el.dataset.color); updateBuy(); }
   else if (el.matches('[data-storage]')) { storage = p.storage[+el.dataset.storage]; $$('[data-storage]').forEach(b => b.classList.toggle('on', b === el)); updateBuy(); }
   else if (el.matches('[data-buy]')) { addThis(); flyToCart($('[data-gmain] .media, [data-gmain] video') || el);
     toast(addons.size ? t('toast.addedSet', 'Added to cart: {name} + {n} add-on(s)', { name: p.name, n: addons.size }) : t('toast.added', 'Added to cart: {name}', { name: p.name })); }
@@ -371,4 +446,16 @@ initReveals($('[data-sections]')); hydrateMedia(); refreshPrices(); mountPromise
     new IntersectionObserver(([e], o) => { if (e.isIntersecting) { v.play().catch(() => {}); o.disconnect(); } }, { threshold: .45 }).observe(v);
     document.addEventListener('click', e => { if (e.target.closest('[data-build-replay]')) { v.currentTime = 0; v.play().catch(() => {}); } });
   }
+}
+
+// servers (owner, 2026-11-29): the KYC notice on arrival (once per visit), and before a quote or a cart the buyer confirms
+// they are the end user — capture phase, ahead of the page's own add-to-cart handler
+if (isSrv) {
+  kycOnEnter({ lead: p.lead || false });
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-kyc-quote], [data-buy]');
+    if (!b || b.dataset.kycPass || kycConfirmed()) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    kycGate(() => { if (b.matches('a[href]')) location.href = b.href; else { b.dataset.kycPass = '1'; b.click(); delete b.dataset.kycPass; } }, { lead: p.lead || false, product: p.name });
+  }, true);
 }

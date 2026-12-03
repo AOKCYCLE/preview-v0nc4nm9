@@ -1,8 +1,8 @@
 // Renders original product images from the 3D builders (transparent WebP, cached per spec).
 // One shared offscreen WebGL context renders every card on the page, one per frame.
-import * as THREE from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { buildObject } from './pc3d.js?v=63a0d973d9';
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/+esm';
+import { RoomEnvironment } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/environments/RoomEnvironment.js/+esm';
+import { buildObject } from './pc3d.js?v=5b6f982e54';
 
 let R, scene, cam, key, rim;
 const cache = new Map();

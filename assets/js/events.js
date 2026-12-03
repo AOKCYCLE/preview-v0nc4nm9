@@ -9,7 +9,7 @@
 //   window.SEKHEM_EVENT + a 'sekhem:event' event        → Ra (ka3d.js) puts on the outfit; Ra's lines open with a greeting
 //   snow                                                 → snow.js, a light snowfall (never with reduced motion)
 // Preview any occasion with ?event=<id> (it stays for the visit), and ?event=off to clear it.
-import { market, reduceMotion, $$ } from './ui.js?v=63a0d973d9';
+import { market, reduceMotion, $$ } from './ui.js?v=5b6f982e54';
 
 const KEY = 'sekhem.event';
 const md = d => `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -49,13 +49,15 @@ function dress(ev, flag) {
     html.style.setProperty('--event-flag', `linear-gradient(90deg, ${flag.hoist ? `${flag.hoist} 0 22%, ` : ''}${cs.map((c, i) => `${c} ${flag.hoist ? 22 + i * (78 / cs.length) : i * step}% ${flag.hoist ? 22 + (i + 1) * (78 / cs.length) : (i + 1) * step}%`).join(', ')})`);
   }
   const art = LOGO_ART[ev.logo];
-  if (art) $$('.brand').forEach(b => { if (!b.querySelector('.logo-event')) b.querySelector('.logo-mark')?.insertAdjacentHTML('afterend', art); });
+  // on the logo's mark where there is one, else on the wordmark's G (the header shows the wordmark alone since 2026-12-01)
+  if (art) $$('.brand').forEach(b => { if (b.querySelector('.logo-event')) return; const m = b.querySelector('.logo-mark');
+    if (m) m.insertAdjacentHTML('afterend', art); else b.insertAdjacentHTML('afterbegin', art.replace('class="logo-event"', 'class="logo-event logo-event-wm"')); });
   requestAnimationFrame(() => html.classList.add('event-on'));   // fades the dressing in
 }
 
 export const EVENT = (async () => {
   try {
-    const data = await fetch(new URL('../../data/events.json?v=63a0d973d9', import.meta.url)).then(r => (r.ok ? r.json() : null));
+    const data = await fetch(new URL('../../data/events.json?v=5b6f982e54', import.meta.url)).then(r => (r.ok ? r.json() : null));
     if (!data) return null;
     const ev = pick(data.events || [], market().code);
     if (!ev) return null;
@@ -63,7 +65,7 @@ export const EVENT = (async () => {
     window.SEKHEM_EVENT = { ...ev, palette: flag };
     dress(ev, flag);
     window.dispatchEvent(new CustomEvent('sekhem:event', { detail: window.SEKHEM_EVENT }));
-    if (ev.snow && !reduceMotion) import('./snow.js?v=63a0d973d9').then(m => m.startSnow()).catch(() => {});
+    if (ev.snow && !reduceMotion) import('./snow.js?v=5b6f982e54').then(m => m.startSnow()).catch(() => {});
     return window.SEKHEM_EVENT;
   } catch { return null; }
 })();

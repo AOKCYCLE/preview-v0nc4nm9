@@ -1,6 +1,6 @@
 // Client-side search with typo tolerance, synonyms and Arabic aliases.
 // Production: Meilisearch / Algolia / OpenSearch with the same synonym lists (see ARCHITECTURE.md).
-import { CATEGORIES } from './catalog.js?v=63a0d973d9';
+import { CATEGORIES } from './catalog.js?v=5b6f982e54';
 
 const SYN = {
   gpu: ['graphics', 'rtx', 'radeon', 'geforce'], graphics: ['gpu'], vga: ['gpu', 'graphics'],
@@ -10,7 +10,7 @@ const SYN = {
   psu: ['power', 'supply', 'watt'], aio: ['liquid', 'cooling'], cooler: ['cooling'],
   phone: ['smartphone', 'iphone', 'galaxy', 'pixel'], mobile: ['smartphone'], iphone: ['apple'],
   laptop: ['notebook', 'laptops'], notebook: ['laptop'], screen: ['monitor', 'display'], display: ['monitor'],
-  pc: ['gaming', 'desktop', 'anubis', 'osiris', 'bastet'], desktop: ['pc'], workstation: ['thoth', 'workstations'], server: ['ptah', 'servers'],
+  pc: ['gaming', 'desktop', 'anubis', 'osiris', 'horus', 'bastet', 'amun'], desktop: ['pc'], workstation: ['thoth', 'workstations'], server: ['ptah', 'akr', 'servers'],
   headphones: ['headset'], keyboard: ['keyboards'], mouse: ['mice'],
 };
 const AR = {
@@ -61,6 +61,23 @@ function scoreToken(tok, d) {
   return best;
 }
 
+// Words that name a category: a search for the part itself lists that category first (QA audit 2026-11-29).
+const CAT_WORD = {
+  cpu: 'processors', cpus: 'processors', processor: 'processors', processors: 'processors',
+  motherboard: 'motherboards', motherboards: 'motherboards', mainboard: 'motherboards', mobo: 'motherboards',
+  gpu: 'graphics-cards', gpus: 'graphics-cards', graphics: 'graphics-cards', vga: 'graphics-cards',
+  ram: 'memory', memory: 'memory', ddr5: 'memory', ddr4: 'memory',
+  ssd: 'storage', ssds: 'storage', nvme: 'storage', storage: 'storage hdd', hdd: 'hdd', harddrive: 'hdd',
+  cooler: 'cooling liquid-cooling', coolers: 'cooling liquid-cooling', cooling: 'cooling liquid-cooling', aio: 'liquid-cooling cooling',
+  fan: 'case-fans', fans: 'case-fans', paste: 'thermal-paste', thermal: 'thermal-paste',
+  psu: 'power-supplies', psus: 'power-supplies', power: 'power-supplies', case: 'cases', cases: 'cases', chassis: 'cases',
+  monitor: 'monitors', monitors: 'monitors', screen: 'monitors', display: 'monitors',
+  mouse: 'mice', mice: 'mice', keyboard: 'keyboards', keyboards: 'keyboards', headset: 'headsets', headsets: 'headsets', headphones: 'headsets',
+  chair: 'gaming-chairs', chairs: 'gaming-chairs', pc: 'gaming-pcs workstations', pcs: 'gaming-pcs workstations', desktop: 'gaming-pcs workstations',
+  workstation: 'workstations', workstations: 'workstations', server: 'servers', servers: 'servers',
+  phone: 'luxury-phones', phones: 'luxury-phones', smartphone: 'luxury-phones', mobile: 'luxury-phones',
+};
+
 // The shop's product number (its SKU): "3", "#3", "SKU 3" or "No. 3" finds exactly that product.
 const NUMBER = /^(?:#|sku\s*:?\s*|no\.?\s*)?(\d{1,6})$/i;
 export function search(query, items, limit = Infinity) {
@@ -77,7 +94,14 @@ export function search(query, items, limit = Infinity) {
       if (s < 1) { ok = false; break; }
       total += s;
     }
-    if (ok) { if (d.name.startsWith(raw[0])) total += 2; out.push([total, p]); }
+    if (ok) {
+      if (d.name.startsWith(raw[0])) total += 2;
+      // a word naming the product's own category ("motherboard", "cpu", "معالج") puts that category first, ahead of PCs
+      // that only mention the part in their specs (QA audit 2026-11-29)
+      const hits = raw.filter(tok => CAT_WORD[tok] && CAT_WORD[tok].split(' ').includes(p.cat)).length;
+      if (hits) total += 2.5 * hits / raw.length;
+      out.push([total, p]);
+    }
   }
   return out.sort((a, b) => b[0] - a[0]).slice(0, limit).map(x => x[1]);
 }

@@ -2,12 +2,13 @@
 // photos, never a render: the picture tilts toward the pointer with a moving highlight, floats gently, stands on a
 // reflective floor, and dragging (or the arrow keys) turns it through the maker's real angles of the same case.
 // Used by the home page series showcase. Styles: obsidian.css → "Photo stage".
-import { t, esc, reduceMotion } from './ui.js?v=63a0d973d9';
+import { t, esc, reduceMotion } from './ui.js?v=5b6f982e54';
 
 // a url() inside a custom property resolves against the stylesheet that uses it, so the mask gets a full address
 const abs = src => new URL(src, document.baseURI).href;
 
-export function stageHTML(photo, { alt = '' } = {}) {
+// reflect: false leaves out the mirror image under the build (owner, 2026-12-02, the Anubis photo on the home stage)
+export function stageHTML(photo, { alt = '', reflect = true } = {}) {
   const a = photo.angles?.length ? photo.angles : [photo];
   const ar = (a[0].w && a[0].h ? a[0].w / a[0].h : .8).toFixed(3);
   return `<div class="ps3" data-ps3 tabindex="0" role="img" aria-label="${esc(alt)}${a.length > 1 ? ` — ${t('ps.drag', 'Drag to turn')}` : ''}" style="--ar:${ar}">
@@ -15,7 +16,7 @@ export function stageHTML(photo, { alt = '' } = {}) {
     <div class="ps3-obj" data-ps3-obj>
       ${a.map((x, i) => `<img class="ps3-img${i ? '' : ' on'}" ${i ? 'data-' : ''}src="${esc(x.src)}" alt="" decoding="async" draggable="false">`).join('')}
       <i class="ps3-sheen" aria-hidden="true" style="--m:url('${esc(abs(a[0].src))}')"></i>
-      <img class="ps3-refl" src="${esc(a[0].src)}" alt="" aria-hidden="true" draggable="false">
+      ${reflect ? `<img class="ps3-refl" src="${esc(a[0].src)}" alt="" aria-hidden="true" draggable="false">` : ''}
     </div>
     ${a.length > 1 ? `<div class="ps3-dots" aria-hidden="true">${a.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div><span class="ps3-hint" aria-hidden="true">${t('ps.drag', 'Drag to turn')}</span>` : ''}
   </div>`;
@@ -30,7 +31,7 @@ export function mountStage(el) {
     i = (i + imgs.length) % imgs.length; if (i === at) return;
     const im = imgs[i]; if (im.dataset.src) { im.src = im.dataset.src; delete im.dataset.src; }
     imgs[at].classList.remove('on'); im.classList.add('on'); dots.forEach((d, k) => d.classList.toggle('on', k === i));
-    refl.src = im.src; sheen.style.setProperty('--m', `url('${abs(im.src)}')`);
+    if (refl) refl.src = im.src; sheen.style.setProperty('--m', `url('${abs(im.src)}')`);
     at = i; el.classList.add('turned');
   };
   el.addEventListener('pointermove', e => {

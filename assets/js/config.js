@@ -34,6 +34,7 @@ export const BRAND = {
 // Prices in the catalog are stored in AED, excluding VAT.
 export const BASE_CURRENCY = 'AED';
 export let ASSEMBLY_FEE = 349;     // AED net — assembly, cable management, burn-in test
+export let PROCESSING_FEE = 5;     // AED per order, as the customer sees it (owner, 2026-11-29; settings store.processing_fee)
 export let WARRANTY_YEARS = 1;     // standard warranty on GILTRO systems, parts & labour (confirm with operations)
 // Extended warranty, offered on every electronic product over WARRANTY_MIN_PRICE: the first year is free; 2 years adds
 // 6 % and 3 years adds 12 % of the product's price (a PC build: its full price, extras included).
@@ -51,18 +52,20 @@ export let TABBY = false;
 // vat = rate applied at checkout. incl = whether shelf prices include tax in that market.
 // ship / freeShip are AED net. eta = working days from order to door: 3–7 to prepare (depends on the build) plus
 // the carrier's transit time for that market (SHIPPING below).
+// Owner, 2026-11-29: only the UAE shows prices with VAT (and says so). GCC countries (vatAtCheckout) see prices without
+// VAT and get it added at checkout as a percentage; other countries pay no VAT with us. Every order: + processing fee.
 export const MARKETS = {
   AE: { name: 'United Arab Emirates', ar: 'الإمارات', cur: 'AED', rate: 1,       vat: 0.05, incl: true,  tax: 'VAT', ship: 0,   freeShip: 0,    eta: '3–7', tabby: true },
-  SA: { name: 'Saudi Arabia',         ar: 'السعودية', cur: 'SAR', rate: 1.0365,  vat: 0.15, incl: true,  tax: 'VAT', ship: 120, freeShip: 3000, eta: '5–11', tabby: true },
-  KW: { name: 'Kuwait',               ar: 'الكويت',   cur: 'KWD', rate: 0.086317, vat: 0,    incl: true,  tax: '',    ship: 150, freeShip: 3000, eta: '5–11', tabby: true },
-  QA: { name: 'Qatar',                ar: 'قطر',      cur: 'QAR', rate: 1.0061, vat: 0,    incl: true,  tax: '',    ship: 150, freeShip: 3000, eta: '5–11' },
-  BH: { name: 'Bahrain',              ar: 'البحرين',  cur: 'BHD', rate: 0.10392, vat: 0.10, incl: true,  tax: 'VAT', ship: 150, freeShip: 3000, eta: '5–11' },
-  OM: { name: 'Oman',                 ar: 'عُمان',    cur: 'OMR', rate: 0.10627, vat: 0.05, incl: true,  tax: 'VAT', ship: 150, freeShip: 3000, eta: '5–9' },
-  EG: { name: 'Egypt',                ar: 'مصر',      cur: 'EGP', rate: 16.122,   vat: 0.14, incl: true,  tax: 'VAT', ship: 300, freeShip: 6000, eta: '5–13' },
-  GB: { name: 'United Kingdom',       ar: 'المملكة المتحدة', cur: 'GBP', rate: 0.21401, vat: 0.20, incl: true, tax: 'VAT', ship: 450, freeShip: 8000, eta: '5–13' },
+  SA: { name: 'Saudi Arabia',         ar: 'السعودية', cur: 'SAR', rate: 1.0365,  vat: 0.15, incl: false, vatAtCheckout: true,  tax: 'VAT', ship: 120, freeShip: 3000, eta: '5–11', tabby: true },
+  KW: { name: 'Kuwait',               ar: 'الكويت',   cur: 'KWD', rate: 0.085895, vat: 0,    incl: false, vatAtCheckout: true,  tax: '',    ship: 150, freeShip: 3000, eta: '5–11', tabby: true },
+  QA: { name: 'Qatar',                ar: 'قطر',      cur: 'QAR', rate: 1.0061, vat: 0,    incl: false, vatAtCheckout: true,  tax: '',    ship: 150, freeShip: 3000, eta: '5–11' },
+  BH: { name: 'Bahrain',              ar: 'البحرين',  cur: 'BHD', rate: 0.10392, vat: 0.10, incl: false, vatAtCheckout: true,  tax: 'VAT', ship: 150, freeShip: 3000, eta: '5–11' },
+  OM: { name: 'Oman',                 ar: 'عُمان',    cur: 'OMR', rate: 0.10627, vat: 0.05, incl: false, vatAtCheckout: true,  tax: 'VAT', ship: 150, freeShip: 3000, eta: '5–9' },
+  EG: { name: 'Egypt',                ar: 'مصر',      cur: 'EGP', rate: 15.881,   vat: 0.14, incl: false,  tax: 'VAT', ship: 300, freeShip: 6000, eta: '5–13' },
+  GB: { name: 'United Kingdom',       ar: 'المملكة المتحدة', cur: 'GBP', rate: 0.2155, vat: 0.20, incl: false, tax: 'VAT', ship: 450, freeShip: 8000, eta: '5–13' },
   US: { name: 'United States',        ar: 'الولايات المتحدة', cur: 'USD', rate: 0.27638, vat: 0, incl: false, tax: 'Sales tax', ship: 450, freeShip: 8000, eta: '5–13' },
-  CA: { name: 'Canada',               ar: 'كندا',     cur: 'CAD', rate: 0.39949,  vat: 0,    incl: false, tax: 'GST/HST', ship: 500, freeShip: 8000, eta: '5–13' },
-  AU: { name: 'Australia',            ar: 'أستراليا', cur: 'AUD', rate: 0.42178,  vat: 0.10, incl: true,  tax: 'GST', ship: 550, freeShip: 8000, eta: '5–13' },
+  CA: { name: 'Canada',               ar: 'كندا',     cur: 'CAD', rate: 0.39933,  vat: 0,    incl: false, tax: 'GST/HST', ship: 500, freeShip: 8000, eta: '5–13' },
+  AU: { name: 'Australia',            ar: 'أستراليا', cur: 'AUD', rate: 0.4228,  vat: 0.10, incl: false,  tax: 'GST', ship: 550, freeShip: 8000, eta: '5–13' },
   // Anywhere else in the world: priced in USD, import duties and taxes due on arrival (illustrative shipping).
   WW: { name: 'Rest of the world',    ar: 'باقي دول العالم', cur: 'USD', rate: 0.27638, vat: 0, incl: false, tax: 'Import duties', ship: 650, freeShip: 10000, eta: '5–13' },
   // Russia: high-end GPUs/CPUs are export-controlled (US/EU/UK). Keep disabled until legal sign-off.
@@ -70,6 +73,11 @@ export const MARKETS = {
 };
 
 export let DEFAULT_MARKET = 'AE';
+// Country websites (owner, 2026-11-29, after microless.com): each market has its own address, uae.giltro.com,
+// ksa.giltro.com, eg.giltro.com … (ui.js). serve.py reads these labels too: HTTPS certificates are issued only for them.
+// Countries without an address use giltro.com, which still shows their currency.
+export const COUNTRY_SITES = { domain: 'giltro.com', labels: { AE: 'uae', SA: 'ksa', KW: 'kw', QA: 'qa', BH: 'bh', OM: 'om', EG: 'eg',
+  GB: 'uk', US: 'us', CA: 'ca', AU: 'au' } };   // no Russia: the shop cannot ship there (MARKETS.RU.restricted)
 
 // ── Where we deliver ─────────────────────────────────────────────────────────────────────────────────────────────
 // Every country in the world except these (the owner's list). Russia stays paused above until legal sign-off on
@@ -78,11 +86,23 @@ export const NO_SHIP = ['CF', 'IR', 'LY', 'ML', 'KP', 'PS', 'SO', 'SS', 'YE'];
 // Delivery: every order takes 3–7 working days to prepare (it depends on the build — parts are checked and packed,
 // PCs are assembled and burn-in tested), then the carrier's transit time for the destination. No same-day service.
 export const SHIPPING = {
-  carriers: ['DHL Express', 'FedEx', 'UPS', 'Aramex', 'SMSA Express', 'Emirates Post'],
+  carriers: ['Quiqup', 'DHL Express', 'FedEx', 'UPS', 'Aramex', 'SMSA Express', 'Emirates Post'],
+  // The delivery company the buyer chooses at checkout (owner, 2026-11-30: Quiqup for deliveries inside the UAE, the
+  // others abroad). where = countries, '*' = every country outside the UAE; track = the company's public tracking page
+  // ({n} = tracking number). Same list as backend/carriers.py DEFAULTS; the owner edits it in Settings › Delivery.
+  couriers: [
+    { id: 'quiqup', name: 'Quiqup', track: 'https://track-parcel.quiqup.com/?quiqOrderId={n}', where: ['AE'], checkout: true },
+    { id: 'dhl', name: 'DHL Express', track: 'https://www.dhl.com/ae-en/home/tracking.html?submit=1&tracking-id={n}', where: ['*'], checkout: true },
+    { id: 'fedex', name: 'FedEx', track: 'https://www.fedex.com/fedextrack/?trknbr={n}', where: ['*'], checkout: true },
+    { id: 'ups', name: 'UPS', track: 'https://www.ups.com/track?loc=en_AE&tracknum={n}', where: ['*'], checkout: true },
+    { id: 'aramex', name: 'Aramex', track: 'https://www.aramex.com/ae/en/track/results?mode=0&ShipmentNumber={n}', where: ['*'], checkout: true },
+    { id: 'smsa', name: 'SMSA Express', track: 'https://www.smsaexpress.com/ae/trackingdetails?tracknumbers={n}', where: ['SA', 'KW', 'BH', 'QA', 'OM', 'EG'], checkout: true },
+    { id: 'emirates-post', name: 'Emirates Post', track: 'https://www.emiratespost.ae/all-services/track-a-package', where: ['*'], checkout: true },
+  ],
   prepDays: '3–7',
   // transit = working days from dispatch; who = the carrier used for that lane
   lanes: [
-    { id: 'uae',   where: ['AE'],                   transit: '',    who: 'GILTRO courier' },
+    { id: 'uae',   where: ['AE'],                   transit: '',    who: 'Quiqup' },
     { id: 'oman',  where: ['OM'],                   transit: '2',   who: 'Express road freight' },
     { id: 'gcc-x', where: ['SA', 'KW', 'BH', 'QA'], transit: '2–4', who: 'DHL Express', speed: 'express' },
     { id: 'gcc-e', where: ['SA', 'KW', 'BH', 'QA'], transit: '4–8', who: 'SMSA Express', speed: 'economy' },
@@ -94,11 +114,11 @@ export const SHIPPING = {
 // Prices are shown in any of these; tax and delivery still follow the delivery country. rate = units per 1 AED
 // (illustrative — wire to a live FX feed in production). Names come from the browser in the reader's language.
 export const CURRENCIES = {
-  AED: 1, USD: 0.27638, EUR: 0.25624, GBP: 0.21401, SAR: 1.0365, KWD: 0.086317, QAR: 1.0061, BHD: 0.10392, OMR: 0.10627,
-  EGP: 16.122, JOD: 0.19596, IQD: 436.97, MAD: 2.8109, TRY: 14.932, INR: 26.203, PKR: 79.841, BDT: 35.84, LKR: 95.969,
-  CNY: 1.871, HKD: 2.1638, JPY: 44.74, KRW: 374.45, SGD: 0.36192, MYR: 1.1559, IDR: 5188.6, PHP: 17.976, THB: 9.5684,
-  AUD: 0.42178, NZD: 0.51288, CAD: 0.39949, CHF: 0.23445, SEK: 2.8741, NOK: 2.7447, DKK: 1.9125, PLN: 1.1445,
-  ZAR: 4.9161, NGN: 407.73, KES: 37.228, BRL: 1.5966, MXN: 5.5587,
+  AED: 1, USD: 0.27638, EUR: 0.25857, GBP: 0.2155, SAR: 1.0365, KWD: 0.085895, QAR: 1.0061, BHD: 0.10392, OMR: 0.10627,
+  EGP: 15.881, JOD: 0.19596, IQD: 437.38, MAD: 2.8335, TRY: 14.969, INR: 26.232, PKR: 79.83, BDT: 35.799, LKR: 96.048,
+  CNY: 1.8721, HKD: 2.1659, JPY: 45.116, KRW: 372.15, SGD: 0.36299, MYR: 1.1676, IDR: 5219.5, PHP: 18.032, THB: 9.5928,
+  AUD: 0.4228, NZD: 0.51682, CAD: 0.39933, CHF: 0.23814, SEK: 2.8962, NOK: 2.7549, DKK: 1.9309, PLN: 1.1449,
+  ZAR: 4.919, NGN: 407.86, KES: 37.212, BRL: 1.5981, MXN: 5.5424,
 };
 // The currency a country starts in (anything not listed starts in US dollars).
 const EURO = 'AT BE CY DE EE ES FI FR GR HR IE IT LT LU LV MT NL PT SI SK AD MC SM VA ME XK';
@@ -120,7 +140,8 @@ export const HERO_BANNERS = [
     eyebrow: ['hb.gpu.eyebrow', 'Graphics cards'], title: ['hb.gpu.title', 'GeForce RTX 50. <em class="gold-ink">In every class.</em>'],
     text: ['hb.gpu.text', '{n} graphics cards from ASUS, MSI, GIGABYTE and more, from RTX 5060 to RTX 5090, ready to ship or fitted in your build.'],
     cta: ['hb.gpu.cta', 'Shop graphics cards'], tab: ['hb.gpu.tab', 'Graphics cards'] },
-  { key: 'pcs', product: 'amun-3', stage: { accent: 'crimson', finish: 'obsidian' }, count: 'gaming-pcs', href: 'shop.html?cat=gaming-pcs', image: null,
+  // Amun III again (the Amun series is back, 2026-12-01; ELIXIR is not in the gaming PC list)
+  { key: 'pcs', product: 'amun-classic-3', stage: { accent: 'crimson', finish: 'obsidian' }, count: 'gaming-pcs', href: 'shop.html?cat=gaming-pcs', image: null,
     eyebrow: ['hb.pcs.eyebrow', 'Gaming PCs'], title: ['hb.pcs.title', 'Hand-built gaming PCs. <em class="gold-ink">Yours to the last screw.</em>'],
     text: ['hb.pcs.text', 'Four series, black or white, 360 mm liquid cooling as standard. Assembled by one technician and burn-in tested.'],
     cta: ['hb.pcs.cta', 'Shop gaming PCs'], tab: ['hb.pcs.tab', 'Gaming PCs'] },
@@ -134,26 +155,93 @@ export const HERO_BANNERS = [
     cta: ['hb.parts.cta', 'Browse the catalogue'], tab: ['hb.parts.tab', 'Components'] },
 ];
 
-// Home "Explore" cards (owner, 2026-11-28, after porsche.com): four cards the size of the series cards, each a muted,
-// looping film and an Explore link. A YouTube clip plays in YouTube's own player (youtube-nocookie.com), credited to its
-// channel; `start`/`end` cut a part of a long video; `ratio` is the clip's width / height (Shorts are 9 / 16).
-// `film` is one of our own GILTRO films (media/video/<film>-1080.mp4 + .jpg poster).
-// The workstation clip (YANGCOM Korea, a PC builder) and the phone clip (Goldgenie, whose name is engraved on the phone)
-// show other companies' names; the owner chose them (2026-11-28: "I see only 2 videos … try again"). Delete a card's
-// `yt` to show our own `film` instead.
+// Home "Explore" cards (owner, 2026-11-28/29, after porsche.com): four square cards the size of the series cards, each a
+// muted, looping film of our own (media/video/<film>-1080.mp4 + .jpg poster, rendered in 4K with GILTRO on the case)
+// and an Explore link. The YouTube clips first used (IFR Extras 8lJpFNysd8U, YANGCOM Korea xKGUvi2RxvE, PC Elegance
+// m7b_nqXqOHA, Goldgenie H3G55f0yz74) carried other companies' logos and watermarks, which may not be cropped or hidden;
+// a card can still take `yt` (+ `ratio`, `start`, `end`, `credit`) to play a YouTube clip in YouTube's own player.
+// Gaming and Customisation play stock clips (owner, 2026-11-29: "free stock clips") from mixkit.co under its Stock Video
+// Free License (commercial use and edits allowed, no credit needed): #51624 "A hand moving a RGB gaming mouse" and #3673
+// "Machinery of a very close watch". Each is cropped to 4:5 (the gaming clip's crop follows the hand and leaves out a
+// blurred shop sign; the watch crop leaves out the movement's engraved lettering), graded, looped with a 0.7–0.8 s
+// cross-fade and encoded small (reel-gaming / reel-custom). Mixkit #41656 was dropped: its keyboard and screen show the
+// Corsair and Samsung names. Workstations plays Mixkit #41276 "Editing a video on an audiovisual workstation" (same
+// licence): only its first 5 s, a square crop on the editor and the two screens, played forward then back (reel-work);
+// the rest of that clip shows a Logitech mouse, a keyboard badge and an audio interface's maker, so it is not used.
+// Mixkit and Coverr have no premium PC-building or water-cooling footage (Pexels and Pixabay disallow AI tools in
+// robots.txt), so "Build the PC of your dreams" plays our own montage (reel-build, owner 2026-11-29: "make any other
+// video as you think"): 4:5 close-ups of the pump, fans and GILTRO plate from the 4K 360° films of Amun X (red),
+// Anubis IV (gold), Osiris III white and Osiris Apex (green), 10.8–13.8 s of each, cross-faded into a seamless loop.
+// Owner, 2026-11-29: "replace this card with this video" — the card now plays the owner's own film of a white custom
+// water-cooled build (reel-cooling: a 5:4 band through the middle of the portrait clip, cleaned of compression blocks,
+// scaled to 1600 × 1280, sharpened and cross-faded into a loop). reel-build stays on disk.
+// Owner, 2026-11-30: "change this card to this, cinematic, full quality" — reel-watercool: the yellow hard-tube build
+// (a clip the owner supplied, 1080 × 1920, 7.7 s; confirm the right to publish it before going live). A square window per shot (the close-ups on the reservoir and the GPU block, then
+// a slow eased tilt up the finished build), 0.2 s dissolves instead of hard cuts, the end dissolving into the start for a
+// seamless 6.4 s loop, a light clean-up of compression noise, a filmic grade (soft S-curve, teal shadows / warm
+// highlights, gentle vignette), Lanczos to 1440 × 1440, x264 CRF 20 (slower). reel-cooling stays on disk.
+// Owner, 2026-11-30: the Workstations card plays reel-rog ("cinematic, more zoom in, crystal quality"): the owner's
+// supplied clip of an RGB build orbiting on a desk (YouTube Shorts jTUKRoua-0I, 1080 × 1920, one 7.8 s shot; confirm
+// the right to publish it before going live). A tighter square on the interior
+// (radiator fans, GPU, reservoir), a slow 1.0 → 1.2 push-in, deblocked and denoised, Lanczos to 1440 × 1440, the same
+// grade, the end dissolving into the start for a 7.2 s loop, x264 CRF 19. reel-work stays on disk.
+// Owner, 2026-11-30: the Customisation card plays reel-gold ("very good quality"): a supplied concept clip of a gold
+// folding phone (1080 × 1920, 24 s; confirm the right to publish it before going live). Only its first 14.5 s — the
+// fold-open reveal and the home screen; the last shot is a full-screen Ferrari logo and is left out — in a 1000 px square
+// on the phone that keeps the car's wheel badge and key fob out of frame, a slow 1.03 → 1.13 push-in, a 0.35 s dissolve
+// at the cut, deblocked and denoised, Lanczos to 1440 × 1440, the same grade, a 13.6 s loop, x264 CRF 19. reel-custom stays on disk.
+// Owner, 2026-11-30 (second pass): the Customisation card plays reel-gold2: the same gold-phone clip re-cut to open on
+// its best scene (the lit home screen, 13.8–17.6 s, a 960 px square), then the fold-open reveal (0.6–2.9 s, an 820 px
+// square), 0.4 s dissolves, the end dissolving into the start (5.3 s loop); the poster is the film's own first frame.
+// The car's badges, the key fob and the closing logo shot stay out of frame. reel-gold stays on disk.
+// Owner, 2026-11-30: the Gaming PCs card plays reel-room ("Dream Gaming Room Setup", a 720 × 1280 clip the owner
+// supplied; confirm the right to publish it): the wide room first, then the shelves and the PC, the monitor and the desk,
+// 720 px squares to 1080, 0.25 s dissolves, a 4.1 s loop. reel-gaming stays on disk.
+// Owner, 2026-11-30 (third pass): the Gaming PCs card plays reel-rog5090, cut from the owner's "Ultimate Dream 4k Gaming
+// PC Build" clip (1080 × 1920 at 60 fps, creator credit "Technical NG"; confirm the right to publish it): seven shots of
+// the finished ASUS ROG / RTX 5090 build (pump screen, lit fans, the RTX 5090, inside, the frame turning, the lit build),
+// slow motion from the real 60 fps frames, dissolves / dips to black / one zoom, a soft glow and the same grade, 1080 px
+// squares to 1440, a 13.2 s loop like HYPERPC's home film (tools/media/make_rog5090.py). No shop name is added to the
+// product. reel-room stays on disk.
+// Owner, 2026-11-30 (fourth pass): "Make it yours" plays reel-gold3: the gold-phone clip as it is, its first 11 s (the
+// fold-open, the gold ring, the screen coming on), a 1080 px square from y 220 to 1440, a 0.5 s dissolve back to the
+// start (10.5 s loop); the poster is the owner's chosen frame at 0:19 (the plain gold phone). reel-gold2 stays on disk.
+// The ELIXIR builds (elixir.html; owner, 2026-11-30, after hyperpc.ae/concept, named ELIXIR by the owner: "HYPERPC names this CONCEPT,
+// you give them a name"): "5 builds black, 5
+// white … with the specs; any dummy image, I will give you the product later"). The four Amun families are real products
+// (specs, prices and photos from the catalogue); `preview` is a fifth slot with placeholder specs and a stand-in photo
+// until the owner's build and photos arrive: then give it `id` (an Amun family) and drop `preview`.
+// Photos: each family's black / white edition photo; to use the owner's own, set `photos: { black, white }` on an entry.
+export const CONCEPT = [
+  // black and white photos: each family's house photos (house-photos.json: the owner's builds, and their white editions);
+  // prices: elixir-data.js
+  { id: 'amun-1' },
+  { id: 'amun-2' },
+  { id: 'amun-3' },
+  { id: 'amun-x' },
+  { key: 'amun-v', preview: true, name: 'ELIXIR PRO MAX', href: 'contact.html?topic=elixir',
+    // the owner's photo (2026-11-30: "make this the last build and the price 180K"); AED 180,000 / 185,500 in elixir-data.js
+    tagline: ['cc.v.t2', 'Open-bench showcase with a twin-GPU hardline loop.'],
+    photos: { black: 'media/products/cutout/AMUN-V-BLK.webp', white: 'media/products/cutout/AMUN-V-WHT.webp' },
+    specs: { Graphics: '2 × ASUS ROG ASTRAL GeForce RTX 5090 32 GB', Processor: 'AMD Ryzen 9 9950X3D', Motherboard: 'ASUS ROG CROSSHAIR X870E HERO',
+      Memory: '64 GB Corsair DOMINATOR Titanium RGB DDR5', Storage: '4 TB Samsung 990 PRO + 2 TB Samsung 9100 PRO', Cooling: 'Custom hardline loop · Level III · open bench' } },
+];
 export const REELS = [
-  { key: 'cooling', yt: '8lJpFNysd8U', ratio: 9 / 16, credit: 'IFR Extras', href: 'configure.html',
+  { key: 'cooling', film: 'reel-watercool', href: 'elixir.html',
     tag: ['reel.cooling.tag', 'Custom water cooling'], title: ['reel.cooling.t', 'Build the PC of your dreams'],
-    text: ['reel.cooling.x', 'Hard-tube loops, custom colours and mods, planned and built by our technicians.'] },
-  { key: 'work', yt: 'xKGUvi2RxvE', ratio: 9 / 16, credit: 'YANGCOM Korea', film: 'thoth-pro-build', href: 'shop.html?cat=workstations',
+    text: ['reel.cooling.x2', 'Hard-tube loops and custom mods, built by our technicians.'] },
+  { key: 'work', film: 'reel-rog', href: 'shop.html?cat=workstations',
     tag: ['reel.work.tag', 'Workstations'], title: ['reel.work.t', 'Made for the work that matters'],
-    text: ['reel.work.x', 'RTX PRO graphics, ECC memory and quiet cooling for 3D, video, CAD and AI.'] },
-  { key: 'gaming', yt: 'm7b_nqXqOHA', start: 642, end: 672, ratio: 16 / 9, credit: 'PC Elegance', href: 'shop.html?cat=gaming-pcs',
+    text: ['reel.work.x2', 'RTX PRO graphics and ECC memory for 3D, video, CAD and AI.'] },
+  // Explore opens the five series with their builds (owner, 2026-12-03: "when customer clicks Explore he goes there
+  // directly and finds these builds"); the page links on to every gaming PC
+  { key: 'gaming', film: 'reel-rog5090', href: 'gaming-pcs.html',
     tag: ['reel.gaming.tag', 'Gaming PCs'], title: ['reel.gaming.t', 'Every frame, every game'],
-    text: ['reel.gaming.x', 'Hand-built gaming PCs from RTX 5060 to RTX 5090, burn-in tested before they ship.'] },
-  { key: 'custom', yt: 'H3G55f0yz74', ratio: 16 / 9, credit: 'Goldgenie', film: 'anubis-ember-build', href: 'page.html?id=services#customisation',
+    text: ['reel.gaming.x2', 'Hand-built from RTX 5060 to RTX 5090, burn-in tested.'] },
+  // Explore opens the atelier phones directly (owner, 2026-12-02: "when we click Explore it goes directly inside")
+  { key: 'custom', film: 'reel-gold3', href: 'shop.html?cat=luxury-phones',
     tag: ['reel.custom.tag', 'Customisation'], title: ['reel.custom.t', 'Make it yours'],
-    text: ['reel.custom.x', 'Phone, headset, watch or PC: finishes, engraving and colours chosen by you.'] },
+    text: ['reel.custom.x3', 'Atelier phones, numbered and engraved for you, and finishes for your headset, watch or PC.'] },
 ];
 
 export const TRUST = [
@@ -209,7 +297,7 @@ if (REMOTE?.settings) {
     swap(WARRANTY_EXTEND, s.warranty.extend); swap(WARRANTY_SKIP, s.warranty.skip);
   }
   if (s.store) {
-    ASSEMBLY_FEE = s.store.assembly_fee ?? ASSEMBLY_FEE; TABBY = s.store.tabby ?? TABBY;
+    ASSEMBLY_FEE = s.store.assembly_fee ?? ASSEMBLY_FEE; PROCESSING_FEE = s.store.processing_fee ?? PROCESSING_FEE; TABBY = s.store.tabby ?? TABBY;
     if (s.store.default_market && MARKETS[s.store.default_market]) DEFAULT_MARKET = s.store.default_market;
   }
   swap(PAYMENTS, s.payments);
@@ -217,3 +305,29 @@ if (REMOTE?.settings) {
 }
 // Hero banners: the owner's four slots (texts per language, picture or live 3D stage, order, schedule).
 if (REMOTE?.banners_managed && REMOTE.banners?.length) HERO_BANNERS.splice(0, HERO_BANNERS.length, ...REMOTE.banners);   // all switched off → the defaults stay
+// The hero, after HYPERPC (owner, 2026-11-30: "the hero banner exactly the same as HYPERPC, how it slides and all, even the
+// sizes"; "first the picture, then the video"): three cards, the active one centred with its neighbours peeking. 1) the
+// owner's Goku atelier banner (Downloads/ultra-high-resolution-8k.jpg, 1280 × 720, clean; a 4:5 crop of the case for
+// phones), 5 s; 2) the "Ultimate Blackout 2026 Gaming PC Build" film (PC Elegance, owner-supplied; confirm the right to
+// publish it), 13.2 s like HYPERPC's, played through then the next card; 3) "your time" (owner, 2026-11-30: "remove this
+// [the upgrade centre] and add this banner, about the details we take care of, it's your time to change your PC":
+// Downloads/clean-4k-resolution-banner.jpg, 1280 × 720, a 4:5 crop of the case for phones), 5 s. The upgrade-centre
+// pictures stay in media/banners. home.js → hbPlace / FILMS. While this is set, the back office's banner slots wait (set HERO_HYPER to
+// null to bring them back).
+export const HERO_HYPER = [
+  { key: 'atelier', hyper: true, count: 'gaming-pcs', ms: 5000, href: 'page.html?id=modding', alt: false,
+    image: 'media/banners/goku-atelier.webp', imageMobile: 'media/banners/goku-atelier-m.webp',
+    title: ['hb.atelier.title', 'GILTRO Atelier'], text: ['hb.atelier.text', 'One-of-a-kind builds, painted, sculpted and assembled by hand.'],
+    cta: ['hb.atelier.cta', 'Commission a build'], tab: ['hb.atelier.tab', 'Atelier'] },
+  { key: 'film', hyper: true, count: 'gaming-pcs', href: 'shop.html?cat=gaming-pcs',
+    film: { desktop: 'media/video/hero-blackout-13-1080.mp4', mobile: 'media/video/hero-blackout-13-m.mp4',
+      poster: 'media/video/hero-blackout-13.webp', posterMobile: 'media/video/hero-blackout-13-m.webp' },
+    title: ['hb.film.title', 'Power, forged by hand.'], cta: ['hb.film.cta', 'Find your PC'], tab: ['hb.film.tab', 'Gaming PCs'] },
+  { key: 'yourtime', hyper: true, count: 'gaming-pcs', ms: 5000, href: 'shop.html?cat=gaming-pcs', alt: false,
+    image: 'media/banners/your-time.webp', imageMobile: 'media/banners/your-time-m.webp',
+    title: ['hb.time.title', 'Every detail, taken care of.'], text: ['hb.time.text', 'Now it’s your time to change your PC.'],
+    cta: ['hb.time.cta', 'Choose your new PC'], tab: ['hb.time.tab', 'Your new PC'] },
+];
+if (HERO_HYPER?.length) HERO_BANNERS.splice(0, HERO_BANNERS.length, ...HERO_HYPER);
+// Sale campaigns (Black Friday, Eid …) from the back office: the bar and home banner load only while one is live
+if (REMOTE?.campaigns?.length) import('./campaign.js?v=5b6f982e54').then(m => m.start(REMOTE)).catch(e => console.warn('campaign', e));

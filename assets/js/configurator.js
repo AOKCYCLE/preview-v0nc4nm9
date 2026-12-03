@@ -1,24 +1,30 @@
 // PC builder — three columns: section menu (left), part sections (centre), live summary with 3D (right).
 // Same engine as before: presets/tiers, compatibility with one-click fixes, extras, share links, saved builds.
-import { initPage, $, $$, t, tr, isAr, L, esc, money, taxNote, market, totals, cart, toast, flyToCart, animateNumber, ICON, glyph, refreshPrices, stockLabel, mediaHTML, hydrateMedia, reduceMotion, cardName, CARD_BOX } from './ui.js?v=63a0d973d9';
-import { STEPS, PARTS, part, partSpec, checkBuild, optionIssue, buildPrice, buildTo3D, canonical, canonicalBuild, fullName, needsVerify, EXTRA_KINDS } from './parts.js?v=63a0d973d9';
-import { PRODUCTS, byId, SERIES, TIERS, variantOf, PC_FINDER } from './catalog.js?v=63a0d973d9';
-import { BRAND, OS_LOGOS } from './config.js?v=63a0d973d9';
-import { kaSVG, setMood, trackEyes, KA_NAME } from './ka.js?v=63a0d973d9';
-import { WTY_BASE, wtyFee, yearsTxt, wtyGroupHTML, renderWty, wtyCartLine } from './warranty.js?v=63a0d973d9';
-import { ACCENT_HEX, GLYPHS } from './art.js?v=63a0d973d9';
-import { sfx, equip, tick, power } from './sfx.js?v=63a0d973d9';
-import { GPU_PERF } from './power.js?v=63a0d973d9';
-import { stageHTML, mountStage } from './photostage.js?v=63a0d973d9';
+import { initPage, $, $$, t, tr, isAr, L, esc, money, taxNote, market, totals, cart, toast, flyToCart, animateNumber, ICON, glyph, refreshPrices, stockLabel, mediaHTML, hydrateMedia, reduceMotion, cardName, CARD_BOX } from './ui.js?v=5b6f982e54';
+import { STEPS, PARTS, part, partSpec, checkBuild, optionIssue, buildPrice, buildTo3D, canonical, canonicalBuild, fullName, needsVerify, EXTRA_KINDS } from './parts.js?v=5b6f982e54';
+import { PRODUCTS, byId, SERIES, TIERS, variantOf, PC_FINDER } from './catalog.js?v=5b6f982e54';
+import { shelfNet } from './pricing.js?v=5b6f982e54';
+import { BRAND, OS_LOGOS, API_BASE, REMOTE } from './config.js?v=5b6f982e54';
+import { kaSVG, setMood, trackEyes, KA_NAME } from './ka.js?v=5b6f982e54';
+import { WTY_BASE, wtyFee, yearsTxt, wtyGroupHTML, renderWty, wtyCartLine } from './warranty.js?v=5b6f982e54';
+import { ACCENT_HEX, GLYPHS } from './art.js?v=5b6f982e54';
+import { sfx, equip, tick, power } from './sfx.js?v=5b6f982e54';
+import { GPU_PERF } from './power.js?v=5b6f982e54';
 
 initPage();
 const q = new URLSearchParams(location.search);
-const PRESETS = PRODUCTS.filter(p => p.build);
-let presetId = byId(q.get('preset'))?.build ? q.get('preset') : 'anubis-2';
+// ELIXIR builds are sold exactly as built (owner, 2026-11-30: "lock the configurator for these PCs for the customer"):
+// they are not offered here, and a link or a saved number that names one opens its product page instead
+const locked = id => byId(id)?.series === 'elixir';
+const toProduct = id => location.replace(`elixir.html#${encodeURIComponent(id)}`);   // ELIXIR has no product page: its own page, at that build
+if (locked(q.get('preset'))) toProduct(q.get('preset'), q.get('color'));
+const PRESETS = PRODUCTS.filter(p => p.build && !locked(p.id));
+let presetId = byId(q.get('preset'))?.build && !locked(q.get('preset')) ? q.get('preset') : 'anubis-2';
 let build = {}, presetVar = null, extras = {};
 const presetBuild = () => canonicalBuild(presetVar ? presetVar.build : byId(presetId).build);
 const presetPrice = () => (presetVar ? presetVar.price : byId(presetId).price);
 function loadPreset(id, tier, color) {
+  if (locked(id)) return toProduct(id, color);
   presetId = id; const p = byId(id);
   presetVar = p.family ? variantOf(p.family, tier || p.tier, color || p.color) || variantOf(p.family, p.tier, p.color) : null;
   build = { ...presetBuild() };
@@ -34,6 +40,11 @@ const PERSONAL = {
   engrave: { label: () => t('cfg.engrave', 'Glass engraving'), opts: [['none', () => t('cfg.eng.none', 'No engraving'), 0], ['glyph', () => t('cfg.eng.glyph', 'Series glyph'), 149],
     ['name', () => t('cfg.eng.name', 'Your name or gamertag'), 199]] },
 };
+// Each pump glyph brings its own light around the build (owner, 2026-11-30: "when I click this [glyph] in the gaming or
+// workstation configurator, it shall change the lights around the build"): the colour of the series that carries it
+// (Anubis ankh gold, Osiris djed emerald, Amun feather crimson, Bastet eye teal, Thoth moon lapis, Seshat amethyst; the
+// was sceptre, no series, white). The Lighting swatches still pick any colour afterwards.
+const GLYPH_LIGHT = { ankh: 'gold', djed: 'emerald', feather: 'crimson', eye: 'teal', moon: 'lapis', seshat: 'amethyst', was: 'ivory' };
 const persOpt = (k, v) => PERSONAL[k].opts.find(o => o[0] === v) || PERSONAL[k].opts[0];
 const lookDefaults = () => ({ accent: seriesOf(presetId).accent, glyph: seriesOf(presetId).glyph, cables: 'standard', engrave: 'none', text: '' });
 let look = lookDefaults();
@@ -49,14 +60,29 @@ if (q.get('engt')) look.text = q.get('engt').slice(0, 16);
 
 // ── Names / helpers ─────────────────────────────────────────────────────────
 const brandName = p => (p.brand === 'house' ? BRAND.name : p.brand === '—' ? '' : p.brand);
+// A colour edition (the white case of a model whose black case heads its shop page) is filed under that page in the shop
+// (catalog.js VARIANT_HOME), so byId() answers with the black one. The builder names and pictures the edition itself,
+// or a white case is listed as "· Black" and the 3D model turns white when the buyer picked "Black" (owner, 2026-11-30).
+const own = (pr, id) => (pr && pr.id !== id && pr.cv?.find(v => v.id === id)) || pr;
 // Part names: the same clean title as the catalogue card (brand + model), so the builder and the shop read alike.
-const nameOf = p => { if (!p) return ''; if (p.brand === 'house') return `${BRAND.name} ${p.name}`; const pr = byId(p.id); return pr?.imported ? cardName(pr) : fullName(p); };
+const nameOf = p => {
+  if (!p) return ''; if (p.brand === 'house') return `${BRAND.name} ${p.name}`;
+  const home = byId(p.id), pr = own(home, p.id); if (!pr?.imported) return fullName(p);
+  let s = cardName(pr); const col = home?.cv?.length > 1 && (pr.color || pr.attrs?.color);
+  if (col && !new RegExp(`\\b${String(col).replace(/[^\w ]/g, '')}\\b`, 'i').test(s)) s += ` · ${col}`;   // the colour always shows when the model has several
+  return s;
+};
 const stepName = id => { const s = STEPS.find(x => x.id === id); return s ? tr(s.en, s.ar) : id; };
 const modified = () => JSON.stringify(build) !== JSON.stringify(presetBuild());
-const presetName = () => `${byId(presetId).name}${presetVar && presetVar.tier !== 'std' ? ' ' + TIERS[presetVar.tier] : ''}${presetVar?.color === 'white' ? ' · ' + t('pdp.white', 'White') : ''}`;
+// the colour the buyer chose on the product page is in the name on the build card (owner, 2026-11-30: "if white, the 3D
+// goes white; if black, black"), and the 3D model follows the case's own finish
+const presetName = () => `${byId(presetId).name}${presetVar && presetVar.tier !== 'std' ? ' ' + TIERS[presetVar.tier] : ''}${presetVar?.color === 'white' ? ' · ' + t('pdp.white', 'White') : presetVar?.color === 'black' ? ' · ' + t('pdp.black', 'Black') : ''}`;
 const buildName = () => `${presetName()}${modified() ? ' · ' + t('cfg.custom', 'custom') : ''}`;
 const extrasTotal = () => buildPrice({}, extras);
-const pcTotal = () => presetPrice() + buildPrice(build) - buildPrice(presetBuild()) + extrasTotal() + persTotal();
+// the build's price ends in 99 on this market's shelf, like every price in the shop (pricing.js shelfNet; the preset's
+// own AED net is its _price, catalog.js reprice)
+const rawPreset = () => { const o = presetVar || byId(presetId); return o._price ?? o.price; };
+const pcTotal = () => shelfNet(rawPreset() + buildPrice(build) - buildPrice(presetBuild()) + extrasTotal() + persTotal(), market());
 // Extended warranty (warranty.js): 1 year free · 2 years +6 % · 3 years +12 % of the whole build, extras included.
 let wtyYears = WTY_BASE;
 const wtyPrice = () => wtyFee(pcTotal(), wtyYears);
@@ -64,7 +90,7 @@ const total = () => pcTotal() + wtyPrice();
 const extrasQuery = () => (Object.keys(extras).length ? `&x=${Object.entries(extras).map(([id, n]) => `${id}*${n}`).join(',')}` : '');
 const shareQuery = () => `b=${STEPS.map(s => `${s.id}:${build[s.id]}`).join(',')}${extrasQuery()}&accent=${look.accent}&glyph=${look.glyph}${look.cables !== 'standard' ? `&cab=${look.cables}` : ''}${look.engrave !== 'none' ? `&eng=${look.engrave}` : ''}${look.engrave === 'name' && look.text ? `&engt=${encodeURIComponent(look.text)}` : ''}&preset=${presetId}${presetVar ? `&tier=${presetVar.tier}&color=${presetVar.color}` : ''}`;
 // The real product (3D render, page link) behind a part: imported parts share their id, others are "<step>-<id>".
-const productOf = (k, p) => byId(p.id) || byId(`${k}-${p.id}`);
+const productOf = (k, p) => own(byId(p.id), p.id) || byId(`${k}-${p.id}`);
 const mediaOf = (k, p) => productOf(k, p)?.media || null;
 // Operating-system marks: an official logo file when config.js lists one, otherwise an original tile in the brand's colours
 const OS_STYLE = {
@@ -126,36 +152,23 @@ const tabOf = k => { const p = part(k, build[k]); return (p && (TABS[k]?.() || [
 const ui = k => (UI[k] ||= { tab: tabOf(k), q: '', compat: true, view: 'list', shown: PAGE });
 const xui = { group: '', q: '', shown: PAGE };
 
-// ── Workstations (owner, 2026-11-28): the same builder, titled "Workstation configurator", workstation presets first,
-//    and the stage opens on the workstation's real case photo (the maker's own, on the 3D photo stage); "3D build" switches
-//    to the live model that follows every part change.
+// ── Workstations (owner, 2026-11-28): the same builder, titled "Workstation configurator", workstation presets first.
+//    The real case photo option is gone (owner, 2026-11-30: "I don't like the real case photo option, I like the 3D model"):
+//    every build shows the live 3D model, in the build card on the right, in the case's own colour.
 const isWork = () => byId(presetId)?.cat === 'workstations';
-let stageView = q.get('view') || '', photoKey = '';
-function stagePhoto() {
-  const st = $('.st-stage'); if (!st) return;
-  const ph = presetVar?.photo || byId(presetId)?.photo;
-  let box = $('[data-st-photo]', st), tg = $('[data-st-view]', st);
-  if (!ph) { if (box) box.hidden = true; if (tg) tg.hidden = true; $('[data-st-inside]', st)?.remove(); st.classList.remove('photo-on'); return; }
-  if (!stageView) stageView = isWork() ? 'photo' : '3d';
-  if (!box) { box = document.createElement('div'); box.className = 'st-photo'; box.dataset.stPhoto = ''; st.append(box); }
-  if (!tg) { tg = document.createElement('div'); tg.className = 'st-view'; tg.dataset.stView = ''; st.append(tg);
-    tg.addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) { stageView = b.dataset.v; stagePhoto(); } }); }
-  box.hidden = false; tg.hidden = false;
-  let ins = $('[data-st-inside]', st);
-  if (!ins) { ins = document.createElement('aside'); ins.className = 'st-inside'; ins.dataset.stInside = ''; st.append(ins); renderInside(); }
-  if (photoKey !== ph.src) { photoKey = ph.src; box.innerHTML = stageHTML(ph, { alt: byId(presetId).name }); mountStage($('[data-ps3]', box)); }
-  tg.innerHTML = `<button data-v="photo" aria-pressed="${stageView === 'photo'}">${t('cfg.vPhoto', 'Real photo')}</button><button data-v="3d" aria-pressed="${stageView === '3d'}">${t('cfg.v3d', '3D build')}</button>`;
-  st.classList.toggle('photo-on', stageView === 'photo');
-}
 
-// ── 3D preview in the summary ───────────────────────────────────────────────
+// ── 3D preview in the build card ────────────────────────────────────────────
 let stage = null, current = q.get('step') || 'gpu';
-import('./pc3d.js?v=63a0d973d9')
-  .then(m => m.createStage($('#cfg-canvas'), { mode: 'config', accent: look.accent, glyph: look.glyph, config: buildTo3D(build), yaw: -.55 }))
-  .then(s => { stage = s; stage.focus(HARDWARE.includes(current) ? current : null); })
+import('./pc3d.js?v=5b6f982e54')
+  .then(m => m.createStage($('#cfg-canvas'), { mode: 'config', accent: look.accent, glyph: look.glyph, config: config3D(), yaw: -.55 }))
+  // the stage takes a moment to start (fonts, WebGL): whatever was chosen meanwhile is applied as soon as it is there,
+  // so the model never keeps the colour of the build it opened with
+  .then(s => { stage = s; apply3D(); stage.focus(HARDWARE.includes(current) ? current : null); })
   .catch(err => console.warn('3D preview unavailable', err));
 document.addEventListener('visibilitychange', () => stage && (document.hidden ? stage.pause() : stage.resume()));
-const apply3D = () => stage?.setConfig({ ...buildTo3D(build), accent: look.accent, glyph: look.glyph });
+// the exact build: case size, every part's own colour, the PSU and the drive, and the sleeved cables' colour
+function config3D() { return { ...buildTo3D(build), exact: true, cables: look.cables }; }
+const apply3D = () => stage?.setConfig({ ...config3D(), accent: look.accent, glyph: look.glyph });
 
 // ── Messages ────────────────────────────────────────────────────────────────
 const MSG = {
@@ -189,7 +202,7 @@ function renderNav(res) {
 function sectionShell(k, inner, extra = '') {
   const help = HELP[k];
   return `<section class="cx-sec" id="cx-${k}" data-sec="${k}"><header class="cx-sec-h"><span class="cx-sec-ic">${svg(ICONS[k], 30)}</span><h2>${titleOf(k)}</h2>
-    ${help ? `<a class="cx-help" href="${help[1]}">${t('cx.help.' + k, help[0])}</a>` : ''}${extra}</header><div class="cx-panel">${inner}</div></section>`;
+    ${help ? `<a class="cx-help" href="${help[1]}">${t('cx.help.' + k, help[0])}</a>` : ''}${extra}</header>${INFO[k] ? `<p class="cx-sec-info">${INFO[k]}</p>` : ''}<div class="cx-panel">${inner}</div></section>`;
 }
 function partSection(k, res) {
   const u = ui(k), sel = part(k, build[k]), tabs = TABS[k]?.() || [];
@@ -228,12 +241,46 @@ function renderOpts(k, res = checkBuild(build)) {
   $(`[data-opts-more="${k}"]`).innerHTML = list.length > u.shown ? `<button class="cx-showmore" data-more-opts="${k}">${t('cx.showMore', 'Show {n} more', { n: Math.min(PAGE * 2, list.length - u.shown) })} <small>(${list.length - u.shown})</small></button>` : '';
   hydrateMedia(box); refreshPrices(box);
 }
+// "Start from" lists only the Egyptian gaming PCs (owner, 2026-11-30: "don't show workstations and don't show the AK
+// servers, just loop in only the Egyptian models"); a workstation opened from its own page stays listed first so the
+// menu still names the build on screen.
+const EGYPT = ['anubis', 'osiris', 'horus', 'bastet', 'amun'];   // cheapest first (lineup.js SERIES_ORDER, 2026-12-02)
+// "Start from" (owner, 2026-11-30: "choose a better one"): a picker in the build card instead of a plain select — each
+// series with its glyph, each model with its graphics card, processor and price; the gaming builder lists the Egyptian
+// series, the workstation builder its own workstations (AK5 · AK7 · AK9 · AKX · Thoth). It opens in place, so it never
+// hides behind the card's edge.
+let startOpen = false;
+const cpuShort = c => fullName(c).replace(/^(AMD|Intel)\s+/, '').replace(/\s+(Desktop\s+)?Processor.*$/i, '').replace(/\s*\(.*$/, '').replace(/,.*$/, '');
+function startGroups() {
+  if (isWork()) { const seen = []; PRESETS.filter(p => p.cat === 'workstations').forEach(p => { if (!seen.includes(p.series)) seen.push(p.series); }); return seen.sort((a, b) => /^ak/.test(b) - /^ak/.test(a)); }
+  const mine = byId(presetId)?.series;
+  return [...(mine && !EGYPT.includes(mine) ? [mine] : []), ...EGYPT.filter(k => SERIES[k])];
+}
+function renderStart() {
+  const box = $('[data-start]'); if (!box) return;
+  const cur = byId(presetId), ser = SERIES[cur?.series] || {};
+  const g = k => (SERIES[k]?.glyph ? glyph(SERIES[k].glyph, { size: 18, stroke: 1.4 }) : svg(ICONS.case, 18));
+  const spec = p => { const b = p.build || {}, gp = part('gpu', b.gpu), cp = part('cpu', b.cpu); return [gp && `${gp.n > 1 ? `${gp.n} × ` : ''}${gp.chip || ''}`.trim(), cp && cpuShort(cp)].filter(Boolean).join(' · '); };
+  box.innerHTML = `<button type="button" class="cx-start-btn" data-start-toggle aria-expanded="${startOpen}" aria-controls="cx-start-pop">
+      <span class="cx-start-ic">${g(cur?.series)}</span><span class="cx-start-t"><small>${t('cfg.start', 'Start from')}</small><b>${esc(cur?.name || '')}</b></span>
+      <span class="cx-start-n">${esc(L(ser, 'name') || '')}</span>${svg('<path d="M6 9l6 6 6-6"/>', 18)}</button>
+    <div class="cx-start-pop" id="cx-start-pop" role="listbox" aria-label="${t('cfg.start', 'Start from')}" ${startOpen ? '' : 'hidden'}>
+      ${startGroups().map(k => { const list = PRESETS.filter(p => p.series === k); return list.length ? `<div class="cx-start-g"><p class="cx-start-gh">${g(k)}<b>${esc(L(SERIES[k], 'name'))}</b></p>
+        ${list.map(p => `<button type="button" role="option" class="cx-start-o" aria-selected="${p.id === presetId}" data-start-pick="${p.id}"><span><b>${esc(p.name)}</b><small>${esc(spec(p))}</small></span>
+          <em>${p.price != null ? `<span data-price="${p.price}">${money(p.price)}</span>` : ''}</em></button>`).join('')}</div>` : ''; }).join('')}
+    </div>`;
+  refreshPrices(box);
+}
+function pickStart(id) {
+  startOpen = false; if (!byId(id)?.build) return;
+  loadPreset(id); look = lookDefaults(); extras = {}; for (const k in UI) delete UI[k]; render(); apply3D();
+  const order = ['mobo', 'cpu', 'ram', 'gpu', 'cooling', 'psu', 'case'];   // the new build comes together on the model
+  stage?.install(order, { gap: .2 }); order.forEach((k, i) => equip(PITCH[k] ?? .5, i * .2));
+  toast(t('cx.loaded', 'Loaded: {name}', { name: presetName() }));
+}
 function lookSection() {
-  const order = Object.entries(SERIES).filter(([k]) => k !== 'ptah').sort(([a], [b]) => isWork() ? (b === 'thoth') - (a === 'thoth') : 0);
-  const presetOpts = order.map(([k, s]) => `<optgroup label="${esc(L(s, 'name'))}">${PRESETS.filter(p => p.series === k).map(p => `<option value="${p.id}" ${p.id === presetId ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</optgroup>`).join('');
-  $('[data-preset]').innerHTML = presetOpts;
-  return sectionShell('look', `<div class="cx-look"><div><span class="cx-label">${t('cfg.light', 'Lighting')}</span><div class="dots">${Object.entries(ACCENT_HEX).map(([k, c]) => `<button class="dot" style="--c:${c}" data-accent="${k}" aria-pressed="${k === look.accent}" aria-label="${k}"></button>`).join('')}</div></div>
-    <div><span class="cx-label">${t('cfg.glyph', 'Pump glyph')}</span><div class="dots">${Object.keys(GLYPHS).map(g => `<button class="dot glyph-dot" style="--c:#16161c;display:grid;place-items:center;color:var(--gold)" data-glyph="${g}" aria-pressed="${g === look.glyph}" aria-label="${g}">${glyph(g, { size: 16, stroke: 1.4 })}</button>`).join('')}</div></div></div>
+  // the pump glyph is picked under the 3D model (renderGlyphs), not here (owner, 2026-11-30: "for the customer's fun, not in the builder")
+  return sectionShell('look', `<div class="cx-look"><div><span class="cx-label">${t('cfg.light', 'Lighting')}</span><div class="dots">${Object.entries(ACCENT_HEX).map(([k, c]) => `<button class="dot" style="--c:${c}" data-accent="${k}" aria-pressed="${k === look.accent}" aria-label="${k}"></button>`).join('')}</div></div></div>
     ${Object.entries(PERSONAL).map(([k, d]) => `<div class="cx-pers"><span class="cx-label">${d.label()}</span><div class="cx-pers-opts" role="radiogroup" aria-label="${esc(d.label())}">${d.opts.map(([v, l, price]) =>
       `<button type="button" class="cx-pers-opt" role="radio" aria-checked="${look[k] === v}" data-pers="${k}:${v}"><b>${esc(l())}</b><small>${price ? `+ <span data-price="${price}">${money(price)}</span>` : t('cfg.included', 'Included')}</small></button>`).join('')}</div>
       ${k === 'engrave' ? `<input class="cx-pers-text" data-engrave-text maxlength="16" placeholder="${t('cfg.engT', 'Name or gamertag (16 letters)')}" value="${esc(look.text)}" ${look.engrave === 'name' ? '' : 'hidden'}>` : ''}</div>`).join('')}`);
@@ -278,19 +325,19 @@ function renderSummary(res) {
     <dt>${t('cfg.extras', 'Fans & accessories')}</dt><dd data-extras-total>${xt ? `+${money(xt)}` : '—'}</dd>
     ${persTotal() ? `<dt>${t('cx.personal', 'Personalization')}</dt><dd>+${money(persTotal())}</dd>` : ''}
     <dt>${t('pdp.wty', 'Warranty')} · ${yearsTxt(wtyYears)}</dt><dd>${wtyPrice() ? `+${money(wtyPrice())}` : t('why.wtyFree', 'Free')}</dd>
-    <dt>${t('cart.ship', 'Delivery')}</dt><dd>${tt.ship ? money(tt.ship) : t('cart.freeShort', 'Free')}</dd>${m.incl ? '' : `<dt>${esc(m.tax)}</dt><dd>${t('cart.atCheckout', 'At checkout')}</dd>`}</dl><p class="muted small">${taxNote()}</p>`;
+    <dt>${t('cart.ship', 'Delivery')}</dt><dd>${tt.ship ? money(tt.ship) : t('cart.freeShort', 'Free')}</dd></dl><p class="muted small">${taxNote()}</p>`;
   const wb = $('[data-cfg-wty]'); if (wb) { if (!wb.firstChild) wb.innerHTML = wtyGroupHTML('cx-wty'); renderWty(wb, pcTotal(), wtyYears); }
   $('[data-tabby]').textContent = m.tabby ? t('cart.tabby', 'or 4 interest-free payments of {x} with Tabby', { x: money(tt.total / 4, { tax: false }) }) : '';
   for (const el of [$('[data-total]'), $('[data-bar-total]'), $('[data-st-total]')].filter(Boolean)) { if (lastTotal != null) el.dataset.val = lastTotal; animateNumber(el, tt.total, v => money(v, { tax: false })); }
   if (lastTotal != null && lastTotal !== tt.total && !reduceMotion) { const pr = $('.cx-price'); pr.classList.remove('pulse'); void pr.offsetWidth; pr.classList.add('pulse'); }
   lastTotal = tt.total;
   $$('[data-add-build]').forEach(b => { b.disabled = blocked; });
-  $('.cx-buy').innerHTML = blocked ? t('cfg.fix', 'Resolve compatibility to continue') : `${ICON.bag || ''}<span>${t('cx.buy', 'Buy')}</span>`;
+  // only the label changes, so the light travelling the button's edge (motion.js starBorder) stays on it
+  $$('.cx-buy .cx-buy-t').forEach(s => { s.innerHTML = blocked ? t('cfg.fix', 'Resolve compatibility to continue') : `${ICON.bag || ''}<span>${t('cx.buy', 'Buy')}</span>`; });
   $$('[data-cfg-name]').forEach(el => (el.textContent = buildName()));
   const kind = isWork() ? t('cfg.work', 'Workstation configurator') : t('cfg.eyebrow', 'PC builder');
-  $$('.st-title small, .cx-sum-eyebrow').forEach(el => (el.textContent = kind));
+  $$('.st-title small, .cx-sum-eyebrow, [data-cfg-kind]').forEach(el => (el.textContent = kind));
   document.title = `${buildName()} — ${kind} — ${BRAND.name}`;
-  stagePhoto();
 }
 
 // ── Full specification sheet (owner, 2026-11-28, after HYPERPC): the summary stays short; "Full specification" opens a
@@ -321,11 +368,19 @@ function openSpecSheet() {
 }
 
 // ── Render all ──────────────────────────────────────────────────────────────
+// The pump glyph, picked under the 3D model just for fun (owner, 2026-11-30: "add it down the 3D model for customer
+// entertainment, not in the builder"): it lights up on the pump in the model; it costs nothing.
+// No caption, every glyph in one row (owner, 2026-11-30: "remove the word, all in one row").
+function renderGlyphs() {
+  const row = $('[data-glyph-row]'); if (!row) return;
+  row.setAttribute('role', 'radiogroup'); row.setAttribute('aria-label', t('cfg.glyph', 'Pump glyph'));
+  row.innerHTML = Object.keys(GLYPHS).map(g => `<button type="button" class="glyph-dot" role="radio" data-glyph="${g}" aria-checked="${g === look.glyph}" aria-pressed="${g === look.glyph}" aria-label="${t('cfg.glyph', 'Pump glyph')}: ${g}" title="${g[0].toUpperCase() + g.slice(1)}">${glyph(g, { size: 17, stroke: 1.4 })}</button>`).join('');
+}
 function render() {
   const res = checkBuild(build);
   $('[data-cx-main]').innerHTML = [...HARDWARE.map(k => partSection(k, res)), lookSection(), osSection(res), extrasSection()].join('');
   HARDWARE.forEach(k => renderOpts(k, res)); renderExtras();
-  renderNav(res); renderSummary(res); renderSaved(); renderStudio(res);
+  renderNav(res); renderSummary(res); renderSaved(); renderStudio(res); renderGlyphs(); renderStart();
   hydrateMedia($('[data-cx-main]')); refreshPrices();
   history.replaceState(null, '', `?${shareQuery()}`);
   observeSections();
@@ -340,19 +395,197 @@ function refresh(changed) {
   history.replaceState(null, '', `?${shareQuery()}`);
 }
 
-// Scroll spy: highlight the section in view, move the 3D focus to it, reveal sections as they arrive.
-let spy;
+// Scroll spy: the section crossing the middle of the screen is the one being configured — the menu marks it and the
+// 3D model turns to that part (owner, 2026-11-30: "follow 3D"). A thin band in the middle works for every section
+// height (the old ratio test never fired for a section taller than the band, so the model stayed on the graphics card).
+let spy, reveal;
 function observeSections() {
-  spy?.disconnect();
+  spy?.disconnect(); reveal?.disconnect();
+  reveal = new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); reveal.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
   spy = new IntersectionObserver(entries => entries.forEach(e => {
-    if (e.isIntersecting) e.target.classList.add('in');
-    if (e.isIntersecting && e.intersectionRatio > .35) {
-      current = e.target.dataset.sec;
-      $$('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === current));
-      if (HARDWARE.includes(current)) stage?.focus(current);
-    }
-  }), { threshold: [0, .35, .6], rootMargin: '-20% 0px -35% 0px' });
-  $$('.cx-sec').forEach(s => spy.observe(s));
+    if (!e.isIntersecting || mode !== 'custom') return;
+    current = e.target.dataset.sec;
+    $$('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === current));
+    stage?.focus(HARDWARE.includes(current) ? current : null);
+  }), { threshold: 0, rootMargin: '-46% 0px -52% 0px' });
+  $$('.cx-sec').forEach(s => { reveal.observe(s); spy.observe(s); });
+}
+
+// ── Save · Load · Send (owner, 2026-11-30, after HYPERPC: "Save … a paper like a quote PDF with the specs", "Load … he can
+//    put the SKU number we did or another detail", "Send … a form: hey {his name}, thanks for asking a quote … it goes to
+//    our inbox"). The shop keeps each configuration under a number (backend/configs.py), so it loads anywhere.
+const EN = k => STEPS.find(s => s.id === k)?.en || ({ os: 'Operating system' })[k] || k;
+const cap = s => (s ? s[0].toUpperCase() + s.slice(1) : '');
+// the build as plain lines (English, for the PDF and the quotation): [section, part, details]
+function specLines() {
+  const hw = HARDWARE.map(k => { const p = part(k, build[k]); return [EN(k), shortName(k, build[k]), p ? partSpec(k, p) : '']; });
+  const pers = [['Lighting', cap(look.accent), ''], ['Pump glyph', cap(look.glyph), ''],
+    ...Object.keys(PERSONAL).map(k => { const o = persOpt(k, look[k]); return [PERSONAL[k].label(), o[1]() + (k === 'engrave' && look.engrave === 'name' && look.text ? ` "${look.text}"` : ''), o[2] ? `+ AED ${o[2]}` : 'Included']; })];
+  const acc = Object.entries(extras).map(([id, n]) => ['Accessory', `${n} x ${nameOf(part('extras', id))}`, '']);
+  return [...hw, [EN('os'), shortName('os', build.os), ''], ...pers, ...acc, ['Warranty', yearsTxt(wtyYears), wtyPrice() ? `+ ${money(wtyPrice(), { tax: false })}` : 'Included'],
+    ['Assembly', 'Hand-built by one technician', 'Cable-managed, 24-hour burn-in tested']];
+}
+const cfgPayload = () => ({ query: shareQuery(), name: buildName(), total: totals(total()).total, currency: 'AED', market: market().code || 'AE', lines: specLines() });
+let lastSaved = { query: '', number: '' };
+async function cfgNumber() {   // the configuration's number on the shop (the same build keeps the same number)
+  const q = shareQuery();
+  if (lastSaved.query === q && lastSaved.number) return lastSaved.number;
+  if (!REMOTE) return '';
+  const r = await fetch(API_BASE + 'store/configs', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cfgPayload()) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || t('cfg.saveFail', 'The configuration could not be saved on the shop.'));
+  lastSaved = { query: q, number: j.number }; return j.number;
+}
+async function who() {   // the signed-in customer (shopper.js), or null
+  try { const sh = await import('./shopper.js?v=5b6f982e54'); await sh.init(); return sh.state.account; } catch { return null; }
+}
+
+// The PDF quotation: the brand, the build's picture from the 3D model, every part with its details, the price breakdown
+async function quotePDF(number, acc) {
+  const { createPDF } = await import('./quotepdf.js?v=5b6f982e54');
+  const d = createPDF(), PW = d.PW, L = 40, R = PW - 40, tt = totals(total()), m = market();
+  const plainMoney = v => money(v, { tax: false }).replace(/\s+/g, ' ');
+  d.rect(0, 0, PW, 92, { fill: '#0B0C0E' }); d.rect(0, 92, PW, 4, { fill: '#B7F34A' });
+  d.text(L, 46, BRAND.name || 'GILTRO', { size: 26, bold: true, color: '#F2F0EA' });
+  d.text(L, 66, 'Hand-built PCs · Dubai, UAE', { size: 9, color: '#B7F34A' });
+  d.text(R, 40, 'CONFIGURATION QUOTE', { size: 11, bold: true, color: '#B7F34A', align: 'right' });
+  d.text(R, 58, number ? `No. ${number}` : 'Saved configuration', { size: 10, color: '#F2F0EA', align: 'right' });
+  d.text(R, 74, new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }), { size: 9, color: '#BBBBBB', align: 'right' });
+  let y = 132;
+  for (const ln of d.wrap(buildName(), 290, 19, true).slice(0, 2)) { d.text(L, y, ln, { size: 19, bold: true }); y += 23; }
+  if (acc?.name) { d.text(L, y, `Prepared for ${acc.name}${acc.email ? ` · ${acc.email}` : ''}`, { size: 9.5, color: '#555555' }); y += 16; }
+  // the price, line by line, beside the picture (one A4 page)
+  const delta = buildPrice(build) - buildPrice(presetBuild()), rows = [[`Base build · ${presetName()}`, plainMoney(presetPrice())],
+    ['Your changes', delta ? `${delta > 0 ? '+' : '-'}${plainMoney(Math.abs(delta))}` : '-'], ['Fans & accessories', extrasTotal() ? `+${plainMoney(extrasTotal())}` : '-'],
+    ...(persTotal() ? [['Personalization', `+${plainMoney(persTotal())}`]] : []), [`Warranty · ${yearsTxt(wtyYears)}`, wtyPrice() ? `+${plainMoney(wtyPrice())}` : 'Free'],
+    ['Delivery', tt.ship ? plainMoney(tt.ship) : 'Free']];
+  y += 8;
+  for (const [k, v] of rows) { d.text(L, y, d.wrap(k, 190, 9)[0], { size: 9, color: '#555555' }); d.text(320, y, v, { size: 9, align: 'right' }); y += 15; }
+  d.line(L, y - 5, 320, y - 5, { color: '#111111', lw: 1 }); y += 20;
+  d.text(L, y, 'Total', { size: 12, bold: true }); d.text(320, y, plainMoney(tt.total), { size: 20, bold: true, align: 'right' }); y += 15;
+  d.text(320, y, m.incl ? 'VAT included' : 'Before any import duties of your country', { size: 8, color: '#777777', align: 'right' }); y += 10;
+  // the 3D build on the right
+  d.rect(345, 112, 210, 210, { fill: '#0B0C0E' });
+  try { const snap = stage?.snapshot?.(); if (snap?.url) d.image(snap.url, snap.w, snap.h, 347, 114, 206, 206); } catch { /* no picture */ }
+  d.rect(345, 112, 210, 210, { stroke: '#B7F34A', lw: .8 });
+  // the full specification
+  y = Math.max(y, 340) + 6;
+  const C = [L, 152, 372], head = () => { d.rect(L, y, R - L, 20, { fill: '#F2F0EA' }); [['Component', C[0]], ['Selected', C[1]], ['Details', C[2]]].forEach(([h, x]) => d.text(x + 6, y + 13.5, h.toUpperCase(), { size: 7.5, bold: true, color: '#555555' })); y += 26; };
+  head();
+  for (const [sec, name, spec] of specLines()) {
+    const a = d.wrap(name, 210, 9.5, true), b = d.wrap(spec, 175, 8.5), h = Math.max(a.length * 12, b.length * 11, 12) + 8;
+    if (y + h > 770) { d.addPage(); y = 50; head(); }
+    d.text(C[0] + 6, y + 9, sec, { size: 9, color: '#666666' });
+    a.forEach((ln, i) => d.text(C[1] + 6, y + 9 + i * 12, ln, { size: 9.5, bold: true }));
+    b.forEach((ln, i) => d.text(C[2] + 6, y + 9 + i * 11, ln, { size: 8.5, color: '#666666' }));
+    y += h; d.line(L, y - 3, R, y - 3, { color: '#E6E3DA' });
+  }
+  // footer on the last page
+  const f = 800;
+  d.line(L, f - 16, R, f - 16, { color: '#E6E3DA' });
+  d.text(L, f, `Valid for 7 days. Prices and stock are confirmed by our team when you order.${number ? ` Load it again any time: enter ${number} under Load.` : ''}`, { size: 7.5, color: '#666666' });
+  d.text(L, f + 12, [BRAND.email, BRAND.phone, 'giltro.com'].filter(Boolean).join('  ·  '), { size: 7.5, color: '#666666' });
+  d.save(`${(BRAND.name || 'GILTRO').replace(/\W+/g, '')}-${number || 'configuration'}.pdf`);
+}
+async function saveBuild(btn) {
+  btn?.setAttribute('aria-busy', 'true');
+  let number = '';
+  try { number = await cfgNumber(); } catch (err) { toast(err.message); }
+  try { await quotePDF(number, await who()); } catch (err) { console.error(err); toast(t('cfg.pdfFail', 'The PDF could not be made on this device.')); }
+  btn?.removeAttribute('aria-busy');
+  toast(number ? t('cfg.savedNo', 'Saved as {n} · your PDF quotation is downloading.', { n: number }) : t('cfg.savedToast', 'Build saved on this device.'));
+}
+
+// a dialog in the shop's look; returns the panel
+function dialog(html, label) {
+  $('.cfm')?.remove();
+  document.body.insertAdjacentHTML('beforeend', `<div class="cfm" role="dialog" aria-modal="true" aria-label="${esc(label)}"><div class="cfm-panel">
+    <button type="button" class="cfm-x" data-cfm-close aria-label="${esc(t('kg.min', 'Close'))}">${ICON.close}</button>${html}</div></div>`);
+  const box = $('.cfm'); requestAnimationFrame(() => box.classList.add('in'));
+  const close = () => { box.classList.remove('in'); setTimeout(() => box.remove(), 250); removeEventListener('keydown', key); };
+  const key = e => { if (e.key === 'Escape') close(); };
+  addEventListener('keydown', key);
+  box.addEventListener('click', e => { if (e.target === box || e.target.closest('[data-cfm-close]')) close(); });
+  box.close = close;
+  setTimeout(() => box.querySelector('input')?.focus(), 60);
+  return box;
+}
+
+// Load: a configuration number (CFG-…), a quotation number (Q-…), a PC's SKU (SKH-…) or name, or a configurator link
+async function loadCode(raw) {
+  const s = String(raw || '').trim();
+  if (!s) throw new Error(t('cfg.ld.empty', 'Enter a configuration number, a PC model or its SKU.'));
+  const link = s.match(/(?:configure\.html)?\?(b=[^#\s]+)/) || (s.startsWith('b=') ? [null, s] : null);
+  if (link) { location.search = `?${link[1]}`; return 'reload'; }
+  if (/^(cfg|q)?\s*-?\s*\d{2,7}$/i.test(s) && REMOTE) {
+    const r = await fetch(`${API_BASE}store/configs/${encodeURIComponent(s.replace(/\s+/g, ''))}`, { credentials: 'same-origin' });
+    if (r.ok) { const j = await r.json(); location.search = `?${j.query}`; return 'reload'; }
+  }
+  const low = s.toLowerCase(), id = low.replace(/^skh-/, '');
+  const p = PRESETS.find(x => x.id === id || String(x.sku || '').toLowerCase() === low || x.name.toLowerCase() === low) || PRESETS.find(x => x.name.toLowerCase().includes(low));
+  if (!p) throw new Error(t('cfg.ld.none', 'No configuration or PC has this number or name. Check it and try again.'));
+  loadPreset(p.id); look = lookDefaults(); extras = {}; for (const k in UI) delete UI[k]; render(); apply3D();
+  return p.name;
+}
+function openLoad() {
+  const list = saved().slice(0, 4);
+  const box = dialog(`<form data-cfm-load novalidate><h2>${t('cfg.ld.title', 'Load configuration')}</h2>
+    <p class="cfm-lead">${t('cfg.ld.text', 'To load a saved configuration, enter its number below. You can also enter one of our PC models or its SKU, for example Osiris III or SKH-ANUBIS-2. Please note: prices and parts change over time, so an older number can load a slightly different build.')}</p>
+    <label class="cfm-f"><span>${t('cfg.ld.label', 'Configuration number')} *</span><input name="code" autocomplete="off" placeholder="${t('cfg.ld.ph', 'Enter number')}" required></label>
+    <p class="cfm-err" data-cfm-err hidden></p>
+    <div class="cfm-actions"><button class="cfm-go">${t('cfg.ld.go', 'Load')}</button><a class="cfm-link" href="configure.html">${t('cfg.ld.new', 'Create new configuration')}</a></div>
+    ${list.length ? `<div class="cfm-saved"><small>${t('cfg.ld.device', 'Saved on this device')}</small>${list.map((s, i) => `<button type="button" data-cfm-saved="${i}">${esc(s.name)}</button>`).join('')}</div>` : ''}</form>`, t('cfg.ld.title', 'Load configuration'));
+  const f = $('[data-cfm-load]', box), err = $('[data-cfm-err]', box);
+  f.addEventListener('submit', async e => {
+    e.preventDefault(); err.hidden = true; const b = $('.cfm-go', box); b.disabled = true;
+    try { const r = await loadCode(f.code.value); if (r !== 'reload') { box.close(); toast(t('cx.loaded', 'Loaded: {name}', { name: r })); } }
+    catch (x) { err.textContent = x.message; err.hidden = false; b.disabled = false; }
+  });
+  box.addEventListener('click', e => { const s = e.target.closest('[data-cfm-saved]'); if (!s) return; const it = saved()[+s.dataset.cfmSaved]; if (it) { loadSaved(it); box.close(); toast(t('cx.loaded', 'Loaded: {name}', { name: it.name })); } });
+}
+
+// Send: a quotation for this build, e-mailed to the customer by name, with a copy to the shop's inbox
+async function openQuote() {
+  const acc = await who(), first = n => String(n || '').trim().split(/\s+/)[0] || '';
+  const hey = n => (first(n) ? t('cfg.q.hey', 'Hey {name}, thanks for asking for a quote', { name: esc(first(n)) }) : t('cfg.q.hey0', 'Thanks for asking for a quote'));
+  const box = dialog(`<form data-cfm-quote novalidate><h2 data-cfm-hey>${hey(acc?.name)}</h2>
+    <p class="cfm-lead">${t('cfg.q.text', 'We e-mail you a ready quotation for this build right away. Our team then confirms stock and the final price within one working day.')}</p>
+    <div class="cfm-sum"><b>${esc(buildName())}</b><span>${money(totals(total()).total, { tax: false })}</span></div>
+    <div class="cfm-grid">
+      <label class="cfm-f"><span>${t('co.name', 'Full name')} *</span><input name="name" autocomplete="name" value="${esc(acc?.name || '')}" required></label>
+      <label class="cfm-f"><span>${t('co.email', 'E-mail')} *</span><input name="email" type="email" autocomplete="email" value="${esc(acc?.email || '')}" required></label>
+      <label class="cfm-f"><span>${t('co.phone', 'Phone')} *</span><input name="phone" type="tel" autocomplete="tel" value="${esc(acc?.phone || '')}" required></label>
+      <label class="cfm-f"><span>${t('co.company', 'Company')} <small>${t('co.optional', 'optional')}</small></span><input name="company" autocomplete="organization"></label>
+      <label class="cfm-f cfm-wide"><span>${t('cfg.q.msg', 'Anything we should know?')} <small>${t('co.optional', 'optional')}</small></span><textarea name="message" rows="3" maxlength="2000"></textarea></label>
+    </div>
+    ${acc ? '' : `<p class="cfm-note">${t('cfg.q.signin', 'Have an account? <a href="account.html">Sign in</a> and we fill this in for you.')}</p>`}
+    <p class="cfm-err" data-cfm-err hidden></p>
+    <div class="cfm-actions"><button class="cfm-go">${t('cfg.q.go', 'Send me the quotation')}</button><button type="button" class="cfm-link" data-cfm-copy>${t('cfg.q.copy', 'Copy the link instead')}</button></div></form>`, t('cfg.q.title', 'Ask for a quotation'));
+  const f = $('[data-cfm-quote]', box), err = $('[data-cfm-err]', box);
+  f.name.addEventListener('input', () => { $('[data-cfm-hey]', box).innerHTML = hey(f.name.value); });
+  $('[data-cfm-copy]', box).addEventListener('click', () => { const url = `${location.origin}${location.pathname}?${shareQuery()}`; (navigator.clipboard?.writeText(url) || Promise.reject()).then(() => toast(t('cfg.copied', 'Share link copied.')), () => toast(url)); });
+  f.addEventListener('submit', async e => {
+    e.preventDefault(); err.hidden = true;
+    const v = k => f[k].value.trim();
+    if (v('name').length < 2 || !/^\S+@\S+\.\S+$/.test(v('email')) || v('phone').replace(/\D/g, '').length < 7) { err.textContent = t('cfg.q.fill', 'Please fill in your name, a valid e-mail and your phone number.'); err.hidden = false; return; }
+    if (checkBuild(build).errors.length) { err.textContent = t('cfg.fix', 'Resolve compatibility to continue'); err.hidden = false; return; }
+    if (!REMOTE) { err.textContent = t('op.offline', 'This page needs the live shop'); err.hidden = false; return; }
+    const b = $('.cfm-go', box); b.disabled = true;
+    try {
+      const r = await fetch(API_BASE + 'store/quote-request', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: v('name'), email: v('email'), phone: v('phone'), company: v('company'), message: v('message'), config: cfgPayload(),
+          pc_price: pcTotal(), warranty_years: wtyYears, warranty_price: wtyPrice() }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || t('cfg.q.fail', 'The request could not be sent. Please try again.'));
+      lastSaved = { query: shareQuery(), number: j.config };
+      $('.cfm-panel', box).innerHTML = `<button type="button" class="cfm-x" data-cfm-close aria-label="${esc(t('kg.min', 'Close'))}">${ICON.close}</button>
+        <div class="cfm-done">${ICON.check}<h2>${t('cfg.q.thanks', 'Thank you, {name}!', { name: esc(first(v('name')) || '') })}</h2>
+        <p>${j.mail_ready ? t('cfg.q.sent', 'Quotation {q} is on its way to {email}.', { q: `<b>${esc(j.quotation)}</b>`, email: `<b>${esc(j.email)}</b>` })
+          : t('cfg.q.queued', 'We have your request {q}. It goes out to {email} shortly.', { q: `<b>${esc(j.quotation)}</b>`, email: `<b>${esc(j.email)}</b>` })}
+        ${t('cfg.q.after', 'Our team confirms stock and the final price within one working day. Your configuration number is {n}: enter it under Load any time.', { n: `<b>${esc(j.config)}</b>` })}</p>
+        <button type="button" class="cfm-go" data-cfm-close>${t('cfg.q.ok', 'Back to my build')}</button></div>`;
+    } catch (x) { err.textContent = x.message; err.hidden = false; b.disabled = false; }
+  });
 }
 
 // ── Saved builds (this device) ──────────────────────────────────────────────
@@ -369,59 +602,30 @@ function loadSaved(s) { loadPreset(s.preset, s.tier, s.color); build = canonical
 // ── Events ──────────────────────────────────────────────────────────────────
 const PITCH = { gpu: .1, case: 0, psu: .15, mobo: .3, cooling: .4, cpu: .55, storage: .7, ram: .85 };
 
-// ── Real photo: the build comes together (owner, 2026-11-28: "first the case, then when I pick the GPU it moves inside,
-//    then the processor, the cooler … to give me the final look, smoothly"). The case photo starts on its own; every part
-//    you choose flies in with its real photo, goes into the case with a glow, and stays listed beside it under "Inside
-//    this build" — so the picture fills up step by step to the finished machine. (The 3D build view slides each part
-//    into its slot: stage.install.)
-const placed = new Map();   // step -> part id, in the order they went in
-let lastPick = null;        // the card or row just clicked: where the flying photo starts
-function insideHTML() {
-  const ks = [...placed.keys()].filter(k => HARDWARE.includes(k) && k !== 'case');
-  return `<p class="st-in-h">${t('cfg.inside', 'Inside this build')}<b>${ks.length}/${HARDWARE.length - 1}</b></p>
-    ${ks.length ? `<ul>${ks.map(k => { const p = part(k, placed.get(k)), m = mediaOf(k, p);
-      return `<li data-in="${k}"><span class="st-in-img">${m ? mediaHTML(m, { size: 120, alt: '' }) : svg(ICONS[k], 20)}</span><span class="st-in-t"><small>${esc(titleOf(k))}</small><b>${esc(nameOf(p))}</b></span></li>`; }).join('')}</ul>`
-      : `<p class="st-in-empty">${t('cfg.insideEmpty', 'Pick a part and watch it go in.')}</p>`}`;
-}
-function renderInside(fresh) {
-  const box = $('[data-st-inside]'); if (!box) return;
-  box.innerHTML = insideHTML(); hydrateMedia(box);
-  if (fresh) box.querySelector(`[data-in="${fresh}"]`)?.classList.add('new');
-}
-function flyIn(k, id) {
-  const obj = $('.st-photo [data-ps3-obj]'), p = part(k, id), m = mediaOf(k, p), from = lastPick; lastPick = null;
-  if (!obj || stageView !== 'photo' || reduceMotion || m?.kind !== 'img' || !obj.offsetWidth) return renderInside(k);
-  const a = (from?.querySelector('img') || from)?.getBoundingClientRect(), b = obj.getBoundingClientRect(), W = 170;
-  const s = a?.width ? { x: a.left + a.width / 2, y: a.top + a.height / 2 } : { x: b.left - 160, y: b.top + b.height * .35 };
-  const e = { x: b.left + b.width * .5, y: b.top + b.height * .45 }, dx = e.x - s.x, dy = e.y - s.y;
-  const img = document.createElement('img'); img.className = 'st-fly'; img.src = m.src; img.alt = '';
-  Object.assign(img.style, { left: `${s.x - W / 2}px`, top: `${s.y - W / 2}px`, width: `${W}px` });
-  document.body.append(img);
-  img.animate([{ transform: 'translate(0, 0) scale(.9)', opacity: 0 }, { transform: `translate(${dx * .15}px, ${dy * .15 - 30}px) scale(1.05)`, opacity: 1, offset: .2 },
-    { transform: `translate(${dx * .75}px, ${dy * .75 - 50}px) scale(.8)`, opacity: 1, offset: .7 }, { transform: `translate(${dx}px, ${dy}px) scale(.2)`, opacity: 0 }],
-  { duration: 1250, easing: 'cubic-bezier(.45, .05, .35, 1)' }).onfinish = () => {
-    img.remove();
-    const ph = $('.st-photo'); ph?.classList.remove('pulse'); void ph?.offsetWidth; ph?.classList.add('pulse');   // the case lights up as the part goes in
-    renderInside(k);
-  };
-}
+// A chosen part slides into its slot in the 3D model on the build card (owner, 2026-11-28: "when I pick the GPU it moves
+// inside, then the processor, the cooler … smoothly"; 2026-11-30: the 3D model only, no real photo): stage.install.
 function choose(k, id) {
   const changed = build[k] !== id;
   build[k] = id; refresh(k); apply3D(); if (HARDWARE.includes(k)) stage?.focus(k);
   if (changed && HARDWARE.includes(k)) { stage?.install(k); equip(PITCH[k] ?? .5); }
-  if (HARDWARE.includes(k) && k !== 'case') { placed.delete(k); placed.set(k, id); flyIn(k, id); }
-  else if (k === 'case') { placed.clear(); renderInside(); }   // a new case starts empty again
   const row = $(`.cx-opt[data-step="${k}"][data-id="${CSS.escape(id)}"]`); row?.classList.add('just'); row?.focus({ preventScroll: true });
 }
 document.addEventListener('input', e => { if (e.target.matches('[data-engrave-text]')) { look.text = e.target.value.slice(0, 16); history.replaceState(null, '', `?${shareQuery()}`); } });
 document.addEventListener('click', e => {
   if (e.target.closest('[data-stop]')) return;
+  const sp = e.target.closest('[data-start-toggle],[data-start-pick]');
+  if (sp?.matches('[data-start-toggle]')) { startOpen = !startOpen; tick(); renderStart(); if (startOpen) $('.cx-start-o[aria-selected="true"]')?.focus({ preventScroll: true }); return; }
+  if (sp) return pickStart(sp.dataset.startPick);
+  if (startOpen && !e.target.closest('[data-start]')) { startOpen = false; renderStart(); }
   if (studioClick(e)) return;
   const el = e.target.closest('.cx-opt[data-step],[data-tab],[data-view],[data-more-opts],[data-xgroup],[data-more-x],[data-x-add],[data-x-inc],[data-x-dec],[data-x-rm],[data-fix],[data-add-build],[data-save],[data-share],[data-reset],[data-load-last],[data-load],[data-dup],[data-del],[data-accent],[data-glyph],[data-full-spec],[data-pers],[data-nav],[data-wty-y]');
   if (!el) return;
   if (el.matches('[data-wty-y]')) { wtyYears = +el.dataset.wtyY; return renderSummary(checkBuild(build)); }
-  if (el.matches('[data-nav]')) { e.preventDefault(); $(`#cx-${el.dataset.nav}`)?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' }); return; }
-  if (el.matches('.cx-opt[data-step]')) { lastPick = el; return choose(el.dataset.step, el.dataset.id); }
+  if (el.matches('[data-nav]')) {   // the parts menu always leads to the part lists, so a click in Ask Ra mode switches back
+    e.preventDefault(); if (mode !== 'custom') setMode('custom');
+    $(`#cx-${el.dataset.nav}`)?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' }); return;
+  }
+  if (el.matches('.cx-opt[data-step]')) return choose(el.dataset.step, el.dataset.id);
   if (el.matches('[data-tab]')) { const [k, tab] = el.dataset.tab.split(/:(.+)/); Object.assign(ui(k), { tab, shown: PAGE }); $$(`[data-tab^="${k}:"]`).forEach(b => b.setAttribute('aria-selected', b === el)); return renderOpts(k); }
   if (el.matches('[data-view]')) { const [k, v] = el.dataset.view.split(':'); ui(k).view = v; $$(`[data-view^="${k}:"]`).forEach(b => b.classList.toggle('on', b === el)); return renderOpts(k); }
   if (el.matches('[data-more-opts]')) { ui(el.dataset.moreOpts).shown += PAGE * 2; return renderOpts(el.dataset.moreOpts); }
@@ -440,9 +644,10 @@ document.addEventListener('click', e => {
     if (wtyPrice()) cart.add(wtyCartLine({ key: 'build|' + shareQuery(), name: buildName(), price: pcTotal(), years: wtyYears, href: `configure.html?${shareQuery()}` }));
     flyToCart(el); return toast(t('toast.added', 'Added to cart: {name}', { name: buildName() }));
   }
-  if (el.matches('[data-save]')) { const list = saved(); list.unshift({ name: `${buildName()} · ${new Date().toLocaleDateString(isAr() ? 'ar-AE' : 'en-GB')}`, build: { ...build }, extras: { ...extras }, look: { ...look }, preset: presetId, tier: presetVar?.tier, color: presetVar?.color }); store(list); renderSaved(); return toast(t('cfg.savedToast', 'Build saved on this device.')); }
-  if (el.matches('[data-load-last]')) { const s = saved()[0]; if (!s) return toast(t('cx.noSaved', 'No saved build yet — press Save first.')); loadSaved(s); return toast(t('cx.loaded', 'Loaded: {name}', { name: s.name })); }
-  if (el.matches('[data-share]')) { const url = `${location.origin}${location.pathname}?${shareQuery()}`; (navigator.clipboard?.writeText(url) || Promise.reject()).then(() => toast(t('cfg.copied', 'Share link copied.')), () => toast(url)); return; }
+  // Save: on this device as before, plus a configuration number on the shop and the PDF quotation (saveBuild)
+  if (el.matches('[data-save]')) { const list = saved(); list.unshift({ name: `${buildName()} · ${new Date().toLocaleDateString(isAr() ? 'ar-AE' : 'en-GB')}`, build: { ...build }, extras: { ...extras }, look: { ...look }, preset: presetId, tier: presetVar?.tier, color: presetVar?.color }); store(list); renderSaved(); return saveBuild(el); }
+  if (el.matches('[data-load-last]')) return openLoad();     // Load: a number, a PC's SKU or name, or a saved link (openLoad)
+  if (el.matches('[data-share]')) return openQuote();        // Send: "Hey {name}, thanks for asking for a quote" (openQuote)
   if (el.matches('[data-reset]')) { build = { ...presetBuild() }; extras = {}; render(); apply3D(); return toast(t('cx.reset', 'Back to {name}', { name: presetName() })); }
   if (el.matches('[data-load],[data-dup]')) {
     const s = saved()[+(el.dataset.load ?? el.dataset.dup)]; if (!s) return;
@@ -451,16 +656,25 @@ document.addEventListener('click', e => {
   }
   if (el.matches('[data-del]')) { const list = saved(); list.splice(+el.dataset.del, 1); store(list); return renderSaved(); }
   if (el.matches('[data-accent]')) { look.accent = el.dataset.accent; $$('[data-accent]').forEach(b => b.setAttribute('aria-pressed', b === el)); apply3D(); return history.replaceState(null, '', `?${shareQuery()}`); }
-  if (el.matches('[data-glyph]')) { look.glyph = el.dataset.glyph; $$('[data-glyph]').forEach(b => b.setAttribute('aria-pressed', b === el)); apply3D(); return history.replaceState(null, '', `?${shareQuery()}`); }
+  if (el.matches('[data-glyph]')) {
+    look.glyph = el.dataset.glyph;
+    if (ACCENT_HEX[GLYPH_LIGHT[look.glyph]]) look.accent = GLYPH_LIGHT[look.glyph];
+    $$('[data-glyph]').forEach(b => { b.setAttribute('aria-pressed', b === el); b.setAttribute('aria-checked', b === el); });
+    $$('[data-accent]').forEach(b => b.setAttribute('aria-pressed', b.dataset.accent === look.accent));
+    apply3D(); stage?.focus(null);   // the whole build in view, so the new light is seen all around it
+    return history.replaceState(null, '', `?${shareQuery()}`);
+  }
   if (el.matches('[data-full-spec]')) return openSpecSheet();
   if (el.matches('[data-pers]')) {
     const [k, v] = el.dataset.pers.split(':'); look[k] = v;
     $$(`[data-pers^="${k}:"]`).forEach(b => b.setAttribute('aria-checked', b === el));
     if (k === 'engrave') { const i = $('[data-engrave-text]'); if (i) { i.hidden = v !== 'name'; if (v === 'name') i.focus(); } }
+    if (k === 'cables') { apply3D(); stage?.install('psu'); }   // the sleeved cables show in their colour in the 3D model
     renderSummary(checkBuild(build)); return history.replaceState(null, '', `?${shareQuery()}`);
   }
 });
 document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && startOpen) { startOpen = false; renderStart(); $('[data-start-toggle]')?.focus(); return; }
   const el = e.target.closest?.('.cx-opt'); if (!el || (e.key !== 'Enter' && e.key !== ' ')) return;
   e.preventDefault(); el.click();
 });
@@ -475,8 +689,8 @@ document.addEventListener('change', e => {
   else if (el.matches('[data-preset]')) { loadPreset(el.value); look = lookDefaults(); extras = {}; for (const k in UI) delete UI[k]; render(); apply3D(); }
 });
 
-// ══ Studio (Alienware-style stage): rail · live 3D · performance · part cards, or the guided build assistant ══
-const RAIL = [...HARDWARE, 'os', 'look'];
+// ══ Build card extras: the 3D sound switch, game performance, and Ra, the AI build expert (Ask Ra mode) ══
+// A short line under each part section's title (they were the studio's part cards; owner, 2026-11-30: no repeats)
 const INFO = {
   gpu: t('st.i.gpu', 'The graphics card draws every frame. It decides resolution, detail and how smooth your games feel.'),
   cpu: t('st.i.cpu', 'The processor runs game logic, physics and everything in the background — it keeps frame times steady.'),
@@ -490,24 +704,22 @@ const INFO = {
   look: t('st.i.look', 'Choose the lighting colour and the glyph on the pump.'),
 };
 
-// "Hand assembly & burn-in" — the final, meaningful step of every build (shown in the studio and the summary)
+// "Hand assembly & burn-in" — the final, meaningful step of every build (shown in the build card)
 const BURNIN = () => `<div class="burnin"><span class="burnin-ic">${svg('<path d="M12 3c2 3 5 5 5 9a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-8z"/>', 20)}</span>
   <div><b>${t('bi.title', 'Hand assembly & burn-in')}</b><p>${t('bi.text', 'One technician builds your machine from start to finish in our atelier, then proves it before it ships.')}</p>
   <ol><li>${t('bi.1', 'Hand assembly & cable routing')}</li><li>${t('bi.2', 'BIOS, drivers & firmware tuned')}</li><li>${t('bi.3', '24-hour stress & thermal burn-in')}</li><li>${t('bi.4', 'Final inspection, signed & sealed')}</li></ol></div></div>`;
-let studioStep = HARDWARE.includes(q.get('step')) ? q.get('step') : 'gpu', mode = 'custom';
+let mode = 'custom';
 const RANK = chip => { const c = String(chip || ''); return /PRO|Ada/.test(c) ? [7, t('st.r7', 'Pro visualisation')] : /5090/.test(c) ? [6, t('st.r6', '4K ultra')] : /5080/.test(c) ? [5, t('st.r5', '4K high')]
   : /5070 Ti|9070 XT/.test(c) ? [4, t('st.r4', '1440p ultra')] : /5070|9070/.test(c) ? [3, t('st.r3', '1440p high')] : /5060 Ti|9060/.test(c) ? [2, t('st.r2', '1080p ultra')] : [1, t('st.r1', '1080p high')]; };
 const GAMES = Object.entries(PC_FINDER.game).map(([id, [name, test]]) => ({ id, name, min: [1, 2, 3, 4, 5, 6].find(r => test({ rank: r })) || 1 }));
 
-function renderStudio(res) {
-  const rail = $('[data-st-rail]'); if (!rail) return;
-  const bad = new Set(res.errors.map(e => e.step));
-  rail.innerHTML = RAIL.map(k => `<button class="st-r${k === studioStep && mode === 'custom' ? ' on' : ''}${bad.has(k) ? ' bad' : ''}" data-rail="${k}"><span class="st-r-ic">${svg(ICONS[k], 20)}</span><span>${titleOf(k)}</span></button>`).join('');
-  $('[data-sound]').innerHTML = sfx.muted ? svg('<path d="M4 9v6h4l5 4V5L8 9zM17 9l4 6M21 9l-4 6"/>', 20) : svg('<path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>', 20);
-  $('[data-sound]').setAttribute('aria-pressed', !sfx.muted);
-  if (mode === 'guided') return;
+function renderStudio() {
+  const snd = $('[data-sound]');
+  if (snd) {
+    snd.innerHTML = sfx.muted ? svg('<path d="M4 9v6h4l5 4V5L8 9zM17 9l4 6M21 9l-4 6"/>', 20) : svg('<path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>', 20);
+    snd.setAttribute('aria-pressed', !sfx.muted);
+  }
   renderPerf();
-  renderPick(res);
 }
 // Performance (owner, 2026-11-28: "make this benchmark sexier, like charts"): a gauge for the graphics class and a bar per
 // game with its estimated frame rate at 1080p, 1440p or 4K (the build's own class by default). Estimates scale each
@@ -523,9 +735,9 @@ function renderPerf() {
   const fps = id => Math.max(8, Math.round((GAME_BASE[id]?.[res] ?? 160) * Math.pow(perf / 100, .92)));
   const band = f => (f >= 144 ? ['top', t('st.comp', 'Competitive')] : f >= 60 ? ['ok', t('st.smooth', 'Smooth')] : f >= 30 ? ['mid', t('st.play', 'Playable')] : ['low', t('st.low', 'Too low')]);
   const pct = Math.min(100, Math.round(perf / 104 * 100));
-  const row = (k, label) => `<dt>${label}</dt><dd>${esc(shortName(k, build[k]))}</dd>`;
+  const box = $('[data-perf]'); if (!box) return;
   const key = `${build.gpu}|${res}`, fresh = key !== perfDrawn; perfDrawn = key;
-  $('[data-st-side]').innerHTML = `<p class="st-side-h">${t('st.perf', 'Performance')}</p>
+  box.innerHTML = `<p class="st-side-h">${t('st.perf', 'Performance')}</p>
     <div class="pf-gauge"><svg viewBox="0 0 200 112" aria-hidden="true"><defs><linearGradient id="pfg" x1="0" x2="1"><stop offset="0" stop-color="#5FE8FF"/><stop offset="1" stop-color="var(--lime, #B7F34A)"/></linearGradient></defs>
       <path class="pf-track" d="M16 100A84 84 0 0 1 184 100" pathLength="100"/><path class="pf-fill" d="M16 100A84 84 0 0 1 184 100" pathLength="100" style="stroke-dasharray:${fresh ? 0 : pct} 100" data-pct="${pct}"/>
       <text x="16" y="111">1080p</text><text x="100" y="12" text-anchor="middle">1440p</text><text x="184" y="111" text-anchor="end">4K</text></svg>
@@ -533,35 +745,12 @@ function renderPerf() {
     <div class="pf-res" role="tablist">${RES_TABS.map((r, i) => `<button type="button" role="tab" aria-selected="${i === res}" data-perf-res="${i}">${r}</button>`).join('')}</div>
     <ul class="pf-games">${GAMES.map(x => { const f = fps(x.id), [cl, word] = band(f); return `<li class="${cl}"><span class="pf-n">${esc(x.name)}</span><span class="pf-v"><b>${f}</b> fps</span>
       <i class="pf-bar"><i style="width:${fresh ? 0 : Math.min(100, f / 2.4)}%" data-w="${Math.min(100, f / 2.4)}"></i></i><em>${word}</em></li>`; }).join('')}</ul>
-    <p class="st-note">${t('st.note2', 'Estimated frames per second at high settings, from the graphics card’s place in our GPU index; your results vary with the game and settings.')}</p>
-    <p class="st-side-h">${t('st.cur', 'Current build')}</p><dl class="st-cur">${row('cpu', t('spec.Processor', 'Processor'))}${row('gpu', t('spec.Graphics', 'Graphics'))}${row('ram', t('spec.Memory', 'Memory'))}${row('storage', t('spec.Storage', 'Storage'))}${row('cooling', t('spec.Cooling', 'Cooling'))}${row('psu', t('st.power', 'Power'))}</dl>${BURNIN()}`;
+    <p class="st-note">${t('st.note2', 'Estimated frames per second at high settings, from the graphics card’s place in our GPU index; your results vary with the game and settings.')}</p>`;
   if (fresh) requestAnimationFrame(() => requestAnimationFrame(() => {   // the gauge sweeps and the bars grow in
     $$('.pf-fill').forEach(p => { p.style.strokeDasharray = `${p.dataset.pct} 100`; });
     $$('.pf-bar > i').forEach(b => { b.style.width = `${b.dataset.w}%`; });
   }));
 }
-function renderPick(res) {
-  const k = studioStep, box = $('[data-st-pick]');
-  if (k === 'look') {
-    box.innerHTML = `<div class="st-pick-h"><h2>${titleOf(k)}</h2><p>${INFO[k]}</p></div><div class="st-cards st-look">${Object.entries(ACCENT_HEX).map(([a, c]) =>
-      `<button class="st-card${a === look.accent ? ' on' : ''}" data-accent="${a}" aria-pressed="${a === look.accent}"><span class="st-swatch" style="--c:${c}"></span><b>${t(`st.acc.${a}`, a[0].toUpperCase() + a.slice(1))}</b><small>${t('st.lighting', 'Lighting')}</small></button>`).join('')}</div>`;
-    return;
-  }
-  const rec = presetBuild()[k], sel = part(k, build[k]);
-  let list = PARTS[k].filter(p => p.id === build[k] || p.id === rec || !optionIssue(build, k, p.id));
-  list.sort((a, b) => (b.id === build[k]) - (a.id === build[k]) || (b.id === rec) - (a.id === rec) || a.price - b.price);
-  const more = list.length - 14; list = list.slice(0, 14);
-  box.innerHTML = `<div class="st-pick-h"><h2>${titleOf(k)}</h2><p>${INFO[k] || ''}</p><a class="st-all" href="#cx-${k}" data-st-all="${k}">${t('st.all', 'All {n} options →', { n: PARTS[k].length })}</a></div>
-    <div class="st-cards">${list.map(p => {
-      const on = p.id === build[k], d = p.price - (sel?.price || 0), m = mediaOf(k, p);
-      return `<button class="st-card${on ? ' on' : ''}" data-pick="${k}:${esc(p.id)}" aria-pressed="${on}">${p.id === rec ? `<span class="st-rec">${t('st.rec', 'Recommended')}</span>` : ''}
-        <span class="st-card-m">${k === 'os' ? osMark(p.id, 58) : m ? mediaHTML(m, { size: 260, alt: '', box: CARD_BOX }) : svg(ICONS[k], 34)}</span>
-        <b>${esc(nameOf(p))}</b><small>${esc(partSpec(k, p))}</small>
-        <em>${on ? t('st.sel', 'Selected') : `${d >= 0 ? '+' : '−'}<span data-price="${Math.abs(d)}">${money(Math.abs(d))}</span>`}</em></button>`; }).join('')}
-      ${more > 0 ? `<a class="st-card st-card-more" href="#cx-${k}" data-st-all="${k}"><b>+${more}</b><small>${t('st.more', 'more options')}</small></a>` : ''}</div>`;
-  hydrateMedia(box); refreshPrices(box);
-}
-
 // ── Guided: Ra, the build guide (assets/js/ka.js) — a short, friendly chat. Every answer is tapped or typed right inside
 //    the chat (nothing hidden below the stage); Ra reacts, sums up, lets you change anything, then assembles the build on
 //    stage and says why it fits. Scripted on this page: nothing typed here is sent anywhere.
@@ -650,14 +839,14 @@ function kaStart() {
   kaRun++; ga = {}; kaName = ''; kaPick = new Set(); kaStep = 'name';
   $('[data-st-pick]').innerHTML = '';
   $('[data-st-side]').innerHTML = `<div class="ka-chat" data-ka>
-    <header class="ka-head"><div class="ka-av">${kaSVG(46)}</div><div class="ka-id"><b>${KA_NAME}</b><small><i class="ka-dot"></i>${t('ka.role', 'Your build guide · online')}</small></div>
+    <header class="ka-head"><div class="ka-av">${kaSVG(46)}</div><div class="ka-id"><b>${KA_NAME}</b><small><i class="ka-dot"></i>${t('ka.role2', 'AI build expert · online')}</small></div>
       <button class="ka-reset" data-ga-restart title="${t('ga.over', 'Start over')}" aria-label="${t('ga.over', 'Start over')}">${svg('<path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/>', 18)}</button></header>
     <div class="ka-prog" aria-hidden="true"><i data-ka-prog></i></div>
     <div class="ka-log" data-ka-log role="log" aria-live="polite"><div class="ka-hero">${kaSVG(112)}<b>${KA_NAME}</b><small>${t('ka.tag', 'Your PC, matched in about a minute')}</small></div></div>
     <div class="ka-replies" data-ka-replies></div></div>`;
   trackEyes(); kaProgress(); setMood('wave', 2400);
   (async () => {
-    if (!await kaSay(t('ka.intro1', 'Hi! I’m Ra, your GILTRO build guide.'), 'wave', 700)) return;
+    if (!await kaSay(t('ka.intro1b', 'Hi! I’m Ra, GILTRO’s AI build expert.'), 'wave', 700)) return;
     if (!await kaSay(t('ka.intro2', 'Tell me a little about how you use your PC, by tapping or typing, and I’ll match you with a build where every part is already checked to fit.'))) return;
     if (!await kaSay(t('ka.askName', 'First, what should I call you?'))) return;
     kaReplies(`<div class="ka-chips"><button class="ka-chip" data-ka-skip>${t('ka.skip', 'Skip')}</button></div>${kaForm(t('ka.ph.name', 'Your first name'))}`); kaFocus();
@@ -778,16 +967,18 @@ async function kaBuild() {
     kaReplies(`<a class="btn btn-gold" href="mailto:${BRAND.email}">${t('ka.mail', 'Email an engineer')}</a><div class="ka-chips"><button class="ka-chip" data-ga-restart>${t('ga.again', 'Ask again')}</button></div>`); return;
   }
   loadPreset(res.pick.p.id, res.pick.v?.tier, res.pick.v?.color);
-  look = { accent: seriesOf(presetId).accent, glyph: seriesOf(presetId).glyph }; extras = {};
+  look = lookDefaults(); extras = {};   // the series' lighting and glyph, standard cables, no engraving (was missing those two)
   render(); apply3D();
   $('[data-st-pick]').innerHTML = `<div class="st-pick-h"><h2>${t('ga.building', 'Building it now…')}</h2><p>${t('ga.buildingText', 'Motherboard, cooler, memory, graphics card, radiator and fans go in — then it powers on.')}</p></div>`;
+  // on a phone the build card sits above the chat: bring the 3D model into view before it comes together
+  if (innerWidth < 1080) $('.cx-stage')?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
   const order = ['mobo', 'cpu', 'ram', 'gpu', 'cooling', 'psu', 'case'];
   stage?.install(order, { gap: .42 }); order.forEach((k, i) => equip(PITCH[k] ?? .5, i * .42));
-  if (!await kaSay(t('ka.watch', 'Watch the stage. I’m putting it together now.'), 'think', 250)) return;
+  if (!await kaSay(t('ka.watch2', 'Watch the 3D model: I’m putting it together now.'), 'think', 250)) return;
   await kaWait(order.length * 420 + 300);
   if (run !== kaRun) return;
   stage?.install([], {}); power();
-  $('[data-st-pick]').innerHTML = `<div class="st-pick-h"><h2>${esc(buildName())}</h2><p>${t('ga.checked', 'Every part checked for compatibility. Add it to your cart, or switch to Custom to change any part.')}</p></div>`;
+  $('[data-st-pick]').innerHTML = `<div class="st-pick-h"><h2>${esc(buildName())}</h2><p>${t('ga.checked2', 'Every part checked for compatibility. Add it to your cart, or switch to Build it yourself to change any part.')}</p></div>`;
   if (!await kaSay(kaName ? t('ka.hereN', 'Here it is, {name}!', { name: `<b class="ka-hl">${esc(kaName)}</b>` }) : t('ka.here', 'Here it is!'), 'happy', 200)) return;
   const card = document.createElement('div'); card.className = 'ka-result';
   card.innerHTML = `<small>${t('ka.match', 'Your match')}</small><b>${esc(buildName())}</b><span class="ka-price" data-price="${total()}">${money(total())}</span>
@@ -795,28 +986,31 @@ async function kaBuild() {
   kaLogEl()?.append(card); refreshPrices(card); kaScroll();
   kaStep = 'done'; kaProgress(); setMood('happy', 2400);
   kaReplies(`<button class="btn btn-gold" data-add-build>${t('ga.add', 'Add to cart')}</button>
-    <div class="ka-chips"><button class="ka-chip" data-mode="custom">${t('ga.custom', 'Customise every part →')}</button><button class="ka-chip" data-ga-restart>${t('ga.again', 'Ask again')}</button></div>`);
+    <div class="ka-chips"><button class="ka-chip" data-mode="custom">${t('ga.custom2', 'Change any part myself →')}</button><button class="ka-chip" data-ga-restart>${t('ga.again', 'Ask again')}</button></div>`);
 }
-function setMode(m) {
+// Build it yourself ↔ Ask Ra (owner, 2026-11-30: "Guided … make it something like Ask Ra, our AI expert"): Ra's chat takes
+// the centre column in place of the part lists; the menu and the build card with the 3D model stay where they are.
+function setMode(m, scroll = true) {
+  const was = mode;
   mode = m; kaRun++; $$('[data-mode]').forEach(b => b.setAttribute('aria-selected', b.dataset.mode === m && b.closest('.st-mode') ? 'true' : 'false'));
   $('[data-studio]').classList.toggle('guided', m === 'guided');
-  renderStudio(checkBuild(build)); if (m === 'guided') kaStart();
+  $('[data-cx-main]').hidden = m === 'guided'; $('[data-ra]').hidden = m !== 'guided'; $('[data-cx]').classList.toggle('ra-on', m === 'guided');
+  renderStudio(); if (m === 'guided') kaStart();
+  if (scroll && m !== was) $(m === 'guided' ? '[data-ra]' : '[data-cx]')?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
 }
+const raAv = $('[data-ra-av]'); if (raAv) raAv.innerHTML = kaSVG(30);   // Ra's face on the "Ask Ra" tab
 function studioClick(e) {
-  const el = e.target.closest('[data-rail],[data-pick],[data-perf-res],[data-mode],[data-sound],[data-ga],[data-ga-next],[data-ga-restart],[data-st-all],[data-ka-skip],[data-ka-edit],[data-ka-build]');
+  const el = e.target.closest('[data-perf-res],[data-mode],[data-sound],[data-ga],[data-ga-next],[data-ga-restart],[data-ka-skip],[data-ka-edit],[data-ka-build]');
   if (!el) return false;
-  if (el.matches('[data-rail]')) { studioStep = el.dataset.rail; tick(); if (mode !== 'custom') setMode('custom'); if (HARDWARE.includes(studioStep)) stage?.focus(studioStep); renderStudio(checkBuild(build)); return true; }
-  if (el.matches('[data-pick]')) { const [k, id] = el.dataset.pick.split(/:(.+)/); lastPick = el; choose(k, id); return true; }
   if (el.matches('[data-perf-res]')) { perfRes = +el.dataset.perfRes; renderPerf(); return true; }
   if (el.matches('[data-mode]')) { tick(); setMode(el.dataset.mode); return true; }
-  if (el.matches('[data-sound]')) { sfx.muted = !sfx.muted; if (!sfx.muted) tick(); renderStudio(checkBuild(build)); return true; }
+  if (el.matches('[data-sound]')) { sfx.muted = !sfx.muted; if (!sfx.muted) tick(); renderStudio(); return true; }
   if (el.matches('[data-ga]')) { const [k, v] = el.dataset.ga.split(':'); kaAnswer(k, v); return true; }
   if (el.matches('[data-ga-next]')) { if (kaPick.size) kaAnswer(kaStep, [...kaPick]); return true; }
   if (el.matches('[data-ga-restart]')) { tick(); setMode('guided'); return true; }
   if (el.matches('[data-ka-skip]')) { kaSkip(); return true; }
   if (el.matches('[data-ka-edit]')) { kaEdit(el.dataset.kaEdit); return true; }
   if (el.matches('[data-ka-build]')) { kaBuild(); return true; }
-  if (el.matches('[data-st-all]')) { e.preventDefault(); $(`#cx-${el.dataset.stAll}`)?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' }); return true; }
   return false;
 }
 
@@ -826,6 +1020,21 @@ document.addEventListener('submit', e => {
   const i = f.querySelector('input'), v = i.value.trim(); if (!v) return; i.value = ''; kaTyped(v);
 });
 document.addEventListener('market:change', () => render());
+// The Buy follows the customer (owner, 2026-11-30: "when the customer scrolls down the Buy button doesn't follow"): once
+// the build card's own Buy is out of view, a slim bar with the build's name, its total and the same Buy slides up at
+// the bottom of the screen, on every screen size; it slides away when the card's Buy is back in view.
+function followBuy() {
+  const main = $('[data-buy-main]'), bar = $('[data-cfg-bar]'); if (!main || !bar) return;
+  const buy = $('.cfg-bar-buy', bar);
+  const show = on => { bar.classList.toggle('show', on); bar.setAttribute('aria-hidden', String(!on)); buy.tabIndex = on ? 0 : -1; document.body.classList.toggle('cfg-bar-on', on); };
+  new IntersectionObserver(([e]) => show(!e.isIntersecting && e.boundingClientRect.width > 0), { threshold: 0 }).observe(main);
+}
+// The Buy in the website's own colours (owner, 2026-11-30: "it doesn't follow our website colour, you used a normal
+// green"): the shop's warm-white primary button with the lime light that travels the edge of the home page's
+// "Configure your PC" (motion.js StarBorder).
+const BUY_LIGHT = { color: '#B7F34A', trailColor: '#F2F0EA', duration: 5.5, thickness: 1.4, trailLength: .34, glow: .7, outset: 3 };
+import('./motion.js?v=5b6f982e54').then(m => $$('.cx-buy').forEach(b => m.starBorder(b, BUY_LIGHT))).catch(() => {});
 render();
-if (q.get('mode') === 'guided') setMode('guided');
+followBuy();
+if (q.get('mode') === 'guided') setMode('guided', false);
 if (q.get('step')) requestAnimationFrame(() => $(`#cx-${q.get('step')}`)?.scrollIntoView({ block: 'start' }));
