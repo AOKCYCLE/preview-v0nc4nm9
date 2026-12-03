@@ -11,10 +11,10 @@
 // cards with views and date, and the publishers' headline cards under their own "Headlines" tab.
 // Owner, 2026-12-02 ("no need to mention the filters, just two arrows near the news image, one left one right, for the
 // transition between pages, that's it"): no Brands or Trending rows and no dots; one arrow on each side of the row.
-import { $, $$, esc, isAr, t, tr } from './ui.js?v=a1937222a7';
-import { PRODUCTS, CUT } from './catalog.js?v=a1937222a7';
-import { BRAND } from './config.js?v=a1937222a7';
-import { loadIndex, loadViews, cardHTML, paintViews, recommended as raRecommended, carousel, ARROW as RB_ARROW } from './blog.js?v=a1937222a7';
+import { $, $$, esc, isAr, t, tr } from './ui.js?v=b463840565';
+import { PRODUCTS, CUT } from './catalog.js?v=b463840565';
+import { BRAND } from './config.js?v=b463840565';
+import { loadIndex, loadViews, cardHTML, paintViews, recommended as raRecommended, carousel, ARROW as RB_ARROW } from './blog.js?v=b463840565';
 
 const TABS = [['all', 'Recommended', 'nw.rec'], ['gaming', 'Gaming', 'nw.gaming'], ['esports', 'Esports', 'nw.esports'], ['hardware', 'Hardware', 'nw.hardware'], ['ai', 'AI', 'nw.ai'], ['latest', 'All news', 'nw.latest'], ['wire', 'Headlines', 'nw.wire']];
 const TILE = { gaming: ['#2a2418', '#C8A96E'], esports: ['#1b1630', '#8C6CFF'], hardware: ['#1d1f24', '#D9DBE0'], ai: ['#16241f', '#2F8A63'] };

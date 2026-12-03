@@ -4,7 +4,7 @@
 // of Craftsmanship, The Specifications — and Acquire, which is the page's own buying block (storage, cart, warranty),
 // moved into the last chapter so nothing of the shop's logic is duplicated. Words come from the product's own data:
 // its description, materials, edition size; nothing is invented.
-import { t, esc, money, refreshPrices } from './ui.js?v=a1937222a7';
+import { t, esc, money, refreshPrices } from './ui.js?v=b463840565';
 
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
 const arrow = d => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -24,10 +24,7 @@ export function mountMaison(p) {
   wrap.innerHTML = `
   <section class="mp-hero" aria-labelledby="mp-h">
     <div class="mp-stage" data-mp-stage>
-      ${shots.map((s, i) => `<img src="${esc(s)}" alt="${esc(p.name)}" class="${i ? '' : 'on'}" data-shot="${i}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async" width="1600" height="2000">`).join('')}
-      ${shots.length > 1 ? `<button class="mp-arrow mp-prev" type="button" data-mp-step="-1" aria-label="${t('atl.prev', 'Previous')}">${arrow('M15 6l-6 6 6 6')}</button>
-      <button class="mp-arrow mp-next" type="button" data-mp-step="1" aria-label="${t('atl.next', 'Next')}">${arrow('M9 6l6 6-6 6')}</button>
-      <span class="mp-count" data-mp-count>01 / ${String(shots.length).padStart(2, '0')}</span>` : ''}
+      ${shots[0] ? `<img src="${esc(shots[0])}" alt="${esc(p.name)}" class="on" data-shot="0" fetchpriority="high" decoding="async" width="1600" height="2000">` : ''}
     </div>
     <div class="mp-title">
       <p class="mp-kicker">${esc(p.collection || '')}${mats[0] && !cols ? ` · ${esc(mats[0])}` : ''}</p>

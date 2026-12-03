@@ -5,8 +5,8 @@
 // Add to cart, Contact a manager, a shareable link and a printable specification.
 // Curated builds (owner, 2026-12-02: "need to have all this" — Caviar's Curated builds strip, Automotive and Other, as
 // concepts only): a theme, a row of studio photos, and each opens its build here to be made your own.
-import { initPage, $, $$, t, tr, esc, money, taxNote, cart, flyToCart, toast, isAr } from './ui.js?v=a1937222a7';
-import { DATA, DESIGNS, by, AED, fresh, encode, decode, designOf, priceNet, to3d, layoutUsd } from './phone-build-code.js?v=a1937222a7';
+import { initPage, $, $$, t, tr, esc, money, taxNote, cart, flyToCart, toast, isAr } from './ui.js?v=b463840565';
+import { DATA, DESIGNS, by, AED, fresh, encode, decode, designOf, priceNet, to3d, layoutUsd } from './phone-build-code.js?v=b463840565';
 
 initPage();
 const L = o => (isAr() && o.ar) || o.name;
@@ -28,8 +28,26 @@ const code = () => encode(S);
 
 // ── 3D ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 let viewer = null, queued = 0;
-import('./phone-3d.js?v=a1937222a7').then(({ createViewer }) => { viewer = createViewer($('#pb-canvas')); show3d(); }).catch(e => { console.warn('3D', e); $('[data-pb-stage]')?.classList.add('no-3d'); });
+let swatchOf = null;
+import('./phone-3d.js?v=b463840565').then(({ createViewer, swatch }) => { viewer = createViewer($('#pb-canvas')); swatchOf = swatch; show3d(); paintSwatches(); }).catch(e => { console.warn('3D', e); $('[data-pb-stage]')?.classList.add('no-3d'); });
 const show3d = () => { if (!viewer) return; cancelAnimationFrame(queued); queued = requestAnimationFrame(() => viewer.set(to3d(S))); };
+
+// the option dots become small spheres of the real material, rendered by the 3D studio (owner, 2026-12-04: "same
+// quality as Jacob & Co."); the flat colour stays until the sphere is ready, and wherever 3D is not available
+const swKey = b => { const d = b.dataset, hex = (list, id) => by(DATA[list], id)?.hex;
+  if (d.frame) return `metal|${hex('frames', d.frame)}`;
+  if (d.metal) return `metal|${hex('metals', d.metal)}`;
+  if (d.emetal) return `metal|${hex('emblemMetals', d.emetal)}`;
+  if (d.colour) return `hide|${S.panel.leather}|${hex('leatherColours', d.colour)}`;
+  if (d.leather) return `hide|${d.leather}|${hex('leatherColours', S.panel.colour)}`;
+  if (d.suede) return `suede|${hex('suedes', d.suede)}`;
+  if (d.enamel) return `enamel|${hex('enamels', d.enamel)}`;
+  return null; };
+function paintSwatches() {
+  if (!swatchOf) return;
+  $$('[data-pb-body] .pb-opt').forEach(b => { const i = b.querySelector('.pb-sw'), k = i && swKey(b); if (!k || k.includes('undefined')) return;
+    swatchOf(k).then(url => { if (i.isConnected) { i.style.background = `center / cover no-repeat url(${url})`; i.classList.add('is-3d'); } }).catch(() => {}); });
+}
 
 // ── the steps ────────────────────────────────────────────────────────────────────────────────────────────────────
 const opt = (attr, val, on, label, sub = '', sw = '') => `<button type="button" class="pb-opt${on ? ' on' : ''}" ${attr}="${esc(val)}" aria-pressed="${on}">${sw ? `<i class="pb-sw" style="${sw}"></i>` : ''}<b>${esc(label)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</button>`;
@@ -66,7 +84,7 @@ function body() {
       <div class="pb-grid">${DATA.forged.map(x => opt('data-forged', x.id, x.id === P.forged, L(x), plus(x.usd), `background:radial-gradient(circle at 35% 35%, ${x.flake}, ${x.base} 70%)`)).join('')}</div>`;
     if (P.kind === 'suede') return tabs + `<p class="pb-lead">${tr('A soft, matt suede with a fine nap.', 'شامواه ناعم مطفي بملمس مخملي.')} ${plus(DATA.suede.usd)}</p>
       <div class="pb-grid pb-grid-4">${DATA.suedes.map(x => opt('data-suede', x.id, x.id === P.suede, L(x), '', `background:${x.hex}`)).join('')}</div>`;
-    return tabs + `<h3>${tr('Leather', 'الجلد')}</h3><div class="pb-grid">${DATA.leathers.map(x => opt('data-leather', x.id, x.id === P.leather, L(x), plus(x.usd))).join('')}</div>
+    return tabs + `<h3>${tr('Leather', 'الجلد')}</h3><div class="pb-grid">${DATA.leathers.map(x => opt('data-leather', x.id, x.id === P.leather, L(x), plus(x.usd), `background:${by(DATA.leatherColours, P.colour)?.hex || '#333'}`)).join('')}</div>
       <h3>${tr('Colour', 'اللون')}</h3><div class="pb-grid pb-grid-4">${DATA.leatherColours.map(x => opt('data-colour', x.id, x.id === P.colour, L(x), '', `background:${x.hex}`)).join('')}</div>`;
   }
   if (k === 'emblem') {
@@ -132,7 +150,7 @@ function render() {
   $('[data-pb-steps] .on')?.scrollIntoView({ block: 'nearest', inline: 'center' });
   const prog = $('[data-pb-prog]'); if (prog) prog.textContent = tr('Step {a} of {b}', 'الخطوة {a} من {b}').replace('{a}', step + 1).replace('{b}', STEPS.length);
   $('[data-pb-progbar]')?.style.setProperty('--p', (step + 1) / STEPS.length);
-  $('[data-pb-body]').innerHTML = `<h2><em>${String(step + 1).padStart(2, '0')}</em>${esc(STEPS[step][1])}</h2>` + body();
+  $('[data-pb-body]').innerHTML = `<h2><em>${String(step + 1).padStart(2, '0')}</em>${esc(STEPS[step][1])}</h2>` + body(); paintSwatches();
   const title = des ? `${des.name} · ${des.it.device}` : curated ? `${L(curated)} · ${m.name}` : `GILTRO Atelier · ${m.name}`;
   $$('[data-pb-name]').forEach(e => (e.textContent = title));
   const net = priceNet(S);

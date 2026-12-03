@@ -198,3 +198,7 @@ html[lang="ar"] #pbc-title { font-family: var(--font-display); font-weight: 500;
   .pb-next-name { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .pb-opt, .pb-des, .pb-prog b, .pb-steps button::after { transition: none; } .pb-opt:hover, .pb-des:hover { transform: none; } }
+
+/* material spheres (2026-12-04): the swatch is a rendered ball of the real material, a little larger, no painted shine */
+.pb-sw.is-3d { width: 34px; height: 34px; border: 0; box-shadow: 0 6px 14px rgba(0, 0, 0, .55); background-color: transparent !important; }
+.pb-opt:hover .pb-sw.is-3d { transform: scale(1.06); transition: transform .3s; }

@@ -1,8 +1,8 @@
 // The five ways to pay as cards that open in place to show the details (aria-expanded, no page jump). They lived on the
 // home page under "Secure checkout"; the owner moved them into the Shipping & delivery page's "Ways to pay"
 // (2026-12-02: "remove this from the main page and move it to Ways to pay inside shipping.html").
-import { t, esc, ICON } from './ui.js?v=a1937222a7';
-import { PAYMENTS, PAY_MARKS } from './config.js?v=a1937222a7';
+import { t, esc, ICON } from './ui.js?v=b463840565';
+import { PAYMENTS, PAY_MARKS } from './config.js?v=b463840565';
 
 // Card art: GILTRO's own illustrations (no third-party logos — see PAY_MARKS in config.js for official marks).
 const PAY_ART = {

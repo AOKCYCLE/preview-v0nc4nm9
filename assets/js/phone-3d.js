@@ -115,6 +115,23 @@ function patternCanvas(id, w, h, k) {
 const PAT_STRENGTH = { knurl: 5, clous: 5, hex: 4, ribs: 4, guilloche: 2.4, deco: 3, greek: 4, leaves: 3.4, waves: 4.5, rays: 4, tatami: 4, grid: 4, lotus: 4.5 };
 const pattern = id => patternCanvas(id, 512, 1024, 7.3);   // a metal panel's own pattern
 
+// real leather (2026-12-04): croc and python from the shop's own straight-on photographs (media/phones/builder/hide-*:
+// albedo without colour, a normal map from the relief, roughness duller in the grooves; tools/hide_tex.py in the
+// session's scratch tools), mirrored so they never seam, at their true size (a tile is about 60 × 96 mm)
+const REAL = { croc: [60, 96.4], python: [60, 96.2] };
+const lin = url => memo('lin:' + url, () => { let done; const p = new Promise(r => (done = r)); pending.add(p);
+  const t = loader.load(url, () => { pending.delete(p); done(); }, undefined, () => { pending.delete(p); done(); }); t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8; return t; });
+const mirrorWrap = t => { t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; return t; };
+function realHide(id) {
+  if (!REAL[id]) return null;
+  return memo('real:' + id, () => ({ map: mirrorWrap(loaded(`media/phones/builder/hide-${id}.webp`)), normalMap: mirrorWrap(lin(`media/phones/builder/hide-${id}-n.webp`)),
+    roughnessMap: mirrorWrap(lin(`media/phones/builder/hide-${id}-r.webp`)), mm: REAL[id] }));
+}
+const leatherMat = (id, hex) => { const r = realHide(id); if (!r) return null;
+  return new THREE.MeshPhysicalMaterial({ color: hex, map: r.map, normalMap: r.normalMap, normalScale: new THREE.Vector2(1.1, 1.1), roughnessMap: r.roughnessMap, roughness: 1,
+    metalness: 0, clearcoat: .22, clearcoatRoughness: .38, sheen: .25, sheenRoughness: .6, sheenColor: new THREE.Color(hex).lerp(new THREE.Color('#ffffff'), .25) }); };
+const scaleUV = (geo, sx, sy) => { const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * sx, uv.getY(i) * sy); uv.needsUpdate = true; return geo; };
+
 // leather and carbon: albedo (grey, tinted by the material colour), height
 function hide(id) {
   return memo('hide:' + id, () => {
@@ -363,30 +380,48 @@ function backMaps(cfg, W, H, R, RIM, pan) {
 
 // ── studio lighting: soft boxes and strip lights, as product photos are lit ─────────────────────────────────────────
 function studioEnv(renderer) {
+  // owner, 2026-12-04 ("the 3D looks so ugly … same quality as Jacob & Co."): polished metal is only as good as what it
+  // mirrors. A product studio: one big gradient softbox behind the camera (a polished back shows a long fade from light
+  // to dark), narrow strips with black between them (crisp lines that run across the metal as the phone turns), soft
+  // light overhead and behind, and black everywhere else, so gold reads as gold and not as yellow paint.
   const s = new THREE.Scene(), pm = new THREE.PMREMGenerator(renderer);
-  s.add(new THREE.Mesh(new THREE.SphereGeometry(30, 32, 16), new THREE.MeshBasicMaterial({ color: new THREE.Color(.012, .012, .013), side: THREE.BackSide })));
-  const light = (w, h, pos, v, tint = [1, 1, 1]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(v * tint[0], v * tint[1], v * tint[2]), side: THREE.DoubleSide }));
-    m.position.set(...pos); m.lookAt(0, 0, 0); s.add(m); };
-  light(14, 7, [0, 12, -6], 2.2);                  // the big soft box overhead, toward the camera
-  light(2.2, 16, [-11, 1, -7], 4.2, [1, .97, .93]); // tall strips either side: long highlights on the frame
-  light(2.2, 16, [11, 1, -7], 3.6, [.95, .97, 1]);
-  light(9, 9, [-7, 4, -12], 1.6);                  // key, front left
-  light(10, 3, [0, -9, -6], .35);                  // a little bounce from the floor
-  light(16, 11, [0, 2, -15], .9);                  // a broad, soft fill from behind the camera: engraved metal catches it
-  light(6, 12, [0, 2, 12], 1.2);                   // behind: the screen side and the far edge
-  const t = pm.fromScene(s, .02).texture; pm.dispose(); return t;
+  s.add(new THREE.Mesh(new THREE.SphereGeometry(30, 32, 16), new THREE.MeshBasicMaterial({ color: new THREE.Color(.018, .018, .02), side: THREE.BackSide })));
+  const grad = memo('env:grad', () => { const c = canvas(64, 256), x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 256);
+    g.addColorStop(0, '#ffffff'); g.addColorStop(.35, '#bdbdbd'); g.addColorStop(.7, '#3a3a3a'); g.addColorStop(1, '#000000'); x.fillStyle = g; x.fillRect(0, 0, 64, 256); return tex(c, false); });
+  const strip = memo('env:strip', () => { const c = canvas(64, 8), x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 64, 0);
+    g.addColorStop(0, '#000'); g.addColorStop(.3, '#bbb'); g.addColorStop(.5, '#fff'); g.addColorStop(.7, '#bbb'); g.addColorStop(1, '#000'); x.fillStyle = g; x.fillRect(0, 0, 64, 8); return tex(c, false); });
+  const soft = memo('env:soft', () => { const c = canvas(128, 128), x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 4, 64, 64, 64);
+    g.addColorStop(0, '#fff'); g.addColorStop(.6, '#8a8a8a'); g.addColorStop(1, '#000'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return tex(c, false); });
+  const light = (w, h, pos, v, map, tint = [1, 1, 1]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(v * tint[0], v * tint[1], v * tint[2]), map, side: THREE.DoubleSide })); m.position.set(...pos); m.lookAt(0, 0, 0); s.add(m); };
+  light(17, 15, [1.5, 2.5, -12], 2.3, grad, [1, .97, .92]);     // the big gradient softbox behind the camera, on its axis: a polished back always finds light
+  // a light tent: six tall softboxes all round, each bright in the middle and falling off to its edges, with dark seams
+  // between them, so a turned phone still mirrors light (gold stays gold at every angle) and the seams draw its edges
+  [[60, 1.7], [120, 1.25], [180, .9], [240, 1.25], [300, 1.6]].forEach(([deg, v], i) => { const r = deg * Math.PI / 180;
+    light(9.5, 20, [13 * Math.sin(r), 1, -13 * Math.cos(r)], v, strip, i % 2 ? [.96, .97, 1] : [1, .97, .93]); });
+  light(1.3, 20, [-5.5, 0, -11.5], 8, strip, [1, .97, .92]);    // a narrow strip, front left: a crisp line that runs across the metal
+  light(18, 12, [0, 13, -2], 1.8, soft);                        // overhead: top edges, the camera plate's rim
+  light(18, 6, [0, -10, -4], .35, soft);                        // a soft bounce from the table
+  const t = pm.fromScene(s, .015).texture; pm.dispose(); return t;
 }
 const addLights = scene => {
-  const key = new THREE.DirectionalLight('#fff4e0', 1.6); key.position.set(-120, 160, -260); scene.add(key);
-  const rim = new THREE.DirectionalLight('#ffffff', 1.0); rim.position.set(200, 60, -120); scene.add(rim);
-  const fill = new THREE.DirectionalLight('#ffffff', .7); fill.position.set(80, 120, 300); scene.add(fill);
-  scene.add(new THREE.AmbientLight('#ffffff', .18));
+  const key = new THREE.DirectionalLight('#fff4e0', .9); key.position.set(-120, 160, -260); scene.add(key);   // the environment does most of the work
+  const rim = new THREE.DirectionalLight('#ffffff', .6); rim.position.set(200, 60, -120); scene.add(rim);
+  scene.add(new THREE.AmbientLight('#ffffff', .05));
 };
+
+// precious metals as they reflect (physically: 24K gold mirrors a warm, pale yellow, not lemon): the data's swatch
+// colours are kept for the page, the 3D uses these
+const PBR = { '#e9c45c': '#f3cf86', '#e8c25a': '#f3cf86', '#e3a487': '#efbba1', '#e6ae92': '#efbba1', '#dcdfe3': '#e2e4e6', '#a9a59c': '#bdb8ad', '#9f9b91': '#bdb8ad' };
+const pbr = hex => PBR[String(hex || '').toLowerCase()] || hex;
+// titanium is finished satin (brushed), not mirror: a soft grey sheen instead of black reflections
+const SATIN = { '#a9a59c': .3, '#9f9b91': .3, '#2c2c30': .26, '#2a2a2e': .26 };
+const finish = (hex, polished) => SATIN[String(hex || '').toLowerCase()] ?? polished;
 
 // ── the phone ──────────────────────────────────────────────────────────────────────────────────────────────────────
 export function buildPhone(cfg) {
   const { body: [W, H, D, R], camera, fold } = cfg.model, RIM = 1.1, S = W / 77.6, L = cfg.layout || { id: 'inset' };
-  const metal = hex => new THREE.MeshPhysicalMaterial({ color: hex, metalness: 1, roughness: .16, clearcoat: .4 });
+  const metal = hex => new THREE.MeshPhysicalMaterial({ color: pbr(hex), metalness: 1, roughness: finish(hex, .11) });   // polished: no lacquer on metal
   const frame = metal(cfg.frame.hex), g = new THREE.Group();
   const toX = u => W / 2 - u * W, toY = v => H / 2 - v * H;
   const slab = new THREE.Mesh(new THREE.ExtrudeGeometry(rr(W - 2, H - 2, R - 1), { depth: D - 2, bevelEnabled: true, bevelSize: 1, bevelThickness: 1, bevelSegments: 8, curveSegments: 40 }), frame);
@@ -409,22 +444,25 @@ export function buildPhone(cfg) {
       cx: W / 2 - (box[0] + box[2]) / 2 * W, cy: H / 2 - (box[1] + box[3]) / 2 * H }; }
     if (L.id === 'inset') backMat = metal(cfg.frame.hex);   // the polished back around the panel
     else { const { nm, rm } = backMaps(cfg, W, H, R, RIM, pan);
-      backMat = new THREE.MeshPhysicalMaterial({ color: cfg.frame.hex, metalness: 1, roughness: 1, roughnessMap: rm, normalMap: nm, normalScale: new THREE.Vector2(1, 1), clearcoat: .25, clearcoatRoughness: .2 }); }
+      backMat = new THREE.MeshPhysicalMaterial({ color: pbr(cfg.frame.hex), metalness: 1, roughness: 1, roughnessMap: rm, normalMap: nm, normalScale: new THREE.Vector2(1, 1), clearcoat: .25, clearcoatRoughness: .2 }); }
     back(rr(W - 2 * RIM, H - 2 * RIM, R - RIM), backMat);
     if (pan) {
       const P = cfg.panel; let mat;
       if (P.kind === 'metal') { const pat = P.texture !== 'plain' ? memo('pn:' + P.texture, () => tex(normalOf(pattern(P.texture), PAT_STRENGTH[P.texture] ? PAT_STRENGTH[P.texture] * .6 : 3), false)) : null;
-        mat = new THREE.MeshPhysicalMaterial({ color: P.metal.hex, metalness: 1, roughness: P.texture === 'plain' ? .32 : .22, normalMap: pat, normalScale: new THREE.Vector2(1.2, 1.2), clearcoat: .3 }); }
+        mat = new THREE.MeshPhysicalMaterial({ color: pbr(P.metal.hex), metalness: 1, roughness: P.texture === 'plain' ? .32 : .22, normalMap: pat, normalScale: new THREE.Vector2(1.2, 1.2), clearcoat: .3 }); }
       else if (P.kind === 'forged') { const f = forgedMaps(P.forged);
         mat = new THREE.MeshPhysicalMaterial({ map: memo('fa:' + P.forged.id, () => tex(f.albedo)), roughnessMap: memo('fo:' + P.forged.id, () => tex(f.orm, false)), metalnessMap: memo('fo:' + P.forged.id, () => tex(f.orm, false)),
           roughness: 1, metalness: 1, clearcoat: 1, clearcoatRoughness: .06 }); }
       else if (P.kind === 'suede') { const sd = suedeMaps(), c = new THREE.Color(P.suede.hex);
         mat = new THREE.MeshPhysicalMaterial({ color: c, map: memo('sa', () => tex(sd.albedo)), normalMap: memo('sn', () => tex(normalOf(sd.hmap, 1.2), false)), normalScale: new THREE.Vector2(.6, .6),
           roughness: .95, metalness: 0, sheen: 1, sheenRoughness: .5, sheenColor: c.clone().lerp(new THREE.Color('#ffffff'), .35) }); }
+      else if (P.kind !== 'carbon' && realHide(P.leather.id)) mat = leatherMat(P.leather.id, P.colour.hex);
       else { const hd = hide(P.kind === 'carbon' ? 'carbon' : P.leather.id), nm = memo('n:' + (P.kind === 'carbon' ? 'carbon' : P.leather.id), () => tex(normalOf(hd.hmap, P.kind === 'carbon' ? 1.6 : 2.6), false));
         mat = new THREE.MeshPhysicalMaterial({ color: P.kind === 'carbon' ? '#ffffff' : P.colour.hex, map: memo('a:' + (P.kind === 'carbon' ? 'carbon' : P.leather.id), () => tex(hd.albedo)), normalMap: nm,
           normalScale: new THREE.Vector2(1.4, 1.4), roughness: P.kind === 'carbon' ? .3 : .55, metalness: 0, clearcoat: P.kind === 'carbon' ? 1 : .35, clearcoatRoughness: .3, sheen: P.kind === 'carbon' ? 0 : .3 }); }
       const geo = planarUV(new THREE.ShapeGeometry(tracePanel(new THREE.Shape(), pan.kind, pan.pw, pan.ph, pan.pr, pan.vd), 48), pan.pw, pan.ph); geo.rotateY(Math.PI);
+      const real = P.kind === 'leather' ? realHide(P.leather?.id) : null;
+      if (real) scaleUV(geo, pan.pw / real.mm[0], pan.ph / real.mm[1]);   // body units are millimetres: the hide at its true size
       const pm = new THREE.Mesh(geo, mat); pm.position.set(pan.cx, pan.cy, -D / 2 - .25); g.add(pm);
       const ring = tracePanel(new THREE.Shape(), pan.kind, pan.pw, pan.ph, pan.pr, pan.vd, .9); ring.holes.push(tracePanel(new THREE.Path(), pan.kind, pan.pw, pan.ph, pan.pr, pan.vd));
       const bez = new THREE.Mesh(new THREE.ExtrudeGeometry(ring, { depth: .5, bevelEnabled: true, bevelSize: .25, bevelThickness: .25, bevelSegments: 4, curveSegments: 48 }), frame);
@@ -438,7 +476,7 @@ export function buildPhone(cfg) {
   const pupil = new THREE.MeshPhysicalMaterial({ color: '#000', roughness: .25 }), flash = new THREE.MeshPhysicalMaterial({ color: '#cfc6ae', roughness: .55, clearcoat: .8 });
   const cyl = (r, h, m) => { const c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 48), m); c.rotation.x = Math.PI / 2; return c; };
   let topZ = -D / 2 - .4;
-  const plateMat = metal(cfg.frame.hex); plateMat.roughness = .1; plateMat.envMapIntensity = 2;
+  const plateMat = metal(cfg.frame.hex); plateMat.roughness = finish(cfg.frame.hex, .09); plateMat.envMapIntensity = 1.2;
   if (plateBox) {
     const [u0, v0, u1, v1] = plateBox, pw = (u1 - u0) * W, ph = (v1 - v0) * H, pcx = W / 2 - (u0 + u1) / 2 * W, pcy = H / 2 - (v0 + v1) / 2 * H;
     const geo = new THREE.ExtrudeGeometry(rr(pw, ph, 4.3 * S, pcx, pcy), { depth: 1.1, bevelEnabled: true, bevelSize: .35, bevelThickness: .35, bevelSegments: 5, curveSegments: 32 });
@@ -535,13 +573,18 @@ export function buildPhone(cfg) {
 // ── the live viewer ────────────────────────────────────────────────────────────────────────────────────────────────
 export function createViewer(el) {
   const renderer = new THREE.WebGLRenderer({ canvas: el, antialias: true, alpha: true, preserveDrawingBuffer: true });
-  renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1)); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1)); renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.08; renderer.outputColorSpace = THREE.SRGBColorSpace;   // neutral: gold stays gold, leather keeps its colour
   const scene = new THREE.Scene(); scene.environment = studioEnv(renderer); addLights(scene);
   const cam = new THREE.PerspectiveCamera(24, 1, 1, 4000), controls = new OrbitControls(cam, el);
   controls.enableDamping = true; controls.dampingFactor = .08; controls.enablePan = false; controls.minDistance = 200; controls.maxDistance = 1000;
   controls.autoRotate = true; controls.autoRotateSpeed = .8;
   cam.position.set(-250, 50, -510); controls.update();   // the whole phone in view on a wide or a tall stage
   let group = null, anim = null, idle = 0, visible = true;
+  // a soft shadow under the phone, as on a studio table (it stays put while the phone turns)
+  const shTex = memo('shadow', () => { const c = canvas(256, 256), x = c.getContext('2d'), g = x.createRadialGradient(128, 128, 0, 128, 128, 128);
+    g.addColorStop(0, 'rgba(0,0,0,.85)'); g.addColorStop(.45, 'rgba(0,0,0,.45)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 256, 256); return tex(c, false); });
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: shTex, transparent: true, depthWrite: false, toneMapped: false }));
+  shadow.rotation.x = -Math.PI / 2; scene.add(shadow);
   el.addEventListener('pointerdown', () => { controls.autoRotate = false; idle = performance.now(); });
   const size = () => { const r = el.getBoundingClientRect(); if (!r.width) return; renderer.setSize(r.width, r.height, false); cam.aspect = r.width / r.height; cam.updateProjectionMatrix(); };
   new ResizeObserver(size).observe(el); size();
@@ -557,6 +600,7 @@ export function createViewer(el) {
       const next = buildPhone(cfg);
       if (group) { scene.remove(group); group.traverse(o => { o.geometry?.dispose?.(); }); }
       group = next; scene.add(group);
+      const [W, H] = cfg.model.body; shadow.position.y = -H / 2 - 3; shadow.scale.set(W * 2.1, W * 1.1, 1);
     },
     view(name) {
       const d = cam.position.length() || 440, to = { back: [0, 0, -1], front: [0, .05, 1], side: [1, .05, 0], three: [-.45, .1, -.9], camera: [-.25, .35, -.55] }[name] || [0, 0, -1];
@@ -572,7 +616,7 @@ export function createViewer(el) {
 export async function renderStill(cfg, o = {}) {
   const Wp = o.w || 1200, Hp = o.h || 1600, cv = canvas(Wp, Hp);
   const r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, preserveDrawingBuffer: true });
-  r.setPixelRatio(1); r.setSize(Wp, Hp, false); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = o.exposure || 1.05; r.outputColorSpace = THREE.SRGBColorSpace;
+  r.setPixelRatio(1); r.setSize(Wp, Hp, false); r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = o.exposure || 1.08; r.outputColorSpace = THREE.SRGBColorSpace;
   r.setClearColor(0x000000, 0);
   const scene = new THREE.Scene(); scene.environment = studioEnv(r); addLights(scene);
   const phone = buildPhone(cfg); await ready(); await document.fonts?.ready;
@@ -602,4 +646,30 @@ export async function renderStill(cfg, o = {}) {
   x.drawImage(front, 0, 0);
   const vg = x.createRadialGradient(Wp / 2, Hp * .48, Hp * .3, Wp / 2, Hp * .5, Hp * .85); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.5)'); x.fillStyle = vg; x.fillRect(0, 0, Wp, Hp);
   return out;
+}
+
+// ── material swatches (2026-12-04, after Jacob & Co.'s configurator): each option shown as a small sphere of the real
+// material, lit by the same studio as the phone; rendered one at a time on one small canvas, kept as images
+let SW = null, swQueue = Promise.resolve();
+const swCache = new Map();
+function swatchMaterial(kind, a, b) {
+  if (kind === 'metal') return new THREE.MeshPhysicalMaterial({ color: pbr(a), metalness: 1, roughness: Math.max(.24, finish(a, .24)) });   // a little softer than the phone: a calm jeweller's ball
+  if (kind === 'brushed') return new THREE.MeshPhysicalMaterial({ color: a, metalness: 1, roughness: .32 });
+  if (kind === 'hide') return leatherMat(a, b) || new THREE.MeshPhysicalMaterial({ color: b, roughness: .55, clearcoat: .3, sheen: .3 });
+  if (kind === 'suede') return new THREE.MeshPhysicalMaterial({ color: a, roughness: .95, sheen: 1, sheenRoughness: .5, sheenColor: new THREE.Color(a).lerp(new THREE.Color('#fff'), .35) });
+  if (kind === 'enamel') return new THREE.MeshPhysicalMaterial({ color: a, roughness: .08, clearcoat: 1, clearcoatRoughness: .03 });
+  return new THREE.MeshPhysicalMaterial({ color: a || '#888', roughness: .5 });
+}
+export function swatch(key) {
+  if (swCache.has(key)) return swCache.get(key);
+  const job = swQueue.then(async () => {
+    if (!SW) { const cv = canvas(160, 160), r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, preserveDrawingBuffer: true });
+      r.setPixelRatio(1); r.setSize(160, 160, false); r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1.1; r.outputColorSpace = THREE.SRGBColorSpace; r.setClearColor(0, 0);
+      const scene = new THREE.Scene(); scene.environment = studioEnv(r); addLights(scene);
+      const cam = new THREE.PerspectiveCamera(20, 1, .1, 100); cam.position.set(-1.2, .9, -6.2); cam.lookAt(0, 0, 0);
+      const mesh = new THREE.Mesh(scaleUV(new THREE.SphereGeometry(1, 96, 64), 2.2, 1.1)); scene.add(mesh); SW = { r, scene, cam, mesh }; }
+    const [kind, a, b] = key.split('|'); const m = swatchMaterial(kind, a, b); SW.mesh.material = m;
+    await ready(); SW.r.render(SW.scene, SW.cam); const url = SW.r.domElement.toDataURL('image/png'); m.dispose(); return url;
+  });
+  swQueue = job.catch(() => {}); swCache.set(key, job); return job;
 }

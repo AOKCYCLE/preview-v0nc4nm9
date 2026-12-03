@@ -4,8 +4,8 @@
 // (the opening film went on 2026-12-03, owner: "the hero film remove"). Left out on purpose: claims that are not
 // GILTRO's (another house's anniversary, its celebrity clients and press), another brand's glasses and car badge.
 // Mounted by shop.js only on the plain category page; a search or a filter shows the list alone.
-import { t, esc, reduceMotion } from './ui.js?v=a1937222a7';
-import { PRODUCTS } from './catalog.js?v=a1937222a7';
+import { t, esc, reduceMotion } from './ui.js?v=b463840565';
+import { PRODUCTS } from './catalog.js?v=b463840565';
 
 const IMG = 'media/phones/atelier/';
 // exact filters (facets.js: Model, Collection), never the fuzzy search: "Fold" must not also find "Gold"
@@ -48,7 +48,7 @@ const ORDER = ['Zodiac', 'Exotica', 'Fauna', 'Horizon', 'Floral', 'Chevron', 'Co
 const sm = src => src.replace('/cutout/', '/cutout-sm/');
 const piece = p => `<a class="mx-piece" href="${page(p.id)}">
     <span class="mx-shot"><img src="${esc(p.photo.src)}" srcset="${esc(sm(p.photo.src))} 640w, ${esc(p.photo.src)} 1600w" sizes="(max-width: 700px) 46vw, 24vw" alt="${esc(p.name)}" loading="lazy" decoding="async" width="1600" height="2000">
-      ${p.photo.angles?.[1] ? `<img class="mx-alt" src="${esc(sm(p.photo.angles[1].src))}" alt="" loading="lazy" decoding="async" width="640" height="800">` : ''}</span>
+</span>
     <span class="mx-cap"><small>${esc(p.device)}</small><b>${esc(p.edition)}</b>${p.colors?.length > 1 ? `<i class="mx-dots" title="${t('mx.leathers', 'In {n} leathers', { n: p.colors.length })}">${p.colors.map(c => `<i style="--sw:${esc(c.c1 || '#333')}"></i>`).join('')}</i>` : ''}${p.limited ? `<em>${t('mx.one', 'One of {n}', { n: p.limited })}</em>` : ''}</span></a>`;
 
 function html() {
@@ -74,32 +74,7 @@ function html() {
     <div class="mx-grid${items.length < 3 ? ' is-few' : ''}">${items.map(piece).join('')}</div>
   </section>`; }).join('')}
 
-  <section class="mx-world" aria-labelledby="mx-world-h">
-    <header class="mx-head"><span class="mx-num">${ROMAN[chapters.length]}</span><h2 id="mx-world-h"><small>${t('mx.the', 'The')}</small>${t('mx.world', 'World of GILTRO')}</h2><i class="mx-rule"></i></header>
-  <div class="atl-slider" aria-roledescription="carousel" aria-label="${t('atl.slides', 'GILTRO Atelier collections')}" data-atl-slider>
-    <div class="atl-track">
-      ${SLIDES.map((s, i) => `<article class="atl-slide${i ? '' : ' on'}" role="group" aria-roledescription="slide" aria-label="${i + 1} / ${SLIDES.length}" ${i ? 'aria-hidden="true"' : ''} data-i="${i}">
-        <img src="${IMG}slide-${s.k}.webp" srcset="${IMG}slide-${s.k}-960.webp 960w, ${IMG}slide-${s.k}.webp 1920w" sizes="100vw" alt="" loading="lazy" decoding="async" width="1920" height="1080">
-        <div class="atl-slide-copy">
-          <h3>${esc(t(...s.t))}</h3><p>${esc(t(...s.s))}</p>
-          <a class="atl-btn atl-btn-sm" href="${s.href}" ${i ? 'tabindex="-1"' : ''}>${esc(t(...(s.cta || ['atl.cta.more', 'View more'])))}</a>
-        </div>
-      </article>`).join('')}
-    </div>
-    <button class="atl-nav atl-prev" type="button" data-atl-step="-1" aria-label="${t('atl.prev', 'Previous')}">${arrow('M15 6l-6 6 6 6')}</button>
-    <button class="atl-nav atl-next" type="button" data-atl-step="1" aria-label="${t('atl.next', 'Next')}">${arrow('M9 6l6 6-6 6')}</button>
-    <div class="atl-dots" role="tablist" aria-label="${t('atl.slides', 'GILTRO Atelier collections')}">${SLIDES.map((s, i) => `<button type="button" role="tab" aria-selected="${!i}" aria-label="${esc(t(...s.t))}" data-atl-go="${i}"><i></i></button>`).join('')}</div>
-  </div>
-  </section>
 
-  <section class="atl-choice" aria-label="${t('atl.choice', 'Choose for whom')}">
-    <a class="atl-tile" href="shop.html?cat=luxury-phones&for=him">
-      <img src="${IMG}for-him.webp" alt="" loading="lazy" decoding="async" width="1200" height="1500">
-      <span class="atl-tile-copy"><b>${t('atl.him', 'For him')}</b><small>${t('atl.him.x', 'Gold, meteorite and leather')}</small></span></a>
-    <a class="atl-tile" href="shop.html?cat=luxury-phones&for=her">
-      <img src="${IMG}for-her.webp" alt="" loading="lazy" decoding="async" width="1200" height="1500">
-      <span class="atl-tile-copy"><b>${t('atl.her', 'For her')}</b><small>${t('atl.her.x', 'Enamel, pearls and rose gold')}</small></span></a>
-  </section>
   <p class="mx-bespoke"><a class="atl-btn" href="phone-configurator.html">${t('atl.cta.design', 'Design yours')}</a></p>`;
 }
 
@@ -107,7 +82,8 @@ export function mountAtelier(el) {
   if (!el || el.dataset.on) return;
   el.dataset.on = '1'; el.className = 'atl'; el.innerHTML = html(); document.body.classList.add('maison-on');
   // the slideshow: one slide at a time, every 6 s unless the visitor is on it or prefers less motion; swipe on touch
-  const root = el.querySelector('[data-atl-slider]'), slides = [...root.querySelectorAll('.atl-slide')], dots = [...root.querySelectorAll('[data-atl-go]')];
+  const root = el.querySelector('[data-atl-slider]'); if (!root) return;   // the slideshow left the page on 2026-12-04 (owner: "remove this banners")
+  const slides = [...root.querySelectorAll('.atl-slide')], dots = [...root.querySelectorAll('[data-atl-go]')];
   let cur = 0, timer = null;
   const go = n => {
     cur = (n + slides.length) % slides.length;

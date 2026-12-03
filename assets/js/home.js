@@ -1,12 +1,12 @@
-import { initPage, $, $$, t, tr, isAr, L, esc, money, refreshPrices, mediaHTML, hydrateMedia, productCard, reduceMotion, finePointer, glyph, market, ICON } from './ui.js?v=a1937222a7';
-import { mountFaq } from './faq.js?v=a1937222a7';
-import { kaSVG } from './ka.js?v=a1937222a7';
-import { SERIES, CATEGORIES, PRODUCTS, byTag, byId, seriesProducts, fromPrice, catCount, skuCount, lookPhoto, TIERS, variantOf } from './catalog.js?v=a1937222a7';
-import { MARKETS, TRUST, ASSEMBLY_FEE, BRAND, HERO_BANNERS, REELS } from './config.js?v=a1937222a7';
-import { numLocale, getLang } from './i18n.js?v=a1937222a7';
-import { mountFinder } from './finder.js?v=a1937222a7';
-import { mountNews } from './news.js?v=a1937222a7';
-import { PARTS, part, buildTo3D } from './parts.js?v=a1937222a7';
+import { initPage, $, $$, t, tr, isAr, L, esc, money, refreshPrices, mediaHTML, hydrateMedia, productCard, reduceMotion, finePointer, glyph, market, ICON } from './ui.js?v=b463840565';
+import { mountFaq } from './faq.js?v=b463840565';
+import { kaSVG } from './ka.js?v=b463840565';
+import { SERIES, CATEGORIES, PRODUCTS, byTag, byId, seriesProducts, fromPrice, catCount, skuCount, lookPhoto, TIERS, variantOf } from './catalog.js?v=b463840565';
+import { MARKETS, TRUST, ASSEMBLY_FEE, BRAND, HERO_BANNERS, REELS } from './config.js?v=b463840565';
+import { numLocale, getLang } from './i18n.js?v=b463840565';
+import { mountFinder } from './finder.js?v=b463840565';
+import { mountNews } from './news.js?v=b463840565';
+import { PARTS, part, buildTo3D } from './parts.js?v=b463840565';
 
 initPage();
 const html = document.documentElement;
@@ -116,7 +116,7 @@ function hbStage(i) {
   const s = HERO_BANNERS[i]; if (!s?.stage) return null;
   if (!STAGES.has(s.key)) {
     const cv = $(`[data-hb-3d="${s.key}"]`, hb), p = byId(s.product), build = p?.build || p?.family?.default?.build;
-    STAGES.set(s.key, !cv || !build ? Promise.resolve(null) : import('./pc3d.js?v=a1937222a7').then(m => m.createStage(cv, {
+    STAGES.set(s.key, !cv || !build ? Promise.resolve(null) : import('./pc3d.js?v=b463840565').then(m => m.createStage(cv, {
       mode: 'config', transparent: true, bloom: false, accent: s.stage.accent, glyph: SERIES[p.series]?.glyph || 'ankh',
       config: { ...buildTo3D(build), finish: s.stage.finish, accent: s.stage.accent }, yaw: -.62 }))
       .then(st => { if (s.stage.open) setTimeout(() => st.focus?.('mobo'), 900); return st; })
@@ -186,7 +186,7 @@ hb.addEventListener('touchend', e => {
 const canvas = $('#gpu-canvas'), hbRpm = $('[data-rpm]', hb);
 const hbOnBoost = on => { hbHeld = on; canvas.closest('.hb-visual').classList.toggle('boost', on); };
 const hbOnRpm = v => { if (hbRpm.textContent !== String(v)) hbRpm.textContent = v; };
-const gpuReady = canvas ? import('./gpu3d.js?v=a1937222a7')
+const gpuReady = canvas ? import('./gpu3d.js?v=b463840565')
   .then(m => m.createGPUStage(canvas, { accent: 'ivory', reduceMotion, onBoost: hbOnBoost, onRpm: hbOnRpm }))
   .then(s => { gpu = s; target = 92; if (hbCur === 0 && heroInView) s.resume(); return s; })
   .catch(err => {   // no WebGL: a real graphics-card photo stands in for the live one
@@ -264,7 +264,7 @@ const S3 = [
 ];
 // Owner, 2026-12-04 ("change this image"): the owner's exploded GILTRO ONE build on purple, full-bleed (its own badge and frame
 // trimmed off; the card draws Made to order itself). The earlier cut-out stays on disk.
-const S3_OWN = 'media/home/s3-build-own-giltro.webp';
+const S3_OWN = 'media/home/s3-build-own-giltro-43.webp';   // 4:3, the card's own shape: the whole picture as the owner made it ("exactly")
 const shortGpu = s => (String(s || '').match(/(?:GeForce |Radeon )?(?:RTX PRO \d{4}|RTX \d{4}(?: Ti| SUPER)?|RX \d{4}(?: XTX| XT| GRE)?)/i) || [''])[0].replace(/^(RTX|RX)/, m => (m === 'RX' ? 'Radeon RX' : 'GeForce RTX'));
 // by speed class, not by the model number (2026-12-03: a Radeon RX 9070 is not faster than an RTX 5090 because 9070 > 5090);
 // within a class GeForce first
