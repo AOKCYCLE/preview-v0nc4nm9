@@ -3,12 +3,12 @@
 // The home page's "Every frame, every game" film card opens this page (config.js REELS); the panel is the one that stood
 // on the home page under the Explore films ("Choose your deity": the deity tabs, the dial, the stage photo and the spec
 // console from finder.js), moved here unchanged.
-import { initPage, filmHTML, $, $$, t, Llist, isAr, L, esc, money, taxNote, mediaHTML, hydrateMedia, reduceMotion, glyph, animateNumber, market, ICON } from './ui.js?v=5ac0d30fa3';
-import { stageHTML, mountStage } from './photostage.js?v=5ac0d30fa3';
-import { SERIES, seriesProducts, fromPrice, OFF_LIST } from './catalog.js?v=5ac0d30fa3';
-import { SERIES_ORDER } from './lineup.js?v=5ac0d30fa3';
-import { SERIES_PHOTO, seriesBuild, buildHTML, buildPhoto, buildMedia, buildLink, snapBuild } from './finder.js?v=5ac0d30fa3';
-import { ACCENT_HEX } from './art.js?v=5ac0d30fa3';
+import { initPage, filmHTML, $, $$, t, Llist, isAr, L, esc, money, taxNote, mediaHTML, hydrateMedia, reduceMotion, glyph, animateNumber, market, ICON } from './ui.js?v=a1937222a7';
+import { stageHTML, mountStage } from './photostage.js?v=a1937222a7';
+import { SERIES, seriesProducts, fromPrice, OFF_LIST } from './catalog.js?v=a1937222a7';
+import { SERIES_ORDER } from './lineup.js?v=a1937222a7';
+import { SERIES_PHOTO, seriesBuild, buildHTML, buildPhoto, buildMedia, buildLink, snapBuild } from './finder.js?v=a1937222a7';
+import { ACCENT_HEX } from './art.js?v=a1937222a7';
 
 initPage();
 
@@ -140,4 +140,4 @@ document.addEventListener('market:change', () => showSeries(cur, true));
 // Warm the render cache for the other series so switching is instant.
 setTimeout(() => PAN.forEach(k => { const h = heroOf(k); if (PAN_PHOTO[k] && h.id === SHOWCASE[k]) new Image().src = PAN_PHOTO[k].src;
   else if (h.photo) new Image().src = h.photo.angles?.[0]?.src || h.photo.src;
-  else if (!h.video) import('./studio.js?v=5ac0d30fa3').then(s => s.shot(h.media, 960)); }), 2500);
+  else if (!h.video) import('./studio.js?v=a1937222a7').then(s => s.shot(h.media, 960)); }), 2500);

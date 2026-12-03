@@ -1,12 +1,12 @@
-import { initPage, $, $$, t, tr, isAr, L, esc, money, refreshPrices, mediaHTML, hydrateMedia, productCard, reduceMotion, finePointer, glyph, market, ICON } from './ui.js?v=5ac0d30fa3';
-import { mountFaq } from './faq.js?v=5ac0d30fa3';
-import { kaSVG } from './ka.js?v=5ac0d30fa3';
-import { SERIES, CATEGORIES, PRODUCTS, byTag, byId, seriesProducts, fromPrice, catCount, skuCount, lookPhoto, TIERS, variantOf } from './catalog.js?v=5ac0d30fa3';
-import { MARKETS, TRUST, ASSEMBLY_FEE, BRAND, HERO_BANNERS, REELS } from './config.js?v=5ac0d30fa3';
-import { numLocale, getLang } from './i18n.js?v=5ac0d30fa3';
-import { mountFinder } from './finder.js?v=5ac0d30fa3';
-import { mountNews } from './news.js?v=5ac0d30fa3';
-import { PARTS, part, buildTo3D } from './parts.js?v=5ac0d30fa3';
+import { initPage, $, $$, t, tr, isAr, L, esc, money, refreshPrices, mediaHTML, hydrateMedia, productCard, reduceMotion, finePointer, glyph, market, ICON } from './ui.js?v=a1937222a7';
+import { mountFaq } from './faq.js?v=a1937222a7';
+import { kaSVG } from './ka.js?v=a1937222a7';
+import { SERIES, CATEGORIES, PRODUCTS, byTag, byId, seriesProducts, fromPrice, catCount, skuCount, lookPhoto, TIERS, variantOf } from './catalog.js?v=a1937222a7';
+import { MARKETS, TRUST, ASSEMBLY_FEE, BRAND, HERO_BANNERS, REELS } from './config.js?v=a1937222a7';
+import { numLocale, getLang } from './i18n.js?v=a1937222a7';
+import { mountFinder } from './finder.js?v=a1937222a7';
+import { mountNews } from './news.js?v=a1937222a7';
+import { PARTS, part, buildTo3D } from './parts.js?v=a1937222a7';
 
 initPage();
 const html = document.documentElement;
@@ -116,7 +116,7 @@ function hbStage(i) {
   const s = HERO_BANNERS[i]; if (!s?.stage) return null;
   if (!STAGES.has(s.key)) {
     const cv = $(`[data-hb-3d="${s.key}"]`, hb), p = byId(s.product), build = p?.build || p?.family?.default?.build;
-    STAGES.set(s.key, !cv || !build ? Promise.resolve(null) : import('./pc3d.js?v=5ac0d30fa3').then(m => m.createStage(cv, {
+    STAGES.set(s.key, !cv || !build ? Promise.resolve(null) : import('./pc3d.js?v=a1937222a7').then(m => m.createStage(cv, {
       mode: 'config', transparent: true, bloom: false, accent: s.stage.accent, glyph: SERIES[p.series]?.glyph || 'ankh',
       config: { ...buildTo3D(build), finish: s.stage.finish, accent: s.stage.accent }, yaw: -.62 }))
       .then(st => { if (s.stage.open) setTimeout(() => st.focus?.('mobo'), 900); return st; })
@@ -186,7 +186,7 @@ hb.addEventListener('touchend', e => {
 const canvas = $('#gpu-canvas'), hbRpm = $('[data-rpm]', hb);
 const hbOnBoost = on => { hbHeld = on; canvas.closest('.hb-visual').classList.toggle('boost', on); };
 const hbOnRpm = v => { if (hbRpm.textContent !== String(v)) hbRpm.textContent = v; };
-const gpuReady = canvas ? import('./gpu3d.js?v=5ac0d30fa3')
+const gpuReady = canvas ? import('./gpu3d.js?v=a1937222a7')
   .then(m => m.createGPUStage(canvas, { accent: 'ivory', reduceMotion, onBoost: hbOnBoost, onRpm: hbOnRpm }))
   .then(s => { gpu = s; target = 92; if (hbCur === 0 && heroInView) s.resume(); return s; })
   .catch(err => {   // no WebGL: a real graphics-card photo stands in for the live one
@@ -262,7 +262,9 @@ const S3 = [
   { series: 'anubis', fam: 'anubis-3', tier: 'max', color: 'black', img: 'media/home/s3-build-1.webp', what: ['s3.whatAnubis', 'Liquid-cooled gaming PC'] },
   { series: 'osiris', fam: 'osiris-3', tier: 'max', color: 'black', img: 'media/home/s3-build-2.webp', what: ['s3.whatOsiris', 'Premium 4K gaming PC'] },
 ];
-const S3_OWN = 'media/home/s3-build-own.webp';
+// Owner, 2026-12-04 ("change this image"): the owner's exploded GILTRO ONE build on purple, full-bleed (its own badge and frame
+// trimmed off; the card draws Made to order itself). The earlier cut-out stays on disk.
+const S3_OWN = 'media/home/s3-build-own-giltro.webp';
 const shortGpu = s => (String(s || '').match(/(?:GeForce |Radeon )?(?:RTX PRO \d{4}|RTX \d{4}(?: Ti| SUPER)?|RX \d{4}(?: XTX| XT| GRE)?)/i) || [''])[0].replace(/^(RTX|RX)/, m => (m === 'RX' ? 'Radeon RX' : 'GeForce RTX'));
 // by speed class, not by the model number (2026-12-03: a Radeon RX 9070 is not faster than an RTX 5090 because 9070 > 5090);
 // within a class GeForce first
@@ -283,7 +285,7 @@ const s3Price = (a, b) => (b != null && b !== a
   ? t('s3.range', 'from {a} to {b}', { a: `<span data-price="${a}">${money(a)}</span>`, b: `<span data-price="${b}">${money(b)}</span>` })
   : t('s3.from', 'from {a}', { a: `<span data-price="${a}">${money(a)}</span>` }));
 const s3Card = ({ href, badge, made, img, alt, name, l1, l2, price, cta }) => `<article class="s3-card">
-    <a class="s3-media" href="${href}" tabindex="-1" aria-hidden="true"><img class="s3-img" src="${img}" alt="${esc(alt)}" loading="lazy" decoding="async"><span class="s3-badge${made ? ' is-made' : ''}">${badge}</span></a>
+    <a class="s3-media${made ? ' is-photo' : ''}" href="${href}" tabindex="-1" aria-hidden="true"><img class="s3-img" src="${img}" alt="${esc(alt)}" loading="lazy" decoding="async"><span class="s3-badge${made ? ' is-made' : ''}">${badge}</span></a>
     <h3 class="s3-name"><a href="${href}">${esc(name)}</a></h3><p class="s3-l1">${esc(l1)}</p><p class="s3-l2">${esc(l2)}</p>
     <p class="s3-price">${price}</p><a class="s3-btn" href="${href}">${cta}</a></article>`;
 {

@@ -4,8 +4,8 @@
 // (the opening film went on 2026-12-03, owner: "the hero film remove"). Left out on purpose: claims that are not
 // GILTRO's (another house's anniversary, its celebrity clients and press), another brand's glasses and car badge.
 // Mounted by shop.js only on the plain category page; a search or a filter shows the list alone.
-import { t, esc, reduceMotion } from './ui.js?v=5ac0d30fa3';
-import { PRODUCTS } from './catalog.js?v=5ac0d30fa3';
+import { t, esc, reduceMotion } from './ui.js?v=a1937222a7';
+import { PRODUCTS } from './catalog.js?v=a1937222a7';
 
 const IMG = 'media/phones/atelier/';
 // exact filters (facets.js: Model, Collection), never the fuzzy search: "Fold" must not also find "Gold"
@@ -49,7 +49,7 @@ const sm = src => src.replace('/cutout/', '/cutout-sm/');
 const piece = p => `<a class="mx-piece" href="${page(p.id)}">
     <span class="mx-shot"><img src="${esc(p.photo.src)}" srcset="${esc(sm(p.photo.src))} 640w, ${esc(p.photo.src)} 1600w" sizes="(max-width: 700px) 46vw, 24vw" alt="${esc(p.name)}" loading="lazy" decoding="async" width="1600" height="2000">
       ${p.photo.angles?.[1] ? `<img class="mx-alt" src="${esc(sm(p.photo.angles[1].src))}" alt="" loading="lazy" decoding="async" width="640" height="800">` : ''}</span>
-    <span class="mx-cap"><small>${esc(p.device)}</small><b>${esc(p.edition)}</b>${p.limited ? `<em>${t('mx.one', 'One of {n}', { n: p.limited })}</em>` : ''}</span></a>`;
+    <span class="mx-cap"><small>${esc(p.device)}</small><b>${esc(p.edition)}</b>${p.colors?.length > 1 ? `<i class="mx-dots" title="${t('mx.leathers', 'In {n} leathers', { n: p.colors.length })}">${p.colors.map(c => `<i style="--sw:${esc(c.c1 || '#333')}"></i>`).join('')}</i>` : ''}${p.limited ? `<em>${t('mx.one', 'One of {n}', { n: p.limited })}</em>` : ''}</span></a>`;
 
 function html() {
   const lux = PRODUCTS.filter(p => p.cat === 'luxury-phones' && p.photo?.src);

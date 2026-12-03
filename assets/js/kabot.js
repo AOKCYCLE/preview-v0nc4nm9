@@ -11,23 +11,23 @@
 // plus a few intents with their own logic: product search, "a PC for <game / resolution> under <budget>", series,
 // categories. Questions he could not answer are kept on this device (localStorage "ka.unanswered") so the owner can see
 // what to teach him next: open the browser console and run kaUnanswered().
-import { $, $$, t, esc, money, mediaHTML, hydrateMedia, ICON } from './ui.js?v=5ac0d30fa3';
-import { PRODUCTS, CATEGORIES, SERIES, cat, catCount, catsFor, PC_FINDER, pcMatches, pcBuilds, pageOf } from './catalog.js?v=5ac0d30fa3';
-import { search } from './search.js?v=5ac0d30fa3';
-import { kaSVG, setMood, trackEyes } from './ka.js?v=5ac0d30fa3';
-import { BRAND, WARRANTY_YEARS, PAYMENTS, MARKETS, API_BASE, REMOTE } from './config.js?v=5ac0d30fa3';
-import { PROMISE } from './finder.js?v=5ac0d30fa3';
-import { WTY_MAX } from './warranty.js?v=5ac0d30fa3';
-import { eventGreeting } from './events.js?v=5ac0d30fa3';
+import { $, $$, t, esc, money, mediaHTML, hydrateMedia, ICON } from './ui.js?v=a1937222a7';
+import { PRODUCTS, CATEGORIES, SERIES, cat, catCount, catsFor, PC_FINDER, pcMatches, pcBuilds, pageOf } from './catalog.js?v=a1937222a7';
+import { search } from './search.js?v=a1937222a7';
+import { kaSVG, setMood, trackEyes } from './ka.js?v=a1937222a7';
+import { BRAND, WARRANTY_YEARS, PAYMENTS, MARKETS, API_BASE, REMOTE } from './config.js?v=a1937222a7';
+import { PROMISE } from './finder.js?v=a1937222a7';
+import { WTY_MAX } from './warranty.js?v=a1937222a7';
+import { eventGreeting } from './events.js?v=a1937222a7';
 
-const KB = await fetch(new URL('../../data/ka/knowledge.json?v=5ac0d30fa3', import.meta.url)).then(r => (r.ok ? r.json() : { entries: [] })).catch(() => ({ entries: [] }));
+const KB = await fetch(new URL('../../data/ka/knowledge.json?v=a1937222a7', import.meta.url)).then(r => (r.ok ? r.json() : { entries: [] })).catch(() => ({ entries: [] }));
 // 3. the site's news and blog feed (data/news.json, refreshed by tools/news/fetch_news.py): Ra stays up to date with
 //    every launch, leak and trend the news section carries (owner, 2026-11-28: "learn from the blogs so he's always trendy").
 // 4. Ra's own blog (data/blog.json, written by tools/news/ra_blog.py after every news refresh): his articles on each game,
 //    brand and field, and his dictionary of the words the news uses (owner, 2026-12-02: "keep feeding Ra with this news").
 //    Asked about the news, he answers with his own articles first; asked "what is DLSS?", from his dictionary.
-const BLOG_P = fetch(new URL('../../data/blog.json?v=5ac0d30fa3', import.meta.url)).then(r => (r.ok ? r.json() : null)).catch(() => null);
-const NEWS = await fetch(new URL('../../data/news.json?v=5ac0d30fa3', import.meta.url)).then(r => (r.ok ? r.json() : { items: [] })).then(j => j.items || []).catch(() => []);
+const BLOG_P = fetch(new URL('../../data/blog.json?v=a1937222a7', import.meta.url)).then(r => (r.ok ? r.json() : null)).catch(() => null);
+const NEWS = await fetch(new URL('../../data/news.json?v=a1937222a7', import.meta.url)).then(r => (r.ok ? r.json() : { items: [] })).then(j => j.items || []).catch(() => []);
 const BLOG = (await BLOG_P) || { posts: [], glossary: {}, games: {} };
 const siteLang = () => document.documentElement.lang || 'en';
 let lang = siteLang();

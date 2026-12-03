@@ -3,9 +3,9 @@
 // overview, orders with tracking, the wishlist, saved delivery / billing addresses, and profile & security (name, phone,
 // news by e-mail, password change, sign out, close the account). Guest checkout stays: nobody must sign up to buy.
 // The API is backend/accounts.py; shopper.js keeps the session, the wishlist and the synced cart.
-import { initPage, t, esc, toast, ICON, countries, countryName, byId, productCard, hydrateMedia, market } from './ui.js?v=5ac0d30fa3';
-import { REMOTE, BRAND } from './config.js?v=5ac0d30fa3';
-import { api, state, setMe, init as initShopper } from './shopper.js?v=5ac0d30fa3';
+import { initPage, t, esc, toast, ICON, countries, countryName, byId, productCard, hydrateMedia, market } from './ui.js?v=a1937222a7';
+import { REMOTE, BRAND } from './config.js?v=a1937222a7';
+import { api, state, setMe, init as initShopper } from './shopper.js?v=a1937222a7';
 
 initPage();
 for (const f of ['checkout.css', 'retail.css']) if (!document.querySelector(`link[href*="${f}"]`)) document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL(`../css/${f}`, import.meta.url).href }));
