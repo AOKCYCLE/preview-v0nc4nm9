@@ -5,8 +5,8 @@
 // Add to cart, Contact a manager, a shareable link and a printable specification.
 // Curated builds (owner, 2026-12-02: "need to have all this" — Caviar's Curated builds strip, Automotive and Other, as
 // concepts only): a theme, a row of studio photos, and each opens its build here to be made your own.
-import { initPage, $, $$, t, tr, esc, money, taxNote, cart, flyToCart, toast, isAr } from './ui.js?v=ac1295c2f0';
-import { DATA, DESIGNS, by, AED, fresh, encode, decode, designOf, priceNet, to3d, layoutUsd } from './phone-build-code.js?v=ac1295c2f0';
+import { initPage, $, $$, t, tr, esc, money, taxNote, cart, flyToCart, toast, isAr } from './ui.js?v=5ac0d30fa3';
+import { DATA, DESIGNS, by, AED, fresh, encode, decode, designOf, priceNet, to3d, layoutUsd } from './phone-build-code.js?v=5ac0d30fa3';
 
 initPage();
 const L = o => (isAr() && o.ar) || o.name;
@@ -28,7 +28,7 @@ const code = () => encode(S);
 
 // ── 3D ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 let viewer = null, queued = 0;
-import('./phone-3d.js?v=ac1295c2f0').then(({ createViewer }) => { viewer = createViewer($('#pb-canvas')); show3d(); }).catch(e => { console.warn('3D', e); $('[data-pb-stage]')?.classList.add('no-3d'); });
+import('./phone-3d.js?v=5ac0d30fa3').then(({ createViewer }) => { viewer = createViewer($('#pb-canvas')); show3d(); }).catch(e => { console.warn('3D', e); $('[data-pb-stage]')?.classList.add('no-3d'); });
 const show3d = () => { if (!viewer) return; cancelAnimationFrame(queued); queued = requestAnimationFrame(() => viewer.set(to3d(S))); };
 
 // ── the steps ────────────────────────────────────────────────────────────────────────────────────────────────────

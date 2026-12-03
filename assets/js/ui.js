@@ -1,17 +1,17 @@
 // Shared site chrome + motion system: header/mega menu, footer, market & currency, cart,
 // search, page transitions, word reveals, tilt cards, lazy 3D product media.
-import { BRAND, MARKETS, DEFAULT_MARKET, PAYMENTS, PAY_MARKS, TABBY, NO_SHIP, CURRENCIES, COUNTRY_CURRENCY, PARTNER_ICONS, COUNTRY_SITES } from './config.js?v=ac1295c2f0';
-import { t, tr, tx, getLang, setLang, applyI18n, numLocale, langInfo, LANGS } from './i18n.js?v=ac1295c2f0';
-import { reprice } from './catalog.js?v=ac1295c2f0';
-import { shelfNet, shelfCat } from './pricing.js?v=ac1295c2f0';
-import { CATEGORIES, GROUPS, SERIES, PRODUCTS, byId, byNumber, idOfNumber, NUMBER_QUERY, seriesProducts, fromPrice, cat, catCount, PC_FINDER, pcMatches, TIERS, OFF_LIST, SEARCHABLE, pageOf } from './catalog.js?v=ac1295c2f0';
-import * as CATALOG from './catalog.js?v=ac1295c2f0';   // CATALOG.PX: every photo's sizes (read this way so an older catalog.js still loads)
-import { glyph, LOGO, wordmark, productSVG, phoneArt, ACCENT_HEX } from './art.js?v=ac1295c2f0';
-import { search } from './search.js?v=ac1295c2f0';
-import { REMOTE, PROCESSING_FEE } from './config.js?v=ac1295c2f0';
-import { track, gaItem } from './track.js?v=ac1295c2f0';
-import { cmpCount, inCmp, toggleCmp, CMP_MAX } from './compare.js?v=ac1295c2f0';
-import { serverChoices, formLabel, socketsLabel, SERVER_LINES } from './server-facts.js?v=ac1295c2f0';   // the Servers menu (owner, 2026-11-29)
+import { BRAND, MARKETS, DEFAULT_MARKET, PAYMENTS, PAY_MARKS, TABBY, NO_SHIP, CURRENCIES, COUNTRY_CURRENCY, PARTNER_ICONS, COUNTRY_SITES } from './config.js?v=5ac0d30fa3';
+import { t, tr, tx, getLang, setLang, applyI18n, numLocale, langInfo, LANGS } from './i18n.js?v=5ac0d30fa3';
+import { reprice } from './catalog.js?v=5ac0d30fa3';
+import { shelfNet, shelfCat } from './pricing.js?v=5ac0d30fa3';
+import { CATEGORIES, GROUPS, SERIES, PRODUCTS, byId, byNumber, idOfNumber, NUMBER_QUERY, seriesProducts, fromPrice, cat, catCount, PC_FINDER, pcMatches, TIERS, OFF_LIST, SEARCHABLE, pageOf } from './catalog.js?v=5ac0d30fa3';
+import * as CATALOG from './catalog.js?v=5ac0d30fa3';   // CATALOG.PX: every photo's sizes (read this way so an older catalog.js still loads)
+import { glyph, LOGO, wordmark, productSVG, phoneArt, ACCENT_HEX } from './art.js?v=5ac0d30fa3';
+import { search } from './search.js?v=5ac0d30fa3';
+import { REMOTE, PROCESSING_FEE } from './config.js?v=5ac0d30fa3';
+import { track, gaItem } from './track.js?v=5ac0d30fa3';
+import { cmpCount, inCmp, toggleCmp, CMP_MAX } from './compare.js?v=5ac0d30fa3';
+import { serverChoices, formLabel, socketsLabel, SERVER_LINES } from './server-facts.js?v=5ac0d30fa3';   // the Servers menu (owner, 2026-11-29)
 
 // The server writes a storefront page's <title> for search engines (backend/seo.py marks it data-seo). In English
 // it stays: page scripts that set document.title (product.js, shop.js…) leave it as Google indexed it.
@@ -254,7 +254,7 @@ const mio = new IntersectionObserver(entries => entries.forEach(async e => {
   if (!e.isIntersecting) return; mio.unobserve(e.target);
   const el = e.target, { size, ...spec } = JSON.parse(el.dataset.shot);
   try {
-    studio ||= await import('./studio.js?v=ac1295c2f0');
+    studio ||= await import('./studio.js?v=5ac0d30fa3');
     const url = await studio.shot(spec, size);
     const img = new Image(); img.alt = el.getAttribute('aria-label') || ''; img.src = url;
     await img.decode().catch(() => {});
@@ -421,7 +421,7 @@ function readyMedia(media, size, alt, frameBox = 1) {
   el.dataset.h = 1;
   const ready = (async () => {
     const { size: s, ...spec } = JSON.parse(el.dataset.shot);
-    studio ||= await import('./studio.js?v=ac1295c2f0');
+    studio ||= await import('./studio.js?v=5ac0d30fa3');
     const img = new Image(); img.alt = alt || ''; img.src = await studio.shot(spec, s); await img.decode().catch(() => {});
     el.append(img); el.classList.add('loaded');
   })().catch(() => el.classList.add('failed'));
@@ -967,7 +967,7 @@ export function renderCart() {
         <button type="button" class="btn btn-ghost" data-cart-help data-cart-ra-mood="wave">${t('cart.help', 'Help me choose, Ra')}</button>
       </div></div>`;
     foot.innerHTML = '';
-    import('./ka.js?v=ac1295c2f0').then(({ kaSVG }) => {   // loaded on demand: ka.js itself imports this file
+    import('./ka.js?v=5ac0d30fa3').then(({ kaSVG }) => {   // loaded on demand: ka.js itself imports this file
       const spot = $('[data-cart-ra]', body); if (!spot || spot.firstChild) return;
       spot.innerHTML = kaSVG(132); const ra = $('.ka', spot); if (!ra) return;
       ra.dataset.mood = 'sad';
@@ -1214,7 +1214,7 @@ function bindGlobal() {
       toast(t('toast.added', 'Added to cart: {name}', { name: p.name }));
     }
     else if (el.matches('[data-toast]')) { e.preventDefault(); toast(el.dataset.toast); }
-    else if (el.matches('[data-checkout]')) { e.preventDefault(); closeLayers(); import('./checkout.js?v=ac1295c2f0').then(m => m.openCheckout()).catch(err => { console.error(err); toast(t('co.fail', 'The checkout could not open. Please try again.')); }); }
+    else if (el.matches('[data-checkout]')) { e.preventDefault(); closeLayers(); import('./checkout.js?v=5ac0d30fa3').then(m => m.openCheckout()).catch(err => { console.error(err); toast(t('co.fail', 'The checkout could not open. Please try again.')); }); }
     else if (el.matches('[data-acc]')) { const open = el.getAttribute('aria-expanded') === 'true'; if (el.closest('[data-acc-single]')) $$('[data-acc]', el.closest('[data-acc-single]')).forEach(b => b.setAttribute('aria-expanded', 'false')); el.setAttribute('aria-expanded', String(!open)); }
     else if (el.matches('[data-qty]')) { const it = items.find(i => i.key === el.dataset.qty); it && cart.setQty(it.key, it.qty + +el.dataset.d); }
     else if (el.matches('[data-rm]')) cart.remove(el.dataset.rm);
@@ -1257,7 +1257,7 @@ export function initPage() {
   // today's occasion, if any: Ra's outfit, the logo, the snow (all automatic). A ?event= preview is kept for the visit
   // right away, before a page rewrites its address.
   try { const ev = new URLSearchParams(location.search).get('event'); if (ev) sessionStorage.setItem('sekhem.event', ev); } catch { /* private mode */ }
-  import('./events.js?v=ac1295c2f0').catch(() => {});
+  import('./events.js?v=5ac0d30fa3').catch(() => {});
   applyI18n();
   // brand name has one source of truth (config.js BRAND.name): page titles and [data-brand] text follow it
   document.title = document.title.split('GILTRO').join(BRAND.name); $$('[data-brand]').forEach(el => (el.textContent = BRAND.name)); $$('[data-wordmark]').forEach(el => (el.innerHTML = wordmark(BRAND.name)));
@@ -1267,11 +1267,11 @@ export function initPage() {
   const pid = /product\.html$/.test(location.pathname) && new URLSearchParams(location.search).get('id');
   if (pid) { const pp = byId(pid); track('view_item', { items: [gaItem(pp || { id: pid })], value: pp?.price ?? undefined }); }
   watchLists();
-  if (REMOTE) import('./shopper.js?v=ac1295c2f0').then(m => m.init()).catch(e => console.warn('shopper', e));
+  if (REMOTE) import('./shopper.js?v=5ac0d30fa3').then(m => m.init()).catch(e => console.warn('shopper', e));
   // motion layer (GSAP + ScrollTrigger + Lenis, React Bits ports) starts once the page script has rendered its content
-  if (window.gsap) import('./motion.js?v=ac1295c2f0').then(m => setTimeout(m.initMotion, 0)).catch(e => console.warn('motion', e));
+  if (window.gsap) import('./motion.js?v=5ac0d30fa3').then(m => setTimeout(m.initMotion, 0)).catch(e => console.warn('motion', e));
   // Ra, the offline chat assistant (kabot.js): every page but the catalogue and the PC builder, which have Ra built in
-  if (!document.body.matches('.page-catalog, .page-cfg')) setTimeout(() => import('./kabot.js?v=ac1295c2f0').then(m => m.mountKa()).catch(e => console.warn('Ra', e)), 1200);
+  if (!document.body.matches('.page-catalog, .page-cfg')) setTimeout(() => import('./kabot.js?v=5ac0d30fa3').then(m => m.mountKa()).catch(e => console.warn('Ra', e)), 1200);
 }
 
 export { t, tr, L as loc, glyph, CATEGORIES, SERIES, PRODUCTS, byId, fromPrice };

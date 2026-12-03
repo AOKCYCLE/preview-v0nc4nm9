@@ -2,9 +2,9 @@
 // lesson, how this will be built — make Ra speak like it is very premium and rare"). A full-screen chapter book: Ra (the
 // real 3D mascot, ka.js) tells the story of THIS build — its edition, coolant, parts and fittings — in seven chapters,
 // each with its own picture, and the last one ends on "Order now". Opened by concept.js → openLesson().
-import { $, $$, t, esc, money, reduceMotion } from './ui.js?v=ac1295c2f0';
-import { kaSVG, setMood } from './ka.js?v=ac1295c2f0';
-import { BUILD_DAYS, madeBadge } from './elixir.js?v=ac1295c2f0';
+import { $, $$, t, esc, money, reduceMotion } from './ui.js?v=5ac0d30fa3';
+import { kaSVG, setMood } from './ka.js?v=5ac0d30fa3';
+import { BUILD_DAYS, madeBadge } from './elixir.js?v=5ac0d30fa3';
 
 // the words appear one after another, as if Ra were saying them
 const say = s => String(s).split(/(\s+)/).map((w, i) => (/^\s+$/.test(w) ? w : `<span style="--w:${i}">${esc(w)}</span>`)).join('');

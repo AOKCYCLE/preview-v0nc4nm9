@@ -7,7 +7,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/+esm';
 import { RoomEnvironment } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/environments/RoomEnvironment.js/+esm';
-import { makeMats, makeGPU, ACCENTS } from './pc3d.js?v=ac1295c2f0';
+import { makeMats, makeGPU, ACCENTS } from './pc3d.js?v=5ac0d30fa3';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const lerp = (a, b, t) => a + (b - a) * t;

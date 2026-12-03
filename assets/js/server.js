@@ -3,11 +3,11 @@
 // the part sections in the middle, the build card on the right with the live 3D server, lid off (server3d.js), where
 // every part you choose drops into its place. Below: the quote form. The Buy is the shop's warm-white primary with the
 // lime light on its edge, and it follows the customer down the page.
-import { initPage, kycChip, $, $$, t, tr, esc, money, taxNote, market, mediaHTML, hydrateMedia, refreshPrices, toast, ICON, reduceMotion, animateNumber, complianceHTML } from './ui.js?v=ac1295c2f0';
-import { shelfNet } from './pricing.js?v=ac1295c2f0';
-import { CHASSIS, CPUS, DIMMS, GPUS, DRIVES, NICS, SUPPORT, OS, licCores, DEFAULT, PRESETS, find, check, price, AKR_MODELS, AKR_FAMILIES, maxGpus } from './server-parts.js?v=ac1295c2f0';
-import { BRAND } from './config.js?v=ac1295c2f0';
-import { sfx, equip, tick } from './sfx.js?v=ac1295c2f0';
+import { initPage, kycChip, $, $$, t, tr, esc, money, taxNote, market, mediaHTML, hydrateMedia, refreshPrices, toast, ICON, reduceMotion, animateNumber, complianceHTML } from './ui.js?v=5ac0d30fa3';
+import { shelfNet } from './pricing.js?v=5ac0d30fa3';
+import { CHASSIS, CPUS, DIMMS, GPUS, DRIVES, NICS, SUPPORT, OS, licCores, DEFAULT, PRESETS, find, check, price, AKR_MODELS, AKR_FAMILIES, maxGpus } from './server-parts.js?v=5ac0d30fa3';
+import { BRAND } from './config.js?v=5ac0d30fa3';
+import { sfx, equip, tick } from './sfx.js?v=5ac0d30fa3';
 
 // a server's total is a shelf price like every price in the shop: it ends in 99 in the visitor's currency (pricing.js)
 const shelf = v => (v == null ? null : shelfNet(v, market(), 'servers'));
@@ -182,7 +182,7 @@ function spec3D() {
   };
 }
 let stage = null;
-import('./server3d.js?v=ac1295c2f0')
+import('./server3d.js?v=5ac0d30fa3')
   .then(m => m.createServerStage($('#srv-canvas'), { spec: spec3D(), accent: 'ivory' }))
   .then(s => { stage = s; stage.setSpec(spec3D()); stage.focus(current === 'chassis' ? null : current); stage.install('chassis'); })
   .catch(err => console.warn('3D server unavailable', err));
@@ -294,6 +294,6 @@ function followBuy() {
   if (quote) new IntersectionObserver(([e]) => { atQuote = e.isIntersecting; sync(); }, { threshold: .15 }).observe(quote);   // the form is on screen: no need
 }
 // the button in the website's colours, with the lime light that travels the home page's "Configure your PC" button
-import('./motion.js?v=ac1295c2f0').then(m => $$('.cx-buy').forEach(b => m.starBorder(b, { color: '#B7F34A', trailColor: '#F2F0EA', duration: 5.5, thickness: 1.4, trailLength: .34, glow: .7, outset: 3 }))).catch(() => {});
+import('./motion.js?v=5ac0d30fa3').then(m => $$('.cx-buy').forEach(b => m.starBorder(b, { color: '#B7F34A', trailColor: '#F2F0EA', duration: 5.5, thickness: 1.4, trailLength: .34, glow: .7, outset: 3 }))).catch(() => {});
 
 fixCounts(); render(); followBuy();

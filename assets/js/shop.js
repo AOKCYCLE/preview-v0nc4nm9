@@ -1,19 +1,19 @@
-import { kaSVG } from './ka.js?v=ac1295c2f0';
-import { initPage, $, $$, t, tr, L, Llist, esc, market, productCard, hydrateMedia, refreshPrices, mediaHTML, ICON, glyph, isAr } from './ui.js?v=ac1295c2f0';
-import { hasShowcase, showcaseHTML, mountShowcase } from './series-showcase.js?v=ac1295c2f0';   // the interactive series showcase (owner, 2026-11-29)
-import { PRODUCTS, CATEGORIES, GROUPS, SERIES, catsFor, catParam, cat, stressCatalog, seriesProducts, PC_FINDER, pcMatches, pcBuilds, pcEditions, byId, GAME_REQ, idOfNumber, NUMBER_QUERY, OFF_LIST, SEARCHABLE } from './catalog.js?v=ac1295c2f0';
+import { kaSVG } from './ka.js?v=5ac0d30fa3';
+import { initPage, $, $$, t, tr, L, Llist, esc, market, productCard, hydrateMedia, refreshPrices, mediaHTML, ICON, glyph, isAr } from './ui.js?v=5ac0d30fa3';
+import { hasShowcase, showcaseHTML, mountShowcase } from './series-showcase.js?v=5ac0d30fa3';   // the interactive series showcase (owner, 2026-11-29)
+import { PRODUCTS, CATEGORIES, GROUPS, SERIES, catsFor, catParam, cat, stressCatalog, seriesProducts, PC_FINDER, pcMatches, pcBuilds, pcEditions, byId, GAME_REQ, idOfNumber, NUMBER_QUERY, OFF_LIST, SEARCHABLE } from './catalog.js?v=5ac0d30fa3';
 // a series sold only from its own page (ELIXIR, owner 2026-12-01): an old link to its shop list opens that page
 if (OFF_LIST.has(new URLSearchParams(location.search).get('series'))) location.replace('elixir.html');
 // shop.html?q=416 — a shop number goes straight to its product (the search box does the same)
 { const m = (new URLSearchParams(location.search).get('q') || '').match(NUMBER_QUERY), id = m && idOfNumber(+m[1]); if (id) location.replace(`product.html?id=${encodeURIComponent(id)}`); }
-import { part } from './parts.js?v=ac1295c2f0';
-import { familyOf, familyKey, familyCmp } from './families.js?v=ac1295c2f0';
-import { search } from './search.js?v=ac1295c2f0';
-import { ACCENT_HEX } from './art.js?v=ac1295c2f0';
-import { BRAND } from './config.js?v=ac1295c2f0';
-import { facetsFor, valuesOf, facetLabel, valueLabel, sortValues, SWATCH, editionColour } from './facets.js?v=ac1295c2f0';
-import { getLang } from './i18n.js?v=ac1295c2f0';
-import { track } from './track.js?v=ac1295c2f0';   // analytics, built in (owner, 2026-11-29): the shop's search box is a search too
+import { part } from './parts.js?v=5ac0d30fa3';
+import { familyOf, familyKey, familyCmp } from './families.js?v=5ac0d30fa3';
+import { search } from './search.js?v=5ac0d30fa3';
+import { ACCENT_HEX } from './art.js?v=5ac0d30fa3';
+import { BRAND } from './config.js?v=5ac0d30fa3';
+import { facetsFor, valuesOf, facetLabel, valueLabel, sortValues, SWATCH, editionColour } from './facets.js?v=5ac0d30fa3';
+import { getLang } from './i18n.js?v=5ac0d30fa3';
+import { track } from './track.js?v=5ac0d30fa3';   // analytics, built in (owner, 2026-11-29): the shop's search box is a search too
 
 initPage();
 const q = new URLSearchParams(location.search || document.querySelector('meta[name="sekhem-page"]')?.content || '');   // a real category page names its category in a meta tag
@@ -116,7 +116,7 @@ function renderHead() {
   if (intro && (plain ? intro.dataset.cat !== S.cat : intro.dataset.cat)) {
     intro.dataset.cat = plain ? S.cat : '';
     if (!plain) intro.innerHTML = '';
-    else import('./catintro.js?v=ac1295c2f0').then(m => m.mountIntro(intro, S.cat, SOURCE.filter(p => catsFor(S.cat).includes(p.cat)),
+    else import('./catintro.js?v=5ac0d30fa3').then(m => m.mountIntro(intro, S.cat, SOURCE.filter(p => catsFor(S.cat).includes(p.cat)),
       o => { const u = new URLSearchParams({ cat: S.cat, ...(o.brand ? { brand: o.brand } : {}), ...(o.f ? { f: o.f } : {}) }); return `shop.html?${u}`; }, L(c))).catch(e => console.warn('intro', e));
   }
   // the luxury phones open on the GILTRO Atelier landing (owner, 2026-12-03: "the landing page here"); a search, a filter
@@ -124,7 +124,7 @@ function renderHead() {
   const atl = $('[data-atelier]');
   if (atl) {
     const show = S.cat === 'luxury-phones' && !s && !S.q && !S.help && !finder.length && !S.for && !S.brands.size && !Object.values(S.f).some(x => x.size) && S.min == null && S.max == null;
-    import('./atelier.js?v=ac1295c2f0').then(m => (show ? m.mountAtelier(atl) : m.unmountAtelier(atl))).catch(e => console.warn('atelier', e));
+    import('./atelier.js?v=5ac0d30fa3').then(m => (show ? m.mountAtelier(atl) : m.unmountAtelier(atl))).catch(e => console.warn('atelier', e));
   }
   // the server's guide is for the plain category or for one finder filter on it (backend/seo_finder.py intent pages)
   const picked = Object.entries(S.pc).filter(([, v]) => v);

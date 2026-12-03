@@ -3,10 +3,10 @@
 // Two doors (Components · Accessories), then every category as a tile with a real product photo, and Ra, the GILTRO
 // mascot, as a live guide: he greets, asks what you are shopping for, marks the categories that fit, and tells you what is
 // inside any category you point at. Styles: obsidian.css → "Catalogue page".
-import { eventGreeting, EVENT } from './events.js?v=ac1295c2f0';
-import { initPage, initReveals, $, $$, t, L, esc, money, mediaHTML, hydrateMedia, ICON, reduceMotion } from './ui.js?v=ac1295c2f0';
-import { PRODUCTS, CATEGORIES, cat, catCount } from './catalog.js?v=ac1295c2f0';
-import { kaSVG, setMood, trackEyes } from './ka.js?v=ac1295c2f0';
+import { eventGreeting, EVENT } from './events.js?v=5ac0d30fa3';
+import { initPage, initReveals, $, $$, t, L, esc, money, mediaHTML, hydrateMedia, ICON, reduceMotion } from './ui.js?v=5ac0d30fa3';
+import { PRODUCTS, CATEGORIES, cat, catCount } from './catalog.js?v=5ac0d30fa3';
+import { kaSVG, setMood, trackEyes } from './ka.js?v=5ac0d30fa3';
 
 initPage();
 
