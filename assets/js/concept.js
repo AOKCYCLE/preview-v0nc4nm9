@@ -1,9 +1,9 @@
 // The ELIXIR builds (elixir.html; owner, 2026-11-30: our own name for HYPERPC's "Concept" idea: ELIXIR, chosen by the owner, after hyperpc.ae/concept: "5 builds black, 5 white … with the
 // specs"; "when I click Explore it takes me to a new page"). Data: config.js → CONCEPT. Styles: obsidian.css → "Concept".
-import { $, $$, t, esc, money, isAr, ICON, reduceMotion, finePointer, market, cart, toast, flyToCart, closeLayers } from './ui.js?v=6110aa18bb';
-import { byId } from './catalog.js?v=6110aa18bb';
-import { CONCEPT } from './config.js?v=6110aa18bb';
-import { COOLANTS, coolant, coolSrc, coolSku, hasCoolants, coolExtra, editionIncl, elixirNet, extraNet, BUILD_DAYS, madeBadge, ELIXIR, loopOf, loopCount } from './elixir.js?v=6110aa18bb';
+import { $, $$, t, esc, money, isAr, ICON, reduceMotion, finePointer, market, cart, toast, flyToCart, closeLayers } from './ui.js?v=e3ae331418';
+import { byId } from './catalog.js?v=e3ae331418';
+import { CONCEPT } from './config.js?v=e3ae331418';
+import { COOLANTS, coolant, coolSrc, coolSku, hasCoolants, coolExtra, editionIncl, elixirNet, extraNet, BUILD_DAYS, madeBadge, ELIXIR, loopOf, loopCount } from './elixir.js?v=e3ae331418';
 
 // ── ELIXIR: five custom-loop builds in black or white, each in seven coolant colours (owner, 2026-11-30) ──────────
 // Five cards, each with its own black / white choice and coolant swatches: the photo, the name, one line, the exact
@@ -106,10 +106,10 @@ export function mountConcept() {
       price: b.price(col, k), _net: (editionIncl(b.id, col) + coolExtra(k)) / 1.05, media: { kind: 'img', src: coolSrc(b.photo(col), k) },
       href: `elixir.html#${b.id}` });
     if (from) flyToCart(from);
-    setTimeout(() => { closeLayers(); import('./checkout.js?v=6110aa18bb').then(m => m.openCheckout()); }, 150);
+    setTimeout(() => { closeLayers(); import('./checkout.js?v=e3ae331418').then(m => m.openCheckout()); }, 150);
   };
   // Learn more: Ra's lesson on how THIS build is made (ralesson.js), in the edition and coolant chosen on the card
-  const lesson = (b, col, k) => import('./ralesson.js?v=6110aa18bb').then(m => m.openLesson(b, {
+  const lesson = (b, col, k) => import('./ralesson.js?v=e3ae331418').then(m => m.openLesson(b, {
     col, cool: k, coolName: coolName(k), edName: edName(col), price: b.price(col, k), photo: coolSrc(b.photo(col), k), glow: coolant(k)[2],
     loopN: loopCount(b.id), spec: key => b.sp(key), parts: keys => tiles(b, keys), blocks: blocks(b), loop: loopPanel(b),
     orderLabel: `${b.preview ? t('cc.order', 'Order this build') : t('cc.orderNow', 'Order now')}${b.price(col, k) ? ` · ${money(b.price(col, k))}` : ''}`,

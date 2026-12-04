@@ -8,11 +8,11 @@
 // multi-core: Ryzen 9 9950X = 100) in power.js, GILTRO estimates from published reviews. A PC's numbers come from its
 // build's parts (parts.js), or from its own attributes and spec lines when it has no build. Prices are net AED, so the
 // value scores do not move with the visitor's currency; the prices shown do (money()).
-import { initPage, $, $$, esc, tr, L, ICON, money, mediaHTML, hydrateMedia, stockLabel, cardName, isWide, CARD_BOX, CATEGORIES, byId, reduceMotion } from './ui.js?v=6110aa18bb';
-import { cmpIds, cmpGroups, removeCmp, clearCmp, CMP_MAX } from './compare.js?v=6110aa18bb';
-import { GPU_PERF, CPU_PERF } from './power.js?v=6110aa18bb';
-import { part } from './parts.js?v=6110aa18bb';
-import { BRAND } from './config.js?v=6110aa18bb';
+import { initPage, $, $$, esc, tr, L, ICON, money, mediaHTML, hydrateMedia, stockLabel, cardName, isWide, CARD_BOX, CATEGORIES, byId, reduceMotion } from './ui.js?v=e3ae331418';
+import { cmpIds, cmpGroups, removeCmp, clearCmp, CMP_MAX } from './compare.js?v=e3ae331418';
+import { GPU_PERF, CPU_PERF } from './power.js?v=e3ae331418';
+import { part } from './parts.js?v=e3ae331418';
+import { BRAND } from './config.js?v=e3ae331418';
 
 initPage();
 

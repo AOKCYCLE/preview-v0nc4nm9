@@ -10,8 +10,8 @@
 // card here — leather, storage, price and Place order — and its own page tells its story. Four to a row on a computer,
 // two on a phone, every row full; the order is merchandised so each row mixes gold, light and dark pieces and devices,
 // the signature pieces first. The collection bar shows one collection at a time.
-import { t, esc, money, taxNote, cart, closeLayers } from './ui.js?v=6110aa18bb';
-import { PRODUCTS } from './catalog.js?v=6110aa18bb';
+import { t, esc, money, taxNote, cart, closeLayers, reduceMotion } from './ui.js?v=e3ae331418';
+import { PRODUCTS } from './catalog.js?v=e3ae331418';
 
 const page = id => `product.html?id=${encodeURIComponent(id)}`;
 const COLLECTIONS = [['Zodiac', 'atl.c.zodiac', 'Zodiac'], ['Exotica', 'atl.c.exotica', 'Exotic leathers'], ['Chevron', 'atl.c.chevron', 'Chevron'],
@@ -73,20 +73,26 @@ function html() {
       <p class="mx-kicker">${t('atl.kicker', 'GILTRO Atelier')}</p>
       <h1 class="mx-title" id="mx-h">${t('mx.title', 'The art of personal technology')}</h1>
       <p class="mx-sub">${t('mx.sub', 'Exceptional smartphones transformed into extraordinary expressions of individuality.')}</p>
-      <nav class="mx-index" aria-label="${t('atl.colls', 'The collections')}">${colls.map(c => `<a href="#mx-all" data-mx-filter="${esc(c)}">${esc(collName(c))}</a>`).join('')}</nav>
+      <p class="mx-facts">${t('mx.facts', '{n} numbered pieces · {c} collections', { n: lux.length, c: colls.length })}</p>
+      <span class="mx-ctas"><a class="mx-btn" href="#mx-all">${t('mx.explore', 'Explore the collection')}</a><a class="mx-btn mx-btn-line" href="phone-configurator.html">${t('atl.cta.design', 'Design yours')}</a></span>
     </div>
     <a class="mx-scroll" href="#mx-all" aria-label="${t('mx.scroll', 'Discover the collections')}"><span></span></a>
   </section>
 
   <section class="mx-chapter mx-all" id="mx-all" aria-labelledby="mx-c">
     <header class="mx-head"><h2 id="mx-c"><small>${t('atl.kicker', 'GILTRO Atelier')}</small>${t('mx.coll', 'The Collection')}</h2><i class="mx-rule"></i>
-      <p data-mx-line>${t('mx.count', '{n} numbered pieces, each made to order.', { n: lux.length })}</p></header>
+      <p data-mx-line>${t('mx.allline', 'Each piece made to order, hand-finished and numbered.')}</p></header>
     <nav class="mx-bar" aria-label="${t('atl.colls', 'The collections')}">${chip('', t('mx.all', 'All'), lux.length, true)}${colls.map(c => chip(c, collName(c), lux.filter(p => p.collection === c).length, false)).join('')}</nav>
     <p class="mx-tax" data-tax-note>${taxNote()}</p>
     <div class="mx-grid">${lux.map(piece).join('')}</div>
   </section>
 
-  <p class="mx-bespoke"><a class="atl-btn" href="phone-configurator.html">${t('atl.cta.design', 'Design yours')}</a></p>`;
+  <section class="mx-bespoke" aria-labelledby="mx-b">
+    <p class="mx-kicker">${t('mx.bespoke.k', 'GILTRO Bespoke')}</p>
+    <h2 class="mx-bespoke-t" id="mx-b">${t('atl.cta.design', 'Design yours')}</h2><i class="mx-rule"></i>
+    <p class="mx-bespoke-x">${t('mx.bespoke.x', 'Choose the device, the metal, the leather and the engraving: a phone made for you alone, in the GILTRO configurator.')}</p>
+    <a class="mx-btn" href="phone-configurator.html">${t('mx.bespoke.go', 'Start your design')}</a>
+  </section>`;
 }
 
 export function mountAtelier(el) {
@@ -94,11 +100,24 @@ export function mountAtelier(el) {
   el.dataset.on = '1'; el.className = 'atl'; el.innerHTML = html(); document.body.classList.add('maison-on');
   const byId = id => PRODUCTS.find(p => p.id === id);
   const line = el.querySelector('[data-mx-line]'), allLine = line.textContent;
+  const bar = el.querySelector('.mx-bar'), grid = el.querySelector('.mx-grid');
   const filter = c => {
-    el.querySelectorAll('.mx-piece').forEach(a => { a.hidden = !!c && a.dataset.coll !== c; });
+    el.querySelectorAll('.mx-piece').forEach(a => { a.hidden = !!c && a.dataset.coll !== c; if (!a.hidden) a.classList.add('mx-in'); });
     el.querySelectorAll('.mx-bar [data-mx-filter]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mxFilter === c)));
     line.textContent = c ? (CH[c] ? t(...CH[c]) : collName(c)) : allLine;
+    const under = bar.getBoundingClientRect().bottom + 24, top = grid.getBoundingClientRect().top;
+    if (top < under) window.scrollTo({ top: scrollY + top - under, behavior: reduceMotion ? 'auto' : 'smooth' });
   };
+  // the collection bar stays under the site's header while the grid scrolls (the header's height changes as it scrolls)
+  const hdr = document.querySelector('.site-header');
+  let hb = -1; const pin = () => { const b = Math.max(0, Math.round(hdr?.getBoundingClientRect().bottom || 0)); if (b !== hb) { hb = b; el.style.setProperty('--mx-top', `${b}px`); } };
+  pin(); addEventListener('scroll', pin, { passive: true }); addEventListener('resize', pin); el._unpin = () => { removeEventListener('scroll', pin); removeEventListener('resize', pin); };
+  // the pieces rise into place as they come into view, a row at a time
+  if (!reduceMotion && 'IntersectionObserver' in window) {
+    el.classList.add('mx-reveal');
+    const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('mx-in'); io.unobserve(en.target); } }), { rootMargin: '0px 0px -6% 0px', threshold: .08 });
+    el.querySelectorAll('.mx-piece').forEach((a, i) => { a.style.setProperty('--mx-d', `${(i % 4) * 90}ms`); io.observe(a); });
+  }
   const setCol = (card, p, i) => {
     card.dataset.ci = i; const ph = photoOf(p, i), im = card.querySelector('.mx-shot img');
     if (ph && im) { im.srcset = `${sm(ph.src)} 640w, ${ph.src} 1600w`; im.src = ph.src; }
@@ -122,7 +141,7 @@ export function mountAtelier(el) {
       const ph = photoOf(p, ci);
       cart.add({ qty: 1, key: `${p.id}|${v?.sku || p.sku}`, id: p.id, name: p.name, href: page(p.id), sub: v ? `${v.color} · ${v.storage}` : p.short,
         price: v?.price ?? p.price, sku: v?.sku || p.sku, media: ph ? { kind: 'img', src: sm(ph.src), dark: true } : p.media });
-      closeLayers(); import('./checkout.js?v=6110aa18bb').then(m => m.openCheckout()).catch(err => console.warn('checkout', err));
+      closeLayers(); import('./checkout.js?v=e3ae331418').then(m => m.openCheckout()).catch(err => console.warn('checkout', err));
     }
   });
   // a phone's own page sends its visitor back to its card (product page "Order", maison-pdp.js), with the leather chosen there
@@ -133,7 +152,8 @@ export function mountAtelier(el) {
   if (card) {
     const p = byId(card.dataset.id), lc = +u.searchParams.get('leather') || 0;
     if (p && lc > 0 && lc < (p.colors?.length || 0)) setCol(card, p, lc);
+    card.classList.add('mx-in');
     requestAnimationFrame(() => { card.scrollIntoView({ block: 'center' }); card.classList.add('is-lit'); setTimeout(() => card.classList.remove('is-lit'), 2600); });
   }
 }
-export function unmountAtelier(el) { document.body.classList.remove('maison-on'); if (el?.dataset.on) { el.innerHTML = ''; el.className = ''; delete el.dataset.on; } }
+export function unmountAtelier(el) { document.body.classList.remove('maison-on'); el?._unpin?.(); if (el?.dataset.on) { el.innerHTML = ''; el.className = ''; delete el.dataset.on; } }

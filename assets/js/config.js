@@ -57,15 +57,15 @@ export let TABBY = false;
 export const MARKETS = {
   AE: { name: 'United Arab Emirates', ar: 'الإمارات', cur: 'AED', rate: 1,       vat: 0.05, incl: true,  tax: 'VAT', ship: 0,   freeShip: 0,    eta: '3–7', tabby: true },
   SA: { name: 'Saudi Arabia',         ar: 'السعودية', cur: 'SAR', rate: 1.0365,  vat: 0.15, incl: false, vatAtCheckout: true,  tax: 'VAT', ship: 120, freeShip: 3000, eta: '5–11', tabby: true },
-  KW: { name: 'Kuwait',               ar: 'الكويت',   cur: 'KWD', rate: 0.085895, vat: 0,    incl: false, vatAtCheckout: true,  tax: '',    ship: 150, freeShip: 3000, eta: '5–11', tabby: true },
+  KW: { name: 'Kuwait',               ar: 'الكويت',   cur: 'KWD', rate: 0.086003, vat: 0,    incl: false, vatAtCheckout: true,  tax: '',    ship: 150, freeShip: 3000, eta: '5–11', tabby: true },
   QA: { name: 'Qatar',                ar: 'قطر',      cur: 'QAR', rate: 1.0061, vat: 0,    incl: false, vatAtCheckout: true,  tax: '',    ship: 150, freeShip: 3000, eta: '5–11' },
   BH: { name: 'Bahrain',              ar: 'البحرين',  cur: 'BHD', rate: 0.10392, vat: 0.10, incl: false, vatAtCheckout: true,  tax: 'VAT', ship: 150, freeShip: 3000, eta: '5–11' },
   OM: { name: 'Oman',                 ar: 'عُمان',    cur: 'OMR', rate: 0.10627, vat: 0.05, incl: false, vatAtCheckout: true,  tax: 'VAT', ship: 150, freeShip: 3000, eta: '5–9' },
-  EG: { name: 'Egypt',                ar: 'مصر',      cur: 'EGP', rate: 15.881,   vat: 0.14, incl: false,  tax: 'VAT', ship: 300, freeShip: 6000, eta: '5–13' },
-  GB: { name: 'United Kingdom',       ar: 'المملكة المتحدة', cur: 'GBP', rate: 0.2155, vat: 0.20, incl: false, tax: 'VAT', ship: 450, freeShip: 8000, eta: '5–13' },
+  EG: { name: 'Egypt',                ar: 'مصر',      cur: 'EGP', rate: 15.846,   vat: 0.14, incl: false,  tax: 'VAT', ship: 300, freeShip: 6000, eta: '5–13' },
+  GB: { name: 'United Kingdom',       ar: 'المملكة المتحدة', cur: 'GBP', rate: 0.21621, vat: 0.20, incl: false, tax: 'VAT', ship: 450, freeShip: 8000, eta: '5–13' },
   US: { name: 'United States',        ar: 'الولايات المتحدة', cur: 'USD', rate: 0.27638, vat: 0, incl: false, tax: 'Sales tax', ship: 450, freeShip: 8000, eta: '5–13' },
-  CA: { name: 'Canada',               ar: 'كندا',     cur: 'CAD', rate: 0.39933,  vat: 0,    incl: false, tax: 'GST/HST', ship: 500, freeShip: 8000, eta: '5–13' },
-  AU: { name: 'Australia',            ar: 'أستراليا', cur: 'AUD', rate: 0.4228,  vat: 0.10, incl: false,  tax: 'GST', ship: 550, freeShip: 8000, eta: '5–13' },
+  CA: { name: 'Canada',               ar: 'كندا',     cur: 'CAD', rate: 0.4001,  vat: 0,    incl: false, tax: 'GST/HST', ship: 500, freeShip: 8000, eta: '5–13' },
+  AU: { name: 'Australia',            ar: 'أستراليا', cur: 'AUD', rate: 0.42357,  vat: 0.10, incl: false,  tax: 'GST', ship: 550, freeShip: 8000, eta: '5–13' },
   // Anywhere else in the world: priced in USD, import duties and taxes due on arrival (illustrative shipping).
   WW: { name: 'Rest of the world',    ar: 'باقي دول العالم', cur: 'USD', rate: 0.27638, vat: 0, incl: false, tax: 'Import duties', ship: 650, freeShip: 10000, eta: '5–13' },
   // Russia: high-end GPUs/CPUs are export-controlled (US/EU/UK). Keep disabled until legal sign-off.
@@ -114,11 +114,11 @@ export const SHIPPING = {
 // Prices are shown in any of these; tax and delivery still follow the delivery country. rate = units per 1 AED
 // (illustrative — wire to a live FX feed in production). Names come from the browser in the reader's language.
 export const CURRENCIES = {
-  AED: 1, USD: 0.27638, EUR: 0.25857, GBP: 0.2155, SAR: 1.0365, KWD: 0.085895, QAR: 1.0061, BHD: 0.10392, OMR: 0.10627,
-  EGP: 15.881, JOD: 0.19596, IQD: 437.38, MAD: 2.8335, TRY: 14.969, INR: 26.232, PKR: 79.83, BDT: 35.799, LKR: 96.048,
-  CNY: 1.8721, HKD: 2.1659, JPY: 45.116, KRW: 372.15, SGD: 0.36299, MYR: 1.1676, IDR: 5219.5, PHP: 18.032, THB: 9.5928,
-  AUD: 0.4228, NZD: 0.51682, CAD: 0.39933, CHF: 0.23814, SEK: 2.8962, NOK: 2.7549, DKK: 1.9309, PLN: 1.1449,
-  ZAR: 4.919, NGN: 407.86, KES: 37.212, BRL: 1.5981, MXN: 5.5424,
+  AED: 1, USD: 0.27638, EUR: 0.25919, GBP: 0.21621, SAR: 1.0365, KWD: 0.086003, QAR: 1.0061, BHD: 0.10392, OMR: 0.10627,
+  EGP: 15.846, JOD: 0.19596, IQD: 437.61, MAD: 2.8467, TRY: 14.99, INR: 26.235, PKR: 79.83, BDT: 35.682, LKR: 96.043,
+  CNY: 1.8717, HKD: 2.1652, JPY: 45.082, KRW: 370.23, SGD: 0.36301, MYR: 1.169, IDR: 5221.6, PHP: 18.075, THB: 9.5368,
+  AUD: 0.42357, NZD: 0.51999, CAD: 0.4001, CHF: 0.2387, SEK: 2.9058, NOK: 2.7661, DKK: 1.9362, PLN: 1.1502,
+  ZAR: 4.9198, NGN: 409.21, KES: 37.222, BRL: 1.6058, MXN: 5.5737,
 };
 // The currency a country starts in (anything not listed starts in US dollars).
 const EURO = 'AT BE CY DE EE ES FI FR GR HR IE IT LT LU LV MT NL PT SI SK AD MC SM VA ME XK';
@@ -336,4 +336,4 @@ export const HERO_HYPER = [
 ];
 if (HERO_HYPER?.length) HERO_BANNERS.splice(0, HERO_BANNERS.length, ...HERO_HYPER);
 // Sale campaigns (Black Friday, Eid …) from the back office: the bar and home banner load only while one is live
-if (REMOTE?.campaigns?.length) import('./campaign.js?v=6110aa18bb').then(m => m.start(REMOTE)).catch(e => console.warn('campaign', e));
+if (REMOTE?.campaigns?.length) import('./campaign.js?v=e3ae331418').then(m => m.start(REMOTE)).catch(e => console.warn('campaign', e));

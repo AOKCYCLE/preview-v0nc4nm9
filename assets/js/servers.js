@@ -4,12 +4,12 @@
 // (ak-servers-data.js): each AK R model is a server-configurator build with the shop's price; the makers' HGX and Vera
 // Rubin systems are ordered by quotation after KYC (kyc.js), 10–12 weeks — the two Vera Rubin systems show the owner's
 // price and a 6-month lead time. A maker's own system keeps the maker's name. Every server says "KYC applicable".
-import { initPage, $, $$, esc, money, taxNote, refreshPrices, mediaHTML, hydrateMedia, PRODUCTS, byId, ICON, reduceMotion, kycChip } from './ui.js?v=6110aa18bb';
-import { tr } from './i18n.js?v=6110aa18bb';
-import { inCmp } from './compare.js?v=6110aa18bb';   // ui.js handles every [data-cmp] button (toggle, toast, header count)
-import { AKR_MODELS, AKR_FAMILIES, AKR_SYSTEMS, AKR_LEAD, CHASSIS, CPUS, DIMMS, GPUS, DRIVES, find, check } from './server-parts.js?v=6110aa18bb';
-import { kycRaHTML, kycGate, kycOnEnter, kycConfirmed } from './kyc.js?v=6110aa18bb';
-import { serverFacts, serverMatches, SERVER_FILTERS, formLabel, socketsLabel } from './server-facts.js?v=6110aa18bb';   // shared with the Servers menu
+import { initPage, $, $$, esc, money, taxNote, refreshPrices, mediaHTML, hydrateMedia, PRODUCTS, byId, ICON, reduceMotion, kycChip } from './ui.js?v=e3ae331418';
+import { tr } from './i18n.js?v=e3ae331418';
+import { inCmp } from './compare.js?v=e3ae331418';   // ui.js handles every [data-cmp] button (toggle, toast, header count)
+import { AKR_MODELS, AKR_FAMILIES, AKR_SYSTEMS, AKR_LEAD, CHASSIS, CPUS, DIMMS, GPUS, DRIVES, find, check } from './server-parts.js?v=e3ae331418';
+import { kycRaHTML, kycGate, kycOnEnter, kycConfirmed } from './kyc.js?v=e3ae331418';
+import { serverFacts, serverMatches, SERVER_FILTERS, formLabel, socketsLabel } from './server-facts.js?v=e3ae331418';   // shared with the Servers menu
 
 initPage();
 const root = $('[data-srvp]');
