@@ -6,8 +6,8 @@
 // * Cart: the browser keeps the guest cart (ui.js, "cart.v1"); for a signed-in customer each change is also saved to
 //   the account, and on sign-in the saved cart and this browser's cart are merged (same line: the larger quantity).
 // * Recently viewed: the last 12 product pages opened in this browser (kept, but no page shows them since 2026-12-02).
-import { API_BASE } from './config.js?v=e3ae331418';
-import { $$, ICON, cart, esc, t, toast, byId, productCard, hydrateMedia } from './ui.js?v=e3ae331418';
+import { API_BASE } from './config.js?v=bd357d4c3f';
+import { $$, ICON, cart, esc, t, toast, byId, productCard, hydrateMedia } from './ui.js?v=bd357d4c3f';
 
 if (!document.querySelector('link[href*="retail.css"]')) document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL('../css/retail.css', import.meta.url).href }));
 
@@ -132,7 +132,7 @@ export function init() {
     mergeCart(j.cart);
     // back from "sign in to order": checkout opens again where the customer left it
     let reopen = false; try { reopen = sessionStorage.getItem('co.reopen') === '1'; sessionStorage.removeItem('co.reopen'); } catch { /* private mode */ }
-    if (reopen && cart.items.length) import('./checkout.js?v=e3ae331418').then(m => m.openCheckout()).catch(() => {});
+    if (reopen && cart.items.length) import('./checkout.js?v=bd357d4c3f').then(m => m.openCheckout()).catch(() => {});
   }).catch(() => { /* the shop works without the account service */ }).finally(() => { state.loaded = true; });
   // the home page's "Recently viewed" row is gone (owner, 2026-12-02: "remove recently viewed"); mountRecent() stays for later
   return state.ready;

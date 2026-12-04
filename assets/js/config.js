@@ -336,4 +336,4 @@ export const HERO_HYPER = [
 ];
 if (HERO_HYPER?.length) HERO_BANNERS.splice(0, HERO_BANNERS.length, ...HERO_HYPER);
 // Sale campaigns (Black Friday, Eid …) from the back office: the bar and home banner load only while one is live
-if (REMOTE?.campaigns?.length) import('./campaign.js?v=e3ae331418').then(m => m.start(REMOTE)).catch(e => console.warn('campaign', e));
+if (REMOTE?.campaigns?.length) import('./campaign.js?v=bd357d4c3f').then(m => m.start(REMOTE)).catch(e => console.warn('campaign', e));

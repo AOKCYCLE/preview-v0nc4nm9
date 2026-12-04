@@ -1,12 +1,12 @@
 // Secure checkout: the cart becomes a real order in the back office (POST /api/v1/store/orders). The server re-prices
 // every line, checks stock, computes delivery and tax for the delivery country and returns the order number.
 // No card is charged here: the buyer chooses how to pay and GILTRO confirms (no payment gateway is connected).
-import { API_BASE, PAYMENTS, BRAND, NO_SHIP, SHIPPING } from './config.js?v=e3ae331418';
-import { cart, cartItems, totals, market, money, esc, t, toast, stockLabel, orderEta, USA_DAYS, countries, flagHTML } from './ui.js?v=e3ae331418';
-import { numLocale } from './i18n.js?v=e3ae331418';
-import { byId } from './catalog.js?v=e3ae331418';
-import { track } from './track.js?v=e3ae331418';
-import { state as shopper, api as accApi, init as shopperInit } from './shopper.js?v=e3ae331418';
+import { API_BASE, PAYMENTS, BRAND, NO_SHIP, SHIPPING } from './config.js?v=bd357d4c3f';
+import { cart, cartItems, totals, market, money, esc, t, toast, stockLabel, orderEta, USA_DAYS, countries, flagHTML } from './ui.js?v=bd357d4c3f';
+import { numLocale } from './i18n.js?v=bd357d4c3f';
+import { byId } from './catalog.js?v=bd357d4c3f';
+import { track } from './track.js?v=bd357d4c3f';
+import { state as shopper, api as accApi, init as shopperInit } from './shopper.js?v=bd357d4c3f';
 
 const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = new URL('../css/checkout.css', import.meta.url).href; document.head.append(css);
 const ICON_X = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
@@ -392,7 +392,7 @@ function totalsHTML(m, tt, coupon) {
   return `<dt>${t('cart.sub', 'Subtotal')}</dt><dd>${money(tt.sub)}</dd><dt>${t('cart.ship', 'Delivery')}</dt><dd>${tt.ship ? money(tt.ship) : t('cart.freeShort', 'Free')}</dd>
     ${tt.fee ? `<dt>${t('cart.fee', 'Processing fee')}</dt><dd>${money(tt.fee)}</dd>` : ''}
     ${disc ? `<dt class="disc">${t('co.discount', 'Discount ({code})', { code: esc(coupon.code) })}</dt><dd class="disc">−${money(disc)}</dd>` : ''}
-    ${m.incl && m.vat ? `<dt>${t('co.vatIncl', 'Includes {tax}', { tax: m.tax })}</dt><dd>${money(tax, { tax: false })}</dd>` : tax ? `<dt>${t('cart.vatAdd', 'VAT ({rate}%)', { rate: Math.round(m.vat * 100) })}</dt><dd>${money(tax, { tax: false })}</dd>` : ''}
+    ${m.incl && m.vat ? `<dt>${t('co.vatIncl', 'Includes {tax}', { tax: `${Math.round(m.vat * 100)}% ${m.tax}` })}</dt><dd>${money(tax, { tax: false })}</dd>` : tax ? `<dt>${t('cart.vatAdd', 'VAT ({rate}%)', { rate: Math.round(m.vat * 100) })}</dt><dd>${money(tax, { tax: false })}</dd>` : ''}
     <dt class="grand">${t('cart.total', 'Total')}</dt><dd class="grand">${money(total, { tax: false })}</dd>`;
 }
 // the order total in AED (the shop's bank account currency) — what a bank transfer must cover

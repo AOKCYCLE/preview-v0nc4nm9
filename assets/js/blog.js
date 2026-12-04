@@ -8,10 +8,10 @@
 // photos and catalogue cut-outs. Views are counted by the shop (backend/blog.py), once a day per reader and article; robots
 // (crawlers, scrapers, remote-controlled browsers) are left out.
 // Used by the home page (news.js), blog.html (blogpage.js) and article.html (article.js).
-import { $, $$, esc, isAr, t, tr, hydrateMedia, refreshPrices } from './ui.js?v=e3ae331418';
-import { PRODUCTS, CUT } from './catalog.js?v=e3ae331418';
-import { API_BASE, REMOTE, BRAND } from './config.js?v=e3ae331418';
-import { AUTO } from './track.js?v=e3ae331418';
+import { $, $$, esc, isAr, t, tr, hydrateMedia, refreshPrices } from './ui.js?v=bd357d4c3f';
+import { PRODUCTS, CUT } from './catalog.js?v=bd357d4c3f';
+import { API_BASE, REMOTE, BRAND } from './config.js?v=bd357d4c3f';
+import { AUTO } from './track.js?v=bd357d4c3f';
 
 if (!document.querySelector('link[href*="blog.css"]')) document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL('../css/blog.css', import.meta.url).href }));
 
@@ -188,14 +188,14 @@ export function articleHTML(post, idx, views = {}) {
 // Ra's face beside the byline, the question box and his take (ka.js; upgraded to 3D where the page allows)
 export function paintRa(root) {
   const els = $$('[data-rb-ra]', root); if (!els.length) return;
-  import('./ka.js?v=e3ae331418').then(m => els.forEach((el, i) => { el.innerHTML = m.kaSVG(i === 0 ? 44 : 56); })).catch(() => {});
+  import('./ka.js?v=bd357d4c3f').then(m => els.forEach((el, i) => { el.innerHTML = m.kaSVG(i === 0 ? 44 : 56); })).catch(() => {});
 }
 export function wireArticle(root) {
   hydrateMedia(root); refreshPrices(root); paintRa(root);
   root.addEventListener('click', e => {
     const ask = e.target.closest('[data-rb-ask]');
     if (ask) { const topic = ask.dataset.rbAsk; const q = tr(`What's new with ${topic}?`, `ما الجديد في ${topic}؟`);
-      if (window.kaAsk) window.kaAsk(q); else import('./kabot.js?v=e3ae331418').then(m => { m.mountKa(); setTimeout(() => window.kaAsk?.(q), 300); }).catch(() => {}); return; }
+      if (window.kaAsk) window.kaAsk(q); else import('./kabot.js?v=bd357d4c3f').then(m => { m.mountKa(); setTimeout(() => window.kaAsk?.(q), 300); }).catch(() => {}); return; }
     const copy = e.target.closest('[data-rb-copy]');
     if (copy) {
       const done = () => { copy.classList.add('is-done'); setTimeout(() => copy.classList.remove('is-done'), 1600); };

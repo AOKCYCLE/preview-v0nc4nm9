@@ -10,8 +10,8 @@
 // card here — leather, storage, price and Place order — and its own page tells its story. Four to a row on a computer,
 // two on a phone, every row full; the order is merchandised so each row mixes gold, light and dark pieces and devices,
 // the signature pieces first. The collection bar shows one collection at a time.
-import { t, esc, money, taxNote, cart, closeLayers, reduceMotion } from './ui.js?v=e3ae331418';
-import { PRODUCTS } from './catalog.js?v=e3ae331418';
+import { t, esc, money, cart, closeLayers, reduceMotion } from './ui.js?v=bd357d4c3f';   // no VAT line on the phones: it shows at checkout (owner, 2026-12-04)
+import { PRODUCTS } from './catalog.js?v=bd357d4c3f';
 
 const page = id => `product.html?id=${encodeURIComponent(id)}`;
 const COLLECTIONS = [['Zodiac', 'atl.c.zodiac', 'Zodiac'], ['Exotica', 'atl.c.exotica', 'Exotic leathers'], ['Chevron', 'atl.c.chevron', 'Chevron'],
@@ -83,7 +83,6 @@ function html() {
     <header class="mx-head"><h2 id="mx-c"><small>${t('atl.kicker', 'GILTRO Atelier')}</small>${t('mx.coll', 'The Collection')}</h2><i class="mx-rule"></i>
       <p data-mx-line>${t('mx.allline', 'Each piece made to order, hand-finished and numbered.')}</p></header>
     <nav class="mx-bar" aria-label="${t('atl.colls', 'The collections')}">${chip('', t('mx.all', 'All'), lux.length, true)}${colls.map(c => chip(c, collName(c), lux.filter(p => p.collection === c).length, false)).join('')}</nav>
-    <p class="mx-tax" data-tax-note>${taxNote()}</p>
     <div class="mx-grid">${lux.map(piece).join('')}</div>
   </section>
 
@@ -141,7 +140,7 @@ export function mountAtelier(el) {
       const ph = photoOf(p, ci);
       cart.add({ qty: 1, key: `${p.id}|${v?.sku || p.sku}`, id: p.id, name: p.name, href: page(p.id), sub: v ? `${v.color} · ${v.storage}` : p.short,
         price: v?.price ?? p.price, sku: v?.sku || p.sku, media: ph ? { kind: 'img', src: sm(ph.src), dark: true } : p.media });
-      closeLayers(); import('./checkout.js?v=e3ae331418').then(m => m.openCheckout()).catch(err => console.warn('checkout', err));
+      closeLayers(); import('./checkout.js?v=bd357d4c3f').then(m => m.openCheckout()).catch(err => console.warn('checkout', err));
     }
   });
   // a phone's own page sends its visitor back to its card (product page "Order", maison-pdp.js), with the leather chosen there

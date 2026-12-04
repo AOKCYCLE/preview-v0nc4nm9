@@ -1,6 +1,18 @@
 {
- "updated": "2026-12-04T07:30:46+00:00",
+ "updated": "2026-12-04T07:44:42+00:00",
  "items": [
+  {
+   "title": "G2 outlast Legacy to go within a win from playoffs",
+   "url": "https://www.hltv.org/news/46167/g2-outlast-legacy-to-go-within-a-win-from-playoffs",
+   "source": "HLTV",
+   "date": "2026-12-04T07:39:00+00:00",
+   "blurb": "G2 made up for a missing NertZ to move up within one win of the playoffs.",
+   "tags": [
+    "esports"
+   ],
+   "brands": [],
+   "img": "media/news/94e948be68a0edae.webp"
+  },
   {
    "title": "MOUZ edge past Nemiga to reach 2-1 pool",
    "url": "https://www.hltv.org/news/46168/mouz-edge-past-nemiga-to-reach-2-1-pool",
@@ -969,19 +981,6 @@
    "img": "media/news/664393a1e450c3b6.webp"
   },
   {
-   "title": "xertioN: \"Yesterday wasn't a good showcase of how we want to play, today was a step forward\"",
-   "url": "https://www.hltv.org/news/46154/xertion-yesterday-wasnt-a-good-showcase-of-how-we-want-to-play-today-was-a-step-forward",
-   "source": "HLTV",
-   "date": "2026-12-03T17:48:00+00:00",
-   "blurb": "MOUZ's captain is happy his team showed a better game on day two at the Major.",
-   "tags": [
-    "gaming",
-    "esports"
-   ],
-   "brands": [],
-   "img": "media/news/7ccb61dc79a7cef3.webp"
-  },
-  {
    "title": "MSI confirms LGA1851 coolers works out of the box on Intel LGA1954-based platforms",
    "url": "https://www.kitguru.net/components/cooling/joao-silva/msi-confirms-lga1851-coolers-works-out-of-the-box-on-intel-lga1954-based-platforms/",
    "source": "KitGuru",
@@ -1111,20 +1110,6 @@
    ]
   },
   {
-   "title": "How To Play Bloodborne On PC – Lantern Engine Setup & Optimization Guide",
-   "url": "https://wccftech.com/how-to/how-to-play-bloodborne-on-pc-lantern-engine-setup-optimization-guide/",
-   "source": "Wccftech",
-   "date": "2026-11-26T19:00:00+00:00",
-   "blurb": "More than eleven years after its PlayStation 4 debut, FromSoftware's Bloodborne remains one of gaming's most requested PC ports. Despite its enormous popularity, Sony…",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [
-    "Sony"
-   ],
-   "img": "media/news/754000a7c15b38a2.webp"
-  },
-  {
    "title": "Zowie brings 8000Hz wireless and a display-equipped receiver to its esports mouse lineup",
    "url": "https://www.kitguru.net/peripherals/mouse/joao-silva/zowie-brings-8000hz-wireless-and-a-display-equipped-receiver-to-its-esports-mouse-lineup/",
    "source": "KitGuru",
@@ -1138,6 +1123,19 @@
     "ZOWIE"
    ],
    "img": "media/news/b8255ad613889a85.webp"
+  },
+  {
+   "title": "Fans have brought multiplayer to The Last of Us Part II Remastered on PC",
+   "url": "https://www.kitguru.net/gaming/joao-silva/fans-have-brought-multiplayer-to-the-last-of-us-part-ii-remastered-on-pc/",
+   "source": "KitGuru",
+   "date": "2026-11-23T17:30:57+00:00",
+   "blurb": "A new fan-made multiplayer mod for The Last of Us Part II Remastered has launched on PC just months after Sony shut down a similar community project. Known as Twelve…",
+   "tags": [
+    "hardware"
+   ],
+   "brands": [
+    "Sony"
+   ]
   },
   {
    "title": "SilverStone launches 1350W HELA 1350Rz Platinum ATX 3.1 PSU",

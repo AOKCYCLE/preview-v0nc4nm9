@@ -5,8 +5,8 @@
 //   * kycGate(): a legal notice in a dialog before a quote or a cart — the buyer confirms once per visit that they are
 //     the end user, for their own project, not for resale. It is shown on the first visit to a server page too.
 // The three compliance forms themselves are on compliance.html (compliance.js), which "Request a quote" leads to.
-import { esc, ICON, tr } from './ui.js?v=e3ae331418';
-import { kaSVG, setMood } from './ka.js?v=e3ae331418';
+import { esc, ICON, tr } from './ui.js?v=bd357d4c3f';
+import { kaSVG, setMood } from './ka.js?v=bd357d4c3f';
 
 if (!document.querySelector('link[data-kyc-css]')) {
   const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('../css/kyc.css', import.meta.url).href; l.dataset.kycCss = ''; document.head.append(l);

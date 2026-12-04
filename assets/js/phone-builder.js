@@ -5,8 +5,8 @@
 // Add to cart, Contact a manager, a shareable link and a printable specification.
 // Curated builds (owner, 2026-12-02: "need to have all this" — Caviar's Curated builds strip, Automotive and Other, as
 // concepts only): a theme, a row of studio photos, and each opens its build here to be made your own.
-import { initPage, $, $$, t, tr, esc, money, taxNote, cart, flyToCart, toast, isAr } from './ui.js?v=e3ae331418';
-import { DATA, DESIGNS, by, AED, fresh, encode, decode, designOf, priceNet, to3d, layoutUsd } from './phone-build-code.js?v=e3ae331418';
+import { initPage, $, $$, t, tr, esc, money, cart, flyToCart, toast, isAr } from './ui.js?v=bd357d4c3f';   // VAT shows at checkout, not here (owner, 2026-12-04)
+import { DATA, DESIGNS, by, AED, fresh, encode, decode, designOf, priceNet, to3d, layoutUsd } from './phone-build-code.js?v=bd357d4c3f';
 
 initPage();
 const L = o => (isAr() && o.ar) || o.name;
@@ -29,7 +29,7 @@ const code = () => encode(S);
 // ── 3D ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 let viewer = null, queued = 0;
 let swatchOf = null;
-import('./phone-3d.js?v=e3ae331418').then(({ createViewer, swatch }) => { viewer = createViewer($('#pb-canvas')); swatchOf = swatch; show3d(); paintSwatches(); }).catch(e => { console.warn('3D', e); $('[data-pb-stage]')?.classList.add('no-3d'); });
+import('./phone-3d.js?v=bd357d4c3f').then(({ createViewer, swatch }) => { viewer = createViewer($('#pb-canvas')); swatchOf = swatch; show3d(); paintSwatches(); }).catch(e => { console.warn('3D', e); $('[data-pb-stage]')?.classList.add('no-3d'); });
 const show3d = () => { if (!viewer) return; cancelAnimationFrame(queued); queued = requestAnimationFrame(() => viewer.set(to3d(S))); };
 
 // the option dots become small spheres of the real material, rendered by the 3D studio (owner, 2026-12-04: "same
@@ -154,7 +154,7 @@ function render() {
   const title = des ? `${des.name} · ${des.it.device}` : curated ? `${L(curated)} · ${m.name}` : `GILTRO Atelier · ${m.name}`;
   $$('[data-pb-name]').forEach(e => (e.textContent = title));
   const net = priceNet(S);
-  $$('[data-pb-total]').forEach(e => (e.textContent = money(net))); $$('[data-pb-tax]').forEach(e => (e.textContent = taxNote()));
+  $$('[data-pb-total]').forEach(e => (e.textContent = money(net)));
   $('[data-pb-prev]').disabled = step === 0;
   $('[data-pb-next]').innerHTML = step === STEPS.length - 1 ? esc(tr('Add to cart', 'أضف إلى السلة'))
     : `${esc(tr('Next', 'التالي'))}<span class="pb-next-name"> · ${esc(STEPS[step + 1][1])}</span> <span aria-hidden="true">→</span>`;

@@ -8,7 +8,7 @@
 // statement or schedule of charges), checked on CHECKED below; a figure a bank does not publish is null and reads
 // "Ask your bank". Re-check before changing CHECKED. Logos: media/brand/banks (the banks' Wikipedia pages or own sites).
 // Shown where we know the banks: the UAE and Saudi Arabia.
-import { tr } from './i18n.js?v=e3ae331418';
+import { tr } from './i18n.js?v=bd357d4c3f';
 
 export const INSTALMENT_PAGE = 'page.html?id=instalments';
 export const INSTALMENT_MIN_AED = 500;   // the usual minimum; each bank sets its own
