@@ -1,6 +1,370 @@
 {
- "updated": "2026-12-04T09:19:54+00:00",
+ "updated": "2026-12-04T11:58:08+00:00",
  "items": [
+  {
+   "title": "Final Fantasy 14 Evercold benchmark arrives in 3 days, giving us a taste of 8.0 character creation",
+   "url": "https://www.gamesradar.com/games/final-fantasy/final-fantasy-14-evercold-benchmark-arrives-in-3-days-giving-us-our-first-taste-of-the-mmos-new-character-creation-tools/",
+   "source": "GamesRadar+",
+   "date": "2026-12-04T11:48:15+00:00",
+   "blurb": "Be still, my catgirl heart",
+   "tags": [
+    "gaming",
+    "hardware"
+   ],
+   "brands": [],
+   "img": "media/news/7b349807bfeec589.webp"
+  },
+  {
+   "title": "Dispatch season 2 finally announced, but it might be a while before it actually returns",
+   "url": "https://www.gamesradar.com/games/adventure/dispatch-season-2-finally-announced-by-adhoc-studio-but-it-might-be-a-while-before-the-telltale-inspired-superhero-comedy-actually-returns/",
+   "source": "GamesRadar+",
+   "date": "2026-12-04T11:34:59+00:00",
+   "blurb": "Could we see more at a certain awards show?",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/511837cc5645975c.webp"
+  },
+  {
+   "title": "Unity Promises AI Vibecoding Tools That Would Let Anyone Make A Game Without Even Booting Its Engine",
+   "url": "https://kotaku.com/unity-promises-ai-vibecoding-tools-that-would-let-anyone-make-a-game-without-even-booting-its-engine-2001003448",
+   "source": "Kotaku",
+   "date": "2026-12-04T11:30:21+00:00",
+   "blurb": "'In the age of AI game development, there’s a possibility developers may not ever have to actively launch Unity.'",
+   "tags": [
+    "gaming",
+    "ai"
+   ],
+   "brands": [],
+   "img": "media/news/07044e5f5027a2fb.webp"
+  },
+  {
+   "title": "Google, Microsoft, Anthropic and OpenAI join the NSA in push for even more advanced encryption 'as soon as possible'",
+   "url": "https://www.pcgamer.com/software/security/google-microsoft-anthropic-and-openai-join-the-nsa-in-push-for-even-more-advanced-encryption-as-soon-as-possible/",
+   "source": "PC Gamer",
+   "date": "2026-12-04T11:26:44+00:00",
+   "blurb": "'We're all trying to find the guy who did this,' the AI companies say in perfect unison.",
+   "tags": [
+    "ai"
+   ],
+   "brands": [],
+   "img": "media/news/ce9e3b75b6843c31.webp"
+  },
+  {
+   "title": "Best Christmas Gifts for 2026",
+   "url": "https://www.dexerto.com/gaming/best-christmas-gifts-for-2026-3433842/",
+   "source": "Dexerto",
+   "date": "2026-12-04T11:25:40+00:00",
+   "blurb": "From the biggest games of 2026 to gaming hardware, LEGO sets, and collectibles, here are the best Christmas gifts for gamers this holiday season.",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/c606c0526cc9508f.webp"
+  },
+  {
+   "title": "Viral bird moved to wildlife sanctuary after it keeps stealing from stores",
+   "url": "https://www.dexerto.com/entertainment/viral-bird-moved-to-wildlife-sanctuary-after-it-keeps-stealing-from-stores-3433918/",
+   "source": "Dexerto",
+   "date": "2026-12-04T11:25:00+00:00",
+   "blurb": "A magpie, which has shot to viral fame on Facebook, has had to be moved to a wildlife sanctuary as it kept stealing from stores and chasing pets.",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/c71e9b1330a62271.webp"
+  },
+  {
+   "title": "Marvel has hidden a Tony Stark Easter egg in the new Avengers: Doomsday song",
+   "url": "https://www.gamesradar.com/entertainment/marvel-movies/marvel-has-hidden-a-tony-stark-easter-egg-in-the-new-avengers-doomsday-song/",
+   "source": "GamesRadar+",
+   "date": "2026-12-04T11:20:55+00:00",
+   "blurb": "\"Mr. Stark, I don't feel so good\"",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/43474f3f45fa4d61.webp"
+  },
+  {
+   "title": "Robert Downey Jr. says Doomsday proves everybody is \"one decision\" away from being a villain, so did Stark create Doom?",
+   "url": "https://www.gamesradar.com/entertainment/marvel-movies/robert-downey-jr-says-doomsday-proves-everybody-is-one-decision-away-from-becoming-a-villain-and-now-were-more-convinced-than-ever-that-iron-man-caused-doom/",
+   "source": "GamesRadar+",
+   "date": "2026-12-04T11:11:22+00:00",
+   "blurb": "Robert Downey Jr. won't reveal how Doctor Doom and Tony Stark are connected, but says both were \"one event\" away from either being a hero or a villain",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/b0edb922d14e2cd0.webp"
+  },
+  {
+   "title": "Star Wars screen tests are starting for Jon Watts' new trilogy – and a new generation are linked",
+   "url": "https://www.gamesradar.com/entertainment/star-wars-movies/star-wars-screen-tests-are-starting-for-jon-watts-new-trilogy-and-a-new-generation-of-actors-are-linked/",
+   "source": "GamesRadar+",
+   "date": "2026-12-04T11:05:37+00:00",
+   "blurb": "Casting is beginning for Episode 10",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/9600b3609784b80a.webp"
+  },
+  {
+   "title": "Resident Evil Requiem producer confirms that 'development is proceeding smoothly' for its upcoming mystery DLC",
+   "url": "https://www.pcgamer.com/games/resident-evil/resident-evil-requiem-producer-confirms-that-development-is-proceeding-smoothly-for-its-upcoming-mystery-dlc/",
+   "source": "PC Gamer",
+   "date": "2026-12-04T11:05:20+00:00",
+   "blurb": "What's nine more months?",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/a42549cb783a6ea8.webp"
+  },
+  {
+   "title": "It’s Official! Dispatch Is Getting A Season 2",
+   "url": "https://kotaku.com/dispatch-season-2-adhoc-confirmed-critical-role-steam-episodic-adventure-2001003451",
+   "source": "Kotaku",
+   "date": "2026-12-04T11:00:20+00:00",
+   "blurb": "Indie studio ends one-year anniversary celebrations with news of a sequel to the superhero adventure",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/2c7b179870bdc563.webp"
+  },
+  {
+   "title": "Palworld 1.1 is an update \"based on fan requests,\" Pocketpair lead teases, and it's arriving in under 2 weeks",
+   "url": "https://www.gamesradar.com/games/survival/palworld-1-1-is-an-update-based-on-fan-requests-pocketpair-lead-teases-and-its-arriving-in-under-2-weeks/",
+   "source": "GamesRadar+",
+   "date": "2026-12-04T10:59:50+00:00",
+   "blurb": "Side by Side is all about \"community feedback\"",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/07594eff00f3814d.webp"
+  },
+  {
+   "title": "Vitality clinch barnburner against NAVI to make it to 2-1 pool",
+   "url": "https://www.hltv.org/news/46171/vitality-clinch-barnburner-against-navi-to-make-it-to-2-1-pool",
+   "source": "HLTV",
+   "date": "2026-12-04T10:57:00+00:00",
+   "blurb": "NAVI are facing elimination after falling at the final hurdle against Vitality.",
+   "tags": [
+    "esports"
+   ],
+   "brands": [],
+   "img": "media/news/2f4672ff0b3ada88.webp"
+  },
+  {
+   "title": "Avengers: Secret Wars has started filming ahead of its December 2027 release date",
+   "url": "https://www.gamesradar.com/entertainment/marvel-movies/avengers-secret-wars-has-started-filming-ahead-of-its-december-2027-release-date/",
+   "source": "GamesRadar+",
+   "date": "2026-12-04T10:54:57+00:00",
+   "blurb": "The Avengers: Doomsday sequel has started filming",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/929f55c9230fd1e4.webp"
+  },
+  {
+   "title": "Classic Alien Trilogy Game Officially Returns With a Full Remaster",
+   "url": "https://www.polygon.com/alien-trilogy-remaster-nightdive/",
+   "source": "Polygon",
+   "date": "2026-12-04T10:54:05+00:00",
+   "blurb": "Nightdive Studios is bringing back the cult classic Alien Trilogy with a full remaster with updated graphics and quality-of-life improvements.",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/e0ce380e93e70d2c.webp"
+  },
+  {
+   "title": "GTA 6 PC release gets a fresh update as Take-Two targets unofficial port",
+   "url": "https://www.dexerto.com/gta/gta-6-pc-release-gets-a-fresh-update-as-take-two-targets-unofficial-port-3433882/",
+   "source": "Dexerto",
+   "date": "2026-12-04T10:49:46+00:00",
+   "blurb": "Take-Two has hinted at a possible GTA 6 PC release in a GitHub takedown notice targeting a project that aimed to run the game on PC.",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/b9ebce689f2f1224.webp"
+  },
+  {
+   "title": "HBO's Game of Thrones Spinoff Reportedly Sets Release Date",
+   "url": "https://www.polygon.com/game-of-thrones-a-knight-of-the-seven-kingdoms-season-2-release-date-leaked/",
+   "source": "Polygon",
+   "date": "2026-12-04T10:42:01+00:00",
+   "blurb": "The director of A Knight of the Seven Kingdoms reportedly leaked the show's release date by mistake.",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/dd35d67193c4bea3.webp"
+  },
+  {
+   "title": "Gaggles of Geralts can grapple in a PvP arena thanks to The Witcher 3 multiplayer mod's latest update, which also syncs quests for co-op…",
+   "url": "https://www.rockpapershotgun.com/gaggles-of-geralts-can-grapple-in-a-pvp-arena-thanks-to-the-witcher-3-multiplayer-mods-latest-update-which-also-syncs-quests-for-co-op-parties",
+   "source": "Rock Paper Shotgun",
+   "date": "2026-12-04T10:34:20+00:00",
+   "blurb": "The Witcher 3 online multiplayer mod , which first emerged in January and was soon home to towers of stacked Gerries from the River, is finishing out the year strong.…",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/24e56e268355af9b.webp"
+  },
+  {
+   "title": "Chinese satellite firm used 16 Nvidia A800 GPUs to train military-spotting AI before selling a satellite to Iran",
+   "url": "https://www.tomshardware.com/tech-industry/artificial-intelligence/chinese-satellite-firm-used-16-nvidia-a800-gpus-to-train-military-spotting-ai-before-selling-a-satellite-to-iran-tehran-used-it-to-target-u-s-bases-in-saudi-arabia-and-jordan",
+   "source": "Tom's Hardware",
+   "date": "2026-12-04T10:30:00+00:00",
+   "blurb": "Chinese satellite company trains AI on Nvidia GPUs, then sells satellite images to Iran's Revolutionary Guard.",
+   "tags": [
+    "ai"
+   ],
+   "brands": [
+    "NVIDIA"
+   ],
+   "img": "media/news/a2be8915294ac94b.webp"
+  },
+  {
+   "title": "Dispatch season 2 is in development, AdHoc Studio has confirmed",
+   "url": "https://www.videogameschronicle.com/news/dispatch-season-2-is-in-development-adhoc-studio-has-confirmed/",
+   "source": "VGC",
+   "date": "2026-12-04T10:29:17+00:00",
+   "blurb": "\"Season 2 is possible because of you\", the studio told its players",
+   "tags": [
+    "gaming"
+   ],
+   "brands": []
+  },
+  {
+   "title": "Rockstar reveals popular GTA 6 storyline was almost cut before launch",
+   "url": "https://www.dexerto.com/gta/rockstar-reveals-popular-gta-6-storyline-was-almost-cut-before-launch-3433877/",
+   "source": "Dexerto",
+   "date": "2026-12-04T10:20:48+00:00",
+   "blurb": "Rockstar Games almost cut one of Grand Theft Auto 6’s most popular storylines with Lucia before launch, as it had a “huge script” to go through.",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/129f23bf6e5833fd.webp"
+  },
+  {
+   "title": "Baldur's Gate 3 dev says there are so many choices in its new game, Divinity, it makes the 2023 RPG seem \"linear\" by comparison",
+   "url": "https://www.eurogamer.net/divinity-baldurs-gate-3-choices-linear",
+   "source": "Eurogamer",
+   "date": "2026-12-04T10:19:20+00:00",
+   "blurb": "Larian CEO Swen Vincke has given us some tantalising new information about the Baldur's Gate 3 studio's next game, Divinity. In a new mini-documentary first shown during…",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/9be7a260f2b87555.webp"
+  },
+  {
+   "title": "When to sell Audacity coin in GTA 6",
+   "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-audacity-coin-dacity/",
+   "source": "GamesRadar+",
+   "date": "2026-12-04T10:17:08+00:00",
+   "blurb": "The perfect moment to sell your DaCity coin in GTA 6 is during the final mission",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/b2ddd806a0b98549.webp"
+  },
+  {
+   "title": "Dispatch Season 2 officially confirmed, and yes, your choices from the first game will affect what happens in the new story",
+   "url": "https://www.eurogamer.net/dispatch-season-2-announced-aaron-paul-adhoc",
+   "source": "Eurogamer",
+   "date": "2026-12-04T10:14:00+00:00",
+   "blurb": "Dispatch Season 2 has officially been announced. Developer AdHoc confirmed the news last night at the end of a Dispatch anniversary musical concert in Hollywood, Los…",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/74d0f7269ca2d67b.webp"
+  },
+  {
+   "title": "Tim Burton's Forgotten 10/10 Fantasy Masterpiece is Officially Streaming on Netflix",
+   "url": "https://www.polygon.com/tim-burton-big-fish-streaming-on-netflix-december-2026/",
+   "source": "Polygon",
+   "date": "2026-12-04T10:05:17+00:00",
+   "blurb": "Perhaps it's underrated because it barely even feels like a Tim Burton movie, but Big Fish is one of the director's best",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/48036eb34bf12a1c.webp"
+  },
+  {
+   "title": "Overclocker uses Claude to crack a three-year-old RTX 3050 bottleneck",
+   "url": "https://www.tomshardware.com/pc-components/gpus/overclocker-uses-claude-to-crack-a-three-year-old-rtx-3050-bottleneck-ai-built-cuda-tools-expose-a-hidden-37-5-w-vbios-power-limit",
+   "source": "Tom's Hardware",
+   "date": "2026-12-04T10:00:00+00:00",
+   "blurb": "Modder finally overclock his RTX 3050 after three years with Claude's help — automating testing and data collection proved invaluable in locating hidden power limit",
+   "tags": [
+    "hardware"
+   ],
+   "brands": [
+    "NVIDIA"
+   ],
+   "img": "media/news/1507171cd2adb983.webp"
+  },
+  {
+   "title": "NIP annihilate Falcons for second win in Stage 3",
+   "url": "https://www.hltv.org/news/46169/nip-annihilate-falcons-for-second-win-in-stage-3",
+   "source": "HLTV",
+   "date": "2026-12-04T09:56:00+00:00",
+   "blurb": "A run from Stage 1 to playoffs is just one win away from reality for NIP.",
+   "tags": [
+    "esports"
+   ],
+   "brands": [],
+   "img": "media/news/29b036ad90163f85.webp"
+  },
+  {
+   "title": "Riot Games offers K/DA FIRESTARTER Bundle to Worlds 2026 viewers as compensation",
+   "url": "https://esports.gg/news/league-of-legends/worlds-2026-compensated-kda-firestarter-bundle/",
+   "source": "Esports.gg",
+   "date": "2026-12-04T09:54:46+00:00",
+   "blurb": "Oh, I like a little drama.",
+   "tags": [
+    "esports",
+    "gaming"
+   ],
+   "brands": []
+  },
+  {
+   "title": "Classic PS1 shooter Alien Trilogy is getting a remaster by Nightdive Studios",
+   "url": "https://www.videogameschronicle.com/news/classic-ps1-shooter-alien-trilogy-is-getting-a-remaster-by-nightdive-studios/",
+   "source": "VGC",
+   "date": "2026-12-04T09:45:13+00:00",
+   "blurb": "It's the game's first official re-release in 30 years",
+   "tags": [
+    "gaming"
+   ],
+   "brands": []
+  },
+  {
+   "title": "From Picking Up Lucia to Becoming Irredeemable, Here Are All the Ways People Are Already Speedrunning GTA 6",
+   "url": "https://www.ign.com/articles/gta-6-speedrunning-irredeemable-pick-up-lucia-1-million-dollars",
+   "source": "IGN",
+   "date": "2026-12-04T09:06:29+00:00",
+   "blurb": "The leaderboards for GTA 6 speedrunning open later this month. In the meantime, runners are practicing in their own creative categories.",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/146632ced1c82555.webp"
+  },
   {
    "title": "76 Years Ago, 'Peanuts' Officially Debuted with a Delightfully Cruel First Comic",
    "url": "https://www.polygon.com/peanuts-first-comic-strip-76th-anniversary-retrospective/",
@@ -24,6 +388,18 @@
    ],
    "brands": [],
    "img": "media/news/fa955e660fc18049.webp"
+  },
+  {
+   "title": "Attack on Titan 3 Review",
+   "url": "https://www.ign.com/articles/attack-on-titan-3-review",
+   "source": "IGN",
+   "date": "2026-12-04T08:00:00+00:00",
+   "blurb": "Acrobatic action and dangerous world mostly make up for an otherwise bumpy expedition.",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/b23a683482fb1149.webp"
   },
   {
    "title": "G2 outlast Legacy to go within a win from playoffs",
@@ -205,33 +581,6 @@
    "img": "media/news/6a47a178caf40435.webp"
   },
   {
-   "title": "Should you start in the Hexia or Taffeh Galaxy in Petit Planet?",
-   "url": "https://www.polygon.com/petit-planet-hexia-taffeh-galaxy-which-to-pick/",
-   "source": "Polygon",
-   "date": "2026-12-04T01:01:17+00:00",
-   "blurb": "Our guide lists the differences between the Hexia and Taffeh Galaxies in Petit Planet, so you can decide which you want to make your home in.",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [],
-   "img": "media/news/967562047d3644a2.webp"
-  },
-  {
-   "title": "NZXT Readies Four Z990 and Z970 Motherboards for Intel Nova Lake-S",
-   "url": "https://www.techpowerup.com/355469/nzxt-readies-four-z990-and-z970-motherboards-for-intel-nova-lake-s",
-   "source": "TechPowerUp",
-   "date": "2026-12-04T00:58:42+00:00",
-   "blurb": "NZXT looks set to double its Intel motherboard lineup for Nova Lake-S. Currently, NZXT sells just two Intel boards for Arrow Lake CPUs, the N9 Z890 and N7 Z890,…",
-   "tags": [
-    "hardware"
-   ],
-   "brands": [
-    "Intel",
-    "NZXT"
-   ],
-   "img": "media/news/47191e329984392a.webp"
-  },
-  {
    "title": "Fortnite Drake concert confirmed to happen on December 5",
    "url": "https://esports.gg/news/fortnite/drake-fortnite-concert/",
    "source": "Esports.gg",
@@ -242,18 +591,6 @@
     "gaming"
    ],
    "brands": []
-  },
-  {
-   "title": "Larian says RPG players \"who like to min-max everything\" will have a bad time in Divinity",
-   "url": "https://www.gamesradar.com/games/rpg/larian-says-rpg-players-who-like-to-min-max-everything-will-struggle-with-divinity-because-the-entire-world-changes-based-on-your-choices/",
-   "source": "GamesRadar+",
-   "date": "2026-12-04T00:41:11+00:00",
-   "blurb": "\"The entire world changes as a result of things that the player is going to do\"",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [],
-   "img": "media/news/98819896813898f6.webp"
   },
   {
    "title": "The Biggest GTA 6 Merch Drops We've Found So Far in 2026",
@@ -280,71 +617,6 @@
    "img": "media/news/3921b111631f3b12.webp"
   },
   {
-   "title": "VIctory Falls in Take-Two's Latest DMCA Wave Against GTA 6 PC Ports, Total Nears 14,000",
-   "url": "https://www.techpowerup.com/355468/victory-falls-in-take-twos-latest-dmca-wave-against-gta-6-pc-ports-total-nears-14-000",
-   "source": "TechPowerUp",
-   "date": "2026-12-03T23:58:29+00:00",
-   "blurb": "The race to bring GTA 6 to PC is as hot as it has ever been, but Take-Two is not sitting by idly. We covered before that Take-Two (the parent company of Rockstar Games)…",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [],
-   "img": "media/news/0a1c71c326af5e24.webp"
-  },
-  {
-   "title": "GIGABYTE Showcases AI Solutions for Military Simulation and Training at IITSEC 2026",
-   "url": "https://www.techpowerup.com/355375/gigabyte-showcases-ai-solutions-for-military-simulation-and-training-at-iitsec-2026",
-   "source": "TechPowerUp",
-   "date": "2026-12-03T23:48:03+00:00",
-   "blurb": "GIGABYTE is showcasing its AI Solutions portfolio at I/ITSEC 2026, built around three core pillars: edge AI solutions, AI workstations and enterprise applications. At…",
-   "tags": [
-    "ai"
-   ],
-   "brands": [
-    "GIGABYTE"
-   ],
-   "img": "media/news/2e94b9341b184ed4.webp"
-  },
-  {
-   "title": "(PR) Nightdive Studios and Atari Revive Alien Trilogy with a Definitive Edition Launching in 2027",
-   "url": "https://www.techpowerup.com/355463/nightdive-studios-and-atari-revive-alien-trilogy-with-a-definitive-edition-launching-in-2027",
-   "source": "TechPowerUp",
-   "date": "2026-12-03T23:37:37+00:00",
-   "blurb": "Today, Nightdive Studios and Atari announced Alien Trilogy: Definitive Edition in collaboration with 20th Century Games, a modern revival of the atmospheric 1996…",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [],
-   "img": "media/news/d5f5ea1198f146eb.webp"
-  },
-  {
-   "title": "GOG Celebrates Game Preservation and Physical Media with \"Boxes of the World\" Initiative",
-   "url": "https://www.techpowerup.com/355461/gog-celebrates-game-preservation-and-physical-media-with-boxes-of-the-world-initiative",
-   "source": "TechPowerUp",
-   "date": "2026-12-03T23:36:19+00:00",
-   "blurb": "GOG, formerly Good Old Games, has become a staple in the DRM-free and game preservation space, with the company previously partnering with Big Box Collection to bundle…",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [],
-   "img": "media/news/073d198204615361.webp"
-  },
-  {
-   "title": "Steam Hardware Survey: RTX 5070 Retakes Top Spot as Linux Keeps Climbing",
-   "url": "https://www.techpowerup.com/355460/steam-hardware-survey-rtx-5070-retakes-top-spot-as-linux-keeps-climbing",
-   "source": "TechPowerUp",
-   "date": "2026-12-03T23:35:52+00:00",
-   "blurb": "Valve's November 2026 Hardware and Software Survey puts the GeForce RTX 5070 back in first place, so the RTX 3060's latest stint at the top of the GPU chart lasted…",
-   "tags": [
-    "gaming",
-    "hardware"
-   ],
-   "brands": [
-    "NVIDIA"
-   ],
-   "img": "media/news/83f1e95b72a8af74.webp"
-  },
-  {
    "title": "Gamers Are Already Culture-Warring Over New Twitch CEO’s Chat History",
    "url": "https://kotaku.com/gamers-are-already-culture-warring-over-new-twitch-ceos-chat-history-2001003417",
    "source": "Kotaku",
@@ -369,18 +641,6 @@
     "Sony"
    ],
    "img": "media/news/d38ec30f09afbbe7.webp"
-  },
-  {
-   "title": "Star Wars Zero Company could be coming to Switch 2 if a Taiwan ratings board is to be believed",
-   "url": "https://www.gamesradar.com/games/strategy/star-wars-zero-company-could-be-coming-to-switch-2-if-a-taiwan-ratings-board-is-to-be-believed/",
-   "source": "GamesRadar+",
-   "date": "2026-12-03T23:28:16+00:00",
-   "blurb": "The XCOM-like has been rated for Switch 2 in Taiwan",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [],
-   "img": "media/news/36b2dd7b76644021.webp"
   },
   {
    "title": "While issuing takedowns against thousands of unofficial GTA 6 port projects online, Take-Two casually confirmed its own 'commercial…",
@@ -431,31 +691,6 @@
    "img": "media/news/93f82f334c933f59.webp"
   },
   {
-   "title": "Nearly 50% of All New Steam Games Released in 2026 Openly Used AI",
-   "url": "https://www.techpowerup.com/355452/nearly-50-of-all-new-steam-games-released-in-2026-openly-used-ai",
-   "source": "TechPowerUp",
-   "date": "2026-12-03T22:55:55+00:00",
-   "blurb": "Steam is going through a bit of a game visibility crisis, with the gaming storefront recently calling off an upcoming Next Fest in order to address its review process…",
-   "tags": [
-    "gaming",
-    "ai"
-   ],
-   "brands": [],
-   "img": "media/news/ae9e0e87aede95a7.webp"
-  },
-  {
-   "title": "Divinity makes Baldur's Gate 3 \"look like it was a linear game,\" Larian boss Swen Vincke says",
-   "url": "https://www.gamesradar.com/games/rpg/divinity-makes-baldurs-gate-3-look-like-it-was-a-linear-game-larian-boss-swen-vincke-says-weve-never-done-something-like-this-before/",
-   "source": "GamesRadar+",
-   "date": "2026-12-03T22:49:49+00:00",
-   "blurb": "\"It's the same leap as you saw from Divinity: Original Sin 2 to Baldur's Gate 3\"",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [],
-   "img": "media/news/940537d62b5d3ab2.webp"
-  },
-  {
    "title": "Refurbished PS5s Are So Hard To Get Sony Is Making People Pre-Order Them",
    "url": "https://kotaku.com/refurbished-ps5s-are-so-hard-to-get-sony-is-making-people-pre-order-them-2001003422",
    "source": "Kotaku",
@@ -482,66 +717,6 @@
    "img": "media/news/dc8793ed9674ec73.webp"
   },
   {
-   "title": "How to rob ATMs in GTA 6",
-   "url": "https://www.polygon.com/gta-6-how-to-rob-atms-grand-theft-auto/",
-   "source": "Polygon",
-   "date": "2026-12-03T22:40:30+00:00",
-   "blurb": "Robbing ATMs in GTA 6 requires a special truck mod and an item to disable dye packs, but you can rob ATMs on foot, too",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [],
-   "img": "media/news/0dab031a720a810b.webp"
-  },
-  {
-   "title": "Larian Studios Share New Divinity Details With Promises That It Will Be Even More Massive and Interactive Than Baldur's Gate 3",
-   "url": "https://www.ign.com/articles/larian-studios-share-new-divinity-details-with-promises-that-it-will-be-even-more-massive-and-interactive-than-baldurs-gate-3",
-   "source": "IGN",
-   "date": "2026-12-03T22:33:45+00:00",
-   "blurb": "Larian Studios has shared a few exciting updates on Divinity, though there's still no word on a release date just yet.",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [],
-   "img": "media/news/68378addbab56e3b.webp"
-  },
-  {
-   "title": "OWCS World Finals 2026 schedule, matches, teams, results",
-   "url": "https://esports.gg/news/overwatch/owcs-2026-world-finals-schedule-matches-teams-results/",
-   "source": "Esports.gg",
-   "date": "2026-12-03T22:23:41+00:00",
-   "blurb": "Which Overwatch esports team will make history at the OWCS 2026 World Finals? Here are the upcoming matchups and latest results.",
-   "tags": [
-    "gaming",
-    "esports"
-   ],
-   "brands": []
-  },
-  {
-   "title": "Warhammer 40,000: Dawn of War 4 Review",
-   "url": "https://www.ign.com/articles/warhammer-40000-dawn-of-war-4-review",
-   "source": "IGN",
-   "date": "2026-12-03T22:21:00+00:00",
-   "blurb": "A grand return for the series, and one of the best real-time strategy games of the last decade.",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [],
-   "img": "media/news/b112c61c0b04b543.webp"
-  },
-  {
-   "title": "Robert Pattinson says his Dune 3 voice is a cross between Lawrence of Arabia and Mrs. Doubtfire",
-   "url": "https://www.gamesradar.com/entertainment/sci-fi-movies/robert-pattinson-says-his-dune-3-villain-voice-is-a-cross-between-lawrence-of-arabia-and-mrs-doubtfire/",
-   "source": "GamesRadar+",
-   "date": "2026-12-03T22:20:09+00:00",
-   "blurb": "Pattinson can be both Mrs. Doubtfire and James Bond, as a treat",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [],
-   "img": "media/news/430cce63496d0a3f.webp"
-  },
-  {
    "title": "Everything announced at the PC Gaming Show: Most Wanted 2026",
    "url": "https://www.pcgamer.com/gaming-industry/events-conferences/everything-announced-at-the-pc-gaming-show-most-wanted-2026/",
    "source": "PC Gamer",
@@ -564,18 +739,6 @@
    ],
    "brands": [],
    "img": "media/news/04c984a8431f53ab.webp"
-  },
-  {
-   "title": "Live-action Critical Role movie in development: \"A feature film has been a longtime ambition for us\"",
-   "url": "https://www.gamesradar.com/entertainment/live-action-movies/live-action-critical-role-movie-in-development-making-a-feature-film-has-been-a-longtime-ambition-for-us/",
-   "source": "GamesRadar+",
-   "date": "2026-12-03T22:03:54+00:00",
-   "blurb": "After the success of The Legend of Vox Machina, Critical Role is headed for live-action",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [],
-   "img": "media/news/99341f40ac4d5fe4.webp"
   },
   {
    "title": "paiN complete roster with KSCERATO's Bold Prediction gtw",
@@ -602,18 +765,6 @@
    "img": "media/news/7dc2471b8c2f39b6.webp"
   },
   {
-   "title": "Mouse: P.I. For Hire Officially Changes Setting in New Single-Player DLC",
-   "url": "https://www.polygon.com/mouse-pi-for-hire-the-invincible-trio-prequel-dlc/",
-   "source": "Polygon",
-   "date": "2026-12-03T22:00:18+00:00",
-   "blurb": "Mouse: P.I. for Hire is getting a prequel DLC set during WW1 called The Invincible Trio.",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [],
-   "img": "media/news/432d9734b85c9634.webp"
-  },
-  {
    "title": "\"We carve, we crave\": Roadwarden developer Moral Anxiety announces Roadless, a new party-based fantasy RPG set in the same world",
    "url": "https://www.rockpapershotgun.com/we-carve-we-crave-roadwarden-developer-moral-anxiety-announces-roadless-a-new-party-based-fantasy-rpg-set-in-the-same-world",
    "source": "Rock Paper Shotgun",
@@ -638,42 +789,6 @@
    "img": "media/news/da06adfa17e8e87a.webp"
   },
   {
-   "title": "Months after massive Xbox layoffs, ZeniMax Online Studios is closing the official Elder Scrolls Online forums",
-   "url": "https://www.pcgamer.com/games/mmo/months-after-massive-xbox-layoffs-zenimax-online-studios-is-closing-the-official-elder-scrolls-online-forums/",
-   "source": "PC Gamer",
-   "date": "2026-12-03T21:58:08+00:00",
-   "blurb": "\"This is the natural evolution of online communities, and we're committed to focusing our efforts, time, and resources where the majority of our players are.\"",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [],
-   "img": "media/news/7165a1cd514d9ffb.webp"
-  },
-  {
-   "title": "Survive a sunken wreck full of surreal visions in unique new horror game Breathless",
-   "url": "https://www.pcgamer.com/games/horror/survive-a-sunken-wreck-full-of-surreal-visions-in-unique-new-horror-game-breathless/",
-   "source": "PC Gamer",
-   "date": "2026-12-03T21:57:46+00:00",
-   "blurb": "Is that a talking jellyfish?",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [],
-   "img": "media/news/a116af99ea7e9431.webp"
-  },
-  {
-   "title": "Bungie addresses \"the haters\" as it tries to save Marathon, admits \"the public is correctly dubious\"",
-   "url": "https://www.gamesradar.com/games/fps/bungie-addresses-the-haters-as-it-tries-to-save-marathon-admits-the-public-is-correctly-so-dubious-about-approaching-the-game/",
-   "source": "GamesRadar+",
-   "date": "2026-12-03T21:57:14+00:00",
-   "blurb": "\"Do you think we lost a lot of players in that space?\"",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [],
-   "img": "media/news/e12e068d0dedea6e.webp"
-  },
-  {
    "title": "With Steam Skipping February’s Next Fest, Here Are The Many Alternatives Popping Up",
    "url": "https://www.gamespot.com/articles/with-steam-skipping-februarys-next-fest-here-are-the-many-alternatives-popping-up/",
    "source": "GameSpot",
@@ -696,18 +811,6 @@
    ],
    "brands": [],
    "img": "media/news/2414359db7775f85.webp"
-  },
-  {
-   "title": "Sean Murray has been working on Light No Fire \"for 7 years now\" and feels Steam wishlist pressure",
-   "url": "https://www.gamesradar.com/games/survival/sean-murray-has-been-working-on-light-no-fire-for-7-years-now-and-feels-the-pressure-of-all-those-steam-wishlists-every-day/",
-   "source": "GamesRadar+",
-   "date": "2026-12-03T21:46:26+00:00",
-   "blurb": "\"Honestly, it's coming, and hopefully it'll be worth the wait\"",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [],
-   "img": "media/news/83097108c60e4f6c.webp"
   },
   {
    "title": "GTA 6 Lead Says The Game’s Love Story Is ‘The Most Subversive Thing We Could Do’",
@@ -798,20 +901,6 @@
    "img": "media/news/3354153a4cc93e24.webp"
   },
   {
-   "title": "AMD's New Ryzen 5 7525U Brings Handheld Z2 A Silicon to Laptops",
-   "url": "https://www.techpowerup.com/355458/amds-new-ryzen-5-7525u-brings-handheld-z2-a-silicon-to-laptops",
-   "source": "TechPowerUp",
-   "date": "2026-12-03T20:39:34+00:00",
-   "blurb": "AMD has listed the Ryzen 5 7525U on its website without an announcement. It is built on Zen 2, which is interesting since that architecture is 7 years old at this point.…",
-   "tags": [
-    "hardware"
-   ],
-   "brands": [
-    "AMD"
-   ],
-   "img": "media/news/d6fef0a820bd6743.webp"
-  },
-  {
    "title": "Popular YouTuber Wrestling Bios warns channel could be terminated over WWE copyright strikes",
    "url": "https://www.dexerto.com/youtube/popular-youtuber-wrestling-bios-warns-channel-could-be-terminated-over-wwe-copyright-strikes-3433843/",
    "source": "Dexerto",
@@ -873,18 +962,6 @@
    "img": "media/news/82227ae5b710115e.webp"
   },
   {
-   "title": "Zenless Zone Zero devs \"sincerely apologize\" to fans of male characters, make \"urgent revisions\"",
-   "url": "https://www.gamesradar.com/games/action-rpg/zenless-zone-zero-devs-sincerely-apologize-to-fans-of-male-characters-make-urgent-revisions-to-event-accused-of-mocking-husbando-defenders/",
-   "source": "GamesRadar+",
-   "date": "2026-12-03T19:28:08+00:00",
-   "blurb": "Zenless Zone Zero is known to throw male characters to the wolves",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [],
-   "img": "media/news/52c3c2f1c456150e.webp"
-  },
-  {
    "title": "Cloudflare accelerates full shift to post-quantum encryption amid AI-driven cracking fears — TLS certificates to be replaced with…",
    "url": "https://www.tomshardware.com/tech-industry/cyber-security/cloudflare-accelerates-full-shift-to-post-quantum-encryption-amid-ai-driven-cracking-fears-tls-certificates-to-be-replaced-with-quantum-safe-merkle-tree-certificates-in-2027",
    "source": "Tom's Hardware",
@@ -895,90 +972,6 @@
    ],
    "brands": [],
    "img": "media/news/7d3136390d71aabb.webp"
-  },
-  {
-   "title": "Everyone’s Comparing Marvel’s Iron Man To BioWare’s Anthem",
-   "url": "https://kotaku.com/motive-iron-man-reveal-trailer-anthem-flying-bioware-2001003366",
-   "source": "Kotaku",
-   "date": "2026-12-03T19:00:35+00:00",
-   "blurb": "‘EA just reused the Anthem mechanics they had lying around after killing off BioWare’",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [],
-   "img": "media/news/777ba6a15e41d648.webp"
-  },
-  {
-   "title": "latto on ksloks: \"We are trying to put him in more fights so he gets more confidence in his style\"",
-   "url": "https://www.hltv.org/news/46158/latto-on-ksloks-we-are-trying-to-put-him-in-more-fights-so-he-gets-more-confidence-in-his-style",
-   "source": "HLTV",
-   "date": "2026-12-03T18:54:00+00:00",
-   "blurb": "The Brazilian rifler is happy with the impact of Legacy's newest addition so far.",
-   "tags": [
-    "esports"
-   ],
-   "brands": [],
-   "img": "media/news/f8d04e0c124c456d.webp"
-  },
-  {
-   "title": "Grown men brawl over Pokemon cards at Costco while customer sings anime theme song",
-   "url": "https://www.dexerto.com/pokemon/grown-men-brawl-over-pokemon-cards-at-costco-while-customer-sings-anime-theme-song-3433827/",
-   "source": "Dexerto",
-   "date": "2026-12-03T18:37:54+00:00",
-   "blurb": "A group of men went viral after a fight over Pokemon cards broke out at a Costco, with one customer singing the anime’s theme song.",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [],
-   "img": "media/news/81e5ef12226807af.webp"
-  },
-  {
-   "title": "YouTube TV raises subscription prices again as monthly cost hits $90",
-   "url": "https://www.dexerto.com/youtube/youtube-tv-raises-subscription-prices-again-as-monthly-cost-hits-90-3433821/",
-   "source": "Dexerto",
-   "date": "2026-12-03T18:35:43+00:00",
-   "blurb": "YouTube TV is raising the price of its base subscription plan once again, marking the streaming service’s first price increase in two years.",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [],
-   "img": "media/news/a6d701cb26c2d797.webp"
-  },
-  {
-   "title": "Do You Think Marvel’s Smart Enough To Include An MF DOOM Reference in Doomsday?",
-   "url": "https://kotaku.com/do-you-think-marvels-smart-enough-to-include-an-mf-doom-reference-in-doomsday-2001003321",
-   "source": "Kotaku",
-   "date": "2026-12-03T18:30:41+00:00",
-   "blurb": "You cannot make a movie about Dr. Doom without including the most famous Dr. Doom who is not actually Dr. Doom",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [],
-   "img": "media/news/c59cc5598798d80c.webp"
-  },
-  {
-   "title": "After handing Halo over to Activision as part of devastating \"reset\", Microsoft acquires team of \"industry veterans\" to develop next Halo…",
-   "url": "https://www.eurogamer.net/halo-new-developer-announced-activision-methodical-games",
-   "source": "Eurogamer",
-   "date": "2026-12-03T18:18:10+00:00",
-   "blurb": "Following Microsoft's decision to hand the Halo series to Activision after it seemingly all but closed previous developer Halo Studios as part of Xbox CEO Asha Sharma's…",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [],
-   "img": "media/news/e4db5e2d427566a7.webp"
-  },
-  {
-   "title": "Retired teacher hides AirTags in stuffed animals to track down thieves stealing donations for kids",
-   "url": "https://www.dexerto.com/entertainment/retired-teacher-hides-airtags-in-stuffed-animals-to-track-down-thieves-stealing-donations-for-kids-3433794/",
-   "source": "Dexerto",
-   "date": "2026-12-03T18:02:00+00:00",
-   "blurb": "A retired Texas teacher helped bust an theft ring targeting clothing donations for underprivileged children by sewing AirTags inside stuffed animals.",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [],
-   "img": "media/news/664393a1e450c3b6.webp"
   },
   {
    "title": "MSI confirms LGA1851 coolers works out of the box on Intel LGA1954-based platforms",
@@ -996,20 +989,6 @@
    "img": "media/news/a8be5ced42095f49.webp"
   },
   {
-   "title": "KitGuru Advent Calendar Day 3: Win a Cougar PC upgrade bundle!",
-   "url": "https://www.kitguru.net/tech-news/competitions/matthew-wilson/kitguru-advent-calendar-day-3-win-a-cougar-pc-upgrade-bundle/",
-   "source": "KitGuru",
-   "date": "2026-12-03T17:00:08+00:00",
-   "blurb": "For Day 3 of the KitGuru Advent Calendar, we are teaming up with Cougar to give one lucky winner a new set of hardware to kickstart a new build. Today's prize includes…",
-   "tags": [
-    "hardware"
-   ],
-   "brands": [
-    "COUGAR"
-   ],
-   "img": "media/news/11f529b318bb9c37.webp"
-  },
-  {
    "title": "AMD Silently Relaunches Ryzen Z2 A Handheld Chip As “Ryzen 5 7525U” For Laptops, Featuring Four Zen 2 Cores, And RDNA 2 Graphics",
    "url": "https://wccftech.com/amd-silently-launches-ryzen-z2-a-handheld-chip-as-ryzen-5-7525u-for-laptops/",
    "source": "Wccftech",
@@ -1022,6 +1001,20 @@
     "AMD"
    ],
    "img": "media/news/41461f8853fcc1ad.webp"
+  },
+  {
+   "title": "AMD Extends Its Fix For Idle SSD Writes That Hit 5 MB/s To Older Radeon RX 400 And 500 GPUs With Adrenalin 26.12.1",
+   "url": "https://wccftech.com/amd-extends-its-fix-for-idle-ssd-writes-that-hit-5-mb-s-to-older-radeon-rx-400-and-500-gpus-with-adrenalin-26-12-1/",
+   "source": "Wccftech",
+   "date": "2026-12-03T14:27:25+00:00",
+   "blurb": "The latest Adrenalin driver reportedly fixes the excessive writes that were affecting the older Radeon GPUs. AMD Rolls Out Adrenalin Edition 26.12.1 Driver, Which Should…",
+   "tags": [
+    "hardware"
+   ],
+   "brands": [
+    "AMD"
+   ],
+   "img": "media/news/fe8c593021f34357.webp"
   },
   {
    "title": "ASUS And GIGABYTE Tease Intel Z990 Motherboards, Including Models With 3x 8-pin EPS Connectors For Higher-End Nova Lake-S CPUs",
@@ -1038,6 +1031,20 @@
     "Intel"
    ],
    "img": "media/news/9fae17ec0b92f54e.webp"
+  },
+  {
+   "title": "KitGuru Advent Calendar Day 3: Win a Cougar PC upgrade bundle! (Closed)",
+   "url": "https://www.kitguru.net/tech-news/competitions/matthew-wilson/kitguru-advent-calendar-day-3-win-a-cougar-pc-upgrade-bundle/",
+   "source": "KitGuru",
+   "date": "2026-12-03T11:00:08+00:00",
+   "blurb": "For Day 3 of the KitGuru Advent Calendar, we are teaming up with Cougar to give one lucky winner a new set of hardware to kickstart a new build. Today's prize includes…",
+   "tags": [
+    "hardware"
+   ],
+   "brands": [
+    "COUGAR"
+   ],
+   "img": "media/news/11f529b318bb9c37.webp"
   },
   {
    "title": "Micron’s 1γ DDR5 Modules Now Sampling, Enable 64 GB CUDIMM & CSODIMM Memory With Up To 9200 MT/s Speeds & 20% Less Power",
@@ -1108,6 +1115,21 @@
    "brands": [
     "COUGAR"
    ]
+  },
+  {
+   "title": "GIGABYTE’s Control Center Development Team Was Fired After AI Analysis Revealed The Software Was Causing Frame-Pacing Issues On NVIDIA GPUs",
+   "url": "https://wccftech.com/gigabyte-control-center-development-team-fired-ai-analysis-frame-pacing-nvidia-gpus/",
+   "source": "Wccftech",
+   "date": "2026-11-28T06:22:02+00:00",
+   "blurb": "The role of AI has branched out towards diagnosing software-related issues, with the latest case centering around GIGABYTE. According to the latest report, the company…",
+   "tags": [
+    "ai"
+   ],
+   "brands": [
+    "GIGABYTE",
+    "NVIDIA"
+   ],
+   "img": "media/news/3de02415c9f06aaa.webp"
   },
   {
    "title": "How To Play Bloodborne On PC – Lantern Engine Setup & Optimization Guide",
@@ -1963,6 +1985,19 @@
    ]
   },
   {
+   "title": "NZXT reveals new H6 mid-tower",
+   "url": "https://www.kitguru.net/components/cases/joao-silva/nzxt-reveals-new-h6-mid-tower/",
+   "source": "KitGuru",
+   "date": "2026-06-03T16:30:44+00:00",
+   "blurb": "NZXT has announced the H6 series cases, featuring a dual-chamber design and support for back-connect motherboards. The new ATX chassis also features a one-piece curved…",
+   "tags": [
+    "hardware"
+   ],
+   "brands": [
+    "NZXT"
+   ]
+  },
+  {
    "title": "Fractal launches new Dynamic 3 fans with Gen 2 ARGB lighting",
    "url": "https://www.kitguru.net/components/cooling/joao-silva/fractal-launches-new-dynamic-3-fans-with-gen-2-argb-lighting/",
    "source": "KitGuru",
@@ -2059,7 +2094,7 @@
   "COUGAR": 3,
   "Dell": 3,
   "HyperX": 1,
-  "Intel": 8,
+  "Intel": 7,
   "Lian Li": 3,
   "NZXT": 3,
   "HP": 3,
@@ -2073,7 +2108,7 @@
   "G.SKILL": 3,
   "Fractal Design": 1,
   "ZOWIE": 3,
-  "NVIDIA": 8,
+  "NVIDIA": 10,
   "Micron": 3,
   "LG": 3,
   "HYTE": 2,
@@ -2082,5 +2117,7 @@
   "BenQ": 3,
   "Sony": 3
  },
- "errors": []
+ "errors": [
+  "TechPowerUp: TimeoutError"
+ ]
 }
