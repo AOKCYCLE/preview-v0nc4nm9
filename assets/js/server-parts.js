@@ -1,7 +1,7 @@
 // GPU server configurator data + rules. Components are real products (manufacturer specs, verify before quoting);
 // chassis are our own AK line (formerly Ptah). Prices are AED excluding VAT; the AK R servers' parts follow the owner's
 // price rules (tools/catalog/ak_servers.py → ak-servers-data.js); a part with no price makes the server "on request".
-import AKR from './ak-servers-data.js?v=568f46d1bb';
+import AKR from './ak-servers-data.js?v=58a73bcc83';
 
 export const CHASSIS = [
   { id: 'ptah-t4', name: 'Ptah T4 · Tower server', form: 'Tower / 5U rack-convertible', sockets: 1, gpuUnits: 8, bays: 8, m2: 2, psu: { count: 4, watt: 2000, label: '4 × 2000 W (2+2 redundant)' }, platforms: ['SP5', 'LGA4710'], price: 9500, u: 4 },

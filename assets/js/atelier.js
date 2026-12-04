@@ -10,8 +10,8 @@
 // card here — leather, storage, price and Place order — and its own page tells its story. Four to a row on a computer,
 // two on a phone, every row full; the order is merchandised so each row mixes gold, light and dark pieces and devices,
 // the signature pieces first. The collection bar shows one collection at a time.
-import { t, esc, money, cart, closeLayers, reduceMotion } from './ui.js?v=568f46d1bb';   // no VAT line on the phones: it shows at checkout (owner, 2026-12-04)
-import { PRODUCTS } from './catalog.js?v=568f46d1bb';
+import { t, esc, money, cart, closeLayers, reduceMotion } from './ui.js?v=58a73bcc83';   // no VAT line on the phones: it shows at checkout (owner, 2026-12-04)
+import { PRODUCTS } from './catalog.js?v=58a73bcc83';
 
 const page = id => `product.html?id=${encodeURIComponent(id)}`;
 const COLLECTIONS = [['Zodiac', 'atl.c.zodiac', 'Zodiac'], ['Exotica', 'atl.c.exotica', 'Exotic leathers'], ['Chevron', 'atl.c.chevron', 'Chevron'],
@@ -19,20 +19,23 @@ const COLLECTIONS = [['Zodiac', 'atl.c.zodiac', 'Zodiac'], ['Exotica', 'atl.c.ex
   ['Royal', 'atl.c.royal', 'Royal'], ['Automotive', 'atl.c.auto', 'Automotive'], ['Icons', 'atl.c.icons', 'Icons'], ['Colours', 'atl.c.colours', 'Colours']];
 const CH = {   // each collection's line, in the maison's voice (what the phones are, nothing invented)
   Zodiac: ['atl.ch.zodiac', 'Constellations set in crystals and precious stones, over meteorite and fine leather.'],
-  Exotica: ['atl.ch.exotica', 'Crocodile and python, chosen hide by hide, framed in gold and titanium.'],
+  Exotica: ['atl.ch.exotica', 'Crocodile, python and lizard, chosen hide by hide, framed in gold, silver and titanium.'],
   Fauna: ['atl.ch.fauna', 'Sculpted lions, wolves and serpents: talismans for those who lead.'],
   Horizon: ['atl.ch.horizon', 'The skylines and symbols of great cities, in gold relief.'],
+  Arabia: ['atl.ch.arabia', 'Arabesques in rose gold, set with diamonds, mother-of-pearl and enamel.'],
   Floral: ['atl.ch.floral', 'Enamel, mother-of-pearl and rose gold, set by hand.'],
   Chevron: ['atl.ch.chevron', 'Black crocodile and titanium, crossed by a single stroke of gold.'],
+  Icons: ['atl.ch.icons', 'Meteorites and gold: the rarest pieces we make.'],
   Colours: ['atl.ch.colours', 'Carbon, titanium and gold: restraint as luxury.'],
   Automotive: ['atl.ch.auto', 'Built like a grand tourer.'],
 };
-const ORDER = ['Zodiac', 'Exotica', 'Fauna', 'Horizon', 'Floral', 'Chevron', 'Colours', 'Automotive'];
+const ORDER = ['Zodiac', 'Exotica', 'Fauna', 'Horizon', 'Arabia', 'Floral', 'Chevron', 'Icons', 'Colours', 'Automotive'];
 // the merchandised order, four to a row: gold or light and dark pieces alternate along a row and down the columns,
 // a fold or an Ultra in every row, the signature pieces first and the quiet colours last
 const MERCH = [
   'lux-lion-deco-ultra', 'lux-scorpio-zodiac-fold', 'lux-ivory-croco-fold', 'lux-imperial-dragon',
-  'lux-leo-zodiac', 'lux-westminster', 'lux-violet-croco-fold', 'lux-sagittarius-zodiac-fold',
+  'lux-leo-zodiac', 'lux-westminster', 'lux-violet-croco-fold', 'lux-golden-rose',
+  'lux-gold-tourbillon', 'lux-blush-arabesque', 'lux-sagittarius-zodiac-fold', 'lux-rising-tiger',
   'lux-shanghai-gold', 'lux-silver-wolf', 'lux-ivory-gold-croco', 'lux-capricorn-zodiac-fold',
   'lux-cancer-zodiac', 'lux-rose-serpent', 'lux-noir-croco-fold', 'lux-red-clover',
   'lux-swallows', 'lux-virgo-zodiac', 'lux-bordeaux-gold-fold', 'lux-gold-chevron-ultra',
@@ -140,7 +143,7 @@ export function mountAtelier(el) {
       const ph = photoOf(p, ci);
       cart.add({ qty: 1, key: `${p.id}|${v?.sku || p.sku}`, id: p.id, name: p.name, href: page(p.id), sub: v ? `${v.color} · ${v.storage}` : p.short,
         price: v?.price ?? p.price, sku: v?.sku || p.sku, media: ph ? { kind: 'img', src: sm(ph.src), dark: true } : p.media });
-      closeLayers(); import('./checkout.js?v=568f46d1bb').then(m => m.openCheckout()).catch(err => console.warn('checkout', err));
+      closeLayers(); import('./checkout.js?v=58a73bcc83').then(m => m.openCheckout()).catch(err => console.warn('checkout', err));
     }
   });
   // a phone's own page sends its visitor back to its card (product page "Order", maison-pdp.js), with the leather chosen there

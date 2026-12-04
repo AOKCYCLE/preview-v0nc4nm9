@@ -5,9 +5,9 @@
 // Layout (owner, 2026-11-29: "orient it more and spaces make it so perfect"): the topics stand in a column under the
 // heading on the left (a strip on a phone), the questions are numbered on the right, and an answer can carry rows (the
 // delivery times: owner, "make it with nicer way, it looks too much number").
-import { esc, ICON } from './ui.js?v=568f46d1bb';
-import { tr } from './i18n.js?v=568f46d1bb';
-import { BRAND } from './config.js?v=568f46d1bb';
+import { esc, ICON } from './ui.js?v=58a73bcc83';
+import { tr } from './i18n.js?v=58a73bcc83';
+import { BRAND } from './config.js?v=58a73bcc83';
 
 const Q = (q, a, link, eta) => ({ q, a, link, eta });
 const TOPICS = [

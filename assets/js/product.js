@@ -1,16 +1,16 @@
-import { pageQty, initPage, kycChip, feeNote, initReveals, filmHTML, $, $$, t, L, esc, money, taxNote, market, mediaHTML, hydrateMedia, productCard, refreshPrices, addProduct, cart, flyToCart, toast, ICON, glyph, stockLabel, animateNumber, isAr, controlled, complianceHTML } from './ui.js?v=568f46d1bb';
-import { PRODUCTS, byId, cat, GROUPS, SERIES, TIERS, variantOf, PC_FINDER, OFF_LIST, pageOf } from './catalog.js?v=568f46d1bb';
-import { part } from './parts.js?v=568f46d1bb';
-import { WARRANTY_YEARS, BRAND, BADGES, PARTNER_ICONS } from './config.js?v=568f46d1bb';
-import { WTY_BASE, WTY_MAX, wtyEligible, wtyFee, yearsTxt, wtyGroupHTML, renderWty, wtyCartLine } from './warranty.js?v=568f46d1bb';
-import { COOLANTS, coolant, coolKey, coolSrc, coolSku, coolExtra, editionIncl, elixirNet, extraNet, isElixir, BUILD_DAYS, madeBadge } from './elixir.js?v=568f46d1bb';
-import { ACCENT_HEX } from './art.js?v=568f46d1bb';
-import { promiseHTML, mountPromise } from './kapromise.js?v=568f46d1bb';
-import { instalmentBanks, instalmentNote, INSTALMENT_MIN_AED } from './instalments.js?v=568f46d1bb';
-import { inCmp } from './compare.js?v=568f46d1bb';
-import { tr as trCmp } from './i18n.js?v=568f46d1bb';
-import { kycRaHTML, kycGate, kycOnEnter, kycConfirmed } from './kyc.js?v=568f46d1bb';   // servers: KYC notice (owner, 2026-11-29)
-import { openZoom } from './zoom.js?v=568f46d1bb';
+import { pageQty, initPage, kycChip, feeNote, initReveals, filmHTML, $, $$, t, L, esc, money, taxNote, market, mediaHTML, hydrateMedia, productCard, refreshPrices, addProduct, cart, flyToCart, toast, ICON, glyph, stockLabel, animateNumber, isAr, controlled, complianceHTML } from './ui.js?v=58a73bcc83';
+import { PRODUCTS, byId, cat, GROUPS, SERIES, TIERS, variantOf, PC_FINDER, OFF_LIST, pageOf } from './catalog.js?v=58a73bcc83';
+import { part } from './parts.js?v=58a73bcc83';
+import { WARRANTY_YEARS, BRAND, BADGES, PARTNER_ICONS } from './config.js?v=58a73bcc83';
+import { WTY_BASE, WTY_MAX, wtyEligible, wtyFee, yearsTxt, wtyGroupHTML, renderWty, wtyCartLine } from './warranty.js?v=58a73bcc83';
+import { COOLANTS, coolant, coolKey, coolSrc, coolSku, coolExtra, editionIncl, elixirNet, extraNet, isElixir, BUILD_DAYS, madeBadge } from './elixir.js?v=58a73bcc83';
+import { ACCENT_HEX } from './art.js?v=58a73bcc83';
+import { promiseHTML, mountPromise } from './kapromise.js?v=58a73bcc83';
+import { instalmentBanks, instalmentNote, INSTALMENT_MIN_AED } from './instalments.js?v=58a73bcc83';
+import { inCmp } from './compare.js?v=58a73bcc83';
+import { tr as trCmp } from './i18n.js?v=58a73bcc83';
+import { kycRaHTML, kycGate, kycOnEnter, kycConfirmed } from './kyc.js?v=58a73bcc83';   // servers: KYC notice (owner, 2026-11-29)
+import { openZoom } from './zoom.js?v=58a73bcc83';
 
 // schema.org availability per stock status — the same map as backend/seo.py (usa: orderable, ships from the USA)
 const AVAIL = { in: 'InStock', low: 'LimitedAvailability', out: 'OutOfStock', order: 'PreOrder', made: 'PreOrder', quote: 'PreOrder', usa: 'BackOrder' };
@@ -87,7 +87,7 @@ function setView(v) {
   if (v === '3d') {
     main.innerHTML = `<canvas style="position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y"></canvas><span class="g-hint">${t('cfg.drag', 'Drag to rotate')}</span>`;
     const m = curMedia();
-    import('./pc3d.js?v=568f46d1bb').then(mod => mod.createStage($('canvas', main), { mode: 'config', accent: m.accent, glyph: m.glyph, finish: m.finish, config: m, bg: 0x0b0b0e })).then(st => (live = st));
+    import('./pc3d.js?v=58a73bcc83').then(mod => mod.createStage($('canvas', main), { mode: 'config', accent: m.accent, glyph: m.glyph, finish: m.finish, config: m, bg: 0x0b0b0e })).then(st => (live = st));
   } else { main.innerHTML = viewHTML(v); hydrateMedia(main); }
   main.classList.toggle('g-zoomable', /^ph\d+$/.test(v));
 }
@@ -441,7 +441,7 @@ document.addEventListener('change', e => e.target.matches('[data-fbt]') && fbtTo
 document.addEventListener('market:change', () => updateBuy(false));
 renderGallery(); renderPerf(); renderSpecs(); renderTechSpecs(); updateBuy(false);
 // a luxury phone opens as its maison page (owner, 2026-12-03, after Jacob & Co.): hero, inspiration, craftsmanship, specifications, acquire
-if (p.cat === 'luxury-phones') import('./maison-pdp.js?v=568f46d1bb').then(m => m.mountMaison(p)).catch(e => console.warn('maison', e));
+if (p.cat === 'luxury-phones') import('./maison-pdp.js?v=58a73bcc83').then(m => m.mountMaison(p)).catch(e => console.warn('maison', e));
 initReveals($('[data-sections]')); hydrateMedia(); refreshPrices(); mountPromise();
 
 // play the assembly film once when it comes into view; "Build it again" replays it

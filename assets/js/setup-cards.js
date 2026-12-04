@@ -5,7 +5,7 @@
 // Pictures: until the owner's own artwork arrives, each card fans out three real product cut-outs from the shop
 // (media/products/cutout, back → front). To use the owner's picture instead, give the card
 // `art: 'media/home/<file>.webp'` (a transparent PNG/WebP about 900 × 520 px works best); it replaces the cut-outs.
-import { t } from './i18n.js?v=568f46d1bb';
+import { t } from './i18n.js?v=58a73bcc83';
 
 const CUT = 'media/products/cutout/';
 const CARDS = [

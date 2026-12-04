@@ -2,9 +2,9 @@
 // the Servers menu (ui.js, owner 2026-11-29: "when i click server it should … show the related … as per what i have")
 // and servers.html (servers.js), so a menu link never lists something the page cannot show. A configurator build reads
 // its parts (server-parts.js); a maker's system carries its facts here, from the maker's page (tools/catalog/ak_servers.py).
-import { CHASSIS, CPUS, GPUS, AKR_FAMILIES, find } from './server-parts.js?v=568f46d1bb';
+import { CHASSIS, CPUS, GPUS, AKR_FAMILIES, find } from './server-parts.js?v=58a73bcc83';
 export const SERVER_LINES = Object.keys(AKR_FAMILIES);   // the lines servers.html shows, in its order
-import { tr } from './i18n.js?v=568f46d1bb';
+import { tr } from './i18n.js?v=58a73bcc83';
 
 const SYS = {
   'smc-sys-a21ge-nbrt-g1': { gpu: 'HGX B200', count: 8, cpu: 'Intel Xeon', sockets: 2, form: '10U' },

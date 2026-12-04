@@ -2,7 +2,7 @@
 // Every other language is a file in data/i18n/<code>.json, keyed by a short hash of the ENGLISH text (fnv below), so
 // one translation serves every place the same sentence appears. tools/i18n/extract.py lists the English text,
 // tools/i18n/coverage.py shows what each language still misses. Production: a TMS with native-speaker review.
-import RETAIL_AR from './i18n-retail-ar.js?v=568f46d1bb';
+import RETAIL_AR from './i18n-retail-ar.js?v=58a73bcc83';
 const AR = {
   'a11y.skip': 'تخطَّ إلى المحتوى', 'a11y.search': 'بحث', 'a11y.account': 'الحساب', 'a11y.cart': 'السلة', 'a11y.menu': 'القائمة', 'a11y.add': 'أضف إلى السلة', 'a11y.quote': 'اطلب عرض سعر',
   'price.quote': 'السعر عند الطلب', 'tax.excl': 'تُحسب الضريبة عند الدفع', 'tax.none': 'لا توجد ضريبة قيمة مضافة في {country}', 'tax.incl': 'شامل ضريبة {rate}%',
@@ -95,7 +95,7 @@ const AR = {
   // GILTRO Atelier landing (assets/js/atelier.js, 2026-12-03)
   'atl.kicker': 'جيلترو أتيليه', 'mx.title': 'فن التقنية الشخصية', 'mx.sub': 'هواتف استثنائية تتحول إلى تعبير فريد عن شخصيتك.', 'mx.scroll': 'اكتشف المجموعات',
   'mx.the': 'مجموعة', 'mp.acquire': 'اقتنِه', 'mp.leather': 'الجلد', 'mx.leathers': 'متوفر بـ {n} ألوان من الجلد', 'mp.inquire': 'استفسر', 'mp.inspiration': 'الإلهام', 'mp.artof': 'فن', 'mp.craft': 'الحرفية', 'mp.specs': 'المواصفات', 'mp.ref': 'المرجع', 'mp.device': 'الجهاز', 'mp.collection': 'المجموعة', 'mp.materials': 'المواد', 'mp.storage': 'السعة', 'mp.edition': 'إصدار محدود', 'mp.pieces': '{n} قطعة مرقّمة', 'mp.delivery': 'التقديم', 'mp.box': 'شهادة أصالة وعلبة جيلترو وضمان لمدة عام', 'mp.your': 'اجعله', 'mp.yours': 'لك', 'mx.world': 'عالم جيلترو', 'mx.one': 'واحد من {n}', 'mx.coll': 'المجموعة', 'mx.all': 'الكل', 'mx.order': 'اطلب الآن', 'mx.count': '{n} قطعة مرقّمة، كل منها يُصنع حسب الطلب.', 'mp.order': 'اطلب', 'mx.facts': '{n} قطعة مرقّمة · {c} مجموعات', 'mx.explore': 'استكشف المجموعة', 'mx.allline': 'كل قطعة تُصنع حسب الطلب وتُشطَّب يدويًا وتحمل رقمها.', 'mx.bespoke.k': 'تصميم خاص من جيلترو', 'mx.bespoke.x': 'اختر الجهاز والمعدن والجلد والنقش: هاتف يُصنع لك وحدك في أداة التصميم من جيلترو.', 'mx.bespoke.go': 'ابدأ تصميمك',
-  'atl.ch.zodiac': 'أبراج مرصّعة بالكريستال والأحجار الكريمة فوق النيزك والجلد الفاخر.', 'atl.ch.exotica': 'جلد التمساح والثعبان، مختار قطعة قطعة ومؤطر بالذهب والتيتانيوم.',
+  'atl.ch.zodiac': 'أبراج مرصّعة بالكريستال والأحجار الكريمة فوق النيزك والجلد الفاخر.', 'atl.ch.exotica': 'جلد التمساح والثعبان والسحلية، مختار قطعة قطعة ومؤطر بالذهب والفضة والتيتانيوم.', 'atl.ch.arabia': 'أرابيسك من الذهب الوردي مرصّع بالألماس والصدف والمينا.', 'atl.ch.icons': 'نيازك وذهب: أندر ما نصنع.',
   'atl.ch.fauna': 'أسود وذئاب وثعابين منحوتة: تمائم لمن يقود.', 'atl.ch.horizon': 'آفاق المدن الكبرى ورموزها بنقش ذهبي بارز.', 'atl.ch.floral': 'مينا وصدف وذهب وردي مرصّعة يدوياً.',
   'atl.ch.chevron': 'جلد تمساح أسود وتيتانيوم تعبره لمسة ذهب واحدة.', 'atl.ch.colours': 'كربون وتيتانيوم وذهب: الأناقة في البساطة.', 'atl.ch.auto': 'مصمم كسيارة غراند تورر.', 'atl.title': 'تُصنع حصرياً حسب طلبك', 'atl.sub': 'إصدارات مرقّمة من الذهب والجلد والمينا والنيزك، محفور عليها GILTRO ومشطّبة يدوياً.',
   'atl.cta.explore': 'اكتشف المجموعة', 'atl.cta.design': 'صمّم هاتفك', 'atl.cta.more': 'المزيد', 'atl.cta.how': 'كيف يتم ذلك', 'atl.pause': 'إيقاف الفيلم مؤقتاً', 'atl.play': 'تشغيل الفيلم',
@@ -783,7 +783,7 @@ const known = c => LANGS.some(x => x.code === c);
 let lang = known(localStorage.getItem('lang')) ? localStorage.getItem('lang') : 'en';
 let DICT = null;
 if (lang !== 'en' && lang !== 'ar') {
-  DICT = await fetch(new URL(`../../data/i18n/${lang}.json?v=568f46d1bb`, import.meta.url)).then(r => (r.ok ? r.json() : null)).catch(() => null);
+  DICT = await fetch(new URL(`../../data/i18n/${lang}.json?v=58a73bcc83`, import.meta.url)).then(r => (r.ok ? r.json() : null)).catch(() => null);
   if (!DICT) lang = 'en';   // no dictionary: stay readable in English
 }
 export const getLang = () => lang;

@@ -3,9 +3,9 @@
 // Three forms in our own words: company & headquarters, end use & end user, and a GPU & server end-user statement. A
 // submitted form becomes a high-priority helpdesk ticket tagged "compliance" (backend/helpdesk.py → the admin board);
 // on the static preview, with no back office, the customer downloads it as a PDF and emails it to us instead.
-import { initPage, $, $$, t, esc, toast, ICON } from './ui.js?v=568f46d1bb';
-import { BRAND } from './config.js?v=568f46d1bb';
-import { API_BASE, REMOTE } from './config.js?v=568f46d1bb';
+import { initPage, $, $$, t, esc, toast, ICON } from './ui.js?v=58a73bcc83';
+import { BRAND } from './config.js?v=58a73bcc83';
+import { API_BASE, REMOTE } from './config.js?v=58a73bcc83';
 
 initPage();
 document.title = `${t('cf.title', 'Compliance forms')} — ${BRAND.name}`;

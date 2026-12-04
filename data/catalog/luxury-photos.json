@@ -321,23 +321,43 @@
    1600,
    2000
   ],
-  "lux-noir-croco-fold-1": [
+  "lux-noir-croco-fold-noir-1": [
    1600,
    2000
   ],
-  "lux-noir-croco-fold-2": [
+  "lux-noir-croco-fold-noir-2": [
    1600,
    2000
   ],
-  "lux-noir-croco-fold-3": [
+  "lux-noir-croco-fold-noir-3": [
    1600,
    2000
   ],
-  "lux-noir-croco-fold-4": [
+  "lux-noir-croco-fold-noir-4": [
    1600,
    2000
   ],
-  "lux-noir-croco-fold-5": [
+  "lux-noir-croco-fold-noir-5": [
+   1600,
+   2000
+  ],
+  "lux-noir-croco-fold-fuchsia-1": [
+   1600,
+   2000
+  ],
+  "lux-noir-croco-fold-fuchsia-2": [
+   1600,
+   2000
+  ],
+  "lux-noir-croco-fold-fuchsia-3": [
+   1600,
+   2000
+  ],
+  "lux-noir-croco-fold-fuchsia-4": [
+   1600,
+   2000
+  ],
+  "lux-noir-croco-fold-fuchsia-5": [
    1600,
    2000
   ],
@@ -1280,6 +1300,86 @@
   "lux-overland-titanium-5": [
    1600,
    2000
+  ],
+  "lux-golden-rose-1": [
+   1600,
+   2000
+  ],
+  "lux-golden-rose-2": [
+   1600,
+   2000
+  ],
+  "lux-golden-rose-3": [
+   1600,
+   2000
+  ],
+  "lux-golden-rose-4": [
+   1600,
+   2000
+  ],
+  "lux-golden-rose-5": [
+   1600,
+   2000
+  ],
+  "lux-blush-arabesque-1": [
+   1600,
+   2000
+  ],
+  "lux-blush-arabesque-2": [
+   1600,
+   2000
+  ],
+  "lux-blush-arabesque-3": [
+   1600,
+   2000
+  ],
+  "lux-blush-arabesque-4": [
+   1600,
+   2000
+  ],
+  "lux-blush-arabesque-5": [
+   1600,
+   2000
+  ],
+  "lux-gold-tourbillon-1": [
+   1600,
+   2000
+  ],
+  "lux-gold-tourbillon-2": [
+   1600,
+   2000
+  ],
+  "lux-gold-tourbillon-3": [
+   1600,
+   2000
+  ],
+  "lux-gold-tourbillon-4": [
+   1600,
+   2000
+  ],
+  "lux-gold-tourbillon-5": [
+   1600,
+   2000
+  ],
+  "lux-rising-tiger-1": [
+   1600,
+   2000
+  ],
+  "lux-rising-tiger-2": [
+   1600,
+   2000
+  ],
+  "lux-rising-tiger-3": [
+   1600,
+   2000
+  ],
+  "lux-rising-tiger-4": [
+   1600,
+   2000
+  ],
+  "lux-rising-tiger-5": [
+   1600,
+   2000
   ]
  },
  "items": {
@@ -1804,33 +1904,65 @@
    ]
   },
   "lux-noir-croco-fold": {
-   "Noir Croco Fold": [
+   "Noir": [
     {
-     "src": "media/products/cutout/lux-noir-croco-fold-1.webp",
+     "src": "media/products/cutout/lux-noir-croco-fold-noir-1.webp",
      "w": 1600,
      "h": 2000,
      "cap": "Studio photo"
     },
     {
-     "src": "media/products/cutout/lux-noir-croco-fold-2.webp",
+     "src": "media/products/cutout/lux-noir-croco-fold-noir-2.webp",
      "w": 1600,
      "h": 2000,
      "cap": "Angle"
     },
     {
-     "src": "media/products/cutout/lux-noir-croco-fold-3.webp",
+     "src": "media/products/cutout/lux-noir-croco-fold-noir-3.webp",
      "w": 1600,
      "h": 2000,
      "cap": "Detail"
     },
     {
-     "src": "media/products/cutout/lux-noir-croco-fold-4.webp",
+     "src": "media/products/cutout/lux-noir-croco-fold-noir-4.webp",
      "w": 1600,
      "h": 2000,
      "cap": "Angle"
     },
     {
-     "src": "media/products/cutout/lux-noir-croco-fold-5.webp",
+     "src": "media/products/cutout/lux-noir-croco-fold-noir-5.webp",
+     "w": 1600,
+     "h": 2000,
+     "cap": "Detail"
+    }
+   ],
+   "Fuchsia": [
+    {
+     "src": "media/products/cutout/lux-noir-croco-fold-fuchsia-1.webp",
+     "w": 1600,
+     "h": 2000,
+     "cap": "Studio photo"
+    },
+    {
+     "src": "media/products/cutout/lux-noir-croco-fold-fuchsia-2.webp",
+     "w": 1600,
+     "h": 2000,
+     "cap": "Angle"
+    },
+    {
+     "src": "media/products/cutout/lux-noir-croco-fold-fuchsia-3.webp",
+     "w": 1600,
+     "h": 2000,
+     "cap": "Detail"
+    },
+    {
+     "src": "media/products/cutout/lux-noir-croco-fold-fuchsia-4.webp",
+     "w": 1600,
+     "h": 2000,
+     "cap": "Angle"
+    },
+    {
+     "src": "media/products/cutout/lux-noir-croco-fold-fuchsia-5.webp",
      "w": 1600,
      "h": 2000,
      "cap": "Detail"
@@ -3381,6 +3513,142 @@
     },
     {
      "src": "media/products/cutout/lux-overland-titanium-5.webp",
+     "w": 1600,
+     "h": 2000,
+     "cap": "Detail"
+    }
+   ]
+  },
+  "lux-golden-rose": {
+   "Golden Rose": [
+    {
+     "src": "media/products/cutout/lux-golden-rose-1.webp",
+     "w": 1600,
+     "h": 2000,
+     "cap": "Studio photo"
+    },
+    {
+     "src": "media/products/cutout/lux-golden-rose-2.webp",
+     "w": 1600,
+     "h": 2000,
+     "cap": "Angle"
+    },
+    {
+     "src": "media/products/cutout/lux-golden-rose-3.webp",
+     "w": 1600,
+     "h": 2000,
+     "cap": "Detail"
+    },
+    {
+     "src": "media/products/cutout/lux-golden-rose-4.webp",
+     "w": 1600,
+     "h": 2000,
+     "cap": "Angle"
+    },
+    {
+     "src": "media/products/cutout/lux-golden-rose-5.webp",
+     "w": 1600,
+     "h": 2000,
+     "cap": "Detail"
+    }
+   ]
+  },
+  "lux-blush-arabesque": {
+   "Blush Arabesque": [
+    {
+     "src": "media/products/cutout/lux-blush-arabesque-1.webp",
+     "w": 1600,
+     "h": 2000,
+     "cap": "Studio photo"
+    },
+    {
+     "src": "media/products/cutout/lux-blush-arabesque-2.webp",
+     "w": 1600,
+     "h": 2000,
+     "cap": "Angle"
+    },
+    {
+     "src": "media/products/cutout/lux-blush-arabesque-3.webp",
+     "w": 1600,
+     "h": 2000,
+     "cap": "Detail"
+    },
+    {
+     "src": "media/products/cutout/lux-blush-arabesque-4.webp",
+     "w": 1600,
+     "h": 2000,
+     "cap": "Angle"
+    },
+    {
+     "src": "media/products/cutout/lux-blush-arabesque-5.webp",
+     "w": 1600,
+     "h": 2000,
+     "cap": "Detail"
+    }
+   ]
+  },
+  "lux-gold-tourbillon": {
+   "Golden Orbit": [
+    {
+     "src": "media/products/cutout/lux-gold-tourbillon-1.webp",
+     "w": 1600,
+     "h": 2000,
+     "cap": "Studio photo"
+    },
+    {
+     "src": "media/products/cutout/lux-gold-tourbillon-2.webp",
+     "w": 1600,
+     "h": 2000,
+     "cap": "Angle"
+    },
+    {
+     "src": "media/products/cutout/lux-gold-tourbillon-3.webp",
+     "w": 1600,
+     "h": 2000,
+     "cap": "Detail"
+    },
+    {
+     "src": "media/products/cutout/lux-gold-tourbillon-4.webp",
+     "w": 1600,
+     "h": 2000,
+     "cap": "Angle"
+    },
+    {
+     "src": "media/products/cutout/lux-gold-tourbillon-5.webp",
+     "w": 1600,
+     "h": 2000,
+     "cap": "Detail"
+    }
+   ]
+  },
+  "lux-rising-tiger": {
+   "Rising Tiger": [
+    {
+     "src": "media/products/cutout/lux-rising-tiger-1.webp",
+     "w": 1600,
+     "h": 2000,
+     "cap": "Studio photo"
+    },
+    {
+     "src": "media/products/cutout/lux-rising-tiger-2.webp",
+     "w": 1600,
+     "h": 2000,
+     "cap": "Angle"
+    },
+    {
+     "src": "media/products/cutout/lux-rising-tiger-3.webp",
+     "w": 1600,
+     "h": 2000,
+     "cap": "Detail"
+    },
+    {
+     "src": "media/products/cutout/lux-rising-tiger-4.webp",
+     "w": 1600,
+     "h": 2000,
+     "cap": "Angle"
+    },
+    {
+     "src": "media/products/cutout/lux-rising-tiger-5.webp",
      "w": 1600,
      "h": 2000,
      "cap": "Detail"
