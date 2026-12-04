@@ -1,8 +1,8 @@
 // elixir.html — the ELIXIR builds (our custom-loop line) on their own page, opened from the water-cooling film card on the home page.
 // A film header (our own water-cooling film), three lines on what a Concept build is, then the five builds in black or
 // white (concept.js), and a way to ask for your own.
-import { initPage, initReveals, $, t, esc, ICON } from './ui.js?v=58a73bcc83';
-import { conceptSection, mountConcept } from './concept.js?v=58a73bcc83';
+import { initPage, initReveals, $, t, esc, ICON } from './ui.js?v=fa0ed293f0';
+import { conceptSection, mountConcept } from './concept.js?v=fa0ed293f0';
 
 initPage();
 const main = $('[data-concept-page]');

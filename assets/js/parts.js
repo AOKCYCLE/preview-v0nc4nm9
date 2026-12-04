@@ -1,5 +1,5 @@
-import { retail } from './pricing.js?v=58a73bcc83';
-import { REMOTE, API_BASE } from './config.js?v=58a73bcc83';
+import { retail } from './pricing.js?v=fa0ed293f0';
+import { REMOTE, API_BASE } from './config.js?v=fa0ed293f0';
 // Component database for the configurator AND the component catalog.
 // Specs are public manufacturer data (approximate); prices are SAMPLE AED net values.
 // In production this comes from the PIM / supplier feed, not a JS file.
@@ -107,7 +107,7 @@ async function loadCatalog() {
     } catch { /* fall back to the file */ }
   }
   try {
-    const r = await fetch(new URL('../../data/catalog/components.json?v=58a73bcc83', import.meta.url), { cache: 'no-cache' });
+    const r = await fetch(new URL('../../data/catalog/components.json?v=fa0ed293f0', import.meta.url), { cache: 'no-cache' });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     return await r.json();
   } catch (err) {
@@ -136,6 +136,34 @@ Object.assign(REPEAT_OF, {
   'storage-samsung-mz-vap8t0b-am': 'storage-samsung-mz-vap8t0bw',
   'storage-seagate-zp1024gv3a002-10pk': 'storage-seagate-zp1024gv3a002',
   'psu-asus-rog-loki-850p-sfx-l-white-gaming': 'psu-asus-90ye00n2-b0na00',
+  // repeated listings deleted for good on 2026-12-04 (owner: "delete any archived product permanently")
+  'gpu-asus-90yv0ih2-m0na00': 'gpu-asus-90yv0ih1-m0na00',
+  'gpu-asus-90yv0ld0-m0na00': 'gpu-asus-90yv0ih1-m0na00',
+  'gpu-asus-90yv0lv5-m0na00': 'gpu-asus-90yv0lv4-m0na00',
+  'gpu-asus-90yv0lwb-m0na00': 'gpu-asus-90yv0lwa-m0na00',
+  'gpu-asus-90yv0lx1-m0na00': 'gpu-asus-90yv0lx4-m0na00',
+  'gpu-asus-90yv0ly1-m0na00': 'gpu-asus-90yv0ly0-m0na00',
+  'gpu-asus-90yv0lz1-m0na00': 'gpu-asus-90yv0lz0-m0na00',
+  'gpu-asus-90yv0m81-m0na00': 'gpu-asus-90yv0m80-m0na00',
+  'gpu-asus-90yv0m91-m0na00': 'gpu-asus-90yv0m90-m0na00',
+  'gpu-asus-90yv0md0-m0na00': 'gpu-asus-90yv0md1-m0na00',
+  'gpu-asus-90yv0mh1-m0na00': 'gpu-asus-90yv0mh0-m0na00',
+  'gpu-asus-90yv0mh7-m0na00': 'gpu-asus-90yv0mh6-m0na00',
+  'gpu-asus-90yv0n01-m0na00': 'gpu-asus-90yv0n00-m0na00',
+  'gpu-asus-90yv0n15-m0na00': 'gpu-asus-90yv0ps0-m0na00',
+  'gpu-asus-90yv0n31-m0na00': 'gpu-asus-90yv0n30-m0na00',
+  'gpu-asus-90yv0n73-m0na00': 'gpu-asus-90yv0n72-m0na00',
+  'gpu-asus-asus-dual-geforce-rtx-5060-ti-16gb-gddr7-oc-edition-graphics': 'gpu-asus-90yv0mh0-m0na00',
+  'gpu-asus-asus-dual-geforce-rtx-5060-ti-8gb-gddr7-oc-edition-graphics-': 'gpu-asus-90yv0mp2-m0na00',
+  'gpu-asus-asus-prime-radeon-rx-9070-oc-edition-16gb-gddr6-graphics-car': 'gpu-asus-90yv0mq0-m0na00',
+  'gpu-asus-asus-tuf-gaming-geforce-rtx-5070-12gb-gddr7-oc-edition-graph': 'gpu-asus-90yv0lz0-m0na00',
+  'gpu-asus-asus-tuf-gaming-geforce-rtx-5090-32gb-gddr7-oc-edition-graph': 'gpu-asus-90yv0ly0-m0na00',
+  'gpu-gigabyte-gv-n5050wf2ocv2-8gd': 'gpu-gigabyte-gv-n5050wf2oc-8gd',
+  'psu-asus-90ye00s2-b0za00': 'psu-asus-90ye00s2-b0da00',
+  'psu-asus-90ye00s3-b0za00': 'psu-asus-90ye00s3-b0da00',
+  'psu-asus-90ye00u0-b0nb00': 'psu-asus-90ye00u0-b0na00',
+  'psu-asus-90ye00u1-b0na00': 'psu-asus-90ye00u1-b0nb00',
+  'psu-asus-90ye00z1-b0na00': 'psu-asus-90ye00z1-b0aa00',
 });
 (() => {
   const SKIP = new Set(['ean', 'mpn', 'sku', 'length', 'weight', 'depth', 'code', 'part']);

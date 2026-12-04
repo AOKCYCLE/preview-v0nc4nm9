@@ -1,9 +1,9 @@
 // blog.html: Ra's blog in full — every article Ra and the GILTRO team have written (about two months), by field, by game
 // or brand, or by search; the newest leads, large. Under it, Ra's dictionary: the words the news uses, in plain language.
 // Address: blog.html?f=gaming|esports|hardware|ai, &topic=<game key or brand>, &q=<words> (kept as you filter).
-import { initPage, $, $$, esc, t, tr } from './ui.js?v=58a73bcc83';
-import { BRAND } from './config.js?v=58a73bcc83';
-import { loadIndex, loadViews, cardHTML, paintViews, fieldName, FIELDS, L, raMark, paintRa, recommended } from './blog.js?v=58a73bcc83';
+import { initPage, $, $$, esc, t, tr } from './ui.js?v=fa0ed293f0';
+import { BRAND } from './config.js?v=fa0ed293f0';
+import { loadIndex, loadViews, cardHTML, paintViews, fieldName, FIELDS, L, raMark, paintRa, recommended } from './blog.js?v=fa0ed293f0';
 
 initPage();
 const root = $('[data-page]');

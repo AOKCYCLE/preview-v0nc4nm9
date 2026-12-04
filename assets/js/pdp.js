@@ -1,6 +1,6 @@
 // Product page router: imported components get the component page (component.js, NZXT-style layout with
 // colour editions, 3D gallery and exploded view); PCs, servers, phones and peripherals keep product.js.
-import { byId, movedId } from './catalog.js?v=58a73bcc83';
+import { byId, movedId } from './catalog.js?v=fa0ed293f0';
 
 // an old address (a PC renamed into a series or AK, or a duplicate that left: catalog.js MOVED_ID) opens its new one,
 // like a redirect (the server then writes the new page's title and canonical address)
@@ -9,6 +9,6 @@ import { byId, movedId } from './catalog.js?v=58a73bcc83';
 
 // a real product page (p/<number>-<name>.html, written by the publisher for search engines) names its product in a meta tag
 const p = byId(new URLSearchParams(location.search || document.querySelector('meta[name="sekhem-page"]')?.content || '').get('id'));
-const page = p?.imported ? import('./component.js?v=58a73bcc83') : import('./product.js?v=58a73bcc83');
+const page = p?.imported ? import('./component.js?v=fa0ed293f0') : import('./product.js?v=fa0ed293f0');
 // quantity, Buy now, wishlist, delivery / warranty / returns, reviews and recently viewed (retail audit 2026-11-30)
-page.then(() => import('./pdp-extras.js?v=58a73bcc83')).catch(e => console.warn('pdp extras', e));
+page.then(() => import('./pdp-extras.js?v=fa0ed293f0')).catch(e => console.warn('pdp extras', e));
