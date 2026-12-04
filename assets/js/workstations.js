@@ -3,13 +3,13 @@
 // in one row, cheapest first (owner, 2026-12-03: "5 each category and then 5 in the row"). Every model is a real build of
 // catalogue parts: its card shows the case it ships in (the case maker's photo of the empty case, until the owner's own
 // photos arrive), its price is the shop's, and "Configure" opens it in the PC builder.
-import { initPage, $, $$, esc, money, taxNote, refreshPrices, PRODUCTS, byId, ICON } from './ui.js?v=bd357d4c3f';
-import { inCmp } from './compare.js?v=bd357d4c3f';   // the compare list (owner, 2026-11-29); ui.js handles every [data-cmp] button
-import { tr } from './i18n.js?v=bd357d4c3f';
-import { part, fullName } from './parts.js?v=bd357d4c3f';
-import { AK_SERIES, AK_FAMILIES, AK_TIERS } from './ak-range.js?v=bd357d4c3f';
-import { WARRANTY_YEARS } from './config.js?v=bd357d4c3f';
-import { APP_LOGOS } from './app-logos.js?v=bd357d4c3f';   // Simple Icons marks (tools/catalog/app_logos.py)
+import { initPage, $, $$, esc, money, taxNote, refreshPrices, PRODUCTS, byId, ICON } from './ui.js?v=9e986638a5';
+import { inCmp } from './compare.js?v=9e986638a5';   // the compare list (owner, 2026-11-29); ui.js handles every [data-cmp] button
+import { tr } from './i18n.js?v=9e986638a5';
+import { part, fullName } from './parts.js?v=9e986638a5';
+import { AK_SERIES, AK_FAMILIES, AK_TIERS } from './ak-range.js?v=9e986638a5';
+import { WARRANTY_YEARS } from './config.js?v=9e986638a5';
+import { APP_LOGOS } from './app-logos.js?v=9e986638a5';   // Simple Icons marks (tools/catalog/app_logos.py)
 
 initPage();
 const root = $('[data-ws]');

@@ -381,5 +381,7 @@
 .pro-media.pro-zoom-gpu { inset: 36% -8% -10% -8%; }
 .pro-media.pro-zoom-gpu > img { object-position: 58% 38%; transform-origin: 58% 40%; }
 .pro-card .pro-media.pro-zoom-gpu > img { filter: brightness(.8) contrast(1.22) saturate(.8) drop-shadow(0 30px 40px rgba(0, 0, 0, .8)); }
-.pro-card:hover .pro-media.pro-zoom-gpu > img { filter: brightness(.92) contrast(1.2) saturate(.85) drop-shadow(0 30px 40px rgba(0, 0, 0, .8)); }
+/* the hover light: the same as the workstation's (owner, 2026-12-04: "when i stand on workstation … it light up the card,
+   with server it dont … make both same") — brighter, with the same soft gold glow */
+.pro-card:hover .pro-media.pro-zoom-gpu > img { filter: brightness(1.55) contrast(1.08) saturate(1.08) drop-shadow(0 0 30px rgba(196, 160, 92, .3)) drop-shadow(0 34px 44px rgba(0, 0, 0, .85)); }
 @media (max-width: 900px) { .pro-media.pro-zoom-gpu { inset: 42% -24% -10% -24%; } }

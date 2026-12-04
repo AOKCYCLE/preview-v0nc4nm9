@@ -1,8 +1,8 @@
 // Policy pages (shipping, warranty, returns and the other info pages): one premium layout, illustrated by Ra — the
 // GILTRO guide (ka.js) — acting out each step next to an original prop drawn in the house style. Ra's mood changes
 // as each scene scrolls into view (and again on hover), so every step feels alive without moving the text.
-import { $, $$, t, tr, esc, ICON, reduceMotion } from './ui.js?v=bd357d4c3f';
-import { kaSVG, trackEyes } from './ka.js?v=bd357d4c3f';
+import { $, $$, t, tr, esc, ICON, reduceMotion } from './ui.js?v=9e986638a5';
+import { kaSVG, trackEyes } from './ka.js?v=9e986638a5';
 
 // A sentence in English + Arabic with {placeholders} filled after translation (so the English stays one fixed text)
 export const F = (en, ar, p = {}) => tr(en, ar).replace(/\{(\w+)\}/g, (_, k) => p[k] ?? '');

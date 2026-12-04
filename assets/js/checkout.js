@@ -1,12 +1,12 @@
 // Secure checkout: the cart becomes a real order in the back office (POST /api/v1/store/orders). The server re-prices
 // every line, checks stock, computes delivery and tax for the delivery country and returns the order number.
 // No card is charged here: the buyer chooses how to pay and GILTRO confirms (no payment gateway is connected).
-import { API_BASE, PAYMENTS, BRAND, NO_SHIP, SHIPPING } from './config.js?v=bd357d4c3f';
-import { cart, cartItems, totals, market, money, esc, t, toast, stockLabel, orderEta, USA_DAYS, countries, flagHTML } from './ui.js?v=bd357d4c3f';
-import { numLocale } from './i18n.js?v=bd357d4c3f';
-import { byId } from './catalog.js?v=bd357d4c3f';
-import { track } from './track.js?v=bd357d4c3f';
-import { state as shopper, api as accApi, init as shopperInit } from './shopper.js?v=bd357d4c3f';
+import { API_BASE, PAYMENTS, BRAND, NO_SHIP, SHIPPING } from './config.js?v=9e986638a5';
+import { cart, cartItems, totals, market, money, esc, t, toast, stockLabel, orderEta, USA_DAYS, countries, flagHTML } from './ui.js?v=9e986638a5';
+import { numLocale } from './i18n.js?v=9e986638a5';
+import { byId } from './catalog.js?v=9e986638a5';
+import { track } from './track.js?v=9e986638a5';
+import { state as shopper, api as accApi, init as shopperInit } from './shopper.js?v=9e986638a5';
 
 const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = new URL('../css/checkout.css', import.meta.url).href; document.head.append(css);
 const ICON_X = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';

@@ -2,7 +2,7 @@
 // One shared offscreen WebGL context renders every card on the page, one per frame.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/+esm';
 import { RoomEnvironment } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/environments/RoomEnvironment.js/+esm';
-import { buildObject } from './pc3d.js?v=bd357d4c3f';
+import { buildObject } from './pc3d.js?v=9e986638a5';
 
 let R, scene, cam, key, rim;
 const cache = new Map();
