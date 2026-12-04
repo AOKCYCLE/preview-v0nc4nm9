@@ -1,6 +1,18 @@
 {
- "updated": "2026-12-04T09:00:48+00:00",
+ "updated": "2026-12-04T09:19:54+00:00",
  "items": [
+  {
+   "title": "76 Years Ago, 'Peanuts' Officially Debuted with a Delightfully Cruel First Comic",
+   "url": "https://www.polygon.com/peanuts-first-comic-strip-76th-anniversary-retrospective/",
+   "source": "Polygon",
+   "date": "2026-12-04T09:04:18+00:00",
+   "blurb": "Charlie Brown's adventures weren't always wholesome family entertainment.",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/d9cda08f5d3a21e7.webp"
+  },
   {
    "title": "Doctor Who Director Reveals Big-Screen Wish for the Sci-Fi Saga's Entire Run",
    "url": "https://www.polygon.com/doctor-who-movie-2027/",
@@ -602,18 +614,6 @@
    "img": "media/news/432d9734b85c9634.webp"
   },
   {
-   "title": "Dishonored's Best Replacement Officially Returns as a Slay the Spire Clone",
-   "url": "https://www.polygon.com/thief-reign-of-ash-preview/",
-   "source": "Polygon",
-   "date": "2026-12-03T22:00:18+00:00",
-   "blurb": "Thief: Reign of Ash revives a classic stealth game series as a card-based tactical roguelike rather than an immersive sim",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [],
-   "img": "media/news/31b57fcb765f8779.webp"
-  },
-  {
    "title": "\"We carve, we crave\": Roadwarden developer Moral Anxiety announces Roadless, a new party-based fantasy RPG set in the same world",
    "url": "https://www.rockpapershotgun.com/we-carve-we-crave-roadwarden-developer-moral-anxiety-announces-roadless-a-new-party-based-fantasy-rpg-set-in-the-same-world",
    "source": "Rock Paper Shotgun",
@@ -1110,6 +1110,20 @@
    ]
   },
   {
+   "title": "How To Play Bloodborne On PC – Lantern Engine Setup & Optimization Guide",
+   "url": "https://wccftech.com/how-to/how-to-play-bloodborne-on-pc-lantern-engine-setup-optimization-guide/",
+   "source": "Wccftech",
+   "date": "2026-11-26T19:00:00+00:00",
+   "blurb": "More than eleven years after its PlayStation 4 debut, FromSoftware's Bloodborne remains one of gaming's most requested PC ports. Despite its enormous popularity, Sony…",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [
+    "Sony"
+   ],
+   "img": "media/news/754000a7c15b38a2.webp"
+  },
+  {
    "title": "Zowie brings 8000Hz wireless and a display-equipped receiver to its esports mouse lineup",
    "url": "https://www.kitguru.net/peripherals/mouse/joao-silva/zowie-brings-8000hz-wireless-and-a-display-equipped-receiver-to-its-esports-mouse-lineup/",
    "source": "KitGuru",
@@ -1123,19 +1137,6 @@
     "ZOWIE"
    ],
    "img": "media/news/b8255ad613889a85.webp"
-  },
-  {
-   "title": "Fans have brought multiplayer to The Last of Us Part II Remastered on PC",
-   "url": "https://www.kitguru.net/gaming/joao-silva/fans-have-brought-multiplayer-to-the-last-of-us-part-ii-remastered-on-pc/",
-   "source": "KitGuru",
-   "date": "2026-11-23T17:30:57+00:00",
-   "blurb": "A new fan-made multiplayer mod for The Last of Us Part II Remastered has launched on PC just months after Sony shut down a similar community project. Known as Twelve…",
-   "tags": [
-    "hardware"
-   ],
-   "brands": [
-    "Sony"
-   ]
   },
   {
    "title": "SilverStone launches 1350W HELA 1350Rz Platinum ATX 3.1 PSU",
