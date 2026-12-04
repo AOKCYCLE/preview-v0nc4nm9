@@ -1,6 +1,18 @@
 {
- "updated": "2026-12-04T08:16:40+00:00",
+ "updated": "2026-12-04T09:00:48+00:00",
  "items": [
+  {
+   "title": "Doctor Who Director Reveals Big-Screen Wish for the Sci-Fi Saga's Entire Run",
+   "url": "https://www.polygon.com/doctor-who-movie-2027/",
+   "source": "Polygon",
+   "date": "2026-12-04T09:00:17+00:00",
+   "blurb": "With ‘Doctor Who’ a success at the cinema, we asked director James Strong and editor Charlie Lowe one question: what comes next?",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/fa955e660fc18049.webp"
+  },
   {
    "title": "G2 outlast Legacy to go within a win from playoffs",
    "url": "https://www.hltv.org/news/46167/g2-outlast-legacy-to-go-within-a-win-from-playoffs",
@@ -12,6 +24,18 @@
    ],
    "brands": [],
    "img": "media/news/94e948be68a0edae.webp"
+  },
+  {
+   "title": "Dispatch Season 2 Confirmed by AdHoc Studio in New Teaser Video",
+   "url": "https://www.ign.com/articles/dispatch-season-2-confirmed-by-adhoc-studio-in-new-teaser-video",
+   "source": "IGN",
+   "date": "2026-12-04T07:07:03+00:00",
+   "blurb": "Developer AdHoc Studio has confirmed that Dispatch Season 2 is officially in development.",
+   "tags": [
+    "gaming"
+   ],
+   "brands": [],
+   "img": "media/news/d6b3dc1890e17969.webp"
   },
   {
    "title": "MOUZ edge past Nemiga to reach 2-1 pool",
@@ -602,18 +626,6 @@
    "img": "media/news/3387d3c4ea6b2b7b.webp"
   },
   {
-   "title": "Vampire: The Masquerade — Eternal Whispers Is a Disco Elysium-Inspired RPG with Fangs | IGN Preview",
-   "url": "https://www.ign.com/articles/vampire-the-masquerade-eternal-whispers-is-a-disco-elysium-inspired-rpg-with-fangs-ign-preview",
-   "source": "IGN",
-   "date": "2026-12-03T22:00:00+00:00",
-   "blurb": "After Bloodlines 2 landed with less than perfect grace, I found myself wondering if Vampire: The Masquerade might ever get another RPG worthy of its dark world of…",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [],
-   "img": "media/news/a8e36b044c9cd72d.webp"
-  },
-  {
    "title": "One of the prettiest and deepest retro RPGs in recent years, Roadwarden, is getting a spiritual sequel",
    "url": "https://www.eurogamer.net/roadwarden-spiritual-sequel-roadless-fantasy-rpg",
    "source": "Eurogamer",
@@ -732,18 +744,6 @@
    ],
    "brands": [],
    "img": "media/news/a2736b63d7d64ff3.webp"
-  },
-  {
-   "title": "Wizards of the Coast Just Bought a Fan-Favorite Tool for D&D Players",
-   "url": "https://www.polygon.com/wizards-of-the-coast-acquires-hero-forge-dnd-miniatures/",
-   "source": "Polygon",
-   "date": "2026-12-03T21:10:16+00:00",
-   "blurb": "Wizards of the Coast is acquiring Hero Forge, the popular custom miniature creator, with plans to connect it more closely to D&D.",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [],
-   "img": "media/news/ab1f3a50a4ff0307.webp"
   },
   {
    "title": "Congressman accuses Nvidia, Trump of violating constitutional restrictions on GPU export fees to China — ‘They were trying to do something…",
@@ -1110,20 +1110,6 @@
    ]
   },
   {
-   "title": "How To Play Bloodborne On PC – Lantern Engine Setup & Optimization Guide",
-   "url": "https://wccftech.com/how-to/how-to-play-bloodborne-on-pc-lantern-engine-setup-optimization-guide/",
-   "source": "Wccftech",
-   "date": "2026-11-26T19:00:00+00:00",
-   "blurb": "More than eleven years after its PlayStation 4 debut, FromSoftware's Bloodborne remains one of gaming's most requested PC ports. Despite its enormous popularity, Sony…",
-   "tags": [
-    "gaming"
-   ],
-   "brands": [
-    "Sony"
-   ],
-   "img": "media/news/754000a7c15b38a2.webp"
-  },
-  {
    "title": "Zowie brings 8000Hz wireless and a display-equipped receiver to its esports mouse lineup",
    "url": "https://www.kitguru.net/peripherals/mouse/joao-silva/zowie-brings-8000hz-wireless-and-a-display-equipped-receiver-to-its-esports-mouse-lineup/",
    "source": "KitGuru",
@@ -1137,6 +1123,19 @@
     "ZOWIE"
    ],
    "img": "media/news/b8255ad613889a85.webp"
+  },
+  {
+   "title": "Fans have brought multiplayer to The Last of Us Part II Remastered on PC",
+   "url": "https://www.kitguru.net/gaming/joao-silva/fans-have-brought-multiplayer-to-the-last-of-us-part-ii-remastered-on-pc/",
+   "source": "KitGuru",
+   "date": "2026-11-23T17:30:57+00:00",
+   "blurb": "A new fan-made multiplayer mod for The Last of Us Part II Remastered has launched on PC just months after Sony shut down a similar community project. Known as Twelve…",
+   "tags": [
+    "hardware"
+   ],
+   "brands": [
+    "Sony"
+   ]
   },
   {
    "title": "SilverStone launches 1350W HELA 1350Rz Platinum ATX 3.1 PSU",

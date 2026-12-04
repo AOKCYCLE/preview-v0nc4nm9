@@ -11,23 +11,23 @@
 // plus a few intents with their own logic: product search, "a PC for <game / resolution> under <budget>", series,
 // categories. Questions he could not answer are kept on this device (localStorage "ka.unanswered") so the owner can see
 // what to teach him next: open the browser console and run kaUnanswered().
-import { $, $$, t, esc, money, mediaHTML, hydrateMedia, ICON } from './ui.js?v=9e986638a5';
-import { PRODUCTS, CATEGORIES, SERIES, cat, catCount, catsFor, PC_FINDER, pcMatches, pcBuilds, pageOf } from './catalog.js?v=9e986638a5';
-import { search } from './search.js?v=9e986638a5';
-import { kaSVG, setMood, trackEyes } from './ka.js?v=9e986638a5';
-import { BRAND, WARRANTY_YEARS, PAYMENTS, MARKETS, API_BASE, REMOTE } from './config.js?v=9e986638a5';
-import { PROMISE } from './finder.js?v=9e986638a5';
-import { WTY_MAX } from './warranty.js?v=9e986638a5';
-import { eventGreeting } from './events.js?v=9e986638a5';
+import { $, $$, t, esc, money, mediaHTML, hydrateMedia, ICON, market } from './ui.js?v=568f46d1bb';
+import { PRODUCTS, CATEGORIES, SERIES, cat, catCount, catsFor, PC_FINDER, pcMatches, pcBuilds, pageOf } from './catalog.js?v=568f46d1bb';
+import { search } from './search.js?v=568f46d1bb';
+import { kaSVG, setMood, trackEyes } from './ka.js?v=568f46d1bb';
+import { BRAND, WARRANTY_YEARS, PAYMENTS, MARKETS, API_BASE, REMOTE } from './config.js?v=568f46d1bb';
+import { PROMISE } from './finder.js?v=568f46d1bb';
+import { WTY_MAX } from './warranty.js?v=568f46d1bb';
+import { eventGreeting } from './events.js?v=568f46d1bb';
 
-const KB = await fetch(new URL('../../data/ka/knowledge.json?v=9e986638a5', import.meta.url)).then(r => (r.ok ? r.json() : { entries: [] })).catch(() => ({ entries: [] }));
+const KB = await fetch(new URL('../../data/ka/knowledge.json?v=568f46d1bb', import.meta.url)).then(r => (r.ok ? r.json() : { entries: [] })).catch(() => ({ entries: [] }));
 // 3. the site's news and blog feed (data/news.json, refreshed by tools/news/fetch_news.py): Ra stays up to date with
 //    every launch, leak and trend the news section carries (owner, 2026-11-28: "learn from the blogs so he's always trendy").
 // 4. Ra's own blog (data/blog.json, written by tools/news/ra_blog.py after every news refresh): his articles on each game,
 //    brand and field, and his dictionary of the words the news uses (owner, 2026-12-02: "keep feeding Ra with this news").
 //    Asked about the news, he answers with his own articles first; asked "what is DLSS?", from his dictionary.
-const BLOG_P = fetch(new URL('../../data/blog.json?v=9e986638a5', import.meta.url)).then(r => (r.ok ? r.json() : null)).catch(() => null);
-const NEWS = await fetch(new URL('../../data/news.json?v=9e986638a5', import.meta.url)).then(r => (r.ok ? r.json() : { items: [] })).then(j => j.items || []).catch(() => []);
+const BLOG_P = fetch(new URL('../../data/blog.json?v=568f46d1bb', import.meta.url)).then(r => (r.ok ? r.json() : null)).catch(() => null);
+const NEWS = await fetch(new URL('../../data/news.json?v=568f46d1bb', import.meta.url)).then(r => (r.ok ? r.json() : { items: [] })).then(j => j.items || []).catch(() => []);
 const BLOG = (await BLOG_P) || { posts: [], glossary: {}, games: {} };
 const siteLang = () => document.documentElement.lang || 'en';
 let lang = siteLang();
@@ -334,9 +334,66 @@ function reply(r) {
       : (r.chips || []).slice(0, 4).map(id => `<button type="button" class="kg-chip" data-kb-chip="${id}">${esc(chipLabel(id))}</button>`).join('');
   });
 }
+// ── Ra's AI answers (owner, 2026-12-04: "customers ask any natural question and get accurate, human-like answers … a product
+// advisor"). The shop's server (backend/assistant.py) plans the search, finds the facts and products in the shop's own data
+// and lets a free-tier AI model write the reply; it never invents a product or a price, and the product cards below are drawn
+// from this page's own catalogue, in the visitor's currency. When the AI is off, busy or unreachable, the offline Ra above
+// answers exactly as before. Nothing personal is sent: the question, the market and the currency.
+const AI = { on: null, conv: null, noted: false };
+async function aiOn() {
+  if (AI.on !== null) return AI.on;
+  if (!REMOTE) return (AI.on = false);
+  try { const c = JSON.parse(sessionStorage.getItem('ra.ai') || 'null'); if (c && Date.now() - c.at < 300e3) return (AI.on = !!c.on); } catch { /* private mode */ }
+  try { const r = await fetch(API_BASE + 'store/assistant', { credentials: 'same-origin' }); AI.on = r.ok ? !!(await r.json()).on : false; } catch { AI.on = false; }
+  try { sessionStorage.setItem('ra.ai', JSON.stringify({ on: AI.on, at: Date.now() })); } catch { /* private mode */ }
+  return AI.on;
+}
+function convId() {
+  if (AI.conv) return AI.conv;
+  try { AI.conv = sessionStorage.getItem('ra.conv'); if (!AI.conv) { AI.conv = Math.random().toString(36).slice(2) + Date.now().toString(36); sessionStorage.setItem('ra.conv', AI.conv); } }
+  catch { AI.conv = Math.random().toString(36).slice(2); }
+  return AI.conv;
+}
+async function aiAsk(q) {
+  const m = market();
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 25000);
+  try {
+    const r = await fetch(API_BASE + 'store/assistant', { method: 'POST', credentials: 'same-origin', signal: ctl.signal, headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ conv: convId(), q, market: m.code, currency: m.cur, page: location.pathname + location.search }) });
+    return r.ok ? await r.json() : null;
+  } finally { clearTimeout(timer); }
+}
+// the reply as safe HTML: **bold**, "- " lists, line breaks, and the shop's own pages as links
+const aiHtml = text => {
+  const lines = esc(text).split(/\n+/), out = []; let list = [];
+  const inline = l => l.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\b((?:[a-z-]+\.html)(?:\?[\w=&%#.\-]*)?)/g, '<a href="$1">$1</a>');
+  for (const l of lines) { const m = l.match(/^\s*[-•]\s+(.*)/); if (m) { list.push(`<li>${inline(m[1])}</li>`); continue; } if (list.length) { out.push(`<ul>${list.join('')}</ul>`); list = []; } out.push(`<p>${inline(l)}</p>`); }
+  if (list.length) out.push(`<ul>${list.join('')}</ul>`);
+  return out.join('');
+};
+const AI_NOTE = { en: 'Ra answers with AI from GILTRO’s own catalogue and policies. Please don’t share personal details here.', ar: 'يجيب رع بالذكاء الاصطناعي من كتالوج جيلترو وسياساتها. من فضلك لا تشارك بيانات شخصية هنا.',
+  fr: 'Ra répond par IA à partir du catalogue et des règles de GILTRO. Merci de ne pas partager de données personnelles ici.', es: 'Ra responde con IA a partir del catálogo y las políticas de GILTRO. Por favor, no compartas datos personales aquí.' };
+function renderAI(r) {
+  const cards = (r.product_ids || []).map(id => { const p = PRODUCTS.find(x => x.id === id); if (p) return productLine(p);
+    const s = (r.products || []).find(x => x.id === id); return s ? `<a class="kb-p" href="${esc(s.url)}"><span class="kb-pt"><b>${esc(s.name)}</b><small>${esc(s.stock)}</small></span><span class="kb-pp"><b>${esc(s.price_text)}</b></span></a>` : ''; }).join('');
+  const note = AI.noted ? '' : `<p class="kb-note">${esc(L4(AI_NOTE))}</p>`; AI.noted = true;
+  push(`${aiHtml(r.answer)}${cards ? `<div class="kb-list">${cards}</div>` : ''}${note}`); setMood(r.unanswered ? 'oops' : 'happy', 1200);
+  const chips = r.handoff || r.unanswered ? ['human', 'recommend', 'cats'] : ['recommend', 'cats', 'human'];
+  $('[data-kb-chips]', box).innerHTML = chips.filter(id => id !== 'human' || REMOTE).slice(0, 4).map(id => `<button type="button" class="kg-chip" data-kb-chip="${id}">${esc(chipLabel(id))}</button>`).join('');
+}
 function ask(q) {
   q = String(q || '').trim(); if (!q) return;
-  $('[data-kb-chips]', box).innerHTML = ''; busy = busy.then(() => push(esc(q), true)); reply(answer(q));
+  $('[data-kb-chips]', box).innerHTML = ''; busy = busy.then(() => push(esc(q), true));
+  busy = busy.then(async () => {
+    if (/[؀-ۿ]/.test(q)) lang = 'ar'; else lang = siteLang() === 'ar' && /[a-z]{3}/i.test(q) ? 'en' : siteLang();
+    if (await aiOn()) {
+      const dots = push('<i></i><i></i><i></i>'); dots.classList.add('kg-typing'); setMood('think');
+      let r = null; try { r = await aiAsk(q); } catch { r = null; }
+      dots.remove();
+      if (r?.ok && r.answer) { renderAI(r); return; }
+    }
+    reply(answer(q));          // the offline Ra: the AI is off, busy or out of reach
+  });
 }
 const goLabel = id => (id in BUDGETS ? (BUDGETS[id] ? L4(GO.upTo).replace('{p}', money(BUDGETS[id])) : L4(GO.best)) : L4(GO[id]));
 let gs = {};

@@ -10,8 +10,8 @@
 // card here — leather, storage, price and Place order — and its own page tells its story. Four to a row on a computer,
 // two on a phone, every row full; the order is merchandised so each row mixes gold, light and dark pieces and devices,
 // the signature pieces first. The collection bar shows one collection at a time.
-import { t, esc, money, cart, closeLayers, reduceMotion } from './ui.js?v=9e986638a5';   // no VAT line on the phones: it shows at checkout (owner, 2026-12-04)
-import { PRODUCTS } from './catalog.js?v=9e986638a5';
+import { t, esc, money, cart, closeLayers, reduceMotion } from './ui.js?v=568f46d1bb';   // no VAT line on the phones: it shows at checkout (owner, 2026-12-04)
+import { PRODUCTS } from './catalog.js?v=568f46d1bb';
 
 const page = id => `product.html?id=${encodeURIComponent(id)}`;
 const COLLECTIONS = [['Zodiac', 'atl.c.zodiac', 'Zodiac'], ['Exotica', 'atl.c.exotica', 'Exotic leathers'], ['Chevron', 'atl.c.chevron', 'Chevron'],
@@ -140,7 +140,7 @@ export function mountAtelier(el) {
       const ph = photoOf(p, ci);
       cart.add({ qty: 1, key: `${p.id}|${v?.sku || p.sku}`, id: p.id, name: p.name, href: page(p.id), sub: v ? `${v.color} · ${v.storage}` : p.short,
         price: v?.price ?? p.price, sku: v?.sku || p.sku, media: ph ? { kind: 'img', src: sm(ph.src), dark: true } : p.media });
-      closeLayers(); import('./checkout.js?v=9e986638a5').then(m => m.openCheckout()).catch(err => console.warn('checkout', err));
+      closeLayers(); import('./checkout.js?v=568f46d1bb').then(m => m.openCheckout()).catch(err => console.warn('checkout', err));
     }
   });
   // a phone's own page sends its visitor back to its card (product page "Order", maison-pdp.js), with the leather chosen there

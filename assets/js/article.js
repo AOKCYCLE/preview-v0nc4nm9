@@ -1,7 +1,7 @@
 // article.html?p=<id>: one article of Ra's blog (blog.js articleHTML), the reader's view counted once a day, and more
 // from Ra underneath. An article that has left the archive (after 60 days) says so and offers the newest ones.
-import { initPage, $, esc, tr } from './ui.js?v=9e986638a5';
-import { loadIndex, loadPost, loadViews, countView, articleHTML, wireArticle, cardHTML, paintViews, carousel, recommended, L, ARROW, raMark } from './blog.js?v=9e986638a5';
+import { initPage, $, esc, tr } from './ui.js?v=568f46d1bb';
+import { loadIndex, loadPost, loadViews, countView, articleHTML, wireArticle, cardHTML, paintViews, carousel, recommended, L, ARROW, raMark } from './blog.js?v=568f46d1bb';
 
 initPage();
 const root = $('[data-page]');

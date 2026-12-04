@@ -2,8 +2,8 @@
 // this store). Every value comes from data the product already carries: its attributes, its spec rows and the
 // manufacturer's spec sheet. A group appears only when it has at least two values to choose from.
 //   { id, label, get(p) -> value | [values], order?: [...] | 'num' | 'desc', swatch?: true, kinds?: [...] }
-import { t } from './ui.js?v=9e986638a5';
-import { PRODUCTS } from './catalog.js?v=9e986638a5';
+import { t } from './ui.js?v=568f46d1bb';
+import { PRODUCTS } from './catalog.js?v=568f46d1bb';
 
 const ic = (p, ...names) => { for (const g of p.maker?.specs || []) for (const [k, v] of g.rows || []) if (names.includes(k)) return String(v); return null; };
 const num = s => { const m = String(s ?? '').replace(/,/g, '').match(/-?\d+(\.\d+)?/); return m ? +m[0] : null; };

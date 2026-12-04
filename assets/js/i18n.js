@@ -2,7 +2,7 @@
 // Every other language is a file in data/i18n/<code>.json, keyed by a short hash of the ENGLISH text (fnv below), so
 // one translation serves every place the same sentence appears. tools/i18n/extract.py lists the English text,
 // tools/i18n/coverage.py shows what each language still misses. Production: a TMS with native-speaker review.
-import RETAIL_AR from './i18n-retail-ar.js?v=9e986638a5';
+import RETAIL_AR from './i18n-retail-ar.js?v=568f46d1bb';
 const AR = {
   'a11y.skip': 'تخطَّ إلى المحتوى', 'a11y.search': 'بحث', 'a11y.account': 'الحساب', 'a11y.cart': 'السلة', 'a11y.menu': 'القائمة', 'a11y.add': 'أضف إلى السلة', 'a11y.quote': 'اطلب عرض سعر',
   'price.quote': 'السعر عند الطلب', 'tax.excl': 'تُحسب الضريبة عند الدفع', 'tax.none': 'لا توجد ضريبة قيمة مضافة في {country}', 'tax.incl': 'شامل ضريبة {rate}%',
@@ -783,7 +783,7 @@ const known = c => LANGS.some(x => x.code === c);
 let lang = known(localStorage.getItem('lang')) ? localStorage.getItem('lang') : 'en';
 let DICT = null;
 if (lang !== 'en' && lang !== 'ar') {
-  DICT = await fetch(new URL(`../../data/i18n/${lang}.json?v=9e986638a5`, import.meta.url)).then(r => (r.ok ? r.json() : null)).catch(() => null);
+  DICT = await fetch(new URL(`../../data/i18n/${lang}.json?v=568f46d1bb`, import.meta.url)).then(r => (r.ok ? r.json() : null)).catch(() => null);
   if (!DICT) lang = 'en';   // no dictionary: stay readable in English
 }
 export const getLang = () => lang;

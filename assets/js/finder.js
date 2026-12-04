@@ -1,12 +1,12 @@
 // Home page: "Which GILTRO is right for you?" (series comparison), "Find your match" quiz, why-us numbers and
 // our partners (the payment cards now live on shipping.html, paycards.js). Everything is computed from the real builds — no invented FPS figures.
-import { $, $$, t, tr, esc, L, money, taxNote, animateNumber, mediaHTML, hydrateMedia, refreshPrices, ICON, glyph, reduceMotion, swapMedia } from './ui.js?v=9e986638a5';
-import { PRODUCTS, SERIES, TIERS, seriesProducts } from './catalog.js?v=9e986638a5';
-import { SERIES_ORDER } from './lineup.js?v=9e986638a5';
-import { part, fullName } from './parts.js?v=9e986638a5';
-import { BRAND, PARTNERS, PARTNER_ICONS } from './config.js?v=9e986638a5';
-import { ACCENT_HEX } from './art.js?v=9e986638a5';
-import { toggleXp } from './paycards.js?v=9e986638a5';
+import { $, $$, t, tr, esc, L, money, taxNote, animateNumber, mediaHTML, hydrateMedia, refreshPrices, ICON, glyph, reduceMotion, swapMedia } from './ui.js?v=568f46d1bb';
+import { PRODUCTS, SERIES, TIERS, seriesProducts } from './catalog.js?v=568f46d1bb';
+import { SERIES_ORDER } from './lineup.js?v=568f46d1bb';
+import { part, fullName } from './parts.js?v=568f46d1bb';
+import { BRAND, PARTNERS, PARTNER_ICONS } from './config.js?v=568f46d1bb';
+import { ACCENT_HEX } from './art.js?v=568f46d1bb';
+import { toggleXp } from './paycards.js?v=568f46d1bb';
 
 // Business numbers shown on the page — edit to match your operations.
 export const PROMISE = { deliveryDays: '3–7' };   // working days to prepare an order (depends on the build), then transit

@@ -3,12 +3,12 @@
 // panel — the series' real case photo on the photo stage (drag to turn), its colour, its models — but interactive:
 // pick a model, a tier and a colour and the photo, parts and price follow at once, then compare the whole series side
 // by side. No 3D render here (it loaded three.js before anything showed): only the makers' photos, the first angle first.
-import { esc, money, taxNote, refreshPrices, glyph, ICON, L, t, tr, reduceMotion, animateNumber, mediaHTML, hydrateMedia } from './ui.js?v=9e986638a5';
-import { SERIES, seriesProducts, TIERS } from './catalog.js?v=9e986638a5';
-import { part, fullName } from './parts.js?v=9e986638a5';
-import { ACCENT_HEX } from './art.js?v=9e986638a5';
-import { stageHTML, mountStage } from './photostage.js?v=9e986638a5';
-import { inCmp } from './compare.js?v=9e986638a5';   // ui.js handles the [data-cmp] buttons
+import { esc, money, taxNote, refreshPrices, glyph, ICON, L, t, tr, reduceMotion, animateNumber, mediaHTML, hydrateMedia } from './ui.js?v=568f46d1bb';
+import { SERIES, seriesProducts, TIERS } from './catalog.js?v=568f46d1bb';
+import { part, fullName } from './parts.js?v=568f46d1bb';
+import { ACCENT_HEX } from './art.js?v=568f46d1bb';
+import { stageHTML, mountStage } from './photostage.js?v=568f46d1bb';
+import { inCmp } from './compare.js?v=568f46d1bb';   // ui.js handles the [data-cmp] buttons
 
 const COLOUR = { black: ['#16181C', tr('Black', 'أسود')], white: ['#F1F1EE', tr('White', 'أبيض')] };
 const models = k => seriesProducts(k).filter(p => p.build || p.family);

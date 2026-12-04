@@ -5,7 +5,7 @@
 // Make it Yours from all this catalogue", "only outside"): Order goes back to that card, with the leather chosen here,
 // and the shop's own buying block and buy bar stay hidden on these pages. Words come from the product's own data: its
 // description, materials, edition size; nothing is invented.
-import { t, esc } from './ui.js?v=9e986638a5';
+import { t, esc } from './ui.js?v=568f46d1bb';
 
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
 const arrow = d => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;

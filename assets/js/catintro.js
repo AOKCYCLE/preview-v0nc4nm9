@@ -3,10 +3,10 @@
 // Every point is written from what the shop actually sells (facets.js: brands, sizes, panels, sockets, wattages …), so
 // it is always true and never goes stale; each value is a link that filters the listing. When the intro scrolls into
 // view Ra pops in and the points arrive one by one as chat messages; "Help me choose" opens his full chat (kabot.js).
-import { t, esc, $ } from './ui.js?v=9e986638a5';
-import { kaSVG } from './ka.js?v=9e986638a5';
-import { eventGreeting, EVENT } from './events.js?v=9e986638a5';
-import { facetsFor, valuesOf, facetLabel, valueLabel, sortValues } from './facets.js?v=9e986638a5';
+import { t, esc, $ } from './ui.js?v=568f46d1bb';
+import { kaSVG } from './ka.js?v=568f46d1bb';
+import { eventGreeting, EVENT } from './events.js?v=568f46d1bb';
+import { facetsFor, valuesOf, facetLabel, valueLabel, sortValues } from './facets.js?v=568f46d1bb';
 
 // a title and one line per category, in our own words (the points under them come from the catalogue)
 const HEAD = {

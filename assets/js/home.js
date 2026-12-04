@@ -1,12 +1,12 @@
-import { initPage, $, $$, t, tr, isAr, L, esc, money, refreshPrices, mediaHTML, hydrateMedia, productCard, reduceMotion, finePointer, glyph, market, ICON } from './ui.js?v=9e986638a5';
-import { mountFaq } from './faq.js?v=9e986638a5';
-import { kaSVG } from './ka.js?v=9e986638a5';
-import { SERIES, CATEGORIES, PRODUCTS, byTag, byId, seriesProducts, fromPrice, catCount, skuCount, lookPhoto, TIERS, variantOf } from './catalog.js?v=9e986638a5';
-import { MARKETS, TRUST, ASSEMBLY_FEE, BRAND, HERO_BANNERS, REELS } from './config.js?v=9e986638a5';
-import { numLocale, getLang } from './i18n.js?v=9e986638a5';
-import { mountFinder } from './finder.js?v=9e986638a5';
-import { mountNews } from './news.js?v=9e986638a5';
-import { PARTS, part, buildTo3D } from './parts.js?v=9e986638a5';
+import { initPage, $, $$, t, tr, isAr, L, esc, money, refreshPrices, mediaHTML, hydrateMedia, productCard, reduceMotion, finePointer, glyph, market, ICON } from './ui.js?v=568f46d1bb';
+import { mountFaq } from './faq.js?v=568f46d1bb';
+import { kaSVG } from './ka.js?v=568f46d1bb';
+import { SERIES, CATEGORIES, PRODUCTS, byTag, byId, seriesProducts, fromPrice, catCount, skuCount, lookPhoto, TIERS, variantOf } from './catalog.js?v=568f46d1bb';
+import { MARKETS, TRUST, ASSEMBLY_FEE, BRAND, HERO_BANNERS, REELS } from './config.js?v=568f46d1bb';
+import { numLocale, getLang } from './i18n.js?v=568f46d1bb';
+import { mountFinder } from './finder.js?v=568f46d1bb';
+import { mountNews } from './news.js?v=568f46d1bb';
+import { PARTS, part, buildTo3D } from './parts.js?v=568f46d1bb';
 
 initPage();
 const html = document.documentElement;
@@ -116,7 +116,7 @@ function hbStage(i) {
   const s = HERO_BANNERS[i]; if (!s?.stage) return null;
   if (!STAGES.has(s.key)) {
     const cv = $(`[data-hb-3d="${s.key}"]`, hb), p = byId(s.product), build = p?.build || p?.family?.default?.build;
-    STAGES.set(s.key, !cv || !build ? Promise.resolve(null) : import('./pc3d.js?v=9e986638a5').then(m => m.createStage(cv, {
+    STAGES.set(s.key, !cv || !build ? Promise.resolve(null) : import('./pc3d.js?v=568f46d1bb').then(m => m.createStage(cv, {
       mode: 'config', transparent: true, bloom: false, accent: s.stage.accent, glyph: SERIES[p.series]?.glyph || 'ankh',
       config: { ...buildTo3D(build), finish: s.stage.finish, accent: s.stage.accent }, yaw: -.62 }))
       .then(st => { if (s.stage.open) setTimeout(() => st.focus?.('mobo'), 900); return st; })
@@ -186,7 +186,7 @@ hb.addEventListener('touchend', e => {
 const canvas = $('#gpu-canvas'), hbRpm = $('[data-rpm]', hb);
 const hbOnBoost = on => { hbHeld = on; canvas.closest('.hb-visual').classList.toggle('boost', on); };
 const hbOnRpm = v => { if (hbRpm.textContent !== String(v)) hbRpm.textContent = v; };
-const gpuReady = canvas ? import('./gpu3d.js?v=9e986638a5')
+const gpuReady = canvas ? import('./gpu3d.js?v=568f46d1bb')
   .then(m => m.createGPUStage(canvas, { accent: 'ivory', reduceMotion, onBoost: hbOnBoost, onRpm: hbOnRpm }))
   .then(s => { gpu = s; target = 92; if (hbCur === 0 && heroInView) s.resume(); return s; })
   .catch(err => {   // no WebGL: a real graphics-card photo stands in for the live one

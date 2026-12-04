@@ -1,8 +1,8 @@
 // Site map (owner, 2026-11-29, after hyperpc.ae/sitemap): every way into the shop as plain links. The server writes
 // them into the page (backend/seo.py sitemap_page) so search engines and visitors read the same list; the Arabic
 // waits in a <template> and replaces the English for Arabic readers.
-import { initPage } from './ui.js?v=9e986638a5';
-import { getLang } from './i18n.js?v=9e986638a5';
+import { initPage } from './ui.js?v=568f46d1bb';
+import { getLang } from './i18n.js?v=568f46d1bb';
 
 initPage();
 if (getLang() === 'ar') {

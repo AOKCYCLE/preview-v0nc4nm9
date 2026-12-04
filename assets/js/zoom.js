@@ -2,8 +2,8 @@
 // product"). It opens the largest copy there is of each photo — the maker's original, up to 4K
 // (tools/catalog/cutouts.py → media/products/cutout-xl) — first fitted to the screen; a click, a tap or Enter shows it
 // at full size and the mouse (or a finger) moves around it. Arrows switch photos, Esc closes.
-import * as UI from './ui.js?v=9e986638a5';                 // UI.largestOf (namespace: an older ui.js still loads)
-import { tr } from './i18n.js?v=9e986638a5';
+import * as UI from './ui.js?v=568f46d1bb';                 // UI.largestOf (namespace: an older ui.js still loads)
+import { tr } from './i18n.js?v=568f46d1bb';
 
 export const zoomLabel = name => (name ? tr(`Zoom in: ${name}`, `تكبير: ${name}`)
   : !matchMedia('(any-hover: hover)').matches ? tr('Tap to zoom', 'المس للتكبير') : tr('Click to zoom', 'اضغط للتكبير'));
